@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
+  <style>
+    :root {
+      --bg-sky: #e0f2fe;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-soft: #f8fafc;
+      --line: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --fb-blue: #0866ff;
+      --fb-dark: #0652d4;
+      --gold-bg: #fefce8;
+      --gold-border: #fde047;
+      --warn-bg: #fff7ed;
+      --warn-border: #fb923c;
+      --warn-text: #7c2d12;
+      --pad-x: clamp(0.85rem, 3.2vw, 1.75rem);
+      --card-pad: clamp(1rem, 2.5vw, 1.5rem);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background-color: var(--bg-sky);
+      line-height: 1.55;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ảnh nền loading mờ nhạt phía sau */
+    .loading-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: url('assets/bg-loading.jpg') center center / cover no-repeat;
+      opacity: 0.25;
+      filter: blur(1.5px) saturate(1.05);
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    /* Ảnh thẻ màu trang trí xung quanh */
+    .voucher-decor {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .voucher-decor img {
+      position: absolute;
+      width: clamp(52px, 7.5vw, 88px);
+      border-radius: 14px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+      animation: gentleFloat 4.8s ease-in-out infinite;
+    }
+    .v-top-left    { top: 74px; left: 2%; transform: rotate(-14deg); animation-delay: 0s; }
+    .v-top-right   { top: 78px; right: 2%; transform: rotate(12deg); animation-delay: 1.1s; }
+    .v-mid-left    { top: 46%; left: 1.5%; transform: rotate(8deg); opacity: 0.78; animation-delay: 2.2s; }
+    .v-mid-right   { top: 52%; right: 1.5%; transform: rotate(-9deg); opacity: 0.78; animation-delay: 3.1s; }
+    .v-bot-left    { bottom: 22px; left: 3%; transform: rotate(10deg); animation-delay: 1.7s; }
+    .v-bot-right   { bottom: 22px; right: 3%; transform: rotate(-11deg); animation-delay: 2.7s; }
+
+    @keyframes gentleFloat {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -8px; }
+    }
+
+    @media (max-width: 640px) {
+      .voucher-decor img { width: 44px; opacity: 0.42; }
+      .v-mid-left, .v-mid-right { display: none; }
+      .v-top-left { top: 64px; left: -6px; }
+      .v-top-right { top: 64px; right: -6px; }
+      .v-bot-left { bottom: 12px; left: -6px; }
+      .v-bot-right { bottom: 12px; right: -6px; }
+    }
+
+    /* Header dính trên cùng */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .container {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+    }
+    .topbar {
+      min-height: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: clamp(0.95rem, 2.5vw, 1.12rem);
+      color: #0369a1;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .currency-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 0.2rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+    .curr-btn {
+      border: none;
+      background: transparent;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .curr-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .mini-cards {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .mini-cards img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    main {
+      padding: 1.2rem 0 2.6rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: var(--card-pad);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.2rem, 3.2vw, 1.5rem);
+      color: #0f172a;
+    }
+    .lead {
+      margin: 0 0 1.15rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .section-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 0.45rem;
+      color: #0f172a;
+    }
+
+    /* 2 Hạng mục */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+    @media (max-width: 600px) {
+      .cat-grid { grid-template-columns: 1fr; }
+    }
+    .cat-card {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border: 2px solid var(--line);
+      border-radius: 0.8rem;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cat-card:hover {
+      border-color: #60a5fa;
+    }
+    .cat-card.active {
+      border-color: var(--fb-blue);
+      background: #eff6ff;
+      box-shadow: 0 4px 14px rgba(8, 102, 255, 0.14);
+    }
+    .cat-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      margin-bottom: 0.35rem;
+    }
+    .cat-card.active .cat-tag {
+      background: var(--fb-blue);
+      color: #ffffff;
+    }
+    .cat-name {
+      display: block;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #0f172a;
+    }
+    .cat-price {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #b45309;
+      margin-top: 0.2rem;
+    }
+
+    /* Chọn gói & số lượng */
+    .order-controls {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 600px) {
+      .order-controls { grid-template-columns: 1fr; }
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid #94a3b8;
+      border-radius: 0.6rem;
+      font-size: 0.98rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--fb-blue);
+      box-shadow: 0 0 0 3px rgba(8, 102, 255, 0.16);
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid #94a3b8;
+      border-radius: 0.6rem;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .qty-box button {
+      width: 2.85rem;
+      border: none;
+      background: #e2e8f0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .qty-box button:hover { background: #cbd5e1; }
+    .qty-box input {
+      border: none;
+      border-radius: 0;
+      text-align: center;
+      font-weight: 800;
+      padding: 0.7rem 0.25rem;
+      -moz-appearance: textfield;
+    }
+    .qty-box input::-webkit-outer-spin-button,
+    .qty-box input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Khung lưu ý hạng mục 1 */
+    .rules-box {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: 0.8rem;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      color: var(--warn-text);
+    }
+    .rules-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      margin-bottom: 0.45rem;
+    }
+    .rules-box ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.88rem;
+    }
+    .rules-box li {
+      margin-bottom: 0.35rem;
+    }
+    .rules-box li:last-child { margin-bottom: 0; }
+
+    /* Ô nhập mã tag / ghi chú */
+    .dynamic-field {
+      margin-bottom: 1rem;
+    }
+    .hint {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.28rem;
+    }
+
+    /* Tóm tắt đơn & preview */
+    .total-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 0.7rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.9rem;
+    }
+    .total-cards { font-weight: 700; color: #713f12; font-size: 0.92rem; }
+    .total-price { font-weight: 900; color: #b45309; font-size: 1.2rem; text-align: right; }
+    .total-sub { display: block; font-size: 0.82rem; font-weight: 700; color: #92400e; }
+
+    .msg-preview {
+      background: var(--surface-soft);
+      border: 1px dashed #94a3b8;
+      border-radius: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.86rem;
+      white-space: pre-line;
+      color: #334155;
+      margin-bottom: 1rem;
+    }
+
+    /* Nút gửi đơn qua Facebook */
+    .submit-fb-btn {
+      width: 100%;
+      padding: 0.95rem 1.1rem;
+      border: none;
+      border-radius: 0.75rem;
+      background: var(--fb-blue);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(8, 102, 255, 0.3);
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+    .submit-fb-btn:hover:not(:disabled) {
+      background: var(--fb-dark);
+    }
+    .submit-fb-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .submit-fb-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .status-toast {
+      margin-top: 0.7rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+      color: #0369a1;
+      min-height: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ảnh nền loading Hay Day mờ nhạt -->
+  <div class="loading-bg" aria-hidden="true"></div>
+
+  <!-- Ảnh thẻ màu trang trí xung quanh -->
+  <div class="voucher-decor" aria-hidden="true">
+    <img class="v-top-left"  src="assets/voucher-purple.png" alt="">
+    <img class="v-top-right" src="assets/voucher-gold.png" alt="">
+    <img class="v-mid-left"  src="assets/voucher-blue.png" alt="">
+    <img class="v-mid-right" src="assets/voucher-green.png" alt="">
+    <img class="v-bot-left"  src="assets/voucher-green.png" alt="">
+    <img class="v-bot-right" src="assets/voucher-purple.png" alt="">
+  </div>
+
+  <header>
+    <div class="container topbar">
+      <a class="brand" href="#">🌾 HAY DAY THẺ MÀU SHOP</a>
+      <div class="header-right">
+        <div class="currency-toggle" role="group" aria-label="Chọn đơn vị tiền tệ">
+          <button type="button" class="curr-btn active" id="btnCurrVnd" data-curr="VND">25k / 65k</button>
+          <button type="button" class="curr-btn" id="btnCurrUsd" data-curr="USD">$ USD</button>
+        </div>
+        <div class="mini-cards" aria-hidden="true">
+          <img src="assets/voucher-purple.png" alt="">
+          <img src="assets/voucher-gold.png" alt="">
+          <img src="assets/voucher-blue.png" alt="">
+          <img src="assets/voucher-green.png" alt="">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Đặt Mua Thẻ Màu Hay Day</h1>
+      <p class="lead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở Messenger cho shop.</p>
+
+      <!-- Chọn hạng mục -->
+      <span class="section-label">1. Chọn hạng mục:</span>
+      <div class="cat-grid">
+        <button type="button" class="cat-card active" id="btnCat1" data-cat="1">
+          <span class="cat-tag">Hạng mục 1</span>
+          <span class="cat-name">Thẻ màu tự help tự lo thỏi</span>
+          <span class="cat-price" id="cat1PriceBadge">1000 thẻ 25k/1$</span>
+        </button>
+
+        <button type="button" class="cat-card" id="btnCat2" data-cat="2">
+          <span class="cat-tag">Hạng mục 2</span>
+          <span class="cat-name">Thẻ màu giao acc shop làm full</span>
+          <span class="cat-price" id="cat2PriceBadge">1000 thẻ 65k/2.6$</span>
+        </button>
+      </div>
+
+      <!-- Chọn gói & số lượng muốn mua -->
+      <div class="order-controls">
+        <div>
+          <label for="optionSelect" class="section-label">2. Chọn gói:</label>
+          <select id="optionSelect"></select>
+        </div>
+
+        <div>
+          <label for="qtyInput" class="section-label">3. Số lượng muốn mua:</label>
+          <div class="qty-box">
+            <button type="button" id="minusBtn" aria-label="Giảm số lượng">−</button>
+            <input type="number" id="qtyInput" value="1" min="1" max="999">
+            <button type="button" id="plusBtn" aria-label="Tăng số lượng">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lưu ý Hạng mục 1 -->
+      <div class="rules-box" id="cat1Rules">
+        <div class="rules-title">📌 Lưu ý cho Hạng mục 1 (Thẻ màu tự help tự lo thỏi):</div>
+        <ul>
+          <li>Bạn xóa bớt số lượng bạn bè, chừa lại tầm <strong>100/500</strong> nha.</li>
+          <li>Bạn chấp nhận hết các acc mình add tới rồi mới bắt đầu tiến hành help đơn xe lấy thẻ, bạn <strong>không xóa bất kì bạn bè nào</strong> trong lúc đang làm nhé, nếu không sẽ bị thiếu thẻ khi xong việc, shop không hỗ trợ add lại trong trường hợp này.</li>
+          <li>Bạn sẽ chấp nhận liên tục, <strong>không để full 100 lời mời</strong> giúp mình nha, để full 100 lời mời shop không add được, cũng bị sót thẻ, shop cũng không hỗ trợ add lại trong trường hợp này.</li>
+          <li><strong>Nhắc lần 2</strong>, shop không add lại nếu bạn để full 100 lời mời nên bạn hãy chấp nhận liên tục nha.</li>
+          <li>Thời gian help <strong>tối đa 5 tiếng</strong> nha.</li>
+        </ul>
+      </div>
+
+      <!-- Ô nhập mã tag hiện ra sau khi chọn option Hạng mục 1 -->
+      <div class="dynamic-field" id="tagFieldWrap">
+        <label for="tagInput" class="section-label">4. Nhập mã tag nông trại của bạn:</label>
+        <input type="text" id="tagInput" placeholder="Ví dụ: #9Y8U7I6O">
+        <span class="hint">Vui lòng nhập mã tag để shop thêm bạn và tiến hành đơn hàng.</span>
+      </div>
+
+      <!-- Ghi chú thêm cho Hạng mục 2 (tùy chọn) -->
+      <div class="dynamic-field" id="cat2NoteWrap" style="display: none;">
+        <label for="cat2NoteInput" class="section-label">4. Ghi chú giao acc (tùy chọn):</label>
+        <input type="text" id="cat2NoteInput" placeholder="Ví dụ: Supercell ID / khung giờ rảnh...">
+      </div>
+
+      <!-- Tổng kết -->
+      <div class="total-box">
+        <span class="total-cards" id="totalCardsText">Tổng thẻ: 1.000 thẻ</span>
+        <div class="total-price" id="totalPriceText">
+          Tổng tiền: 25.000đ
+          <span class="total-sub" id="totalAltPriceText">Quy đổi: $1</span>
+        </div>
+      </div>
+
+      <span class="section-label">Nội dung đơn sẽ tự động copy:</span>
+      <div class="msg-preview" id="msgPreview"></div>
+
+      <!-- Nút bấm theo yêu cầu -->
+      <button type="button" class="submit-fb-btn" id="sendFbBtn">
+        Gửi đơn qua Facebook để shop tiến hành đơn hàng
+      </button>
+
+      <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const FB_PROFILE_URL = "https://www.facebook.com/oken2911";
+    const FB_USERNAME = "oken2911";
+
+    const OPTIONS_BY_CAT = {
+      1: [
+        {
+          cards: 1000,
+          vnd: 25000,
+          usd: 1,
+          labelVnd: "1000 thẻ 25k",
+          labelUsd: "1000 thẻ 1$",
+          labelBoth: "1000 thẻ 25k/1$"
+        }
+      ],
+      2: [
+        {
+          cards: 1000,
+          vnd: 65000,
+          usd: 2.6,
+          labelVnd: "1000 thẻ 65k",
+          labelUsd: "1000 thẻ 2.6$",
+          labelBoth: "1000 thẻ 65k/2.6$"
+        }
+      ]
+    };
+
+    const CAT_LABELS = {
+      1: "1: Thẻ màu tự help tự lo thỏi",
+      2: "2: Thẻ màu giao acc shop làm full"
+    };
+
+    let selectedCat = 1;
+    let selectedCurrency = "VND"; // "VND" hoặc "USD"
+
+    const btnCurrVnd = document.getElementById("btnCurrVnd");
+    const btnCurrUsd = document.getElementById("btnCurrUsd");
+    const btnCat1 = document.getElementById("btnCat1");
+    const btnCat2 = document.getElementById("btnCat2");
+    const optionSelect = document.getElementById("optionSelect");
+    const qtyInput = document.getElementById("qtyInput");
+    const minusBtn = document.getElementById("minusBtn");
+    const plusBtn = document.getElementById("plusBtn");
+    const cat1Rules = document.getElementById("cat1Rules");
+    const tagFieldWrap = document.getElementById("tagFieldWrap");
+    const tagInput = document.getElementById("tagInput");
+    const cat2NoteWrap = document.getElementById("cat2NoteWrap");
+    const cat2NoteInput = document.getElementById("cat2NoteInput");
+    const totalCardsText = document.getElementById("totalCardsText");
+    const totalPriceText = document.getElementById("totalPriceText");
+    const msgPreview = document.getElementById("msgPreview");
+    const sendFbBtn = document.getElementById("sendFbBtn");
+    const statusToast = document.getElementById("statusToast");
+
+    function formatUsd(amount) {
+      const rounded = Math.round(amount * 100) / 100;
+      return `$${rounded}`;
+    }
+
+    function formatVnd(amount) {
+      return `${amount.toLocaleString("vi-VN")}đ`;
+    }
+
+    function populateOptions() {
+      const prevIdx = Number(optionSelect.value) || 0;
+      const list = OPTIONS_BY_CAT[selectedCat];
+      optionSelect.innerHTML = "";
+      list.forEach((opt, idx) => {
+        const el = document.createElement("option");
+        el.value = idx;
+        el.textContent = selectedCurrency === "USD" ? opt.labelUsd : opt.labelVnd;
+        optionSelect.appendChild(el);
+      });
+      optionSelect.value = String(Math.min(prevIdx, list.length - 1));
+    }
+
+    function getOrderSummary() {
+      const list = OPTIONS_BY_CAT[selectedCat];
+      const opt = list[Number(optionSelect.value) || 0];
+      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      const totalCards = opt.cards * qty;
+      const totalVnd = opt.vnd * qty;
+      const totalUsd = Math.round(opt.usd * qty * 100) / 100;
+      const tag = tagInput.value.trim();
+      const note2 = cat2NoteInput.value.trim();
+
+      return {
+        catName: CAT_LABELS[selectedCat],
+        optLabel: selectedCurrency === "USD" ? opt.labelUsd : opt.labelVnd,
+        optBoth: opt.labelBoth,
+        qty,
+        totalCards,
+        totalVnd,
+        totalUsd,
+        tag,
+        note2
+      };
+    }
+
+    function buildOrderText() {
+      const s = getOrderSummary();
+      const priceLine = selectedCurrency === "USD"
+        ? `${formatUsd(s.totalUsd)} (Quy đổi: ${formatVnd(s.totalVnd)})`
+        : `${formatVnd(s.totalVnd)} (Quy đổi: ${formatUsd(s.totalUsd)})`;
+
+      let lines = [
+        "ĐƠN ĐẶT THẺ MÀU HAY DAY",
+        `- Hạng mục: ${s.catName}`,
+        `- Gói: ${s.optBoth}`,
+        `- Số lượng: ${s.qty} (Tổng: ${s.totalCards.toLocaleString("vi-VN")} thẻ)`,
+        `- Tiền tệ chọn: ${selectedCurrency}`,
+        `- Thành tiền: ${priceLine}`
+      ];
+
+      if (selectedCat === 1) {
+        lines.push(`- Mã tag: ${s.tag || "(Chưa nhập)"}`);
+      } else if (s.note2) {
+        lines.push(`- Ghi chú: ${s.note2}`);
+      }
+
+      return lines.join("\n");
+    }
+
+    function refreshView() {
+      const isCat1 = selectedCat === 1;
+      const isUsd = selectedCurrency === "USD";
+
+      btnCurrVnd.classList.toggle("active", !isUsd);
+      btnCurrUsd.classList.toggle("active", isUsd);
+
+      btnCat1.classList.toggle("active", isCat1);
+      btnCat2.classList.toggle("active", !isCat1);
+
+      cat1Rules.style.display = isCat1 ? "block" : "none";
+      tagFieldWrap.style.display = isCat1 ? "block" : "none";
+      cat2NoteWrap.style.display = isCat1 ? "none" : "block";
+
+      const s = getOrderSummary();
+      totalCardsText.textContent = `Tổng thẻ: ${s.totalCards.toLocaleString("vi-VN")} thẻ`;
+
+      if (isUsd) {
+        totalPriceText.innerHTML = `Tổng tiền: ${formatUsd(s.totalUsd)}<span class="total-sub">Quy đổi: ${formatVnd(s.totalVnd)}</span>`;
+      } else {
+        totalPriceText.innerHTML = `Tổng tiền: ${formatVnd(s.totalVnd)}<span class="total-sub">Quy đổi: ${formatUsd(s.totalUsd)}</span>`;
+      }
+
+      msgPreview.textContent = buildOrderText();
+
+      if (isCat1 && !s.tag) {
+        sendFbBtn.disabled = true;
+        sendFbBtn.textContent = "Vui lòng nhập mã tag để gửi đơn qua Facebook";
+      } else {
+        sendFbBtn.disabled = false;
+        sendFbBtn.textContent = "Gửi đơn qua Facebook để shop tiến hành đơn hàng";
+      }
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (_) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function openMessengerChat(messageText) {
+      const encoded = encodeURIComponent(messageText);
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+      if (isMobile) {
+        const messengerAppUrl = `fb-messenger://user-thread/${FB_USERNAME}`;
+        const webMessengerUrl = `https://m.me/${FB_USERNAME}?text=${encoded}`;
+
+        window.location.href = messengerAppUrl;
+        setTimeout(() => {
+          window.open(webMessengerUrl, "_blank", "noopener,noreferrer");
+        }, 700);
+      } else {
+        const webMessengerUrl = `https://m.me/${FB_USERNAME}?text=${encoded}`;
+        const win = window.open(webMessengerUrl, "_blank", "noopener,noreferrer");
+        if (!win) {
+          window.open(FB_PROFILE_URL, "_blank", "noopener,noreferrer");
+        }
+      }
+    }
+
+    btnCurrVnd.addEventListener("click", () => {
+      selectedCurrency = "VND";
+      populateOptions();
+      refreshView();
+    });
+
+    btnCurrUsd.addEventListener("click", () => {
+      selectedCurrency = "USD";
+      populateOptions();
+      refreshView();
+    });
+
+    btnCat1.addEventListener("click", () => {
+      selectedCat = 1;
+      statusToast.textContent = "";
+      populateOptions();
+      refreshView();
+    });
+
+    btnCat2.addEventListener("click", () => {
+      selectedCat = 2;
+      statusToast.textContent = "";
+      populateOptions();
+      refreshView();
+    });
+
+    optionSelect.addEventListener("change", refreshView);
+    qtyInput.addEventListener("input", () => {
+      if (qtyInput.value !== "" && Number(qtyInput.value) < 1) {
+        qtyInput.value = 1;
+      }
+      refreshView();
+    });
+    tagInput.addEventListener("input", refreshView);
+    cat2NoteInput.addEventListener("input", refreshView);
+
+    minusBtn.addEventListener("click", () => {
+      const cur = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      if (cur > 1) {
+        qtyInput.value = cur - 1;
+        refreshView();
+      }
+    });
+
+    plusBtn.addEventListener("click", () => {
+      const cur = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      qtyInput.value = cur + 1;
+      refreshView();
+    });
+
+    sendFbBtn.addEventListener("click", async () => {
+      const text = buildOrderText();
+      const copied = await copyTextToClipboard(text);
+      statusToast.textContent = copied
+        ? "Đã tự động copy thông tin đơn! Đang mở Messenger..."
+        : "Đang mở Messenger...";
+      openMessengerChat(text);
+    });
+
+    populateOptions();
+    refreshView();
+  </script>
+</body>
+</html>
