@@ -228,19 +228,49 @@
       border-radius: 0.8rem;
       padding: 0.85rem 1rem;
       margin-bottom: 1rem;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 0.65rem;
     }
     .admin-panel.visible {
       display: flex;
+    }
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
     }
     .admin-info {
       font-size: 0.85rem;
     }
     .admin-info strong {
       color: #38bdf8;
+    }
+    .admin-token-box {
+      display: flex;
+      gap: 0.45rem;
+      flex: 1 1 100%;
+    }
+    .admin-token-input {
+      flex: 1;
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.5rem;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.85rem;
+    }
+    .save-token-btn {
+      padding: 0.5rem 0.8rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .toggle-status-btn {
       padding: 0.65rem 1.1rem;
@@ -562,10 +592,16 @@
     <section class="card">
       <!-- Bảng điều khiển Online / Offline dành cho chủ shop khi mở kèm ?admin=... -->
       <div class="admin-panel" id="adminPanel">
-        <div class="admin-info">
-          <strong>GitHub status.json</strong> — <span id="adminStatusLabel">Đang tải trạng thái...</span>
+        <div class="admin-row">
+          <div class="admin-info">
+            <strong>GitHub status.json</strong> — <span id="adminStatusLabel">Đang tải trạng thái...</span>
+          </div>
+          <button type="button" class="toggle-status-btn" id="toggleStatusBtn">Đổi trạng thái</button>
         </div>
-        <button type="button" class="toggle-status-btn" id="toggleStatusBtn">Đổi trạng thái</button>
+        <div class="admin-token-box">
+          <input type="password" class="admin-token-input" id="adminTokenInput" placeholder="Dán Token GitHub tại đây (chỉ lưu trên trình duyệt này)">
+          <button type="button" class="save-token-btn" id="saveTokenBtn">Lưu token</button>
+        </div>
       </div>
 
       <!-- Hiển thị trạng thái hiện tại cho khách -->
@@ -666,7 +702,8 @@
     const GITHUB_REPO = "ShopTheMauOken";
     const GITHUB_BRANCH = "main";
     const GITHUB_STATUS_PATH = "status.json";
-    const GITHUB_TOKEN = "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";
+    const TOKEN_STORAGE_KEY = "hayday_github_pat_v1";
+    const GITHUB_TOKEN = "";
     const ADMIN_KEY = "oken2911";
 
     const OPTIONS_BY_CAT = {
@@ -808,6 +845,8 @@
     const adminPanel = document.getElementById("adminPanel");
     const adminStatusLabel = document.getElementById("adminStatusLabel");
     const toggleStatusBtn = document.getElementById("toggleStatusBtn");
+    const adminTokenInput = document.getElementById("adminTokenInput");
+    const saveTokenBtn = document.getElementById("saveTokenBtn");
     const statusBanner = document.getElementById("statusBanner");
     const statusBannerText = document.getElementById("statusBannerText");
 
@@ -864,6 +903,23 @@
     const sendFbBtn = document.getElementById("sendFbBtn");
     const statusToast = document.getElementById("statusToast");
 
+    function getActiveToken() {
+      try {
+        const saved = localStorage.getItem(TOKEN_STORAGE_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (_) {}
+      return GITHUB_TOKEN;
+    }
+
+    function initAdminTokenField() {
+      try {
+        const saved = localStorage.getItem(TOKEN_STORAGE_KEY);
+        if (saved && adminTokenInput) {
+          adminTokenInput.value = saved;
+        }
+      } catch (_) {}
+    }
+
     function hasValidRepoConfig() {
       return Boolean(GITHUB_OWNER && GITHUB_REPO);
     }
@@ -902,10 +958,11 @@
 
     async function updateStatusJsonOnGitHub(nextOnline) {
       const t = I18N[selectedLang];
-      if (!hasValidRepoConfig() || !GITHUB_TOKEN) {
+      const activeToken = getActiveToken();
+      if (!hasValidRepoConfig() || !activeToken) {
         isShopOnline = nextOnline;
         renderShopStatus();
-        statusToast.textContent = "Chưa cấu hình GITHUB_TOKEN/REPO — đang đổi xem thử trên trình duyệt này.";
+        statusToast.textContent = "Hãy dán Token GitHub vào ô trên và bấm Lưu token để ghi status.json.";
         return;
       }
 
@@ -914,7 +971,7 @@
 
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(GITHUB_OWNER)}/${encodeURIComponent(GITHUB_REPO)}/contents/${encodeURIComponent(GITHUB_STATUS_PATH)}`;
       const headers = {
-        "Authorization": `Bearer ${GITHUB_TOKEN}`,
+        "Authorization": `Bearer ${activeToken}`,
         "Accept": "application/vnd.github+json",
         "Content-Type": "application/json"
       };
@@ -1203,6 +1260,21 @@
       }
     }
 
+    saveTokenBtn.addEventListener("click", () => {
+      const val = (adminTokenInput.value || "").trim();
+      try {
+        if (val) {
+          localStorage.setItem(TOKEN_STORAGE_KEY, val);
+          statusToast.textContent = "Đã lưu Token trên trình duyệt này. Bạn có thể bấm nút đổi trạng thái.";
+        } else {
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
+          statusToast.textContent = "Đã xóa Token đã lưu trên trình duyệt.";
+        }
+      } catch (_) {
+        statusToast.textContent = "Không lưu được vào bộ nhớ trình duyệt.";
+      }
+    });
+
     toggleStatusBtn.addEventListener("click", () => {
       updateStatusJsonOnGitHub(!isShopOnline);
     });
@@ -1287,6 +1359,7 @@
       openFacebookProfile();
     });
 
+    initAdminTokenField();
     populatePackageOptions();
     refreshView();
     fetchShopStatusFromJson();
