@@ -596,6 +596,7 @@
         qtyLabel: "3. Số lượng muốn mua:",
         cat1RulesTitle: "📌 Lưu ý cho Hạng mục 1 (Thẻ màu tự help tự lo thỏi):",
         cat1Rules: [
+          "Mỗi 1000 thẻ cần <strong>900 thỏi bạc, 100 thỏi vàng, 100 thỏi bạch kim</strong>, xin bạn hãy tự chuẩn bị trước nhé ạ",
           "Bạn xóa bớt số lượng bạn bè, chừa lại tầm <strong>100/500</strong> nha.",
           "Bạn chấp nhận hết các acc mình add tới rồi mới bắt đầu tiến hành help đơn xe lấy thẻ, bạn <strong>không xóa bất kì bạn bè nào</strong> trong lúc đang làm nhé, nếu không sẽ bị thiếu thẻ khi xong việc, shop không hỗ trợ add lại trong trường hợp này.",
           "Bạn sẽ chấp nhận liên tục, <strong>không để full 100 lời mời</strong> giúp mình nha, để full 100 lời mời shop không add được, cũng bị sót thẻ, shop cũng không hỗ trợ add lại trong trường hợp này.",
@@ -640,6 +641,7 @@
         qtyLabel: "The amount you want to buy",
         cat1RulesTitle: "Important notice for section 1 (self service)",
         cat1Rules: [
+          "Each 1000 vouchers need <strong>900 silver bars, 100 gold bars, 100 platinum bars</strong>. Please prepare before you buy thank you",
           "Please delete your farm's in-game friends until it is <strong>100/500</strong>",
           "Please accept all of the accounts we're adding you, do not start the process while we're still adding you. If you have deleted the friends, we will take no responsibility if you haven't recieve enough vouchers at the end of the process",
           "<strong>PLEASE ACCEPT CONTINUOUSLY, DO NOT LET FULL 100 INCOMING REQUESTS.</strong> If you let full 100 request, we will not add again in this case either",
@@ -726,11 +728,7 @@
 
     function formatUsd(amount) {
       const rounded = Math.round(amount * 100) / 100;
-      return `$${rounded}`;
-    }
-
-    function formatVnd(amount) {
-      return `${amount.toLocaleString("vi-VN")}đ`;
+      return `$${rounded}`; }  function formatVnd(amount) { return `${amount.toLocaleString("vi-VN")}đ`;
     }
 
     function formatCards(totalCards) {
@@ -740,10 +738,8 @@
     }
 
     function populatePackageOptions() {
-      const t = I18N[selectedLang];
       const opt1 = OPTIONS_BY_CAT[1];
       const opt2 = OPTIONS_BY_CAT[2];
-      const activeOpt = OPTIONS_BY_CAT[selectedCat];
 
       optionSelect.innerHTML = "";
 
@@ -769,10 +765,7 @@
         optionSelect.appendChild(el2);
       }
 
-      // Đồng bộ gói được chọn theo hạng mục đang bấm
       optionSelect.value = String(selectedCat);
-      void t;
-      void activeOpt;
     }
 
     function getOrderSummary() {
@@ -808,89 +801,19 @@
 
         const lines = [
           "HAY DAY VOUCHERS ORDER",
-          `- Section: ${sectionText}`,
-          `- Package: ${s.opt.labelEn}`,
-          `- Amount: ${s.qty} (Total: ${cardsFormatted} vouchers)`,
+          `- Section: ${sectionText}`, `- Package: ${s.opt.labelEn}`,
+          `- Amount: ${s.qty} (Total:${cardsFormatted} vouchers)`,
           `- Total price: ${formatUsd(s.totalUsd)}`
         ];
 
         if (s.chosenCat === 1) {
           lines.push(`- Farm tag: ${s.tag || "(Not provided)"}`);
         } else {
-          lines.push(`- Account mail (no password needed): ${s.mail || "(Not provided)"}`);
-        }
-        return lines.join("\n");
-      }
-
-      const sectionTextVi = s.chosenCat === 1
-        ? "1: Thẻ màu tự help tự lo thỏi"
-        : "2: Thẻ màu giao acc shop làm full";
-
-      const priceLineVi = selectedCurrency === "USD"
-        ? `${formatUsd(s.totalUsd)} (Quy đổi: ${formatVnd(s.totalVnd)})`
-        : `${formatVnd(s.totalVnd)} (Quy đổi: ${formatUsd(s.totalUsd)})`;
-
-      const linesVi = [
-        "ĐƠN ĐẶT THẺ MÀU HAY DAY",
-        `- Hạng mục: ${sectionTextVi}`,
-        `- Gói: ${s.opt.labelBoth}`,
-        `- Số lượng: ${s.qty} (Tổng: ${cardsFormatted} thẻ)`,
-        `- Tiền tệ chọn: ${selectedCurrency}`,
-        `- Thành tiền: ${priceLineVi}`
-      ];
-
-      if (s.chosenCat === 1) {
-        linesVi.push(`- Mã tag: ${s.tag || "(Chưa nhập)"}`);
+          lines.push(`- Account mail (no password needed): ${s.mail \vert{}\vert{} "(Not provided)"}`); } return lines.join("\n"); }  const sectionTextVi = s.chosenCat === 1 ? "1: Thẻ màu tự help tự lo thỏi" : "2: Thẻ màu giao acc shop làm full";  const priceLineVi = selectedCurrency === "USD" ? `${formatUsd(s.totalUsd)} (Quy đổi: ${formatVnd(s.totalVnd)})` : `${formatVnd(s.totalVnd)} (Quy đổi: ${formatUsd(s.totalUsd)})`;  const linesVi = [ "ĐƠN ĐẶT THẺ MÀU HAY DAY", `- Hạng mục: ${sectionTextVi}`,
+        `- Gói: ${s.opt.labelBoth}`, `- Số lượng: ${s.qty} (Tổng: ${cardsFormatted} thẻ)`, `- Tiền tệ chọn: ${selectedCurrency}`,
+        `- Thành tiền: ${priceLineVi}` ];  if (s.chosenCat === 1) { linesVi.push(`- Mã tag: ${s.tag || "(Chưa nhập)"}`);
       } else {
-        linesVi.push(`- Tên mail của acc (không cần mật khẩu nhé bạn): ${s.mail || "(Chưa nhập)"}`);
-      }
-
-      return linesVi.join("\n");
-    }
-
-    function renderStaticText() {
-      const t = I18N[selectedLang];
-      document.documentElement.lang = t.htmlLang;
-      document.title = t.docTitle;
-
-      btnLangVi.classList.toggle("active", selectedLang === "vi");
-      btnLangEn.classList.toggle("active", selectedLang === "en");
-
-      // Trong tiếng Anh chỉ dùng $ nên ẩn bộ chọn tiền tệ phụ
-      currencyGroup.style.display = selectedLang === "vi" ? "inline-flex" : "none";
-      btnCurrVnd.classList.toggle("active", selectedCurrency === "VND");
-      btnCurrUsd.classList.toggle("active", selectedCurrency === "USD");
-
-      brandTitle.textContent = t.brand;
-      pageHeading.textContent = t.heading;
-      pageLead.textContent = t.lead;
-      labelChooseSection.textContent = t.chooseSection;
-
-      cat1Tag.textContent = t.cat1Tag;
-      cat1Name.textContent = t.cat1Name;
-      if (t.cat1Sub) {
-        cat1Sub.textContent = t.cat1Sub;
-        cat1Sub.style.display = "block";
-      } else {
-        cat1Sub.style.display = "none";
-      }
-      cat1PriceBadge.textContent = t.cat1Badge;
-
-      cat2Tag.textContent = t.cat2Tag;
-      cat2Name.textContent = t.cat2Name;
-      if (t.cat2Sub) {
-        cat2Sub.textContent = t.cat2Sub;
-        cat2Sub.style.display = "block";
-      } else {
-        cat2Sub.style.display = "none";
-      }
-      cat2PriceBadge.textContent = t.cat2Badge;
-
-      labelChoosePackage.textContent = t.choosePackage;
-      labelQty.textContent = t.qtyLabel;
-
-      cat1RulesTitle.textContent = t.cat1RulesTitle;
-      cat1RulesList.innerHTML = t.cat1Rules.map(item => `<li>${item}</li>`).join("");
+        linesVi.push(`- Tên mail của acc (không cần mật khẩu nhé bạn): ${s.mail \vert{}\vert{} "(Chưa nhập)"}`); }  return linesVi.join("\n"); }  function renderStaticText() { const t = I18N[selectedLang]; document.documentElement.lang = t.htmlLang; document.title = t.docTitle;  btnLangVi.classList.toggle("active", selectedLang === "vi"); btnLangEn.classList.toggle("active", selectedLang === "en");  currencyGroup.style.display = selectedLang === "vi" ? "inline-flex" : "none"; btnCurrVnd.classList.toggle("active", selectedCurrency === "VND"); btnCurrUsd.classList.toggle("active", selectedCurrency === "USD");  brandTitle.textContent = t.brand; pageHeading.textContent = t.heading; pageLead.textContent = t.lead; labelChooseSection.textContent = t.chooseSection;  cat1Tag.textContent = t.cat1Tag; cat1Name.textContent = t.cat1Name; if (t.cat1Sub) { cat1Sub.textContent = t.cat1Sub; cat1Sub.style.display = "block"; } else { cat1Sub.style.display = "none"; } cat1PriceBadge.textContent = t.cat1Badge;  cat2Tag.textContent = t.cat2Tag; cat2Name.textContent = t.cat2Name; if (t.cat2Sub) { cat2Sub.textContent = t.cat2Sub; cat2Sub.style.display = "block"; } else { cat2Sub.style.display = "none"; } cat2PriceBadge.textContent = t.cat2Badge;  labelChoosePackage.textContent = t.choosePackage; labelQty.textContent = t.qtyLabel;  cat1RulesTitle.textContent = t.cat1RulesTitle; cat1RulesList.innerHTML = t.cat1Rules.map(item => `<li>${item}</li>`).join("");
 
       cat2RulesTitle.textContent = t.cat2RulesTitle;
       cat2RulesBody.textContent = t.cat2RulesBody;
@@ -923,141 +846,4 @@
       mailFieldWrap.style.display = isCat1 ? "none" : "block";
 
       const s = getOrderSummary();
-      totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
-
-      if (isEn) {
-        // Tiếng Anh: chỉ hiển thị Total price ($...), không hiển thị dòng Convert to
-        totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatUsd(s.totalUsd)}`;
-      } else if (isUsd) {
-        totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatUsd(s.totalUsd)}<span class="total-sub">${t.convertPrefix} ${formatVnd(s.totalVnd)}</span>`;
-      } else {
-        totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatVnd(s.totalVnd)}<span class="total-sub">${t.convertPrefix} ${formatUsd(s.totalUsd)}</span>`;
-      }
-
-      msgPreview.textContent = buildOrderText();
-
-      if (isCat1 && !s.tag) {
-        sendFbBtn.disabled = true;
-        sendFbBtn.textContent = t.needTagBtn;
-      } else if (!isCat1 && !s.mail) {
-        sendFbBtn.disabled = true;
-        sendFbBtn.textContent = t.needMailBtn;
-      } else {
-        sendFbBtn.disabled = false;
-        sendFbBtn.textContent = t.submitBtn;
-      }
-    }
-
-    async function copyTextToClipboard(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (_) {}
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try {
-        ok = document.execCommand("copy");
-      } catch (_) {}
-      document.body.removeChild(ta);
-      return ok;
-    }
-
-    function openFacebookProfile() {
-      const opened = window.open(FB_PROFILE_URL, "_blank", "noopener,noreferrer");
-      if (!opened) {
-        window.location.href = FB_PROFILE_URL;
-      }
-    }
-
-    btnLangVi.addEventListener("click", () => {
-      selectedLang = "vi";
-      statusToast.textContent = "";
-      populatePackageOptions();
-      refreshView();
-    });
-
-    btnLangEn.addEventListener("click", () => {
-      selectedLang = "en";
-      statusToast.textContent = "";
-      populatePackageOptions();
-      refreshView();
-    });
-
-    btnCurrVnd.addEventListener("click", () => {
-      selectedCurrency = "VND";
-      populatePackageOptions();
-      refreshView();
-    });
-
-    btnCurrUsd.addEventListener("click", () => {
-      selectedCurrency = "USD";
-      populatePackageOptions();
-      refreshView();
-    });
-
-    btnCat1.addEventListener("click", () => {
-      selectedCat = 1;
-      statusToast.textContent = "";
-      populatePackageOptions();
-      refreshView();
-    });
-
-    btnCat2.addEventListener("click", () => {
-      selectedCat = 2;
-      statusToast.textContent = "";
-      populatePackageOptions();
-      refreshView();
-    });
-
-    optionSelect.addEventListener("change", () => {
-      const chosen = Number(optionSelect.value);
-      if (chosen === 1 || chosen === 2) {
-        selectedCat = chosen;
-      }
-      refreshView();
-    });
-
-    qtyInput.addEventListener("input", () => {
-      if (qtyInput.value !== "" && Number(qtyInput.value) < 1) {
-        qtyInput.value = 1;
-      }
-      refreshView();
-    });
-
-    tagInput.addEventListener("input", refreshView);
-    mailInput.addEventListener("input", refreshView);
-
-    minusBtn.addEventListener("click", () => {
-      const cur = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-      if (cur > 1) {
-        qtyInput.value = cur - 1;
-        refreshView();
-      }
-    });
-
-    plusBtn.addEventListener("click", () => {
-      const cur = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-      qtyInput.value = cur + 1;
-      refreshView();
-    });
-
-    sendFbBtn.addEventListener("click", async () => {
-      const t = I18N[selectedLang];
-      const text = buildOrderText();
-      const copied = await copyTextToClipboard(text);
-      statusToast.textContent = copied ? t.copiedToast : t.openingToast;
-      openFacebookProfile();
-    });
-
-    populatePackageOptions();
-    refreshView();
-  </script>
-</body>
-</html>
+      totalCardsText.textContent = `${t.totalCardsPrefix}${formatCards(s.totalCards)} ${t.cardUnit}`;  if (isEn) { totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatUsd(s.totalUsd)}`; } else if (isUsd) { totalPriceText.innerHTML = `${t
