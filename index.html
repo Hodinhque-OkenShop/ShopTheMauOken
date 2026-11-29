@@ -22,6 +22,14 @@
       --cat2-bg: #eff6ff;
       --cat2-border: #60a5fa;
       --cat2-text: #1e3a8a;
+      --online-bg: #dcfce7;
+      --online-border: #22c55e;
+      --online-text: #14532d;
+      --online-dot: #16a34a;
+      --offline-bg: #fee2e2;
+      --offline-border: #ef4444;
+      --offline-text: #7f1d1d;
+      --offline-dot: #dc2626;
       --pad-x: clamp(0.85rem, 3.2vw, 1.75rem);
       --card-pad: clamp(1rem, 2.5vw, 1.5rem);
     }
@@ -172,6 +180,88 @@
       border-radius: 1rem;
       padding: var(--card-pad);
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    }
+
+    /* Banner trạng thái Online / Offline */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid var(--online-border);
+      background: var(--online-bg);
+      color: var(--online-text);
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .status-banner.offline {
+      border-color: var(--offline-border);
+      background: var(--offline-bg);
+      color: var(--offline-text);
+    }
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--online-dot);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.22);
+      flex-shrink: 0;
+    }
+    .status-banner.offline .status-dot {
+      background: var(--offline-dot);
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+    }
+
+    /* Bảng điều khiển Admin ẩn (chỉ hiện khi có ?admin=MAT_KHAU) */
+    .admin-panel {
+      display: none;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 0.8rem;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .admin-panel.visible {
+      display: flex;
+    }
+    .admin-info {
+      font-size: 0.85rem;
+    }
+    .admin-info strong {
+      color: #38bdf8;
+    }
+    .toggle-status-btn {
+      padding: 0.65rem 1.1rem;
+      border: none;
+      border-radius: 0.6rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: #ffffff;
+      background: #16a34a;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .toggle-status-btn.is-offline {
+      background: #dc2626;
+    }
+    .toggle-status-btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+    .toggle-status-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     h1 {
@@ -470,6 +560,22 @@
 
   <main class="container">
     <section class="card">
+      <!-- Bảng điều khiển Online / Offline dành cho chủ shop khi mở kèm ?admin=... -->
+      <div class="admin-panel" id="adminPanel">
+        <div class="admin-info">
+          <strong>GitHub status.json</strong> — <span id="adminStatusLabel">Đang tải trạng thái...</span>
+        </div>
+        <button type="button" class="toggle-status-btn" id="toggleStatusBtn">Đổi trạng thái</button>
+      </div>
+
+      <!-- Hiển thị trạng thái hiện tại cho khách -->
+      <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
+        <div class="status-left">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusBannerText">Shop đang Online — Sẵn sàng nhận đơn</span>
+        </div>
+      </div>
+
       <h1 id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h1>
       <p class="lead" id="pageLead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.</p>
 
@@ -555,6 +661,14 @@
   <script>
     const FB_PROFILE_URL = "https://www.facebook.com/oken2911";
 
+    // Cấu hình đọc/ghi file status.json trên GitHub (Cách 1)
+    const GITHUB_OWNER = "Hodinhque-OkenShop";
+    const GITHUB_REPO = "ShopTheMauOken";
+    const GITHUB_BRANCH = "main";
+    const GITHUB_STATUS_PATH = "status.json";
+    const GITHUB_TOKEN = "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";
+    const ADMIN_KEY = "oken2911";
+
     const OPTIONS_BY_CAT = {
       1: {
         cards: 1000,
@@ -581,6 +695,13 @@
         htmlLang: "vi",
         docTitle: "Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh",
         brand: "🌾 HAY DAY THẺ MÀU SHOP",
+        statusOnline: "Shop đang Online — Sẵn sàng nhận đơn",
+        statusOffline: "Shop đang Offline — Bạn vẫn có thể gửi đơn, shop sẽ rep sớm",
+        adminCurrentOnline: "Hiện tại: ONLINE",
+        adminCurrentOffline: "Hiện tại: OFFLINE",
+        adminSwitchToOffline: "Chuyển sang OFFLINE",
+        adminSwitchToOnline: "Chuyển sang ONLINE",
+        adminSaving: "Đang cập nhật status.json...",
         heading: "Đặt Mua Thẻ Màu Hay Day",
         lead: "Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.",
         chooseSection: "1. Chọn hạng mục:",
@@ -626,6 +747,13 @@
         htmlLang: "en",
         docTitle: "HayDay vouchers shop | Quick order",
         brand: "🌾 HAY DAY VOUCHER SHOP DEVELOPED BY HỒ ĐÌNH QUẾ",
+        statusOnline: "Shop is Online — Ready to take orders",
+        statusOffline: "Shop is Offline — You can still submit an order, we will reply soon",
+        adminCurrentOnline: "Current: ONLINE",
+        adminCurrentOffline: "Current: OFFLINE",
+        adminSwitchToOffline: "Switch to OFFLINE",
+        adminSwitchToOnline: "Switch to ONLINE",
+        adminSaving: "Updating status.json...",
         heading: "Place vouchers order",
         lead: "Choose section and the amount you want to purchase. When you click send, the system will automaticlly copy the information of the order and open the shop's Facebook page",
         chooseSection: "Choose section",
@@ -661,7 +789,7 @@
         totalPriceLabel: "Total price:",
         convertPrefix: "",
         previewLabel: "The order details will be copied automatically:",
-        needTagBtn: "Please enter the farm's tag to submit your request via Facebook.(paste the order in your clipboard to our chat)",
+        needTagBtn: "Please enter the farm's tag to submit your request via Facebook.(paste the order in you clipboard to our chat)",
         needMailBtn: "Please provide the email address associated with your account so the application can be sent via Facebook.",
         submitBtn: "Submit an order via Facebook for the shop to process the order.(paste the order in you clipboard to our chat)",
         copiedToast: "Order details have been automatically copied! Opening the shop's personal Facebook page...",
@@ -672,6 +800,16 @@
     let selectedLang = "vi";
     let selectedCat = 1;
     let selectedCurrency = "VND";
+    let isShopOnline = true;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isAdminMode = Boolean(ADMIN_KEY) && urlParams.get("admin") === ADMIN_KEY;
+
+    const adminPanel = document.getElementById("adminPanel");
+    const adminStatusLabel = document.getElementById("adminStatusLabel");
+    const toggleStatusBtn = document.getElementById("toggleStatusBtn");
+    const statusBanner = document.getElementById("statusBanner");
+    const statusBannerText = document.getElementById("statusBannerText");
 
     const btnLangVi = document.getElementById("btnLangVi");
     const btnLangEn = document.getElementById("btnLangEn");
@@ -726,6 +864,99 @@
     const sendFbBtn = document.getElementById("sendFbBtn");
     const statusToast = document.getElementById("statusToast");
 
+    function hasValidRepoConfig() {
+      return Boolean(GITHUB_OWNER && GITHUB_REPO);
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function renderShopStatus() {
+      const t = I18N[selectedLang];
+      statusBanner.classList.toggle("offline", !isShopOnline);
+      statusBannerText.textContent = isShopOnline ? t.statusOnline : t.statusOffline;
+
+      if (isAdminMode) {
+        adminPanel.classList.add("visible");
+        adminStatusLabel.textContent = isShopOnline ? t.adminCurrentOnline : t.adminCurrentOffline;
+        toggleStatusBtn.textContent = isShopOnline ? t.adminSwitchToOffline : t.adminSwitchToOnline;
+        toggleStatusBtn.classList.toggle("is-offline", isShopOnline);
+      }
+    }
+
+    async function fetchShopStatusFromJson() {
+      try {
+        const res = await fetch(`${GITHUB_STATUS_PATH}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.online === "boolean") {
+          isShopOnline = data.online;
+          renderShopStatus();
+        }
+      } catch (_) {}
+    }
+
+    async function updateStatusJsonOnGitHub(nextOnline) {
+      const t = I18N[selectedLang];
+      if (!hasValidRepoConfig() || !GITHUB_TOKEN) {
+        isShopOnline = nextOnline;
+        renderShopStatus();
+        statusToast.textContent = "Chưa cấu hình GITHUB_TOKEN/REPO — đang đổi xem thử trên trình duyệt này.";
+        return;
+      }
+
+      toggleStatusBtn.disabled = true;
+      toggleStatusBtn.textContent = t.adminSaving;
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(GITHUB_OWNER)}/${encodeURIComponent(GITHUB_REPO)}/contents/${encodeURIComponent(GITHUB_STATUS_PATH)}`;
+      const headers = {
+        "Authorization": `Bearer ${GITHUB_TOKEN}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        const metaRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GITHUB_BRANCH)}`, {
+          headers,
+          cache: "no-store"
+        });
+        const metaData = metaRes.ok ? await metaRes.json() : {};
+        const payload = {
+          message: `Update shop status: ${nextOnline ? "online" : "offline"}`,
+          content: encodeBase64Utf8(JSON.stringify({ online: nextOnline }, null, 2) + "\n"),
+          branch: GITHUB_BRANCH
+        };
+        if (metaData && metaData.sha) {
+          payload.sha = metaData.sha;
+        }
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (putRes.ok) {
+          isShopOnline = nextOnline;
+          renderShopStatus();
+          statusToast.textContent = nextOnline
+            ? "Đã ghi status.json: ONLINE"
+            : "Đã ghi status.json: OFFLINE";
+        } else {
+          statusToast.textContent = "Cập nhật status.json thất bại, hãy kiểm tra Token & quyền repo.";
+        }
+      } catch (_) {
+        statusToast.textContent = "Lỗi mạng khi ghi status.json lên GitHub.";
+      } finally {
+        toggleStatusBtn.disabled = false;
+        renderShopStatus();
+      }
+    }
+
     function formatUsd(amount) {
       const rounded = Math.round(amount * 100) / 100;
       return `$${rounded}`;
@@ -742,10 +973,8 @@
     }
 
     function populatePackageOptions() {
-      const t = I18N[selectedLang];
       const opt1 = OPTIONS_BY_CAT[1];
       const opt2 = OPTIONS_BY_CAT[2];
-      const activeOpt = OPTIONS_BY_CAT[selectedCat];
 
       optionSelect.innerHTML = "";
 
@@ -771,10 +1000,7 @@
         optionSelect.appendChild(el2);
       }
 
-      // Đồng bộ gói được chọn theo hạng mục đang bấm
       optionSelect.value = String(selectedCat);
-      void t;
-      void activeOpt;
     }
 
     function getOrderSummary() {
@@ -858,7 +1084,6 @@
       btnLangVi.classList.toggle("active", selectedLang === "vi");
       btnLangEn.classList.toggle("active", selectedLang === "en");
 
-      // Trong tiếng Anh chỉ dùng $ nên ẩn bộ chọn tiền tệ phụ
       currencyGroup.style.display = selectedLang === "vi" ? "inline-flex" : "none";
       btnCurrVnd.classList.toggle("active", selectedCurrency === "VND");
       btnCurrUsd.classList.toggle("active", selectedCurrency === "USD");
@@ -906,6 +1131,7 @@
       hintMail.textContent = t.hintMail;
 
       labelPreview.textContent = t.previewLabel;
+      renderShopStatus();
     }
 
     function refreshView() {
@@ -928,7 +1154,6 @@
       totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
 
       if (isEn) {
-        // Tiếng Anh: chỉ hiển thị Total price ($...), không hiển thị dòng Convert to
         totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatUsd(s.totalUsd)}`;
       } else if (isUsd) {
         totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatUsd(s.totalUsd)}<span class="total-sub">${t.convertPrefix} ${formatVnd(s.totalVnd)}</span>`;
@@ -977,6 +1202,10 @@
         window.location.href = FB_PROFILE_URL;
       }
     }
+
+    toggleStatusBtn.addEventListener("click", () => {
+      updateStatusJsonOnGitHub(!isShopOnline);
+    });
 
     btnLangVi.addEventListener("click", () => {
       selectedLang = "vi";
@@ -1060,7 +1289,8 @@
 
     populatePackageOptions();
     refreshView();
+    fetchShopStatusFromJson();
+    setInterval(fetchShopStatusFromJson, 30000);
   </script>
 </body>
 </html>
-```[cite: 16]
