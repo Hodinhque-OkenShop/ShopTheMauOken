@@ -818,6 +818,13 @@
             <button type="button" class="copy-info-btn" id="copyPaymentBtn">Copy sdt</button>
           </div>
         </div>
+        <div class="payment-content" id="bankPaymentRow" style="margin-top: 0.85rem;">
+          <img class="qr-img" id="bankQrImg" src="assets/qr-vietinbank.jpg" alt="Mã QR Vietinbank">
+          <div class="payment-detail">
+            <span id="bankAccountText">stk:107873121576. ngân hàng Vietinbank</span>
+            <button type="button" class="copy-info-btn" id="copyBankBtn">Copy stk</button>
+          </div>
+        </div>
       </div>
 
       <span class="section-label" id="labelPreview">Nội dung đơn sẽ tự động copy:</span>
@@ -835,6 +842,7 @@
   <script>
     const FB_PROFILE_URL = "https://www.facebook.com/oken2911";
     const MOMO_PHONE = "0918548418";
+    const BANK_STK = "107873121576";
     const BINANCE_ID = "768696366";
 
     // Cấu hình đọc/ghi file status.json trên GitHub (Cách 1)
@@ -883,6 +891,13 @@
         copyPaymentBtn: "Copy sdt",
         copyPaymentValue: MOMO_PHONE,
         copiedPaymentToast: `Đã copy Sdt MoMo: ${MOMO_PHONE}`,
+        bankTitle: "Phương thức thanh toán ngân hàng",
+        bankQrSrc: "assets/qr-vietinbank.jpg",
+        bankQrAlt: "Mã QR Vietinbank",
+        bankAccountText: `stk:${BANK_STK}. ngân hàng Vietinbank`,
+        copyBankBtn: "Copy stk",
+        copyBankValue: BANK_STK,
+        copiedBankToast: `Đã copy stk: ${BANK_STK}`,
         adminCurrentOnline: "Hiện tại: ONLINE",
         adminCurrentOffline: "Hiện tại: OFFLINE",
         adminSwitchToOffline: "Chuyển sang OFFLINE",
@@ -1069,6 +1084,10 @@
     const paymentQrImg = document.getElementById("paymentQrImg");
     const paymentAccountText = document.getElementById("paymentAccountText");
     const copyPaymentBtn = document.getElementById("copyPaymentBtn");
+    const bankPaymentRow = document.getElementById("bankPaymentRow");
+    const bankQrImg = document.getElementById("bankQrImg");
+    const bankAccountText = document.getElementById("bankAccountText");
+    const copyBankBtn = document.getElementById("copyBankBtn");
     const labelPreview = document.getElementById("labelPreview");
     const msgPreview = document.getElementById("msgPreview");
     const sendFbBtn = document.getElementById("sendFbBtn");
@@ -1378,6 +1397,16 @@
       paymentAccountText.textContent = t.paymentAccountText;
       copyPaymentBtn.textContent = t.copyPaymentBtn;
 
+      if (selectedLang === "vi") {
+        bankPaymentRow.style.display = "flex";
+        bankQrImg.src = t.bankQrSrc;
+        bankQrImg.alt = t.bankQrAlt;
+        bankAccountText.textContent = t.bankAccountText;
+        copyBankBtn.textContent = t.copyBankBtn;
+      } else {
+        bankPaymentRow.style.display = "none";
+      }
+
       labelPreview.textContent = t.previewLabel;
       renderShopStatus();
     }
@@ -1455,6 +1484,12 @@
       const t = I18N[selectedLang];
       const copied = await copyTextToClipboard(t.copyPaymentValue);
       statusToast.textContent = copied ? t.copiedPaymentToast : t.copyPaymentValue;
+    });
+
+    copyBankBtn.addEventListener("click", async () => {
+      const t = I18N[selectedLang];
+      const copied = await copyTextToClipboard(t.copyBankValue);
+      statusToast.textContent = copied ? t.copiedBankToast : t.copyBankValue;
     });
 
     saveTokenBtn.addEventListener("click", () => {
