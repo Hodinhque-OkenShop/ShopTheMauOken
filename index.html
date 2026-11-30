@@ -30,6 +30,9 @@
       --offline-border: #ef4444;
       --offline-text: #7f1d1d;
       --offline-dot: #dc2626;
+      --stock-bg: #f0f9ff;
+      --stock-border: #38bdf8;
+      --stock-text: #0c4a6e;
       --pad-x: clamp(0.85rem, 3.2vw, 1.75rem);
       --card-pad: clamp(1rem, 2.5vw, 1.5rem);
     }
@@ -193,7 +196,7 @@
       border: 1.5px solid var(--online-border);
       background: var(--online-bg);
       color: var(--online-text);
-      margin-bottom: 1rem;
+      margin-bottom: 0.55rem;
       font-size: 0.9rem;
       font-weight: 700;
     }
@@ -218,6 +221,22 @@
     .status-banner.offline .status-dot {
       background: var(--offline-dot);
       box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+    }
+
+    /* Dòng số lượng thẻ màu còn lại ngay dưới trạng thái Online / Offline */
+    .remaining-line {
+      padding: 0.55rem 0.9rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid var(--stock-border);
+      background: var(--stock-bg);
+      color: var(--stock-text);
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .remaining-num {
+      font-weight: 900;
+      color: #0369a1;
     }
 
     /* Bảng điều khiển Admin ẩn (chỉ hiện khi có ?admin=MAT_KHAU) */
@@ -246,6 +265,45 @@
     }
     .admin-info strong {
       color: #38bdf8;
+    }
+    .admin-stock-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .admin-stock-label {
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+    .admin-stock-input {
+      width: 7.5rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.5rem;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .save-stock-btn {
+      padding: 0.48rem 0.85rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .save-stock-btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+    .save-stock-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
     .admin-token-box {
       display: flex;
@@ -590,13 +648,20 @@
 
   <main class="container">
     <section class="card">
-      <!-- Bảng điều khiển Online / Offline dành cho chủ shop khi mở kèm ?admin=... -->
+      <!-- Bảng điều khiển Online / Offline & số thẻ còn lại dành cho chủ shop khi mở kèm ?admin=... -->
       <div class="admin-panel" id="adminPanel">
         <div class="admin-row">
           <div class="admin-info">
             <strong>GitHub status.json</strong> — <span id="adminStatusLabel">Đang tải trạng thái...</span>
           </div>
           <button type="button" class="toggle-status-btn" id="toggleStatusBtn">Đổi trạng thái</button>
+        </div>
+        <div class="admin-row">
+          <div class="admin-stock-box">
+            <label for="adminStockInput" class="admin-stock-label" id="adminStockLabel">Số thẻ còn lại:</label>
+            <input type="number" class="admin-stock-input" id="adminStockInput" min="0" step="1" value="0">
+            <button type="button" class="save-stock-btn" id="saveStockBtn">Cập nhật số thẻ</button>
+          </div>
         </div>
         <div class="admin-token-box">
           <input type="password" class="admin-token-input" id="adminTokenInput" placeholder="Dán Token GitHub tại đây (chỉ lưu trên trình duyệt này)">
@@ -611,6 +676,9 @@
           <span id="statusBannerText">Shop đang Online — Sẵn sàng nhận đơn</span>
         </div>
       </div>
+
+      <!-- Dòng hiển thị số lượng thẻ màu còn lại ngay dưới trạng thái Online / Offline -->
+      <div class="remaining-line" id="remainingLine" role="status" aria-live="polite"></div>
 
       <h1 id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h1>
       <p class="lead" id="pageLead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.</p>
@@ -734,10 +802,14 @@
         brand: "🌾 HAY DAY THẺ MÀU SHOP",
         statusOnline: "Shop đang Online — Sẵn sàng nhận đơn",
         statusOffline: "Shop đang Offline — Bạn vẫn có thể gửi đơn, shop sẽ rep sớm",
+        remainingPrefix: "Hiện tại hôm nay shop còn",
+        remainingSuffix: "thẻ màu",
         adminCurrentOnline: "Hiện tại: ONLINE",
         adminCurrentOffline: "Hiện tại: OFFLINE",
         adminSwitchToOffline: "Chuyển sang OFFLINE",
         adminSwitchToOnline: "Chuyển sang ONLINE",
+        adminStockLabel: "Số thẻ còn lại:",
+        adminSaveStock: "Cập nhật số thẻ",
         adminSaving: "Đang cập nhật status.json...",
         heading: "Đặt Mua Thẻ Màu Hay Day",
         lead: "Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.",
@@ -786,10 +858,14 @@
         brand: "🌾 HAY DAY VOUCHER SHOP DEVELOPED BY HỒ ĐÌNH QUẾ",
         statusOnline: "Shop is Online — Ready to take orders",
         statusOffline: "Shop is Offline — You can still submit an order, we will reply soon",
+        remainingPrefix: "Today we have",
+        remainingSuffix: "vouchers left",
         adminCurrentOnline: "Current: ONLINE",
         adminCurrentOffline: "Current: OFFLINE",
         adminSwitchToOffline: "Switch to OFFLINE",
         adminSwitchToOnline: "Switch to ONLINE",
+        adminStockLabel: "Vouchers left:",
+        adminSaveStock: "Update vouchers",
         adminSaving: "Updating status.json...",
         heading: "Place vouchers order",
         lead: "Choose section and the amount you want to purchase. When you click send, the system will automaticlly copy the information of the order and open the shop's Facebook page",
@@ -838,6 +914,7 @@
     let selectedCat = 1;
     let selectedCurrency = "VND";
     let isShopOnline = true;
+    let remainingVouchers = 0;
 
     const urlParams = new URLSearchParams(window.location.search);
     const isAdminMode = Boolean(ADMIN_KEY) && urlParams.get("admin") === ADMIN_KEY;
@@ -845,10 +922,14 @@
     const adminPanel = document.getElementById("adminPanel");
     const adminStatusLabel = document.getElementById("adminStatusLabel");
     const toggleStatusBtn = document.getElementById("toggleStatusBtn");
+    const adminStockLabel = document.getElementById("adminStockLabel");
+    const adminStockInput = document.getElementById("adminStockInput");
+    const saveStockBtn = document.getElementById("saveStockBtn");
     const adminTokenInput = document.getElementById("adminTokenInput");
     const saveTokenBtn = document.getElementById("saveTokenBtn");
     const statusBanner = document.getElementById("statusBanner");
     const statusBannerText = document.getElementById("statusBannerText");
+    const remainingLine = document.getElementById("remainingLine");
 
     const btnLangVi = document.getElementById("btnLangVi");
     const btnLangEn = document.getElementById("btnLangEn");
@@ -931,16 +1012,28 @@
       return btoa(bin);
     }
 
+    function formatCards(totalCards) {
+      return selectedLang === "en"
+        ? totalCards.toLocaleString("en-US")
+        : totalCards.toLocaleString("vi-VN");
+    }
+
     function renderShopStatus() {
       const t = I18N[selectedLang];
       statusBanner.classList.toggle("offline", !isShopOnline);
       statusBannerText.textContent = isShopOnline ? t.statusOnline : t.statusOffline;
+      remainingLine.innerHTML = `${t.remainingPrefix} <span class="remaining-num">${formatCards(remainingVouchers)}</span> ${t.remainingSuffix}`;
 
       if (isAdminMode) {
         adminPanel.classList.add("visible");
         adminStatusLabel.textContent = isShopOnline ? t.adminCurrentOnline : t.adminCurrentOffline;
         toggleStatusBtn.textContent = isShopOnline ? t.adminSwitchToOffline : t.adminSwitchToOnline;
         toggleStatusBtn.classList.toggle("is-offline", isShopOnline);
+        adminStockLabel.textContent = t.adminStockLabel;
+        saveStockBtn.textContent = t.adminSaveStock;
+        if (document.activeElement !== adminStockInput) {
+          adminStockInput.value = String(remainingVouchers);
+        }
       }
     }
 
@@ -951,22 +1044,28 @@
         const data = await res.json();
         if (typeof data.online === "boolean") {
           isShopOnline = data.online;
-          renderShopStatus();
         }
+        const parsedStock = Number(data.remainingVouchers ?? data.vouchersLeft ?? data.remaining);
+        if (Number.isFinite(parsedStock) && parsedStock >= 0) {
+          remainingVouchers = Math.floor(parsedStock);
+        }
+        renderShopStatus();
       } catch (_) {}
     }
 
-    async function updateStatusJsonOnGitHub(nextOnline) {
+    async function saveStatusJsonToGitHub(nextOnline, nextRemaining, commitNote) {
       const t = I18N[selectedLang];
       const activeToken = getActiveToken();
       if (!hasValidRepoConfig() || !activeToken) {
         isShopOnline = nextOnline;
+        remainingVouchers = nextRemaining;
         renderShopStatus();
         statusToast.textContent = "Hãy dán Token GitHub vào ô trên và bấm Lưu token để ghi status.json.";
         return;
       }
 
       toggleStatusBtn.disabled = true;
+      saveStockBtn.disabled = true;
       toggleStatusBtn.textContent = t.adminSaving;
 
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(GITHUB_OWNER)}/${encodeURIComponent(GITHUB_REPO)}/contents/${encodeURIComponent(GITHUB_STATUS_PATH)}`;
@@ -983,8 +1082,10 @@
         });
         const metaData = metaRes.ok ? await metaRes.json() : {};
         const payload = {
-          message: `Update shop status: ${nextOnline ? "online" : "offline"}`,
-          content: encodeBase64Utf8(JSON.stringify({ online: nextOnline }, null, 2) + "\n"),
+          message: commitNote,
+          content: encodeBase64Utf8(
+            JSON.stringify({ online: nextOnline, remainingVouchers: nextRemaining }, null, 2) + "\n"
+          ),
           branch: GITHUB_BRANCH
         };
         if (metaData && metaData.sha) {
@@ -999,10 +1100,9 @@
 
         if (putRes.ok) {
           isShopOnline = nextOnline;
+          remainingVouchers = nextRemaining;
           renderShopStatus();
-          statusToast.textContent = nextOnline
-            ? "Đã ghi status.json: ONLINE"
-            : "Đã ghi status.json: OFFLINE";
+          statusToast.textContent = `Đã ghi status.json: ${nextOnline ? "ONLINE" : "OFFLINE"} — Còn ${formatCards(nextRemaining)} thẻ màu.`;
         } else {
           statusToast.textContent = "Cập nhật status.json thất bại, hãy kiểm tra Token & quyền repo.";
         }
@@ -1010,6 +1110,7 @@
         statusToast.textContent = "Lỗi mạng khi ghi status.json lên GitHub.";
       } finally {
         toggleStatusBtn.disabled = false;
+        saveStockBtn.disabled = false;
         renderShopStatus();
       }
     }
@@ -1021,12 +1122,6 @@
 
     function formatVnd(amount) {
       return `${amount.toLocaleString("vi-VN")}đ`;
-    }
-
-    function formatCards(totalCards) {
-      return selectedLang === "en"
-        ? totalCards.toLocaleString("en-US")
-        : totalCards.toLocaleString("vi-VN");
     }
 
     function populatePackageOptions() {
@@ -1265,7 +1360,7 @@
       try {
         if (val) {
           localStorage.setItem(TOKEN_STORAGE_KEY, val);
-          statusToast.textContent = "Đã lưu Token trên trình duyệt này. Bạn có thể bấm nút đổi trạng thái.";
+          statusToast.textContent = "Đã lưu Token trên trình duyệt này. Bạn có thể bấm nút đổi trạng thái hoặc cập nhật số thẻ.";
         } else {
           localStorage.removeItem(TOKEN_STORAGE_KEY);
           statusToast.textContent = "Đã xóa Token đã lưu trên trình duyệt.";
@@ -1276,7 +1371,21 @@
     });
 
     toggleStatusBtn.addEventListener("click", () => {
-      updateStatusJsonOnGitHub(!isShopOnline);
+      saveStatusJsonToGitHub(
+        !isShopOnline,
+        remainingVouchers,
+        `Update shop status: ${!isShopOnline ? "online" : "offline"}`
+      );
+    });
+
+    saveStockBtn.addEventListener("click", () => {
+      const nextNum = Math.max(0, parseInt(adminStockInput.value, 10) || 0);
+      adminStockInput.value = String(nextNum);
+      saveStatusJsonToGitHub(
+        isShopOnline,
+        nextNum,
+        `Update remaining vouchers: ${nextNum}`
+      );
     });
 
     btnLangVi.addEventListener("click", () => {
