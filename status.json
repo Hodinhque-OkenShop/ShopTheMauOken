@@ -1,6 +1,6 @@
 {
   "online": false,
   "remainingVouchers": 0,
-  "selfHelpWaitMinutes": 500,
-  "viaLoginWaitMinutes": 500
+  "selfHelpWaitMinutes": 0,
+  "viaLoginWaitMinutes": 0
 }
