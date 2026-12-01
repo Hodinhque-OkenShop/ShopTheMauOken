@@ -232,13 +232,28 @@
       border: 1.5px solid var(--stock-border);
       background: var(--stock-bg);
       color: var(--stock-text);
-      margin-bottom: 1rem;
+      margin-bottom: 0.55rem;
       font-size: 0.9rem;
       font-weight: 700;
     }
     .remaining-num {
       font-weight: 900;
       color: #0369a1;
+    }
+
+    /* Dòng hiển thị Khi nào chạy được cho khách */
+    .availability-line {
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e3a8a;
+      margin-bottom: 1rem;
+      font-size: 0.89rem;
+      font-weight: 700;
+    }
+    .availability-item + .availability-item {
+      margin-top: 0.3rem;
     }
 
     /* Bảng điều khiển Admin ẩn (chỉ hiện khi có ?admin=MAT_KHAU) */
@@ -287,6 +302,41 @@
       background: #1e293b;
       color: #f8fafc;
       font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .admin-wait-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      width: 100%;
+    }
+    .admin-wait-title {
+      font-size: 0.84rem;
+      color: #bae6fd;
+      font-weight: 800;
+    }
+    .admin-wait-fields {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .admin-wait-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+    .admin-wait-input {
+      width: 5.5rem;
+      padding: 0.42rem 0.55rem;
+      border-radius: 0.5rem;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.88rem;
       font-weight: 800;
     }
     .save-stock-btn {
@@ -721,6 +771,24 @@
             <button type="button" class="save-stock-btn" id="saveStockBtn">Cập nhật số thẻ</button>
           </div>
         </div>
+        <div class="admin-row">
+          <div class="admin-wait-box">
+            <div class="admin-wait-title">Khi nào chạy được</div>
+            <div class="admin-wait-fields">
+              <label for="adminSelfHelpInput" class="admin-wait-item">
+                <span>1. thẻ tự help</span>
+                <input type="number" class="admin-wait-input" id="adminSelfHelpInput" min="0" step="1" value="0">
+                <span>phút</span>
+              </label>
+              <label for="adminViaLoginInput" class="admin-wait-item">
+                <span>2. thẻ giao acc</span>
+                <input type="number" class="admin-wait-input" id="adminViaLoginInput" min="0" step="1" value="0">
+                <span>phút</span>
+              </label>
+              <button type="button" class="save-stock-btn" id="saveWaitBtn">Cập nhật thời gian</button>
+            </div>
+          </div>
+        </div>
         <div class="admin-token-box">
           <input type="password" class="admin-token-input" id="adminTokenInput" placeholder="Dán Token GitHub tại đây (chỉ lưu trên trình duyệt này)">
           <button type="button" class="save-token-btn" id="saveTokenBtn">Lưu token</button>
@@ -737,6 +805,12 @@
 
       <!-- Dòng hiển thị số lượng thẻ màu còn lại ngay dưới trạng thái Online / Offline -->
       <div class="remaining-line" id="remainingLine" role="status" aria-live="polite"></div>
+
+      <!-- Dòng hiển thị Khi nào chạy được cho khách -->
+      <div class="availability-line" id="availabilityLine" role="status" aria-live="polite">
+        <div class="availability-item" id="selfHelpAvailText"></div>
+        <div class="availability-item" id="viaLoginAvailText"></div>
+      </div>
 
       <h1 id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h1>
       <p class="lead" id="pageLead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.</p>
@@ -884,6 +958,10 @@
         statusOffline: "Shop đang Offline — Bạn vẫn có thể gửi đơn, shop sẽ rep sớm",
         remainingPrefix: "Hiện tại hôm nay shop còn",
         remainingSuffix: "thẻ màu",
+        selfHelpNow: "Thẻ tự help có thể bắt đầu ngay bây giờ",
+        selfHelpAfterPrefix: "Thẻ tự help có thể bắt đầu sau",
+        viaLoginNow: "Thẻ giao acc shop làm full có thể bắt đầu ngay bây giờ",
+        viaLoginAfterPrefix: "Thẻ giao acc shop làm full có thể bắt đầu sau",
         paymentTitle: "Phương thức thanh toán MoMo",
         paymentQrSrc: "assets/qr-momo.jpg",
         paymentQrAlt: "Mã QR MoMo",
@@ -954,6 +1032,10 @@
         statusOffline: "Shop is Offline — You can still submit an order, we will reply soon",
         remainingPrefix: "Today we have",
         remainingSuffix: "vouchers left",
+        selfHelpNow: "Self service vouchers is available now",
+        selfHelpAfterPrefix: "Self service vouchers will be available after",
+        viaLoginNow: "Via login vouchers is available now",
+        viaLoginAfterPrefix: "Via login vouchers will be available after",
         paymentTitle: "Binance payment method",
         paymentQrSrc: "assets/qr-binance.jpg",
         paymentQrAlt: "Binance QR Code",
@@ -1003,9 +1085,9 @@
         totalPriceLabel: "Total price:",
         convertPrefix: "",
         previewLabel: "The order details will be copied automatically:",
-        needTagBtn: "Please enter the farm's tag to submit your request via Facebook.(paste the order in your clipboard to our chat)",
+        needTagBtn: "Please enter the farm's tag to submit your request via Facebook.(paste the order in you clipboard to our chat)",
         needMailBtn: "Please provide the email address associated with your account so the application can be sent via Facebook.",
-        submitBtn: "Submit an order via Facebook for the shop to process the order.(paste the order in your clipboard to our chat)",
+        submitBtn: "Submit an order via Facebook for the shop to process the order.(paste the order in you clipboard to our chat)",
         copiedToast: "Order details have been automatically copied! Opening the shop's personal Facebook page...",
         openingToast: "Opening the shop's personal Facebook page..."
       }
@@ -1016,6 +1098,8 @@
     let selectedCurrency = "VND";
     let isShopOnline = true;
     let remainingVouchers = 0;
+    let selfHelpWaitMinutes = 0;
+    let viaLoginWaitMinutes = 0;
 
     const urlParams = new URLSearchParams(window.location.search);
     const isAdminMode = Boolean(ADMIN_KEY) && urlParams.get("admin") === ADMIN_KEY;
@@ -1026,11 +1110,16 @@
     const adminStockLabel = document.getElementById("adminStockLabel");
     const adminStockInput = document.getElementById("adminStockInput");
     const saveStockBtn = document.getElementById("saveStockBtn");
+    const adminSelfHelpInput = document.getElementById("adminSelfHelpInput");
+    const adminViaLoginInput = document.getElementById("adminViaLoginInput");
+    const saveWaitBtn = document.getElementById("saveWaitBtn");
     const adminTokenInput = document.getElementById("adminTokenInput");
     const saveTokenBtn = document.getElementById("saveTokenBtn");
     const statusBanner = document.getElementById("statusBanner");
     const statusBannerText = document.getElementById("statusBannerText");
     const remainingLine = document.getElementById("remainingLine");
+    const selfHelpAvailText = document.getElementById("selfHelpAvailText");
+    const viaLoginAvailText = document.getElementById("viaLoginAvailText");
 
     const btnLangVi = document.getElementById("btnLangVi");
     const btnLangEn = document.getElementById("btnLangEn");
@@ -1127,11 +1216,46 @@
         : totalCards.toLocaleString("vi-VN");
     }
 
+    function formatDurationText(minutes, lang) {
+      const safeMins = Math.max(0, Math.floor(Number(minutes) || 0));
+      if (lang === "en") {
+        if (safeMins < 60) {
+          return `${safeMins} minutes`;
+        }
+        const hours = Math.floor(safeMins / 60);
+        const remMins = safeMins % 60;
+        const hourWord = hours === 1 ? "hour" : "hours";
+        return remMins > 0 ? `${hours} ${hourWord} ${remMins} minutes` : `${hours} ${hourWord}`;
+      }
+
+      if (safeMins < 60) {
+        return `${safeMins} phút`;
+      }
+      const hours = Math.floor(safeMins / 60);
+      const remMins = safeMins % 60;
+      return remMins > 0 ? `${hours} giờ ${remMins} phút` : `${hours} giờ`;
+    }
+
+    function renderAvailabilityLines() {
+      const t = I18N[selectedLang];
+      const shMins = Math.max(0, Math.floor(Number(selfHelpWaitMinutes) || 0));
+      const vlMins = Math.max(0, Math.floor(Number(viaLoginWaitMinutes) || 0));
+
+      selfHelpAvailText.textContent = shMins === 0
+        ? t.selfHelpNow
+        : `${t.selfHelpAfterPrefix} ${formatDurationText(shMins, selectedLang)}`;
+
+      viaLoginAvailText.textContent = vlMins === 0
+        ? t.viaLoginNow
+        : `${t.viaLoginAfterPrefix} ${formatDurationText(vlMins, selectedLang)}`;
+    }
+
     function renderShopStatus() {
       const t = I18N[selectedLang];
       statusBanner.classList.toggle("offline", !isShopOnline);
       statusBannerText.textContent = isShopOnline ? t.statusOnline : t.statusOffline;
       remainingLine.innerHTML = `${t.remainingPrefix} <span class="remaining-num">${formatCards(remainingVouchers)}</span> ${t.remainingSuffix}`;
+      renderAvailabilityLines();
 
       if (isAdminMode) {
         adminPanel.classList.add("visible");
@@ -1142,6 +1266,12 @@
         saveStockBtn.textContent = t.adminSaveStock;
         if (document.activeElement !== adminStockInput) {
           adminStockInput.value = String(remainingVouchers);
+        }
+        if (document.activeElement !== adminSelfHelpInput) {
+          adminSelfHelpInput.value = String(selfHelpWaitMinutes);
+        }
+        if (document.activeElement !== adminViaLoginInput) {
+          adminViaLoginInput.value = String(viaLoginWaitMinutes);
         }
       }
     }
@@ -1158,16 +1288,26 @@
         if (Number.isFinite(parsedStock) && parsedStock >= 0) {
           remainingVouchers = Math.floor(parsedStock);
         }
+        const parsedSelfHelp = Number(data.selfHelpWaitMinutes ?? data.selfHelpMinutes ?? 0);
+        if (Number.isFinite(parsedSelfHelp) && parsedSelfHelp >= 0) {
+          selfHelpWaitMinutes = Math.floor(parsedSelfHelp);
+        }
+        const parsedViaLogin = Number(data.viaLoginWaitMinutes ?? data.viaLoginMinutes ?? 0);
+        if (Number.isFinite(parsedViaLogin) && parsedViaLogin >= 0) {
+          viaLoginWaitMinutes = Math.floor(parsedViaLogin);
+        }
         renderShopStatus();
       } catch (_) {}
     }
 
-    async function saveStatusJsonToGitHub(nextOnline, nextRemaining, commitNote) {
+    async function saveStatusJsonToGitHub(nextOnline, nextRemaining, nextSelfHelp, nextViaLogin, commitNote) {
       const t = I18N[selectedLang];
       const activeToken = getActiveToken();
       if (!hasValidRepoConfig() || !activeToken) {
         isShopOnline = nextOnline;
         remainingVouchers = nextRemaining;
+        selfHelpWaitMinutes = nextSelfHelp;
+        viaLoginWaitMinutes = nextViaLogin;
         renderShopStatus();
         statusToast.textContent = "Hãy dán Token GitHub vào ô trên và bấm Lưu token để ghi status.json.";
         return;
@@ -1175,6 +1315,7 @@
 
       toggleStatusBtn.disabled = true;
       saveStockBtn.disabled = true;
+      saveWaitBtn.disabled = true;
       toggleStatusBtn.textContent = t.adminSaving;
 
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(GITHUB_OWNER)}/${encodeURIComponent(GITHUB_REPO)}/contents/${encodeURIComponent(GITHUB_STATUS_PATH)}`;
@@ -1193,7 +1334,12 @@
         const payload = {
           message: commitNote,
           content: encodeBase64Utf8(
-            JSON.stringify({ online: nextOnline, remainingVouchers: nextRemaining }, null, 2) + "\n"
+            JSON.stringify({
+              online: nextOnline,
+              remainingVouchers: nextRemaining,
+              selfHelpWaitMinutes: nextSelfHelp,
+              viaLoginWaitMinutes: nextViaLogin
+            }, null, 2) + "\n"
           ),
           branch: GITHUB_BRANCH
         };
@@ -1210,8 +1356,10 @@
         if (putRes.ok) {
           isShopOnline = nextOnline;
           remainingVouchers = nextRemaining;
+          selfHelpWaitMinutes = nextSelfHelp;
+          viaLoginWaitMinutes = nextViaLogin;
           renderShopStatus();
-          statusToast.textContent = `Đã ghi status.json: ${nextOnline ? "ONLINE" : "OFFLINE"} — Còn ${formatCards(nextRemaining)} thẻ màu.`;
+          statusToast.textContent = `Đã ghi status.json: ${nextOnline ? "ONLINE" : "OFFLINE"} — Còn ${formatCards(nextRemaining)} thẻ màu — Tự help: ${nextSelfHelp}p, Giao acc: ${nextViaLogin}p.`;
         } else {
           statusToast.textContent = "Cập nhật status.json thất bại, hãy kiểm tra Token & quyền repo.";
         }
@@ -1220,6 +1368,7 @@
       } finally {
         toggleStatusBtn.disabled = false;
         saveStockBtn.disabled = false;
+        saveWaitBtn.disabled = false;
         renderShopStatus();
       }
     }
@@ -1511,6 +1660,8 @@
       saveStatusJsonToGitHub(
         !isShopOnline,
         remainingVouchers,
+        selfHelpWaitMinutes,
+        viaLoginWaitMinutes,
         `Update shop status: ${!isShopOnline ? "online" : "offline"}`
       );
     });
@@ -1521,7 +1672,23 @@
       saveStatusJsonToGitHub(
         isShopOnline,
         nextNum,
+        selfHelpWaitMinutes,
+        viaLoginWaitMinutes,
         `Update remaining vouchers: ${nextNum}`
+      );
+    });
+
+    saveWaitBtn.addEventListener("click", () => {
+      const nextSelfHelp = Math.max(0, parseInt(adminSelfHelpInput.value, 10) || 0);
+      const nextViaLogin = Math.max(0, parseInt(adminViaLoginInput.value, 10) || 0);
+      adminSelfHelpInput.value = String(nextSelfHelp);
+      adminViaLoginInput.value = String(nextViaLogin);
+      saveStatusJsonToGitHub(
+        isShopOnline,
+        remainingVouchers,
+        nextSelfHelp,
+        nextViaLogin,
+        `Update wait minutes: selfHelp=${nextSelfHelp}, viaLogin=${nextViaLogin}`
       );
     });
 
