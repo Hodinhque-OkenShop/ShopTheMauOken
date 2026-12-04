@@ -1,5 +1,5 @@
 {
-  "online": false,
+  "online": true,
   "remainingVouchers": 10000,
   "selfHelpWaitMinutes": 333,
   "viaLoginWaitMinutes": 333
