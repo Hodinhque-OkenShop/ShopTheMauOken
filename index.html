@@ -14,6 +14,8 @@
       --text-muted: #475569;
       --fb-blue: #0866ff;
       --fb-dark: #0652d4;
+      --chat-green: #059669;
+      --chat-green-dark: #047857;
       --gold-bg: #fefce8;
       --gold-border: #fde047;
       --warn-bg: #fff7ed;
@@ -398,13 +400,24 @@
       cursor: not-allowed;
     }
 
-    /* Hộp chat Admin */
+    /* Hộp chat Admin + trang trí 4 voucher + phóng to toàn màn hình */
     .admin-chat-box {
       border-top: 1px solid #334155;
       padding-top: 0.75rem;
       display: flex;
       flex-direction: column;
       gap: 0.6rem;
+      position: relative;
+    }
+    .admin-chat-box.fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      border-top: none;
+      border-radius: 0;
+      background: #0f172a;
+      padding: 1rem;
+      gap: 0.75rem;
     }
     .admin-chat-header {
       display: flex;
@@ -412,11 +425,19 @@
       justify-content: space-between;
       gap: 0.5rem;
       flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
     }
     .admin-chat-title {
       font-size: 0.92rem;
       font-weight: 800;
       color: #38bdf8;
+    }
+    .admin-chat-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
     }
     .sound-test-btn {
       padding: 0.42rem 0.8rem;
@@ -431,27 +452,52 @@
     .sound-test-btn.ready {
       background: #16a34a;
     }
+    .expand-chat-btn {
+      padding: 0.42rem 0.75rem;
+      border: 1px solid #475569;
+      border-radius: 0.5rem;
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .expand-chat-btn:hover {
+      background: #334155;
+    }
     .admin-chat-layout {
       display: grid;
-      grid-template-columns: 195px 1fr;
+      grid-template-columns: 220px 1fr;
       gap: 0.6rem;
-      min-height: 270px;
+      min-height: 280px;
+      position: relative;
+      z-index: 2;
+    }
+    .admin-chat-box.fullscreen .admin-chat-layout {
+      flex: 1;
+      min-height: 0;
+      grid-template-columns: 270px 1fr;
     }
     @media (max-width: 640px) {
-      .admin-chat-layout {
+      .admin-chat-layout,
+      .admin-chat-box.fullscreen .admin-chat-layout {
         grid-template-columns: 1fr;
       }
     }
     .admin-thread-list {
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.92);
       border: 1px solid #334155;
       border-radius: 0.6rem;
       padding: 0.4rem;
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
-      max-height: 290px;
+      max-height: 300px;
       overflow-y: auto;
+    }
+    .admin-chat-box.fullscreen .admin-thread-list {
+      max-height: none;
+      height: 100%;
     }
     .admin-thread-item {
       text-align: left;
@@ -482,6 +528,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.3rem;
+      word-break: break-all;
     }
     .unread-badge {
       background: #ef4444;
@@ -490,6 +537,7 @@
       padding: 0.08rem 0.4rem;
       border-radius: 999px;
       font-weight: 900;
+      flex-shrink: 0;
     }
     .thread-preview {
       color: #94a3b8;
@@ -500,12 +548,16 @@
       margin-top: 0.15rem;
     }
     .admin-chat-main {
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.92);
       border: 1px solid #334155;
       border-radius: 0.6rem;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
+    }
+    .admin-chat-box.fullscreen .admin-chat-main {
+      height: 100%;
     }
     .admin-chat-topbar {
       padding: 0.45rem 0.7rem;
@@ -514,27 +566,77 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.45rem;
+      flex-wrap: wrap;
       font-size: 0.82rem;
       font-weight: 700;
+      position: relative;
+      z-index: 2;
+    }
+    .admin-thread-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .copy-email-btn {
+      border: 1px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-radius: 0.4rem;
+      padding: 0.22rem 0.55rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .copy-email-btn:hover {
+      background: rgba(56, 189, 248, 0.3);
     }
     .delete-thread-btn {
       border: 1px solid #475569;
       background: transparent;
       color: #fca5a5;
       border-radius: 0.4rem;
-      padding: 0.2rem 0.5rem;
+      padding: 0.22rem 0.5rem;
       font-size: 0.74rem;
       cursor: pointer;
     }
+
+    /* Nền 4 ảnh voucher màu bên trong vùng chat */
+    .chat-voucher-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .chat-voucher-bg img {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 12px;
+      opacity: 0.16;
+    }
+    .chat-voucher-bg .cv-1 { top: 10px; left: 12px; transform: rotate(-14deg); }
+    .chat-voucher-bg .cv-2 { top: 14px; right: 14px; transform: rotate(13deg); }
+    .chat-voucher-bg .cv-3 { bottom: 14px; left: 16px; transform: rotate(10deg); }
+    .chat-voucher-bg .cv-4 { bottom: 12px; right: 16px; transform: rotate(-12deg); }
+
     .admin-messages {
       flex: 1;
       padding: 0.65rem;
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
-      max-height: 205px;
-      min-height: 185px;
+      max-height: 215px;
+      min-height: 190px;
       overflow-y: auto;
+      position: relative;
+      z-index: 1;
+    }
+    .admin-chat-box.fullscreen .admin-messages {
+      max-height: none;
+      flex: 1;
     }
     .chat-msg {
       max-width: 82%;
@@ -547,12 +649,12 @@
     }
     .chat-msg.customer {
       align-self: flex-start;
-      background: #334155;
+      background: rgba(51, 65, 85, 0.95);
       color: #f8fafc;
     }
     .chat-msg.admin {
       align-self: flex-end;
-      background: #0284c7;
+      background: rgba(2, 132, 199, 0.96);
       color: #ffffff;
     }
     .chat-msg-time {
@@ -567,6 +669,8 @@
       padding: 0.45rem;
       border-top: 1px solid #334155;
       background: #0f172a;
+      position: relative;
+      z-index: 2;
     }
     .admin-reply-input {
       flex: 1;
@@ -677,7 +781,7 @@
       .order-controls { grid-template-columns: 1fr; }
     }
 
-    select, input[type="text"], input[type="number"] {
+    select, input[type="text"], input[type="email"], input[type="number"] {
       width: 100%;
       padding: 0.7rem 0.8rem;
       border: 1px solid #94a3b8;
@@ -794,44 +898,36 @@
       border-radius: 0.8rem;
       padding: 0.9rem 1rem;
       margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
     }
     .payment-title {
       font-weight: 800;
       font-size: 0.94rem;
       color: #0f172a;
-      margin-bottom: 0.65rem;
     }
-    .payment-content {
+    .payment-line-item {
       display: flex;
       align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-    .qr-img {
-      width: 148px;
-      height: auto;
-      border-radius: 0.65rem;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-      flex-shrink: 0;
-    }
-    .payment-detail {
-      display: flex;
-      align-items: center;
+      justify-content: space-between;
       gap: 0.6rem;
       flex-wrap: wrap;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 800;
       color: #0f172a;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.55rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
     }
     .copy-info-btn {
-      padding: 0.45rem 0.85rem;
+      padding: 0.42rem 0.8rem;
       border: 1px solid #0284c7;
-      border-radius: 0.55rem;
+      border-radius: 0.5rem;
       background: #0284c7;
       color: #ffffff;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       transition: background 0.15s ease, transform 0.1s ease;
@@ -854,26 +950,50 @@
       margin-bottom: 1rem;
     }
 
-    .submit-fb-btn {
+    /* Nhóm 2 nút hành động cạnh nhau */
+    .action-btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    @media (max-width: 640px) {
+      .action-btn-group {
+        grid-template-columns: 1fr;
+      }
+    }
+    .submit-fb-btn,
+    .direct-chat-buy-btn {
       width: 100%;
-      padding: 0.95rem 1.1rem;
+      padding: 0.9rem 1rem;
       border: none;
       border-radius: 0.75rem;
-      background: var(--fb-blue);
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 0.94rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(8, 102, 255, 0.3);
+      line-height: 1.35;
       transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+    .submit-fb-btn {
+      background: var(--fb-blue);
+      box-shadow: 0 6px 18px rgba(8, 102, 255, 0.25);
     }
     .submit-fb-btn:hover:not(:disabled) {
       background: var(--fb-dark);
     }
-    .submit-fb-btn:active:not(:disabled) {
+    .direct-chat-buy-btn {
+      background: var(--chat-green);
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.25);
+    }
+    .direct-chat-buy-btn:hover:not(:disabled) {
+      background: var(--chat-green-dark);
+    }
+    .submit-fb-btn:active:not(:disabled),
+    .direct-chat-buy-btn:active:not(:disabled) {
       transform: scale(0.99);
     }
-    .submit-fb-btn:disabled {
+    .submit-fb-btn:disabled,
+    .direct-chat-buy-btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
       box-shadow: none;
@@ -927,8 +1047,8 @@
       position: fixed;
       right: 18px;
       bottom: 74px;
-      z-index: 65;
-      width: min(360px, calc(100vw - 24px));
+      z-index: 80;
+      width: min(380px, calc(100vw - 24px));
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
       border-radius: 1rem;
@@ -940,6 +1060,17 @@
     .cust-chat-window.open {
       display: flex;
     }
+    .cust-chat-window.fullscreen {
+      position: fixed;
+      inset: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      border-radius: 0;
+      z-index: 120;
+    }
     .cust-chat-head {
       background: #0f172a;
       color: #ffffff;
@@ -947,40 +1078,135 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.5rem;
       font-weight: 800;
       font-size: 0.9rem;
+      position: relative;
+      z-index: 2;
     }
-    .cust-chat-close {
-      border: none;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 1.15rem;
+    .cust-head-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .cust-icon-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.85rem;
+      border-radius: 0.4rem;
+      padding: 0.2rem 0.45rem;
       cursor: pointer;
-      line-height: 1;
+      line-height: 1.1;
     }
-    .cust-name-bar {
-      padding: 0.45rem 0.7rem;
+    .cust-icon-btn:hover {
+      background: #334155;
+    }
+    .cust-email-gate {
+      padding: 0.55rem 0.75rem;
       background: #f1f5f9;
       border-bottom: 1px solid #e2e8f0;
+      position: relative;
+      z-index: 2;
+    }
+    .cust-email-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+    .cust-email-row {
+      display: flex;
+      gap: 0.35rem;
     }
     .cust-name-input {
-      width: 100%;
-      padding: 0.38rem 0.6rem !important;
-      font-size: 0.82rem !important;
+      flex: 1;
+      padding: 0.4rem 0.6rem !important;
+      font-size: 0.84rem !important;
       border-radius: 0.45rem !important;
       border: 1px solid #cbd5e1 !important;
     }
+    .cust-confirm-email-btn {
+      padding: 0.4rem 0.7rem;
+      border: none;
+      border-radius: 0.45rem;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cust-email-status {
+      font-size: 0.74rem;
+      margin-top: 0.25rem;
+      font-weight: 700;
+      color: #b91c1c;
+    }
+    .cust-email-status.verified {
+      color: #047857;
+    }
+    .cust-video-note {
+      padding: 0.45rem 0.75rem;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.35;
+      position: relative;
+      z-index: 2;
+    }
+    .cust-chat-body-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 240px;
+      background: #f8fafc;
+    }
+    .cust-chat-window.fullscreen .cust-chat-body-wrap {
+      flex: 1;
+    }
     .cust-messages {
-      height: 250px;
+      flex: 1;
+      height: 240px;
       overflow-y: auto;
       padding: 0.75rem;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
-      background: #f8fafc;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .cust-chat-window.fullscreen .cust-messages {
+      height: auto;
+      flex: 1;
+    }
+    .cust-msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.4rem;
+      max-width: 88%;
+    }
+    .cust-msg-row.me {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .cust-msg-row.shop {
+      align-self: flex-start;
+    }
+    .shop-chat-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      flex-shrink: 0;
     }
     .cust-bubble {
-      max-width: 82%;
       padding: 0.5rem 0.75rem;
       border-radius: 0.75rem;
       font-size: 0.86rem;
@@ -988,14 +1214,12 @@
       word-break: break-word;
       white-space: pre-wrap;
     }
-    .cust-bubble.me {
-      align-self: flex-end;
+    .cust-msg-row.me .cust-bubble {
       background: var(--fb-blue);
       color: #ffffff;
     }
-    .cust-bubble.shop {
-      align-self: flex-start;
-      background: #e2e8f0;
+    .cust-msg-row.shop .cust-bubble {
+      background: rgba(226, 232, 240, 0.95);
       color: #0f172a;
     }
     .cust-bubble-time {
@@ -1010,6 +1234,8 @@
       padding: 0.55rem;
       border-top: 1px solid #e2e8f0;
       background: #ffffff;
+      position: relative;
+      z-index: 2;
     }
     .cust-msg-input {
       flex: 1;
@@ -1026,6 +1252,10 @@
       font-weight: 800;
       font-size: 0.85rem;
       cursor: pointer;
+    }
+    .cust-send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -1106,19 +1336,31 @@
         </div>
 
         <!-- Hộp thư Chat trực tuyến trong Admin -->
-        <div class="admin-chat-box">
+        <div class="admin-chat-box" id="adminChatBox">
           <div class="admin-chat-header">
             <span class="admin-chat-title">💬 Chat trực tuyến với khách hàng</span>
-            <button type="button" class="sound-test-btn" id="soundTestBtn">🔊 Bật / Test chuông báo MAX</button>
+            <div class="admin-chat-actions">
+              <button type="button" class="sound-test-btn" id="soundTestBtn">🔊 Bật / Test chuông báo MAX</button>
+              <button type="button" class="expand-chat-btn" id="adminExpandBtn">⛶ Toàn màn hình</button>
+            </div>
           </div>
           <div class="admin-chat-layout">
             <div class="admin-thread-list" id="adminThreadList">
               <div style="font-size:0.8rem;color:#94a3b8;padding:0.4rem;">Chưa có khách nhắn tin...</div>
             </div>
             <div class="admin-chat-main">
+              <div class="chat-voucher-bg" aria-hidden="true">
+                <img class="cv-1" src="assets/voucher-purple.png" alt="">
+                <img class="cv-2" src="assets/voucher-gold.png" alt="">
+                <img class="cv-3" src="assets/voucher-blue.png" alt="">
+                <img class="cv-4" src="assets/voucher-green.png" alt="">
+              </div>
               <div class="admin-chat-topbar">
                 <span id="adminActiveCustomerTitle">Chọn khách bên trái để chat</span>
-                <button type="button" class="delete-thread-btn" id="deleteThreadBtn" style="display:none;">Xóa chat</button>
+                <div class="admin-thread-btns">
+                  <button type="button" class="copy-email-btn" id="adminCopyEmailBtn" style="display:none;">📋 Copy email</button>
+                  <button type="button" class="delete-thread-btn" id="deleteThreadBtn" style="display:none;">Xóa chat</button>
+                </div>
               </div>
               <div class="admin-messages" id="adminMessages"></div>
               <form class="admin-reply-bar" id="adminReplyForm">
@@ -1208,29 +1450,28 @@
       </div>
 
       <div class="payment-box" id="paymentBox">
-        <div class="payment-title" id="paymentTitle">Phương thức thanh toán chuyển khoản</div>
-        <div class="payment-content">
-          <img class="qr-img" id="paymentQrImg" src="assets/qr-momo.jpg" alt="QR MoMo">
-          <div class="payment-detail">
-            <span id="paymentAccountText">Sdt MoMo:0918548418</span>
-            <button type="button" class="copy-info-btn" id="copyPaymentBtn">Copy sdt</button>
-          </div>
+        <div class="payment-title" id="paymentTitle">Thông tin thanh toán chuyển khoản</div>
+        <div class="payment-line-item" id="primaryPaymentRow">
+          <span id="paymentAccountText">Sdt MoMo: 0918548418</span>
+          <button type="button" class="copy-info-btn" id="copyPaymentBtn">Copy sdt</button>
         </div>
-        <div class="payment-content" id="bankPaymentRow" style="margin-top: 0.85rem;">
-          <img class="qr-img" id="bankQrImg" src="assets/qr-vietinbank.jpg" alt="Mã QR Vietinbank">
-          <div class="payment-detail">
-            <span id="bankAccountText">stk:107873121576. ngân hàng Vietinbank</span>
-            <button type="button" class="copy-info-btn" id="copyBankBtn">Copy stk</button>
-          </div>
+        <div class="payment-line-item" id="bankPaymentRow">
+          <span id="bankAccountText">stk: 107873121576 — ngân hàng Vietinbank</span>
+          <button type="button" class="copy-info-btn" id="copyBankBtn">Copy stk</button>
         </div>
       </div>
 
       <span class="section-label" id="labelPreview">Nội dung đơn sẽ tự động copy:</span>
       <div class="msg-preview" id="msgPreview"></div>
 
-      <button type="button" class="submit-fb-btn" id="sendFbBtn">
-        Gửi đơn qua Facebook để shop tiến hành đơn hàng
-      </button>
+      <div class="action-btn-group">
+        <button type="button" class="submit-fb-btn" id="sendFbBtn">
+          Gửi đơn qua Facebook để shop tiến hành đơn hàng
+        </button>
+        <button type="button" class="direct-chat-buy-btn" id="directChatBuyBtn">
+          Chat và mua trực tiếp với shop
+        </button>
+      </div>
 
       <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
     </section>
@@ -1245,15 +1486,38 @@
   <div class="cust-chat-window" id="custChatWindow" aria-label="Live chat">
     <div class="cust-chat-head">
       <span id="custChatTitle">💬 Chat trực tiếp với Shop</span>
-      <button type="button" class="cust-chat-close" id="custChatClose" aria-label="Close">✕</button>
+      <div class="cust-head-btns">
+        <button type="button" class="cust-icon-btn" id="custExpandBtn" title="Fullscreen">⛶</button>
+        <button type="button" class="cust-icon-btn" id="custChatClose" aria-label="Close">✕</button>
+      </div>
     </div>
-    <div class="cust-name-bar">
-      <input type="text" class="cust-name-input" id="custNameInput" placeholder="Tên hoặc mã tag của bạn (tùy chọn)">
+
+    <div class="cust-email-gate">
+      <label for="custEmailInput" class="cust-email-label" id="custEmailLabel">Tên hiển thị bắt buộc bằng Email của bạn:</label>
+      <div class="cust-email-row">
+        <input type="email" class="cust-name-input" id="custEmailInput" placeholder="Ví dụ: tenban@gmail.com">
+        <button type="button" class="cust-confirm-email-btn" id="custConfirmEmailBtn">Xác nhận</button>
+      </div>
+      <div class="cust-email-status" id="custEmailStatus">Vui lòng nhập email hợp lệ để mở khóa khung chat.</div>
     </div>
-    <div class="cust-messages" id="custMessages"></div>
+
+    <div class="cust-video-note" id="custVideoNote">
+      📌 Khi mua thẻ màu giao acc shop làm full, video thoát acc sẽ được gửi tới email, nếu bạn nhập sai email thì sẽ không nhận được video thoát acc.
+    </div>
+
+    <div class="cust-chat-body-wrap">
+      <div class="chat-voucher-bg" aria-hidden="true">
+        <img class="cv-1" src="assets/voucher-purple.png" alt="">
+        <img class="cv-2" src="assets/voucher-gold.png" alt="">
+        <img class="cv-3" src="assets/voucher-blue.png" alt="">
+        <img class="cv-4" src="assets/voucher-green.png" alt="">
+      </div>
+      <div class="cust-messages" id="custMessages"></div>
+    </div>
+
     <form class="cust-input-bar" id="custChatForm">
-      <input type="text" class="cust-msg-input" id="custMsgInput" placeholder="Nhập tin nhắn hỏi shop..." autocomplete="off">
-      <button type="submit" class="cust-send-btn" id="custSendBtn">Gửi</button>
+      <input type="text" class="cust-msg-input" id="custMsgInput" placeholder="Nhập email ở trên trước khi chat..." autocomplete="off" disabled>
+      <button type="submit" class="cust-send-btn" id="custSendBtn" disabled>Gửi</button>
     </form>
   </div>
 
@@ -1262,8 +1526,9 @@
     const MOMO_PHONE = "0918548418";
     const BANK_STK = "107873121576";
     const BINANCE_ID = "768696366";
+    const SHOP_AVATAR_URL = "assets/shop-avatar.png";
 
-    // Firebase Realtime Database của bạn
+    // Firebase Realtime Database của bạn (khu vực Singapore)
     const FIREBASE_DB_URL = "https://oken1-16fa2-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     const GITHUB_OWNER = "Hodinhque-OkenShop";
@@ -1273,7 +1538,7 @@
     const TOKEN_STORAGE_KEY = "hayday_github_pat_v1";
     const LOCAL_STATE_KEY = "hayday_shop_local_state_v1";
     const CUST_ID_KEY = "hayday_chat_cust_id_v1";
-    const CUST_NAME_KEY = "hayday_chat_cust_name_v1";
+    const CUST_EMAIL_KEY = "hayday_chat_cust_email_v1";
     const GITHUB_TOKEN = "";
     const ADMIN_KEY = "oken2911";
 
@@ -1311,17 +1576,12 @@
         selfHelpAfterPrefix: "Thẻ tự help có thể bắt đầu sau",
         viaLoginNow: "Thẻ giao acc shop làm full có thể bắt đầu ngay bây giờ",
         viaLoginAfterPrefix: "Thẻ giao acc shop làm full có thể bắt đầu sau",
-        paymentTitle: "Phương thức thanh toán MoMo",
-        paymentQrSrc: "assets/qr-momo.jpg",
-        paymentQrAlt: "Mã QR MoMo",
-        paymentAccountText: `Sdt MoMo:${MOMO_PHONE}`,
+        paymentTitle: "Thông tin thanh toán chuyển khoản",
+        paymentAccountText: `Sdt MoMo: ${MOMO_PHONE}`,
         copyPaymentBtn: "Copy sdt",
         copyPaymentValue: MOMO_PHONE,
         copiedPaymentToast: `Đã copy Sdt MoMo: ${MOMO_PHONE}`,
-        bankTitle: "Phương thức thanh toán ngân hàng",
-        bankQrSrc: "assets/qr-vietinbank.jpg",
-        bankQrAlt: "Mã QR Vietinbank",
-        bankAccountText: `stk:${BANK_STK}. ngân hàng Vietinbank`,
+        bankAccountText: `stk: ${BANK_STK} — ngân hàng Vietinbank`,
         copyBankBtn: "Copy stk",
         copyBankValue: BANK_STK,
         copiedBankToast: `Đã copy stk: ${BANK_STK}`,
@@ -1370,11 +1630,20 @@
         needTagBtn: "Vui lòng nhập mã tag để gửi đơn qua Facebook",
         needMailBtn: "Vui lòng nhập tên mail của acc để gửi đơn qua Facebook",
         submitBtn: "Gửi đơn qua Facebook để shop tiến hành đơn hàng",
+        directChatBuyBtn: "Chat và mua trực tiếp với shop",
+        needInfoDirectChatBtn: "Nhập đủ thông tin yêu cầu để chat mua trực tiếp",
         copiedToast: "Đã tự động copy thông tin đơn! Đang mở trang Facebook cá nhân của shop...",
         openingToast: "Đang mở trang Facebook cá nhân của shop...",
+        directChatToast: "Đã copy đơn hàng! Hãy nhập email (nếu chưa có) và chat trực tiếp với shop.",
         chatLauncher: "💬 Chat với Shop",
         chatTitle: "💬 Chat trực tiếp với Shop",
-        chatNamePlaceholder: "Tên hoặc mã tag của bạn (tùy chọn)",
+        chatEmailLabel: "Tên hiển thị bắt buộc bằng Email của bạn:",
+        chatEmailPlaceholder: "Ví dụ: tenban@gmail.com",
+        chatConfirmEmailBtn: "Xác nhận",
+        chatEmailLockedMsg: "Vui lòng nhập email hợp lệ để mở khóa khung chat.",
+        chatEmailUnlockedPrefix: "Đã xác nhận email:",
+        chatVideoNote: "Khi mua thẻ màu giao acc shop làm full, video thoát acc sẽ được gửi tới email, nếu bạn nhập sai email thì sẽ không nhận được video thoát acc.",
+        chatInputLockedPlaceholder: "Nhập email ở trên trước khi chat...",
         chatInputPlaceholder: "Nhập tin nhắn hỏi shop...",
         chatSendBtn: "Gửi",
         chatWelcome: "Xin chào! Bạn cần hỗ trợ đặt thẻ màu cứ nhắn tại đây nhé."
@@ -1392,12 +1661,14 @@
         viaLoginNow: "Via login vouchers is available now",
         viaLoginAfterPrefix: "Via login vouchers will be available after",
         paymentTitle: "Binance payment method",
-        paymentQrSrc: "assets/qr-binance.jpg",
-        paymentQrAlt: "Binance QR Code",
-        paymentAccountText: `Binance ID:${BINANCE_ID}`,
+        paymentAccountText: `Binance ID: ${BINANCE_ID}`,
         copyPaymentBtn: "Copy ID",
         copyPaymentValue: BINANCE_ID,
         copiedPaymentToast: `Copied Binance ID: ${BINANCE_ID}`,
+        bankAccountText: "",
+        copyBankBtn: "",
+        copyBankValue: "",
+        copiedBankToast: "",
         adminCurrentOnline: "Current: ONLINE",
         adminCurrentOffline: "Current: OFFLINE",
         adminSwitchToOffline: "Switch to OFFLINE",
@@ -1443,11 +1714,20 @@
         needTagBtn: "Please enter the farm's tag to submit your request via Facebook.(paste the order in your clipboard to our chat)",
         needMailBtn: "Please provide the email address associated with your account so the application can be sent via Facebook.",
         submitBtn: "Submit an order via Facebook for the shop to process the order.(paste the order in your clipboard to our chat)",
+        directChatBuyBtn: "Chat and buy directly with shop",
+        needInfoDirectChatBtn: "Complete required fields to chat & buy directly",
         copiedToast: "Order details have been automatically copied! Opening the shop's personal Facebook page...",
         openingToast: "Opening the shop's personal Facebook page...",
+        directChatToast: "Order copied! Enter your email (if not yet entered) to chat directly with the shop.",
         chatLauncher: "💬 Live Chat",
         chatTitle: "💬 Live Chat with Shop",
-        chatNamePlaceholder: "Your name or farm tag (optional)",
+        chatEmailLabel: "Your display name must be your Email:",
+        chatEmailPlaceholder: "Example: yourname@gmail.com",
+        chatConfirmEmailBtn: "Confirm",
+        chatEmailLockedMsg: "Please enter a valid email address to unlock the chat.",
+        chatEmailUnlockedPrefix: "Verified email:",
+        chatVideoNote: "When purchasing via-login vouchers done in full by the shop, the account log-out video will be sent to your email; if you enter the wrong email, you will not receive the log-out video.",
+        chatInputLockedPlaceholder: "Enter your email above before chatting...",
         chatInputPlaceholder: "Type a message to ask the shop...",
         chatSendBtn: "Send",
         chatWelcome: "Hi! Feel free to message us here if you need help placing an order."
@@ -1534,16 +1814,15 @@
     const totalCardsText = document.getElementById("totalCardsText");
     const totalPriceText = document.getElementById("totalPriceText");
     const paymentTitle = document.getElementById("paymentTitle");
-    const paymentQrImg = document.getElementById("paymentQrImg");
     const paymentAccountText = document.getElementById("paymentAccountText");
     const copyPaymentBtn = document.getElementById("copyPaymentBtn");
     const bankPaymentRow = document.getElementById("bankPaymentRow");
-    const bankQrImg = document.getElementById("bankQrImg");
     const bankAccountText = document.getElementById("bankAccountText");
     const copyBankBtn = document.getElementById("copyBankBtn");
     const labelPreview = document.getElementById("labelPreview");
     const msgPreview = document.getElementById("msgPreview");
     const sendFbBtn = document.getElementById("sendFbBtn");
+    const directChatBuyBtn = document.getElementById("directChatBuyBtn");
     const statusToast = document.getElementById("statusToast");
 
     // Chat elements
@@ -1552,16 +1831,24 @@
     const custUnreadDot = document.getElementById("custUnreadDot");
     const custChatWindow = document.getElementById("custChatWindow");
     const custChatTitle = document.getElementById("custChatTitle");
+    const custExpandBtn = document.getElementById("custExpandBtn");
     const custChatClose = document.getElementById("custChatClose");
-    const custNameInput = document.getElementById("custNameInput");
+    const custEmailLabel = document.getElementById("custEmailLabel");
+    const custEmailInput = document.getElementById("custEmailInput");
+    const custConfirmEmailBtn = document.getElementById("custConfirmEmailBtn");
+    const custEmailStatus = document.getElementById("custEmailStatus");
+    const custVideoNote = document.getElementById("custVideoNote");
     const custMessages = document.getElementById("custMessages");
     const custChatForm = document.getElementById("custChatForm");
     const custMsgInput = document.getElementById("custMsgInput");
     const custSendBtn = document.getElementById("custSendBtn");
 
+    const adminChatBox = document.getElementById("adminChatBox");
+    const adminExpandBtn = document.getElementById("adminExpandBtn");
     const soundTestBtn = document.getElementById("soundTestBtn");
     const adminThreadList = document.getElementById("adminThreadList");
     const adminActiveCustomerTitle = document.getElementById("adminActiveCustomerTitle");
+    const adminCopyEmailBtn = document.getElementById("adminCopyEmailBtn");
     const deleteThreadBtn = document.getElementById("deleteThreadBtn");
     const adminMessages = document.getElementById("adminMessages");
     const adminReplyForm = document.getElementById("adminReplyForm");
@@ -2013,15 +2300,11 @@
       hintMail.textContent = t.hintMail;
 
       paymentTitle.textContent = t.paymentTitle;
-      paymentQrImg.src = t.paymentQrSrc;
-      paymentQrImg.alt = t.paymentQrAlt;
       paymentAccountText.textContent = t.paymentAccountText;
       copyPaymentBtn.textContent = t.copyPaymentBtn;
 
       if (selectedLang === "vi") {
         bankPaymentRow.style.display = "flex";
-        bankQrImg.src = t.bankQrSrc;
-        bankQrImg.alt = t.bankQrAlt;
         bankAccountText.textContent = t.bankAccountText;
         copyBankBtn.textContent = t.copyBankBtn;
       } else {
@@ -2031,10 +2314,13 @@
       labelPreview.textContent = t.previewLabel;
       custLauncherText.textContent = t.chatLauncher;
       custChatTitle.textContent = t.chatTitle;
-      custNameInput.placeholder = t.chatNamePlaceholder;
-      custMsgInput.placeholder = t.chatInputPlaceholder;
+      custEmailLabel.textContent = t.chatEmailLabel;
+      custEmailInput.placeholder = t.chatEmailPlaceholder;
+      custConfirmEmailBtn.textContent = t.chatConfirmEmailBtn;
+      custVideoNote.textContent = `📌 ${t.chatVideoNote}`;
       custSendBtn.textContent = t.chatSendBtn;
 
+      updateCustomerEmailLockUI();
       renderShopStatus();
     }
 
@@ -2067,15 +2353,18 @@
 
       msgPreview.textContent = buildOrderText();
 
-      if (isCat1 && !s.tag) {
+      const hasRequiredInfo = isCat1 ? Boolean(s.tag) : Boolean(s.mail);
+
+      if (!hasRequiredInfo) {
         sendFbBtn.disabled = true;
-        sendFbBtn.textContent = t.needTagBtn;
-      } else if (!isCat1 && !s.mail) {
-        sendFbBtn.disabled = true;
-        sendFbBtn.textContent = t.needMailBtn;
+        sendFbBtn.textContent = isCat1 ? t.needTagBtn : t.needMailBtn;
+        directChatBuyBtn.disabled = true;
+        directChatBuyBtn.textContent = t.needInfoDirectChatBtn;
       } else {
         sendFbBtn.disabled = false;
         sendFbBtn.textContent = t.submitBtn;
+        directChatBuyBtn.disabled = false;
+        directChatBuyBtn.textContent = t.directChatBuyBtn;
       }
     }
 
@@ -2132,7 +2421,6 @@
         if (!ctx) return;
 
         const now = ctx.currentTime;
-        // Phát 4 hồi chuông kép tần số cao (1450Hz -> 1950Hz) ở âm lượng tối đa 1.0
         const pattern = [
           { start: 0.00, dur: 0.16, freq: 1480 },
           { start: 0.18, dur: 0.18, freq: 1960 },
@@ -2143,7 +2431,6 @@
         pattern.forEach(step => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          // Sóng square/sawtooth nghe vang và rõ hơn hẳn sóng sine
           osc.type = "square";
           osc.frequency.setValueAtTime(step.freq, now + step.start);
 
@@ -2171,6 +2458,10 @@
     }, { once: true });
 
     // ==================== HỆ THỐNG CHAT REALTIME VỚI FIREBASE ====================
+    function isValidEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val || "").trim());
+    }
+
     function getOrCreateCustomerId() {
       try {
         let id = localStorage.getItem(CUST_ID_KEY);
@@ -2186,26 +2477,96 @@
 
     const myCustomerId = getOrCreateCustomerId();
     let lastKnownAdminReplyTs = 0;
+    let verifiedCustomerEmail = "";
 
     try {
-      const savedCustName = localStorage.getItem(CUST_NAME_KEY);
-      if (savedCustName && custNameInput) {
-        custNameInput.value = savedCustName;
+      const savedEmail = localStorage.getItem(CUST_EMAIL_KEY);
+      if (savedEmail && isValidEmail(savedEmail)) {
+        verifiedCustomerEmail = savedEmail.trim();
+        custEmailInput.value = verifiedCustomerEmail;
       }
     } catch (_) {}
 
-    if (custNameInput) {
-      custNameInput.addEventListener("input", () => {
-        try {
-          localStorage.setItem(CUST_NAME_KEY, custNameInput.value.trim());
-        } catch (_) {}
-      });
+    function updateCustomerEmailLockUI() {
+      const t = I18N[selectedLang];
+      const currentTyped = (custEmailInput.value || "").trim();
+      const activeEmail = isValidEmail(currentTyped) ? currentTyped : (isValidEmail(verifiedCustomerEmail) ? verifiedCustomerEmail : "");
+
+      if (activeEmail) {
+        verifiedCustomerEmail = activeEmail;
+        try { localStorage.setItem(CUST_EMAIL_KEY, activeEmail); } catch (_) {}
+        custMsgInput.disabled = false;
+        custSendBtn.disabled = false;
+        custMsgInput.placeholder = t.chatInputPlaceholder;
+        custEmailStatus.textContent = `${t.chatEmailUnlockedPrefix} ${activeEmail}`;
+        custEmailStatus.classList.add("verified");
+      } else {
+        custMsgInput.disabled = true;
+        custSendBtn.disabled = true;
+        custMsgInput.placeholder = t.chatInputLockedPlaceholder;
+        custEmailStatus.textContent = t.chatEmailLockedMsg;
+        custEmailStatus.classList.remove("verified");
+      }
     }
+
+    function confirmCustomerEmailAndSyncMeta() {
+      const val = (custEmailInput.value || "").trim();
+      if (!isValidEmail(val)) {
+        updateCustomerEmailLockUI();
+        custEmailInput.focus();
+        return false;
+      }
+      verifiedCustomerEmail = val;
+      try { localStorage.setItem(CUST_EMAIL_KEY, val); } catch (_) {}
+      updateCustomerEmailLockUI();
+      fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(myCustomerId)}/meta.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerId: myCustomerId,
+          email: val,
+          name: val,
+          updatedAt: Date.now()
+        })
+      }).catch(() => {});
+      return true;
+    }
+
+    custConfirmEmailBtn.addEventListener("click", () => {
+      if (confirmCustomerEmailAndSyncMeta()) {
+        custMsgInput.focus();
+      }
+    });
+
+    custEmailInput.addEventListener("input", () => {
+      updateCustomerEmailLockUI();
+    });
+
+    custEmailInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (confirmCustomerEmailAndSyncMeta()) {
+          custMsgInput.focus();
+        }
+      }
+    });
 
     function formatChatTime(ts) {
       if (!ts) return "";
       const d = new Date(ts);
       return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function createShopAvatarEl() {
+      const img = document.createElement("img");
+      img.className = "shop-chat-avatar";
+      img.src = SHOP_AVATAR_URL;
+      img.alt = "Shop";
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = "assets/voucher-gold.png";
+      };
+      return img;
     }
 
     function renderCustomerMessages(msgMap) {
@@ -2216,28 +2577,42 @@
       const wasAtBottom = custMessages.scrollHeight - custMessages.scrollTop - custMessages.clientHeight < 40;
       custMessages.innerHTML = "";
 
-      const welcomeDiv = document.createElement("div");
-      welcomeDiv.className = "cust-bubble shop";
-      welcomeDiv.textContent = t.chatWelcome;
-      custMessages.appendChild(welcomeDiv);
+      const welcomeRow = document.createElement("div");
+      welcomeRow.className = "cust-msg-row shop";
+      welcomeRow.appendChild(createShopAvatarEl());
+      const welcomeBubble = document.createElement("div");
+      welcomeBubble.className = "cust-bubble";
+      welcomeBubble.textContent = t.chatWelcome;
+      welcomeRow.appendChild(welcomeBubble);
+      custMessages.appendChild(welcomeRow);
 
       let latestAdminTs = 0;
 
       entries.forEach(m => {
         if (!m || !m.text) return;
-        const div = document.createElement("div");
-        div.className = `cust-bubble ${m.sender === "admin" ? "shop" : "me"}`;
-        div.textContent = m.text;
+        const isAdminMsg = m.sender === "admin";
+        const row = document.createElement("div");
+        row.className = `cust-msg-row ${isAdminMsg ? "shop" : "me"}`;
+
+        if (isAdminMsg) {
+          row.appendChild(createShopAvatarEl());
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "cust-bubble";
+        bubble.textContent = m.text;
 
         if (m.ts) {
           const timeSpan = document.createElement("span");
           timeSpan.className = "cust-bubble-time";
           timeSpan.textContent = formatChatTime(m.ts);
-          div.appendChild(timeSpan);
+          bubble.appendChild(timeSpan);
         }
-        custMessages.appendChild(div);
 
-        if (m.sender === "admin" && (m.ts || 0) > latestAdminTs) {
+        row.appendChild(bubble);
+        custMessages.appendChild(row);
+
+        if (isAdminMsg && (m.ts || 0) > latestAdminTs) {
           latestAdminTs = m.ts || 0;
         }
       });
@@ -2267,19 +2642,20 @@
     }
 
     async function sendCustomerMessage(text) {
+      if (!confirmCustomerEmailAndSyncMeta()) return;
       const trimmed = (text || "").trim();
       if (!trimmed) return;
 
-      const typedName = (custNameInput.value || "").trim();
-      const autoTag = (tagInput.value || "").trim() || (mailInput.value || "").trim();
-      const displayName = typedName || autoTag || myCustomerId;
+      const emailName = verifiedCustomerEmail;
       const now = Date.now();
 
-      // Hiển thị lạc quan ngay lập tức
-      const tempDiv = document.createElement("div");
-      tempDiv.className = "cust-bubble me";
-      tempDiv.textContent = trimmed;
-      custMessages.appendChild(tempDiv);
+      const tempRow = document.createElement("div");
+      tempRow.className = "cust-msg-row me";
+      const tempBubble = document.createElement("div");
+      tempBubble.className = "cust-bubble";
+      tempBubble.textContent = trimmed;
+      tempRow.appendChild(tempBubble);
+      custMessages.appendChild(tempRow);
       custMessages.scrollTop = custMessages.scrollHeight;
 
       try {
@@ -2289,6 +2665,7 @@
           body: JSON.stringify({
             sender: "customer",
             text: trimmed,
+            email: emailName,
             ts: now
           })
         });
@@ -2298,7 +2675,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             customerId: myCustomerId,
-            name: displayName,
+            email: emailName,
+            name: emailName,
             lastMessage: trimmed,
             lastCustomerTs: now,
             updatedAt: now
@@ -2309,21 +2687,47 @@
       } catch (_) {}
     }
 
-    custChatLauncher.addEventListener("click", () => {
-      const willOpen = !custChatWindow.classList.contains("open");
-      custChatWindow.classList.toggle("open", willOpen);
-      if (willOpen) {
-        custUnreadDot.classList.remove("show");
-        pollCustomerChat();
-        setTimeout(() => {
-          custMessages.scrollTop = custMessages.scrollHeight;
+    function openCustomerChatWindow(prefillEmail, focusEmailIfEmpty) {
+      if (prefillEmail && isValidEmail(prefillEmail)) {
+        custEmailInput.value = prefillEmail.trim();
+        confirmCustomerEmailAndSyncMeta();
+      }
+      custChatWindow.classList.add("open");
+      custUnreadDot.classList.remove("show");
+      updateCustomerEmailLockUI();
+      pollCustomerChat();
+
+      setTimeout(() => {
+        custMessages.scrollTop = custMessages.scrollHeight;
+        if (focusEmailIfEmpty && !isValidEmail(custEmailInput.value)) {
+          custEmailInput.focus();
+        } else if (!custMsgInput.disabled) {
           custMsgInput.focus();
-        }, 50);
+        } else {
+          custEmailInput.focus();
+        }
+      }, 60);
+    }
+
+    custChatLauncher.addEventListener("click", () => {
+      if (custChatWindow.classList.contains("open")) {
+        custChatWindow.classList.remove("open");
+        custChatWindow.classList.remove("fullscreen");
+      } else {
+        openCustomerChatWindow(mailInput.value, false);
       }
     });
 
     custChatClose.addEventListener("click", () => {
       custChatWindow.classList.remove("open");
+      custChatWindow.classList.remove("fullscreen");
+    });
+
+    custExpandBtn.addEventListener("click", () => {
+      custChatWindow.classList.toggle("fullscreen");
+      setTimeout(() => {
+        custMessages.scrollTop = custMessages.scrollHeight;
+      }, 60);
     });
 
     custChatForm.addEventListener("submit", (e) => {
@@ -2340,6 +2744,12 @@
     const seenCustomerTsMap = {};
     let isFirstAdminLoad = true;
 
+    function getThreadEmail(meta, fallbackId) {
+      if (meta?.email && isValidEmail(meta.email)) return meta.email.trim();
+      if (meta?.name && isValidEmail(meta.name)) return meta.name.trim();
+      return meta?.name || fallbackId || "";
+    }
+
     function renderAdminChatUI() {
       if (!isAdminMode) return;
       const threadIds = Object.keys(allThreadsCache).sort((a, b) => {
@@ -2351,6 +2761,7 @@
       if (threadIds.length === 0) {
         adminThreadList.innerHTML = `<div style="font-size:0.8rem;color:#94a3b8;padding:0.4rem;">Chưa có khách nhắn tin...</div>`;
         adminActiveCustomerTitle.textContent = "Chưa có cuộc trò chuyện nào";
+        adminCopyEmailBtn.style.display = "none";
         deleteThreadBtn.style.display = "none";
         adminMessages.innerHTML = "";
         return;
@@ -2367,13 +2778,14 @@
         const lastCustTs = Number(meta.lastCustomerTs) || 0;
         const lastReadTs = Number(meta.adminReadTs) || 0;
         const isUnread = lastCustTs > lastReadTs && id !== activeAdminThreadId;
+        const labelText = getThreadEmail(meta, id);
 
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `admin-thread-item${id === activeAdminThreadId ? " active" : ""}${isUnread ? " unread" : ""}`;
         btn.innerHTML = `
           <div class="thread-name">
-            <span>${escapeHtml(meta.name || id)}</span>
+            <span>${escapeHtml(labelText)}</span>
             ${isUnread ? '<span class="unread-badge">MỚI</span>' : ""}
           </div>
           <div class="thread-preview">${escapeHtml(meta.lastMessage || "")}</div>
@@ -2388,7 +2800,11 @@
 
       const activeThread = allThreadsCache[activeAdminThreadId];
       const activeMeta = activeThread?.meta || {};
-      adminActiveCustomerTitle.textContent = `Đang chat: ${activeMeta.name || activeAdminThreadId}`;
+      const activeEmailLabel = getThreadEmail(activeMeta, activeAdminThreadId);
+
+      adminActiveCustomerTitle.textContent = `Đang chat: ${activeEmailLabel}`;
+      adminCopyEmailBtn.style.display = "inline-block";
+      adminCopyEmailBtn.textContent = "📋 Copy email";
       deleteThreadBtn.style.display = "inline-block";
 
       const msgs = activeThread?.messages ? Object.values(activeThread.messages) : [];
@@ -2415,6 +2831,26 @@
         adminMessages.scrollTop = adminMessages.scrollHeight;
       }
     }
+
+    adminCopyEmailBtn.addEventListener("click", async () => {
+      if (!activeAdminThreadId) return;
+      const meta = allThreadsCache[activeAdminThreadId]?.meta || {};
+      const emailToCopy = getThreadEmail(meta, activeAdminThreadId);
+      if (!emailToCopy) return;
+      const ok = await copyTextToClipboard(emailToCopy);
+      adminCopyEmailBtn.textContent = ok ? "✅ Đã copy" : emailToCopy;
+      setTimeout(() => {
+        adminCopyEmailBtn.textContent = "📋 Copy email";
+      }, 1500);
+    });
+
+    adminExpandBtn.addEventListener("click", () => {
+      const isFs = adminChatBox.classList.toggle("fullscreen");
+      adminExpandBtn.textContent = isFs ? "🗗 Thu nhỏ" : "⛶ Toàn màn hình";
+      setTimeout(() => {
+        adminMessages.scrollTop = adminMessages.scrollHeight;
+      }, 60);
+    });
 
     function escapeHtml(str) {
       return String(str || "")
@@ -2599,6 +3035,7 @@
       statusToast.textContent = "";
       populatePackageOptions();
       refreshView();
+      if (isAdminMode) renderAdminChatUI();
     });
 
     btnLangEn.addEventListener("click", () => {
@@ -2606,6 +3043,7 @@
       statusToast.textContent = "";
       populatePackageOptions();
       refreshView();
+      if (isAdminMode) renderAdminChatUI();
     });
 
     btnCurrVnd.addEventListener("click", () => {
@@ -2650,7 +3088,13 @@
     });
 
     tagInput.addEventListener("input", refreshView);
-    mailInput.addEventListener("input", refreshView);
+    mailInput.addEventListener("input", () => {
+      refreshView();
+      if (isValidEmail(mailInput.value) && !isValidEmail(custEmailInput.value)) {
+        custEmailInput.value = mailInput.value.trim();
+        updateCustomerEmailLockUI();
+      }
+    });
 
     minusBtn.addEventListener("click", () => {
       const cur = Math.max(1, parseInt(qtyInput.value, 10) || 1);
@@ -2672,6 +3116,15 @@
       const copied = await copyTextToClipboard(text);
       statusToast.textContent = copied ? t.copiedToast : t.openingToast;
       openFacebookProfile();
+    });
+
+    directChatBuyBtn.addEventListener("click", async () => {
+      const t = I18N[selectedLang];
+      const s = getOrderSummary();
+      const text = buildOrderText();
+      await copyTextToClipboard(text);
+      statusToast.textContent = t.directChatToast;
+      openCustomerChatWindow(s.mail, true);
     });
 
     initAdminTokenField();
