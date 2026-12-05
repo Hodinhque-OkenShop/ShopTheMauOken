@@ -1100,6 +1100,8 @@
     let remainingVouchers = 0;
     let selfHelpWaitMinutes = 0;
     let viaLoginWaitMinutes = 0;
+    let selfHelpEndAt = 0;
+    let viaLoginEndAt = 0;
 
     const urlParams = new URLSearchParams(window.location.search);
     const isAdminMode = Boolean(ADMIN_KEY) && urlParams.get("admin") === ADMIN_KEY;
@@ -1216,38 +1218,48 @@
         : totalCards.toLocaleString("vi-VN");
     }
 
-    function formatDurationText(minutes, lang) {
-      const safeMins = Math.max(0, Math.floor(Number(minutes) || 0));
+    function getRemainingSeconds(endAt, fallbackMinutes) {
+      const target = Number(endAt) || 0;
+      if (target > 0) {
+        return Math.max(0, Math.floor((target - Date.now()) / 1000));
+      }
+      const mins = Math.max(0, Math.floor(Number(fallbackMinutes) || 0));
+      return mins * 60;
+    }
+
+    function formatCountdownText(totalSeconds, lang) {
+      const secs = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const hours = Math.floor(secs / 3600);
+      const mins = Math.floor((secs % 3600) / 60);
+      const remSecs = secs % 60;
+
       if (lang === "en") {
-        if (safeMins < 60) {
-          return `${safeMins} minutes`;
-        }
-        const hours = Math.floor(safeMins / 60);
-        const remMins = safeMins % 60;
-        const hourWord = hours === 1 ? "hour" : "hours";
-        return remMins > 0 ? `${hours} ${hourWord} ${remMins} minutes` : `${hours} ${hourWord}`;
+        const parts = [];
+        if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
+        if (mins > 0) parts.push(`${mins} ${mins === 1 ? "minute" : "minutes"}`);
+        if (remSecs > 0 || parts.length === 0) parts.push(`${remSecs} ${remSecs === 1 ? "second" : "seconds"}`);
+        return parts.join(" ");
       }
 
-      if (safeMins < 60) {
-        return `${safeMins} phút`;
-      }
-      const hours = Math.floor(safeMins / 60);
-      const remMins = safeMins % 60;
-      return remMins > 0 ? `${hours} giờ ${remMins} phút` : `${hours} giờ`;
+      const partsVi = [];
+      if (hours > 0) partsVi.push(`${hours} giờ`);
+      if (mins > 0) partsVi.push(`${mins} phút`);
+      if (remSecs > 0 || partsVi.length === 0) partsVi.push(`${remSecs} giây`);
+      return partsVi.join(" ");
     }
 
     function renderAvailabilityLines() {
       const t = I18N[selectedLang];
-      const shMins = Math.max(0, Math.floor(Number(selfHelpWaitMinutes) || 0));
-      const vlMins = Math.max(0, Math.floor(Number(viaLoginWaitMinutes) || 0));
+      const shSecs = getRemainingSeconds(selfHelpEndAt, selfHelpWaitMinutes);
+      const vlSecs = getRemainingSeconds(viaLoginEndAt, viaLoginWaitMinutes);
 
-      selfHelpAvailText.textContent = shMins === 0
+      selfHelpAvailText.textContent = shSecs <= 0
         ? t.selfHelpNow
-        : `${t.selfHelpAfterPrefix} ${formatDurationText(shMins, selectedLang)}`;
+        : `${t.selfHelpAfterPrefix} ${formatCountdownText(shSecs, selectedLang)}`;
 
-      viaLoginAvailText.textContent = vlMins === 0
+      viaLoginAvailText.textContent = vlSecs <= 0
         ? t.viaLoginNow
-        : `${t.viaLoginAfterPrefix} ${formatDurationText(vlMins, selectedLang)}`;
+        : `${t.viaLoginAfterPrefix} ${formatCountdownText(vlSecs, selectedLang)}`;
     }
 
     function renderShopStatus() {
@@ -1296,11 +1308,29 @@
         if (Number.isFinite(parsedViaLogin) && parsedViaLogin >= 0) {
           viaLoginWaitMinutes = Math.floor(parsedViaLogin);
         }
+        const parsedShEnd = Number(data.selfHelpEndAt ?? 0);
+        selfHelpEndAt = Number.isFinite(parsedShEnd) && parsedShEnd > 0
+          ? Math.floor(parsedShEnd)
+          : (selfHelpWaitMinutes > 0 ? Date.now() + selfHelpWaitMinutes * 60000 : 0);
+
+        const parsedVlEnd = Number(data.viaLoginEndAt ?? 0);
+        viaLoginEndAt = Number.isFinite(parsedVlEnd) && parsedVlEnd > 0
+          ? Math.floor(parsedVlEnd)
+          : (viaLoginWaitMinutes > 0 ? Date.now() + viaLoginWaitMinutes * 60000 : 0);
+
         renderShopStatus();
       } catch (_) {}
     }
 
-    async function saveStatusJsonToGitHub(nextOnline, nextRemaining, nextSelfHelp, nextViaLogin, commitNote) {
+    async function saveStatusJsonToGitHub(
+      nextOnline,
+      nextRemaining,
+      nextSelfHelp,
+      nextViaLogin,
+      nextSelfHelpEndAt,
+      nextViaLoginEndAt,
+      commitNote
+    ) {
       const t = I18N[selectedLang];
       const activeToken = getActiveToken();
       if (!hasValidRepoConfig() || !activeToken) {
@@ -1308,6 +1338,8 @@
         remainingVouchers = nextRemaining;
         selfHelpWaitMinutes = nextSelfHelp;
         viaLoginWaitMinutes = nextViaLogin;
+        selfHelpEndAt = nextSelfHelpEndAt;
+        viaLoginEndAt = nextViaLoginEndAt;
         renderShopStatus();
         statusToast.textContent = "Hãy dán Token GitHub vào ô trên và bấm Lưu token để ghi status.json.";
         return;
@@ -1338,7 +1370,9 @@
               online: nextOnline,
               remainingVouchers: nextRemaining,
               selfHelpWaitMinutes: nextSelfHelp,
-              viaLoginWaitMinutes: nextViaLogin
+              viaLoginWaitMinutes: nextViaLogin,
+              selfHelpEndAt: nextSelfHelpEndAt,
+              viaLoginEndAt: nextViaLoginEndAt
             }, null, 2) + "\n"
           ),
           branch: GITHUB_BRANCH
@@ -1358,6 +1392,8 @@
           remainingVouchers = nextRemaining;
           selfHelpWaitMinutes = nextSelfHelp;
           viaLoginWaitMinutes = nextViaLogin;
+          selfHelpEndAt = nextSelfHelpEndAt;
+          viaLoginEndAt = nextViaLoginEndAt;
           renderShopStatus();
           statusToast.textContent = `Đã ghi status.json: ${nextOnline ? "ONLINE" : "OFFLINE"} — Còn ${formatCards(nextRemaining)} thẻ màu — Tự help: ${nextSelfHelp}p, Giao acc: ${nextViaLogin}p.`;
         } else {
@@ -1662,6 +1698,8 @@
         remainingVouchers,
         selfHelpWaitMinutes,
         viaLoginWaitMinutes,
+        selfHelpEndAt,
+        viaLoginEndAt,
         `Update shop status: ${!isShopOnline ? "online" : "offline"}`
       );
     });
@@ -1674,6 +1712,8 @@
         nextNum,
         selfHelpWaitMinutes,
         viaLoginWaitMinutes,
+        selfHelpEndAt,
+        viaLoginEndAt,
         `Update remaining vouchers: ${nextNum}`
       );
     });
@@ -1681,14 +1721,21 @@
     saveWaitBtn.addEventListener("click", () => {
       const nextSelfHelp = Math.max(0, parseInt(adminSelfHelpInput.value, 10) || 0);
       const nextViaLogin = Math.max(0, parseInt(adminViaLoginInput.value, 10) || 0);
+      const now = Date.now();
+      const nextSelfHelpEndAt = nextSelfHelp > 0 ? now + nextSelfHelp * 60000 : 0;
+      const nextViaLoginEndAt = nextViaLogin > 0 ? now + nextViaLogin * 60000 : 0;
+
       adminSelfHelpInput.value = String(nextSelfHelp);
       adminViaLoginInput.value = String(nextViaLogin);
+
       saveStatusJsonToGitHub(
         isShopOnline,
         remainingVouchers,
         nextSelfHelp,
         nextViaLogin,
-        `Update wait minutes: selfHelp=${nextSelfHelp}, viaLogin=${nextViaLogin}`
+        nextSelfHelpEndAt,
+        nextViaLoginEndAt,
+        `Update wait countdown: selfHelp=${nextSelfHelp}m, viaLogin=${nextViaLogin}m`
       );
     });
 
@@ -1776,6 +1823,7 @@
     populatePackageOptions();
     refreshView();
     fetchShopStatusFromJson();
+    setInterval(renderAvailabilityLines, 1000);
     setInterval(fetchShopStatusFromJson, 30000);
   </script>
 </body>
