@@ -1263,8 +1263,8 @@
     const BANK_STK = "107873121576";
     const BINANCE_ID = "768696366";
 
-    // Firebase Realtime Database của bạn (Đã đảm bảo có dấu / ở cuối)
-    const FIREBASE_DB_URL = "https://oken1-16fa2-default-rtdb.firebaseio.com/";
+    // Firebase Realtime Database của bạn
+    const FIREBASE_DB_URL = "https://oken1-16fa2-default-rtdb.firebaseio.com";
 
     const GITHUB_OWNER = "Hodinhque-OkenShop";
     const GITHUB_REPO = "ShopTheMauOken";
@@ -2257,7 +2257,7 @@
     async function pollCustomerChat() {
       if (isAdminMode) return;
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}chats/${encodeURIComponent(myCustomerId)}/messages.json?t=${Date.now()}`, {
+        const res = await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(myCustomerId)}/messages.json?t=${Date.now()}`, {
           cache: "no-store"
         });
         if (!res.ok) return;
@@ -2283,7 +2283,7 @@
       custMessages.scrollTop = custMessages.scrollHeight;
 
       try {
-        await fetch(`${FIREBASE_DB_URL}chats/${encodeURIComponent(myCustomerId)}/messages.json`, {
+        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(myCustomerId)}/messages.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2293,7 +2293,7 @@
           })
         });
 
-        await fetch(`${FIREBASE_DB_URL}chats/${encodeURIComponent(myCustomerId)}/meta.json`, {
+        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(myCustomerId)}/meta.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2418,10 +2418,10 @@
 
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     async function markThreadAsReadByAdmin(custId) {
@@ -2431,7 +2431,7 @@
         allThreadsCache[custId].meta.adminReadTs = now;
       }
       try {
-        await fetch(`${FIREBASE_DB_URL}chats/${encodeURIComponent(custId)}/meta.json`, {
+        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(custId)}/meta.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ adminReadTs: now })
@@ -2442,7 +2442,7 @@
     async function pollAdminChats() {
       if (!isAdminMode) return;
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}chats.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${FIREBASE_DB_URL}/chats.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = (await res.json()) || {};
 
@@ -2482,7 +2482,7 @@
       const now = Date.now();
 
       try {
-        await fetch(`${FIREBASE_DB_URL}chats/${encodeURIComponent(activeAdminThreadId)}/messages.json`, {
+        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(activeAdminThreadId)}/messages.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2492,7 +2492,7 @@
           })
         });
 
-        await fetch(`${FIREBASE_DB_URL}chats/${encodeURIComponent(activeAdminThreadId)}/meta.json`, {
+        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(activeAdminThreadId)}/meta.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2513,7 +2513,7 @@
       activeAdminThreadId = null;
       renderAdminChatUI();
       try {
-        await fetch(`${FIREBASE_DB_URL}chats/${encodeURIComponent(targetId)}.json`, {
+        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(targetId)}.json`, {
           method: "DELETE"
         });
       } catch (_) {}
