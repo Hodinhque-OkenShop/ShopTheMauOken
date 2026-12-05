@@ -52,7 +52,6 @@
       overflow-x: hidden;
     }
 
-    /* Ảnh nền loading mờ nhạt phía sau */
     .loading-bg {
       position: fixed;
       inset: 0;
@@ -64,7 +63,6 @@
       pointer-events: none;
     }
 
-    /* Ảnh thẻ màu trang trí xung quanh */
     .voucher-decor {
       position: fixed;
       inset: 0;
@@ -100,7 +98,6 @@
       .v-bot-right { bottom: 12px; right: -6px; }
     }
 
-    /* Header dính trên cùng */
     header {
       position: sticky;
       top: 0;
@@ -187,7 +184,6 @@
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
     }
 
-    /* Banner trạng thái Online / Offline */
     .status-banner {
       display: flex;
       align-items: center;
@@ -225,7 +221,6 @@
       box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
     }
 
-    /* Dòng số lượng thẻ màu còn lại ngay dưới trạng thái Online / Offline */
     .remaining-line {
       padding: 0.55rem 0.9rem;
       border-radius: 0.75rem;
@@ -241,7 +236,6 @@
       color: #0369a1;
     }
 
-    /* Dòng hiển thị Khi nào chạy được cho khách */
     .availability-line {
       padding: 0.65rem 0.9rem;
       border-radius: 0.75rem;
@@ -256,7 +250,6 @@
       margin-top: 0.3rem;
     }
 
-    /* Bảng điều khiển Admin ẩn (chỉ hiện khi có ?admin=MAT_KHAU) */
     .admin-panel {
       display: none;
       background: #0f172a;
@@ -423,7 +416,6 @@
       color: #0f172a;
     }
 
-    /* 2 Hạng mục */
     .cat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -484,7 +476,6 @@
       margin-top: 0.25rem;
     }
 
-    /* Chọn gói & số lượng */
     .order-controls {
       display: grid;
       grid-template-columns: 1.3fr 1fr;
@@ -542,7 +533,6 @@
       margin: 0;
     }
 
-    /* Khung lưu ý hạng mục 1 */
     .rules-box {
       background: var(--warn-bg);
       border: 1.5px solid var(--warn-border);
@@ -566,7 +556,6 @@
     }
     .rules-box li:last-child { margin-bottom: 0; }
 
-    /* Khung lưu ý hạng mục 2 */
     .cat2-rules-box {
       background: var(--cat2-bg);
       border: 1.5px solid var(--cat2-border);
@@ -582,7 +571,6 @@
       margin-bottom: 0.35rem;
     }
 
-    /* Ô nhập mã tag / tên mail */
     .dynamic-field {
       margin-bottom: 1rem;
     }
@@ -593,7 +581,6 @@
       margin-top: 0.28rem;
     }
 
-    /* Tóm tắt đơn & preview */
     .total-box {
       display: flex;
       align-items: center;
@@ -610,7 +597,6 @@
     .total-price { font-weight: 900; color: #b45309; font-size: 1.2rem; text-align: right; }
     .total-sub { display: block; font-size: 0.82rem; font-weight: 700; color: #92400e; }
 
-    /* Khung phương thức thanh toán theo ngôn ngữ */
     .payment-box {
       background: var(--pay-bg);
       border: 1.5px solid var(--pay-border);
@@ -677,7 +663,6 @@
       margin-bottom: 1rem;
     }
 
-    /* Nút gửi đơn qua Facebook */
     .submit-fb-btn {
       width: 100%;
       padding: 0.95rem 1.1rem;
@@ -715,10 +700,8 @@
 </head>
 <body>
 
-  <!-- Ảnh nền loading Hay Day mờ nhạt -->
   <div class="loading-bg" aria-hidden="true"></div>
 
-  <!-- Ảnh thẻ màu trang trí xung quanh -->
   <div class="voucher-decor" aria-hidden="true">
     <img class="v-top-left"  src="assets/voucher-purple.png" alt="">
     <img class="v-top-right" src="assets/voucher-gold.png" alt="">
@@ -732,13 +715,11 @@
     <div class="container topbar">
       <a class="brand" href="#" id="brandTitle">🌾 HAY DAY THẺ MÀU SHOP</a>
       <div class="header-right">
-        <!-- Tùy chọn ngôn ngữ Việt / English -->
         <div class="pill-group" role="group" aria-label="Language / Ngôn ngữ">
           <button type="button" class="pill-btn active" id="btnLangVi" data-lang="vi">Tiếng Việt</button>
           <button type="button" class="pill-btn" id="btnLangEn" data-lang="en">English</button>
         </div>
 
-        <!-- Tùy chọn tiền tệ (hiển thị khi ở Tiếng Việt) -->
         <div class="pill-group" id="currencyGroup" role="group" aria-label="Chọn đơn vị tiền tệ">
           <button type="button" class="pill-btn active" id="btnCurrVnd" data-curr="VND">25k / 65k</button>
           <button type="button" class="pill-btn" id="btnCurrUsd" data-curr="USD">$ USD</button>
@@ -756,7 +737,6 @@
 
   <main class="container">
     <section class="card">
-      <!-- Bảng điều khiển Online / Offline & số thẻ còn lại dành cho chủ shop khi mở kèm ?admin=... -->
       <div class="admin-panel" id="adminPanel">
         <div class="admin-row">
           <div class="admin-info">
@@ -795,7 +775,6 @@
         </div>
       </div>
 
-      <!-- Hiển thị trạng thái hiện tại cho khách -->
       <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
         <div class="status-left">
           <span class="status-dot" aria-hidden="true"></span>
@@ -803,10 +782,8 @@
         </div>
       </div>
 
-      <!-- Dòng hiển thị số lượng thẻ màu còn lại ngay dưới trạng thái Online / Offline -->
       <div class="remaining-line" id="remainingLine" role="status" aria-live="polite"></div>
 
-      <!-- Dòng hiển thị Khi nào chạy được cho khách -->
       <div class="availability-line" id="availabilityLine" role="status" aria-live="polite">
         <div class="availability-item" id="selfHelpAvailText"></div>
         <div class="availability-item" id="viaLoginAvailText"></div>
@@ -815,7 +792,6 @@
       <h1 id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h1>
       <p class="lead" id="pageLead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.</p>
 
-      <!-- Chọn hạng mục -->
       <span class="section-label" id="labelChooseSection">1. Chọn hạng mục:</span>
       <div class="cat-grid">
         <button type="button" class="cat-card active" id="btnCat1" data-cat="1">
@@ -833,7 +809,6 @@
         </button>
       </div>
 
-      <!-- Chọn gói & số lượng muốn mua -->
       <div class="order-controls">
         <div>
           <label for="optionSelect" class="section-label" id="labelChoosePackage">2. Chọn gói:</label>
@@ -850,39 +825,33 @@
         </div>
       </div>
 
-      <!-- Lưu ý Hạng mục 1 -->
       <div class="rules-box" id="cat1Rules">
         <div class="rules-title" id="cat1RulesTitle">📌 Lưu ý cho Hạng mục 1 (Thẻ màu tự help tự lo thỏi):</div>
         <ul id="cat1RulesList"></ul>
       </div>
 
-      <!-- Lưu ý Hạng mục 2 -->
       <div class="cat2-rules-box" id="cat2Rules" style="display: none;">
         <div class="cat2-rules-title" id="cat2RulesTitle">📌 Lưu ý cho Hạng mục 2 (Thẻ màu giao acc shop làm full):</div>
         <div id="cat2RulesBody"></div>
       </div>
 
-      <!-- Mục số 4 cho Hạng mục 1: Mã tag -->
       <div class="dynamic-field" id="tagFieldWrap">
         <label for="tagInput" class="section-label" id="labelTag">4. Nhập mã tag nông trại của bạn:</label>
         <input type="text" id="tagInput" placeholder="Ví dụ: #9Y8U7I6O">
         <span class="hint" id="hintTag">Vui lòng nhập mã tag để shop thêm bạn và tiến hành đơn hàng.</span>
       </div>
 
-      <!-- Mục số 4 cho Hạng mục 2: Tên mail của acc -->
       <div class="dynamic-field" id="mailFieldWrap" style="display: none;">
         <label for="mailInput" class="section-label" id="labelMail">4. Tên mail của acc (không cần mật khẩu nhé bạn):</label>
         <input type="text" id="mailInput" placeholder="Ví dụ: tenacc@gmail.com">
         <span class="hint" id="hintMail">Vui lòng nhập tên mail của acc (không cần mật khẩu) để mở nút gửi đơn qua Facebook.</span>
       </div>
 
-      <!-- Tổng kết -->
       <div class="total-box">
         <span class="total-cards" id="totalCardsText">Tổng thẻ: 1.000 thẻ</span>
         <div class="total-price" id="totalPriceText"></div>
       </div>
 
-      <!-- Phương thức thanh toán theo ngôn ngữ -->
       <div class="payment-box" id="paymentBox">
         <div class="payment-title" id="paymentTitle">Phương thức thanh toán chuyển khoản</div>
         <div class="payment-content">
@@ -904,7 +873,6 @@
       <span class="section-label" id="labelPreview">Nội dung đơn sẽ tự động copy:</span>
       <div class="msg-preview" id="msgPreview"></div>
 
-      <!-- Nút gửi đơn qua Facebook -->
       <button type="button" class="submit-fb-btn" id="sendFbBtn">
         Gửi đơn qua Facebook để shop tiến hành đơn hàng
       </button>
@@ -919,12 +887,12 @@
     const BANK_STK = "107873121576";
     const BINANCE_ID = "768696366";
 
-    // Cấu hình đọc/ghi file status.json trên GitHub (Cách 1)
     const GITHUB_OWNER = "Hodinhque-OkenShop";
     const GITHUB_REPO = "ShopTheMauOken";
     const GITHUB_BRANCH = "main";
     const GITHUB_STATUS_PATH = "status.json";
     const TOKEN_STORAGE_KEY = "hayday_github_pat_v1";
+    const LOCAL_STATE_KEY = "hayday_shop_local_state_v1";
     const GITHUB_TOKEN = "";
     const ADMIN_KEY = "oken2911";
 
@@ -1085,9 +1053,9 @@
         totalPriceLabel: "Total price:",
         convertPrefix: "",
         previewLabel: "The order details will be copied automatically:",
-        needTagBtn: "Please enter the farm's tag to submit your request via Facebook.(paste the order in you clipboard to our chat)",
+        needTagBtn: "Please enter the farm's tag to submit your request via Facebook.(paste the order in your clipboard to our chat)",
         needMailBtn: "Please provide the email address associated with your account so the application can be sent via Facebook.",
-        submitBtn: "Submit an order via Facebook for the shop to process the order.(paste the order in you clipboard to our chat)",
+        submitBtn: "Submit an order via Facebook for the shop to process the order.(paste the order in your clipboard to our chat)",
         copiedToast: "Order details have been automatically copied! Opening the shop's personal Facebook page...",
         openingToast: "Opening the shop's personal Facebook page..."
       }
@@ -1102,6 +1070,7 @@
     let viaLoginWaitMinutes = 0;
     let selfHelpEndAt = 0;
     let viaLoginEndAt = 0;
+    let lastUpdatedAt = 0;
 
     const urlParams = new URLSearchParams(window.location.search);
     const isAdminMode = Boolean(ADMIN_KEY) && urlParams.get("admin") === ADMIN_KEY;
@@ -1184,6 +1153,57 @@
     const sendFbBtn = document.getElementById("sendFbBtn");
     const statusToast = document.getElementById("statusToast");
 
+    function saveLocalState(stateObj) {
+      try {
+        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(stateObj));
+      } catch (_) {}
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function applyStateValues(data, sourceUpdatedAt) {
+      if (typeof data.online === "boolean") {
+        isShopOnline = data.online;
+      }
+      const parsedStock = Number(data.remainingVouchers ?? data.vouchersLeft ?? data.remaining);
+      if (Number.isFinite(parsedStock) && parsedStock >= 0) {
+        remainingVouchers = Math.floor(parsedStock);
+      }
+      const parsedSelfHelp = Number(data.selfHelpWaitMinutes ?? data.selfHelpMinutes ?? 0);
+      if (Number.isFinite(parsedSelfHelp) && parsedSelfHelp >= 0) {
+        selfHelpWaitMinutes = Math.floor(parsedSelfHelp);
+      }
+      const parsedViaLogin = Number(data.viaLoginWaitMinutes ?? data.viaLoginMinutes ?? 0);
+      if (Number.isFinite(parsedViaLogin) && parsedViaLogin >= 0) {
+        viaLoginWaitMinutes = Math.floor(parsedViaLogin);
+      }
+
+      const refTime = Number(sourceUpdatedAt) || Number(data.updatedAt) || Date.now();
+      const parsedShEnd = Number(data.selfHelpEndAt ?? 0);
+      if (Number.isFinite(parsedShEnd) && parsedShEnd > 0) {
+        selfHelpEndAt = Math.floor(parsedShEnd);
+      } else {
+        selfHelpEndAt = selfHelpWaitMinutes > 0 ? refTime + selfHelpWaitMinutes * 60000 : 0;
+      }
+
+      const parsedVlEnd = Number(data.viaLoginEndAt ?? 0);
+      if (Number.isFinite(parsedVlEnd) && parsedVlEnd > 0) {
+        viaLoginEndAt = Math.floor(parsedVlEnd);
+      } else {
+        viaLoginEndAt = viaLoginWaitMinutes > 0 ? refTime + viaLoginWaitMinutes * 60000 : 0;
+      }
+
+      lastUpdatedAt = Number(data.updatedAt) || refTime;
+    }
+
     function getActiveToken() {
       try {
         const saved = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -1218,13 +1238,10 @@
         : totalCards.toLocaleString("vi-VN");
     }
 
-    function getRemainingSeconds(endAt, fallbackMinutes) {
+    function getRemainingSeconds(endAt) {
       const target = Number(endAt) || 0;
-      if (target > 0) {
-        return Math.max(0, Math.floor((target - Date.now()) / 1000));
-      }
-      const mins = Math.max(0, Math.floor(Number(fallbackMinutes) || 0));
-      return mins * 60;
+      if (target <= 0) return 0;
+      return Math.max(0, Math.floor((target - Date.now()) / 1000));
     }
 
     function formatCountdownText(totalSeconds, lang) {
@@ -1250,8 +1267,18 @@
 
     function renderAvailabilityLines() {
       const t = I18N[selectedLang];
-      const shSecs = getRemainingSeconds(selfHelpEndAt, selfHelpWaitMinutes);
-      const vlSecs = getRemainingSeconds(viaLoginEndAt, viaLoginWaitMinutes);
+
+      if (selfHelpEndAt > 0 && Date.now() >= selfHelpEndAt) {
+        selfHelpEndAt = 0;
+        selfHelpWaitMinutes = 0;
+      }
+      if (viaLoginEndAt > 0 && Date.now() >= viaLoginEndAt) {
+        viaLoginEndAt = 0;
+        viaLoginWaitMinutes = 0;
+      }
+
+      const shSecs = getRemainingSeconds(selfHelpEndAt);
+      const vlSecs = getRemainingSeconds(viaLoginEndAt);
 
       selfHelpAvailText.textContent = shSecs <= 0
         ? t.selfHelpNow
@@ -1288,36 +1315,40 @@
       }
     }
 
+    function hydrateFromLocalFirst() {
+      const local = loadLocalState();
+      if (local) {
+        applyStateValues(local, local.updatedAt);
+        renderShopStatus();
+      }
+    }
+
     async function fetchShopStatusFromJson() {
       try {
         const res = await fetch(`${GITHUB_STATUS_PATH}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
-        if (typeof data.online === "boolean") {
-          isShopOnline = data.online;
-        }
-        const parsedStock = Number(data.remainingVouchers ?? data.vouchersLeft ?? data.remaining);
-        if (Number.isFinite(parsedStock) && parsedStock >= 0) {
-          remainingVouchers = Math.floor(parsedStock);
-        }
-        const parsedSelfHelp = Number(data.selfHelpWaitMinutes ?? data.selfHelpMinutes ?? 0);
-        if (Number.isFinite(parsedSelfHelp) && parsedSelfHelp >= 0) {
-          selfHelpWaitMinutes = Math.floor(parsedSelfHelp);
-        }
-        const parsedViaLogin = Number(data.viaLoginWaitMinutes ?? data.viaLoginMinutes ?? 0);
-        if (Number.isFinite(parsedViaLogin) && parsedViaLogin >= 0) {
-          viaLoginWaitMinutes = Math.floor(parsedViaLogin);
-        }
-        const parsedShEnd = Number(data.selfHelpEndAt ?? 0);
-        selfHelpEndAt = Number.isFinite(parsedShEnd) && parsedShEnd > 0
-          ? Math.floor(parsedShEnd)
-          : (selfHelpWaitMinutes > 0 ? Date.now() + selfHelpWaitMinutes * 60000 : 0);
+        const remoteUpdatedAt = Number(data.updatedAt) || 0;
+        const local = loadLocalState();
+        const localUpdatedAt = Number(local?.updatedAt) || 0;
 
-        const parsedVlEnd = Number(data.viaLoginEndAt ?? 0);
-        viaLoginEndAt = Number.isFinite(parsedVlEnd) && parsedVlEnd > 0
-          ? Math.floor(parsedVlEnd)
-          : (viaLoginWaitMinutes > 0 ? Date.now() + viaLoginWaitMinutes * 60000 : 0);
+        // Nếu bản lưu trên máy mới hơn bản remote (do cache GitHub chưa kịp cập nhật), ưu tiên bản mới hơn
+        if (localUpdatedAt > remoteUpdatedAt) {
+          applyStateValues(local, localUpdatedAt);
+          renderShopStatus();
+          return;
+        }
 
+        applyStateValues(data, remoteUpdatedAt || Date.now());
+        saveLocalState({
+          online: isShopOnline,
+          remainingVouchers,
+          selfHelpWaitMinutes,
+          viaLoginWaitMinutes,
+          selfHelpEndAt,
+          viaLoginEndAt,
+          updatedAt: lastUpdatedAt
+        });
         renderShopStatus();
       } catch (_) {}
     }
@@ -1332,16 +1363,25 @@
       commitNote
     ) {
       const t = I18N[selectedLang];
+      const nowStamp = Date.now();
+      const statePayload = {
+        online: nextOnline,
+        remainingVouchers: nextRemaining,
+        selfHelpWaitMinutes: nextSelfHelp,
+        viaLoginWaitMinutes: nextViaLogin,
+        selfHelpEndAt: nextSelfHelpEndAt,
+        viaLoginEndAt: nextViaLoginEndAt,
+        updatedAt: nowStamp
+      };
+
+      // Cập nhật ngay lập tức trên giao diện & localStorage để chạy đếm ngược liền không cần chờ
+      applyStateValues(statePayload, nowStamp);
+      saveLocalState(statePayload);
+      renderShopStatus();
+
       const activeToken = getActiveToken();
       if (!hasValidRepoConfig() || !activeToken) {
-        isShopOnline = nextOnline;
-        remainingVouchers = nextRemaining;
-        selfHelpWaitMinutes = nextSelfHelp;
-        viaLoginWaitMinutes = nextViaLogin;
-        selfHelpEndAt = nextSelfHelpEndAt;
-        viaLoginEndAt = nextViaLoginEndAt;
-        renderShopStatus();
-        statusToast.textContent = "Hãy dán Token GitHub vào ô trên và bấm Lưu token để ghi status.json.";
+        statusToast.textContent = "Đã bắt đầu đếm ngược ngay! Hãy dán Token GitHub và bấm Lưu token để đồng bộ lên GitHub.";
         return;
       }
 
@@ -1365,16 +1405,7 @@
         const metaData = metaRes.ok ? await metaRes.json() : {};
         const payload = {
           message: commitNote,
-          content: encodeBase64Utf8(
-            JSON.stringify({
-              online: nextOnline,
-              remainingVouchers: nextRemaining,
-              selfHelpWaitMinutes: nextSelfHelp,
-              viaLoginWaitMinutes: nextViaLogin,
-              selfHelpEndAt: nextSelfHelpEndAt,
-              viaLoginEndAt: nextViaLoginEndAt
-            }, null, 2) + "\n"
-          ),
+          content: encodeBase64Utf8(JSON.stringify(statePayload, null, 2) + "\n"),
           branch: GITHUB_BRANCH
         };
         if (metaData && metaData.sha) {
@@ -1388,19 +1419,12 @@
         });
 
         if (putRes.ok) {
-          isShopOnline = nextOnline;
-          remainingVouchers = nextRemaining;
-          selfHelpWaitMinutes = nextSelfHelp;
-          viaLoginWaitMinutes = nextViaLogin;
-          selfHelpEndAt = nextSelfHelpEndAt;
-          viaLoginEndAt = nextViaLoginEndAt;
-          renderShopStatus();
-          statusToast.textContent = `Đã ghi status.json: ${nextOnline ? "ONLINE" : "OFFLINE"} — Còn ${formatCards(nextRemaining)} thẻ màu — Tự help: ${nextSelfHelp}p, Giao acc: ${nextViaLogin}p.`;
+          statusToast.textContent = `Đã cập nhật và bắt đầu đếm ngược ngay! Còn ${formatCards(nextRemaining)} thẻ màu.`;
         } else {
-          statusToast.textContent = "Cập nhật status.json thất bại, hãy kiểm tra Token & quyền repo.";
+          statusToast.textContent = "Đã chạy bộ đếm tại trình duyệt, nhưng ghi GitHub thất bại — hãy kiểm tra Token.";
         }
       } catch (_) {
-        statusToast.textContent = "Lỗi mạng khi ghi status.json lên GitHub.";
+        statusToast.textContent = "Đã chạy bộ đếm tại trình duyệt, nhưng lỗi mạng khi ghi GitHub.";
       } finally {
         toggleStatusBtn.disabled = false;
         saveStockBtn.disabled = false;
@@ -1820,6 +1844,7 @@
     });
 
     initAdminTokenField();
+    hydrateFromLocalFirst();
     populatePackageOptions();
     refreshView();
     fetchShopStatusFromJson();
