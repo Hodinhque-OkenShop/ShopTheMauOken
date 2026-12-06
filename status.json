@@ -1,9 +1,9 @@
 {
   "online": false,
   "remainingVouchers": 15000,
-  "selfHelpWaitMinutes": 600,
-  "viaLoginWaitMinutes": 600,
-  "selfHelpEndAt": 1796630387637,
-  "viaLoginEndAt": 1796630387637,
-  "updatedAt": 1796594387637
+  "selfHelpWaitMinutes": 800,
+  "viaLoginWaitMinutes": 800,
+  "selfHelpEndAt": 1796642397557,
+  "viaLoginEndAt": 1796642397557,
+  "updatedAt": 1796594397557
 }
