@@ -1181,6 +1181,37 @@
       transform: translateY(0) scale(0.99);
     }
 
+    /* 4 thẻ màu đặt cạnh chữ, cao bằng cỡ chữ của chỗ đó (đơn vị em) */
+    .voucher-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.12em;
+      margin-left: 0.35em;
+      white-space: nowrap;
+      vertical-align: -0.14em;
+    }
+    .keep-together {
+      white-space: nowrap;
+    }
+    .voucher-inline img {
+      width: 1.1em;
+      height: 1.1em;
+      border-radius: 0.22em;
+      box-shadow: 0 0 0.35em rgba(192, 132, 252, 0.55);
+    }
+
+    /* Dòng ghi chú nhỏ bên dưới chữ chính của nút */
+    .btn-main {
+      display: block;
+    }
+    .btn-note {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
     .status-toast {
       margin-top: 0.8rem;
       font-size: 0.88rem;
@@ -1819,10 +1850,12 @@
 
       <div class="action-btn-group">
         <button type="button" class="submit-fb-btn" id="sendFbBtn">
-          Gửi đơn qua Facebook để shop tiến hành đơn hàng
+          <span class="btn-main" id="sendFbText">Gửi đơn qua Facebook để shop tiến hành đơn hàng</span>
+          <span class="btn-note" id="sendFbNote">📋 Nhấn vào sẽ tự động copy đơn hàng</span>
         </button>
         <button type="button" class="direct-chat-buy-btn" id="directChatBuyBtn">
-          Chat và mua trực tiếp với shop
+          <span class="btn-main" id="directChatBuyText">Chat và mua trực tiếp với shop</span>
+          <span class="btn-note" id="directChatBuyNote">📋 Nhấn vào sẽ tự động copy đơn hàng</span>
         </button>
       </div>
 
@@ -1936,6 +1969,20 @@
       binance: { icon: "◆", cls: "binance", value: BINANCE_ID }
     };
 
+    // 4 thẻ màu đặt cạnh chữ (cao bằng cỡ chữ nhờ class voucher-inline).
+    const VOUCHER_ICONS_HTML = '<span class="voucher-inline" aria-hidden="true">'
+      + ["purple", "gold", "blue", "green"].map(c => `<img src="assets/voucher-${c}.png" alt="">`).join("")
+      + "</span>";
+
+    // Gắn 4 thẻ màu dính liền với chữ cuối, để khi xuống dòng thẻ không bị tách riêng.
+    function textWithVouchers(text) {
+      const safe = escapeHtml(text);
+      const cut = safe.lastIndexOf(" ");
+      const head = cut >= 0 ? safe.slice(0, cut + 1) : "";
+      const tail = cut >= 0 ? safe.slice(cut + 1) : safe;
+      return `${head}<span class="keep-together">${tail}${VOUCHER_ICONS_HTML}</span>`;
+    }
+
     const I18N = {
       vi: {
         htmlLang: "vi",
@@ -1992,7 +2039,9 @@
         previewLabel: "Nội dung đơn sẽ tự động copy:",
         notProvided: "(Chưa nhập)",
         submitBtn: "Gửi đơn qua Facebook để shop tiến hành đơn hàng",
+        submitNote: "📋 Nhấn vào sẽ tự động copy đơn hàng",
         directChatBuyBtn: "Chat và mua trực tiếp với shop",
+        directChatNote: "📋 Nhấn vào sẽ tự động copy đơn hàng",
         copiedToast: "Đã tự động copy thông tin đơn! Đang mở trang Facebook cá nhân của shop...",
         openingToast: "Đang mở trang Facebook cá nhân của shop...",
         directChatToast: "Đã copy đơn hàng! Hãy nhập email (nếu chưa có) và chat trực tiếp với shop.",
@@ -2009,7 +2058,7 @@
         chatSendBtn: "Gửi",
         chatWelcome: "Xin chào! Bạn cần hỗ trợ đặt thẻ màu cứ nhắn tại đây nhé.",
         payToggle: "💳 Thanh toán",
-        payHint: "Chọn phương thức, số tài khoản sẽ được copy sẵn cho bạn:",
+        payHint: "Nhấn vào phương thức bên dưới sẽ tự động copy số tài khoản:",
         payOrder: ["momo", "bank", "binance"],
         payMethods: {
           momo: { name: "Ví MoMo", copiedLabel: "sdt MoMo" },
@@ -2076,8 +2125,10 @@
         totalPriceLabel: "Total price:",
         previewLabel: "The order details will be copied automatically:",
         notProvided: "(Not provided)",
-        submitBtn: "Submit an order via Facebook for the shop to process the order.(paste the order in your clipboard to our chat)",
+        submitBtn: "Submit an order via Facebook for the shop to process the order",
+        submitNote: "📋 Tap to auto-copy your order, then paste it in our chat",
         directChatBuyBtn: "Chat and buy directly with shop",
+        directChatNote: "📋 Tap to auto-copy your order",
         copiedToast: "Order details have been automatically copied! Opening the shop's personal Facebook page...",
         openingToast: "Opening the shop's personal Facebook page...",
         directChatToast: "Order copied! Enter your email (if not yet entered) to chat directly with the shop.",
@@ -2094,7 +2145,7 @@
         chatSendBtn: "Send",
         chatWelcome: "Hi! Feel free to message us here if you need help placing an order.",
         payToggle: "💳 Payment",
-        payHint: "Pick a method and we'll copy the account for you:",
+        payHint: "Tap a method below to auto-copy its number/ID:",
         payOrder: ["binance", "momo", "bank"],
         payMethods: {
           momo: { name: "MoMo wallet (Vietnam)", copiedLabel: "MoMo phone number" },
@@ -2190,6 +2241,10 @@
     const msgPreview = document.getElementById("msgPreview");
     const sendFbBtn = document.getElementById("sendFbBtn");
     const directChatBuyBtn = document.getElementById("directChatBuyBtn");
+    const sendFbText = document.getElementById("sendFbText");
+    const sendFbNote = document.getElementById("sendFbNote");
+    const directChatBuyText = document.getElementById("directChatBuyText");
+    const directChatBuyNote = document.getElementById("directChatBuyNote");
     const statusToast = document.getElementById("statusToast");
 
     // Chat elements
@@ -2374,7 +2429,7 @@
       const t = I18N[selectedLang];
       statusBanner.classList.toggle("offline", !isShopOnline);
       statusBannerText.textContent = isShopOnline ? t.statusOnline : t.statusOffline;
-      remainingLine.innerHTML = `${t.remainingPrefix} <span class="remaining-num">${formatCards(remainingVouchers)}</span> ${t.remainingSuffix}`;
+      remainingLine.innerHTML = `${t.remainingPrefix} <span class="remaining-num">${formatCards(remainingVouchers)}</span> ${textWithVouchers(t.remainingSuffix)}`;
       renderAvailabilityLines();
 
       if (isAdminMode) {
@@ -2592,7 +2647,7 @@
       btnLangEn.classList.toggle("active", selectedLang === "en");
 
       brandTitle.textContent = t.brand;
-      pageHeading.textContent = t.heading;
+      pageHeading.innerHTML = textWithVouchers(t.heading);
       pageLead.textContent = t.lead;
       labelChooseSection.textContent = t.chooseSection;
 
@@ -2669,8 +2724,10 @@
       msgPreview.textContent = buildOrderText();
 
       // Mục 4 không bắt buộc: khách luôn có thể qua Facebook hoặc mở chat.
-      sendFbBtn.textContent = t.submitBtn;
-      directChatBuyBtn.textContent = t.directChatBuyBtn;
+      sendFbText.textContent = t.submitBtn;
+      sendFbNote.textContent = t.submitNote;
+      directChatBuyText.innerHTML = textWithVouchers(t.directChatBuyBtn);
+      directChatBuyNote.textContent = t.directChatNote;
     }
 
     async function copyTextToClipboard(text) {
