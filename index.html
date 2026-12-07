@@ -4,186 +4,301 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
+  <meta name="theme-color" content="#14062f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-sky: #e0f2fe;
-      --surface: rgba(255, 255, 255, 0.94);
-      --surface-soft: #f8fafc;
-      --line: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --fb-blue: #0866ff;
-      --fb-dark: #0652d4;
-      --chat-green: #059669;
-      --chat-green-dark: #047857;
-      --gold-bg: #fefce8;
-      --gold-border: #fde047;
-      --warn-bg: #fff7ed;
-      --warn-border: #fb923c;
-      --warn-text: #7c2d12;
-      --cat2-bg: #eff6ff;
-      --cat2-border: #60a5fa;
-      --cat2-text: #1e3a8a;
-      --online-bg: #dcfce7;
-      --online-border: #22c55e;
-      --online-text: #14532d;
-      --online-dot: #16a34a;
-      --offline-bg: #fee2e2;
-      --offline-border: #ef4444;
-      --offline-text: #7f1d1d;
-      --offline-dot: #dc2626;
-      --stock-bg: #f0f9ff;
-      --stock-border: #38bdf8;
-      --stock-text: #0c4a6e;
-      --pay-bg: #f8fafc;
-      --pay-border: #94a3b8;
+      --bg-0: #07030f;
+      --violet: #a855f7;
+      --violet-soft: #c084fc;
+      --fuchsia: #e879f9;
+      --gold: #fcd34d;
+      --text: #f5f3ff;
+      --text-soft: #ddd6fe;
+      --text-muted: #b9a8e6;
+      --line: rgba(196, 160, 255, 0.22);
+      --line-strong: rgba(216, 180, 254, 0.5);
+      --field-bg: rgba(10, 4, 28, 0.62);
+      --grad-main: linear-gradient(135deg, #8b5cf6 0%, #a855f7 45%, #d946ef 100%);
+      --grad-text: linear-gradient(90deg, #f5d0fe 0%, #c084fc 45%, #a5b4fc 100%);
+      --glow-violet: 0 0 0 1px rgba(192, 132, 252, 0.35), 0 10px 30px rgba(168, 85, 247, 0.35);
       --pad-x: clamp(0.85rem, 3.2vw, 1.75rem);
-      --card-pad: clamp(1rem, 2.5vw, 1.5rem);
+      --card-pad: clamp(1.05rem, 3vw, 1.85rem);
+      --radius-lg: 1.4rem;
+      --radius-md: 0.9rem;
+      --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; }
 
+    html { color-scheme: dark; }
+
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font);
       color: var(--text);
-      background-color: var(--bg-sky);
-      line-height: 1.55;
+      background-color: var(--bg-0);
+      line-height: 1.6;
       position: relative;
       overflow-x: hidden;
     }
 
-    .loading-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background: url('assets/bg-loading.jpg') center center / cover no-repeat;
-      opacity: 0.25;
-      filter: blur(1.5px) saturate(1.05);
-      transform: scale(1.03);
-      pointer-events: none;
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #f0abfc;
+      outline-offset: 2px;
     }
 
-    .voucher-decor {
+    /* ===== Nền tím neon: các dải sóng ánh sáng (vẽ bằng JS vào #waveSvg) ===== */
+    .bg-scene {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(1100px 650px at 85% -8%, rgba(126, 34, 206, 0.5) 0%, transparent 62%),
+        radial-gradient(900px 620px at -12% 105%, rgba(91, 33, 182, 0.45) 0%, transparent 60%),
+        linear-gradient(180deg, #14062f 0%, #07030f 100%);
+    }
+    .bg-scene svg {
+      position: absolute;
+      top: -6%;
+      left: -6%;
+      width: 112%;
+      height: 112%;
+      will-change: transform;
+      animation: waveDrift 22s ease-in-out infinite alternate;
+    }
+    .bg-scene .wave-line {
+      fill: none;
+      stroke-linecap: round;
+    }
+    .bg-glow {
+      position: absolute;
+      width: 52vmax;
+      height: 52vmax;
+      left: 58%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(232, 121, 249, 0.26) 0%, rgba(168, 85, 247, 0.1) 35%, transparent 65%);
+      animation: glowPulse 7s ease-in-out infinite;
+    }
+    @keyframes waveDrift {
+      0% { transform: translate3d(-2%, 0, 0) rotate(-1.5deg) scale(1); }
+      100% { transform: translate3d(2%, -2%, 0) rotate(1.5deg) scale(1.06); }
+    }
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.95); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+    }
+
+    /* ===== 4 thẻ màu bay qua bay lại ===== */
+    .voucher-sky {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
       pointer-events: none;
       overflow: hidden;
     }
-    .voucher-decor img {
+    .voucher-sky .fly {
       position: absolute;
-      width: clamp(52px, 7.5vw, 88px);
-      border-radius: 14px;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
-      animation: gentleFloat 4.8s ease-in-out infinite;
+      top: 0;
+      left: 0;
+      width: clamp(58px, 6.8vw, 96px);
+      height: auto;
+      border-radius: 18%;
+      filter: drop-shadow(0 0 16px rgba(192, 132, 252, 0.6)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+      will-change: transform;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
     }
-    .v-top-left    { top: 74px; left: 2%; transform: rotate(-14deg); animation-delay: 0s; }
-    .v-top-right   { top: 78px; right: 2%; transform: rotate(12deg); animation-delay: 1.1s; }
-    .v-mid-left    { top: 46%; left: 1.5%; transform: rotate(8deg); opacity: 0.78; animation-delay: 2.2s; }
-    .v-mid-right   { top: 52%; right: 1.5%; transform: rotate(-9deg); opacity: 0.78; animation-delay: 3.1s; }
-    .v-bot-left    { bottom: 22px; left: 3%; transform: rotate(10deg); animation-delay: 1.7s; }
-    .v-bot-right   { bottom: 22px; right: 3%; transform: rotate(-11deg); animation-delay: 2.7s; }
+    .voucher-sky .fly.far {
+      width: clamp(34px, 3.6vw, 52px);
+      opacity: 0.45;
+      filter: blur(1px) drop-shadow(0 0 10px rgba(192, 132, 252, 0.5));
+      animation-direction: alternate-reverse;
+    }
+    .fly-1 { animation-name: flyA; animation-duration: 26s; animation-delay: -3s; }
+    .fly-2 { animation-name: flyB; animation-duration: 31s; animation-delay: -11s; }
+    .fly-3 { animation-name: flyC; animation-duration: 28s; animation-delay: -7s; }
+    .fly-4 { animation-name: flyD; animation-duration: 34s; animation-delay: -18s; }
+    .fly-5 { animation-name: flyA; animation-duration: 44s; animation-delay: -30s; }
+    .fly-6 { animation-name: flyB; animation-duration: 40s; animation-delay: -6s; }
+    .fly-7 { animation-name: flyC; animation-duration: 47s; animation-delay: -21s; }
+    .fly-8 { animation-name: flyD; animation-duration: 42s; animation-delay: -36s; }
 
-    @keyframes gentleFloat {
-      0%, 100% { translate: 0 0; }
-      50% { translate: 0 -8px; }
+    @keyframes flyA {
+      0%   { transform: translate(-14vw, 14vh) rotate(-16deg); }
+      25%  { transform: translate(22vw, 6vh) rotate(8deg); }
+      50%  { transform: translate(48vw, 20vh) rotate(-6deg); }
+      75%  { transform: translate(78vw, 8vh) rotate(12deg); }
+      100% { transform: translate(108vw, 18vh) rotate(-10deg); }
+    }
+    @keyframes flyB {
+      0%   { transform: translate(108vw, 74vh) rotate(14deg); }
+      25%  { transform: translate(74vw, 60vh) rotate(-8deg); }
+      50%  { transform: translate(46vw, 82vh) rotate(10deg); }
+      75%  { transform: translate(18vw, 64vh) rotate(-12deg); }
+      100% { transform: translate(-14vw, 78vh) rotate(6deg); }
+    }
+    @keyframes flyC {
+      0%   { transform: translate(-14vw, 46vh) rotate(10deg); }
+      30%  { transform: translate(26vw, 34vh) rotate(-10deg); }
+      60%  { transform: translate(62vw, 52vh) rotate(8deg); }
+      100% { transform: translate(108vw, 38vh) rotate(-14deg); }
+    }
+    @keyframes flyD {
+      0%   { transform: translate(108vw, 28vh) rotate(-12deg); }
+      35%  { transform: translate(70vw, 44vh) rotate(10deg); }
+      65%  { transform: translate(36vw, 26vh) rotate(-8deg); }
+      100% { transform: translate(-14vw, 50vh) rotate(14deg); }
     }
 
     @media (max-width: 640px) {
-      .voucher-decor img { width: 44px; opacity: 0.42; }
-      .v-mid-left, .v-mid-right { display: none; }
-      .v-top-left { top: 64px; left: -6px; }
-      .v-top-right { top: 64px; right: -6px; }
-      .v-bot-left { bottom: 12px; left: -6px; }
-      .v-bot-right { bottom: 12px; right: -6px; }
+      .voucher-sky .fly { width: 50px; opacity: 0.8; }
+      .voucher-sky .fly.far { display: none; }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .bg-scene svg,
+      .bg-glow,
+      .voucher-sky .fly,
+      .status-dot,
+      .cust-chat-launcher::after,
+      .admin-thread-item.unread {
+        animation: none !important;
+      }
+      .fly-1 { transform: translate(3vw, 16vh) rotate(-12deg); }
+      .fly-2 { transform: translate(88vw, 70vh) rotate(10deg); }
+      .fly-3 { transform: translate(4vw, 72vh) rotate(8deg); }
+      .fly-4 { transform: translate(89vw, 22vh) rotate(-10deg); }
+      .voucher-sky .fly.far { display: none; }
+    }
+
+    /* ===== Thanh trên cùng ===== */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(10px);
+      background: rgba(12, 4, 30, 0.55);
+      backdrop-filter: blur(14px) saturate(1.2);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
       border-bottom: 1px solid var(--line);
     }
     .container {
-      max-width: 48rem;
+      max-width: 50rem;
       margin: 0 auto;
       padding: 0 var(--pad-x);
+      position: relative;
     }
     .topbar {
-      min-height: 3.5rem;
+      min-height: 3.75rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 0.6rem;
       flex-wrap: wrap;
-      padding-top: 0.25rem;
-      padding-bottom: 0.25rem;
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
     }
     .brand {
-      font-weight: 800;
-      font-size: clamp(0.84rem, 2.2vw, 1.02rem);
-      color: #0369a1;
-      text-decoration: none;
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
+      text-decoration: none;
       max-width: 100%;
+    }
+    .brand-icon {
+      font-size: 1.15rem;
+      filter: drop-shadow(0 0 8px rgba(252, 211, 77, 0.5));
+    }
+    .brand-text {
+      font-weight: 800;
+      font-size: clamp(0.88rem, 2.4vw, 1.08rem);
+      letter-spacing: 0.05em;
+      background: var(--grad-text);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.45));
     }
     .header-right {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
       flex-wrap: wrap;
     }
     .pill-group {
       display: inline-flex;
-      background: #e2e8f0;
-      padding: 0.18rem;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.2rem;
       border-radius: 999px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--line);
     }
     .pill-btn {
       border: none;
       background: transparent;
-      padding: 0.24rem 0.62rem;
+      padding: 0.3rem 0.85rem;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #334155;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-soft);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
       white-space: nowrap;
     }
+    .pill-btn:hover { color: #ffffff; }
     .pill-btn.active {
-      background: #0f172a;
+      background: var(--grad-main);
       color: #ffffff;
+      box-shadow: 0 0 16px rgba(217, 70, 239, 0.45);
     }
     .mini-cards {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.3rem;
     }
     .mini-cards img {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
       object-fit: cover;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
     }
 
     main {
-      padding: 1.2rem 0 5.5rem;
+      position: relative;
+      z-index: 2;
+      padding: 1.5rem 0 6rem;
     }
 
+    /* ===== Khung chính dạng kính mờ ===== */
     .card {
-      background: var(--surface);
+      position: relative;
+      background: linear-gradient(160deg, rgba(46, 18, 96, 0.72) 0%, rgba(16, 6, 40, 0.82) 100%);
       border: 1px solid var(--line);
-      border-radius: 1rem;
+      border-radius: var(--radius-lg);
       padding: var(--card-pad);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      backdrop-filter: blur(16px) saturate(1.2);
+      -webkit-backdrop-filter: blur(16px) saturate(1.2);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, #e879f9, #a855f7, transparent);
+      box-shadow: 0 0 18px rgba(232, 121, 249, 0.8);
     }
 
     .status-banner {
@@ -191,75 +306,121 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.65rem;
-      padding: 0.65rem 0.9rem;
-      border-radius: 0.75rem;
-      border: 1.5px solid var(--online-border);
-      background: var(--online-bg);
-      color: var(--online-text);
-      margin-bottom: 0.55rem;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      margin-bottom: 0.6rem;
       font-size: 0.9rem;
       font-weight: 700;
     }
     .status-banner.offline {
-      border-color: var(--offline-border);
-      background: var(--offline-bg);
-      color: var(--offline-text);
+      border-color: rgba(248, 113, 113, 0.5);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
     }
     .status-left {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
     }
     .status-dot {
       width: 10px;
       height: 10px;
       border-radius: 999px;
-      background: var(--online-dot);
-      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.22);
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.18), 0 0 12px #4ade80;
       flex-shrink: 0;
+      animation: dotPulse 2s ease-in-out infinite;
     }
     .status-banner.offline .status-dot {
-      background: var(--offline-dot);
-      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+      background: #f87171;
+      box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.18), 0 0 12px #f87171;
+    }
+    @keyframes dotPulse {
+      50% { opacity: 0.55; }
     }
 
     .remaining-line {
-      padding: 0.55rem 0.9rem;
-      border-radius: 0.75rem;
-      border: 1.5px solid var(--stock-border);
-      background: var(--stock-bg);
-      color: var(--stock-text);
-      margin-bottom: 0.55rem;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: rgba(168, 85, 247, 0.1);
+      color: var(--text-soft);
+      margin-bottom: 0.6rem;
       font-size: 0.9rem;
-      font-weight: 700;
+      font-weight: 600;
     }
     .remaining-num {
-      font-weight: 900;
-      color: #0369a1;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(252, 211, 77, 0.45);
     }
 
     .availability-line {
-      padding: 0.65rem 0.9rem;
-      border-radius: 0.75rem;
-      border: 1.5px solid #93c5fd;
-      background: #eff6ff;
-      color: #1e3a8a;
-      margin-bottom: 1rem;
-      font-size: 0.89rem;
-      font-weight: 700;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      background: rgba(99, 102, 241, 0.1);
+      color: #c7d2fe;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .availability-item {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+    .availability-item::before {
+      content: "⏱";
+      flex-shrink: 0;
     }
     .availability-item + .availability-item {
       margin-top: 0.3rem;
     }
 
-    /* Bảng điều khiển Admin */
+    /* ===== Form đăng nhập & bảng điều khiển Admin ===== */
+    .admin-login-box {
+      display: none;
+      background: rgba(10, 4, 28, 0.88);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 1.1rem;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .admin-login-box.visible {
+      display: flex;
+    }
+    .admin-login-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--violet-soft);
+    }
+    .admin-login-box .admin-token-input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+    }
+    .admin-login-status {
+      min-height: 1rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fda4af;
+    }
+
     .admin-panel {
       display: none;
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: 0.8rem;
-      padding: 0.85rem 1rem;
-      margin-bottom: 1rem;
+      background: rgba(10, 4, 28, 0.88);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 1.1rem;
       flex-direction: column;
       gap: 0.75rem;
     }
@@ -277,7 +438,7 @@
       font-size: 0.85rem;
     }
     .admin-info strong {
-      color: #38bdf8;
+      color: var(--violet-soft);
     }
     .admin-stock-box {
       display: flex;
@@ -287,18 +448,15 @@
     }
     .admin-stock-label {
       font-size: 0.84rem;
-      color: #e2e8f0;
+      color: var(--text-soft);
       font-weight: 700;
     }
-    .admin-stock-input {
+    .admin-panel .admin-stock-input {
       width: 7.5rem;
       padding: 0.45rem 0.65rem;
-      border-radius: 0.5rem;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
       font-size: 0.9rem;
       font-weight: 800;
+      border-radius: 0.55rem;
     }
     .admin-wait-box {
       display: flex;
@@ -308,7 +466,7 @@
     }
     .admin-wait-title {
       font-size: 0.84rem;
-      color: #bae6fd;
+      color: var(--violet-soft);
       font-weight: 800;
     }
     .admin-wait-fields {
@@ -322,122 +480,75 @@
       align-items: center;
       gap: 0.35rem;
       font-size: 0.84rem;
-      color: #e2e8f0;
+      color: var(--text-soft);
       font-weight: 700;
     }
-    .admin-wait-input {
+    .admin-panel .admin-wait-input {
       width: 5.5rem;
       padding: 0.42rem 0.55rem;
-      border-radius: 0.5rem;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
       font-size: 0.88rem;
       font-weight: 800;
+      border-radius: 0.55rem;
     }
     .save-stock-btn {
       padding: 0.48rem 0.85rem;
       border: none;
-      border-radius: 0.5rem;
-      background: #f59e0b;
-      color: #0f172a;
+      border-radius: 0.55rem;
+      background: var(--gold);
+      color: #1c0a42;
+      font: inherit;
       font-weight: 800;
       font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
     }
-    .save-stock-btn:hover:not(:disabled) {
-      opacity: 0.92;
-    }
-    .save-stock-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    .save-stock-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .save-stock-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .admin-token-box {
       display: flex;
       gap: 0.45rem;
       flex: 1 1 100%;
+      flex-wrap: wrap;
     }
-    .admin-token-input {
+    .admin-panel .admin-token-input {
       flex: 1;
+      min-width: 12rem;
+      width: auto;
       padding: 0.5rem 0.7rem;
-      border-radius: 0.5rem;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
       font-size: 0.85rem;
+      border-radius: 0.55rem;
     }
     .save-token-btn {
-      padding: 0.5rem 0.8rem;
+      padding: 0.5rem 0.85rem;
       border: none;
-      border-radius: 0.5rem;
-      background: #0284c7;
+      border-radius: 0.55rem;
+      background: var(--grad-main);
       color: #ffffff;
+      font: inherit;
       font-weight: 700;
       font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
     }
-
-    /* Form đăng nhập Admin (Firebase Authentication) */
-    .admin-login-box {
-      display: none;
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: 0.8rem;
-      padding: 0.85rem 1rem;
-      margin-bottom: 1rem;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-    .admin-login-box.visible {
-      display: flex;
-    }
-    .admin-login-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: #38bdf8;
-    }
-    .admin-login-box .admin-token-input {
-      width: 100%;
-      padding: 0.5rem 0.7rem;
-      border: 1px solid #334155;
-      border-radius: 0.5rem;
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 0.88rem;
-    }
-    .admin-login-status {
-      min-height: 1rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #fca5a5;
-    }
+    .save-token-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .toggle-status-btn {
       padding: 0.65rem 1.1rem;
       border: none;
-      border-radius: 0.6rem;
+      border-radius: 0.65rem;
+      font: inherit;
       font-weight: 800;
       font-size: 0.92rem;
       cursor: pointer;
       color: #ffffff;
       background: #16a34a;
-      transition: opacity 0.15s ease, transform 0.1s ease;
+      transition: filter 0.15s ease;
     }
-    .toggle-status-btn.is-offline {
-      background: #dc2626;
-    }
-    .toggle-status-btn:hover:not(:disabled) {
-      opacity: 0.92;
-    }
-    .toggle-status-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    .toggle-status-btn.is-offline { background: #dc2626; }
+    .toggle-status-btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .toggle-status-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Hộp chat Admin + trang trí 4 voucher + phóng to toàn màn hình */
     .admin-chat-box {
-      border-top: 1px solid #334155;
+      border-top: 1px solid var(--line);
       padding-top: 0.75rem;
       display: flex;
       flex-direction: column;
@@ -450,7 +561,7 @@
       z-index: 120;
       border-top: none;
       border-radius: 0;
-      background: #0f172a;
+      background: #0d0524;
       padding: 1rem;
       gap: 0.75rem;
     }
@@ -466,7 +577,7 @@
     .admin-chat-title {
       font-size: 0.92rem;
       font-weight: 800;
-      color: #38bdf8;
+      color: var(--violet-soft);
     }
     .admin-chat-actions {
       display: flex;
@@ -477,29 +588,27 @@
     .sound-test-btn {
       padding: 0.42rem 0.8rem;
       border: none;
-      border-radius: 0.5rem;
+      border-radius: 0.55rem;
       background: #ef4444;
       color: #ffffff;
+      font: inherit;
       font-weight: 800;
       font-size: 0.82rem;
       cursor: pointer;
     }
-    .sound-test-btn.ready {
-      background: #16a34a;
-    }
+    .sound-test-btn.ready { background: #16a34a; }
     .expand-chat-btn {
       padding: 0.42rem 0.75rem;
-      border: 1px solid #475569;
-      border-radius: 0.5rem;
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 800;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.55rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
       font-size: 0.82rem;
       cursor: pointer;
     }
-    .expand-chat-btn:hover {
-      background: #334155;
-    }
+    .expand-chat-btn:hover { background: rgba(168, 85, 247, 0.2); }
     .admin-chat-layout {
       display: grid;
       grid-template-columns: 220px 1fr;
@@ -520,9 +629,9 @@
       }
     }
     .admin-thread-list {
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid #334155;
-      border-radius: 0.6rem;
+      background: rgba(26, 11, 61, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 0.65rem;
       padding: 0.4rem;
       display: flex;
       flex-direction: column;
@@ -534,28 +643,34 @@
       max-height: none;
       height: 100%;
     }
+    .admin-thread-empty {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 0.4rem;
+    }
     .admin-thread-item {
       text-align: left;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #f8fafc;
-      border-radius: 0.5rem;
+      background: rgba(10, 4, 28, 0.8);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 0.55rem;
       padding: 0.5rem 0.6rem;
       cursor: pointer;
+      font: inherit;
       font-size: 0.82rem;
       position: relative;
     }
     .admin-thread-item.active {
-      border-color: #38bdf8;
-      background: #172554;
+      border-color: var(--violet-soft);
+      background: rgba(168, 85, 247, 0.22);
     }
     .admin-thread-item.unread {
-      border-color: #ef4444;
+      border-color: #f43f5e;
       animation: pulseAlert 1.2s infinite;
     }
     @keyframes pulseAlert {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
-      50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 0 0 5px rgba(244, 63, 94, 0); }
     }
     .thread-name {
       font-weight: 800;
@@ -566,7 +681,7 @@
       word-break: break-all;
     }
     .unread-badge {
-      background: #ef4444;
+      background: #f43f5e;
       color: #ffffff;
       font-size: 0.68rem;
       padding: 0.08rem 0.4rem;
@@ -575,7 +690,7 @@
       flex-shrink: 0;
     }
     .thread-preview {
-      color: #94a3b8;
+      color: var(--text-muted);
       font-size: 0.76rem;
       white-space: nowrap;
       overflow: hidden;
@@ -583,21 +698,19 @@
       margin-top: 0.15rem;
     }
     .admin-chat-main {
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid #334155;
-      border-radius: 0.6rem;
+      background: rgba(26, 11, 61, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 0.65rem;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
     }
-    .admin-chat-box.fullscreen .admin-chat-main {
-      height: 100%;
-    }
+    .admin-chat-box.fullscreen .admin-chat-main { height: 100%; }
     .admin-chat-topbar {
       padding: 0.45rem 0.7rem;
-      background: #0f172a;
-      border-bottom: 1px solid #334155;
+      background: rgba(10, 4, 28, 0.85);
+      border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -614,29 +727,29 @@
       gap: 0.35rem;
     }
     .copy-email-btn {
-      border: 1px solid #38bdf8;
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border-radius: 0.4rem;
+      border: 1px solid var(--violet-soft);
+      background: rgba(192, 132, 252, 0.16);
+      color: #e9d5ff;
+      border-radius: 0.45rem;
       padding: 0.22rem 0.55rem;
+      font: inherit;
       font-size: 0.74rem;
       font-weight: 800;
       cursor: pointer;
     }
-    .copy-email-btn:hover {
-      background: rgba(56, 189, 248, 0.3);
-    }
+    .copy-email-btn:hover { background: rgba(192, 132, 252, 0.3); }
     .delete-thread-btn {
-      border: 1px solid #475569;
+      border: 1px solid rgba(248, 113, 113, 0.5);
       background: transparent;
       color: #fca5a5;
-      border-radius: 0.4rem;
+      border-radius: 0.45rem;
       padding: 0.22rem 0.5rem;
+      font: inherit;
       font-size: 0.74rem;
       cursor: pointer;
     }
 
-    /* Nền 4 ảnh voucher màu bên trong vùng chat */
+    /* Nền 4 thẻ màu mờ bên trong vùng chat */
     .chat-voucher-bg {
       position: absolute;
       inset: 0;
@@ -650,7 +763,7 @@
       height: 64px;
       object-fit: cover;
       border-radius: 12px;
-      opacity: 0.16;
+      opacity: 0.1;
     }
     .chat-voucher-bg .cv-1 { top: 10px; left: 12px; transform: rotate(-14deg); }
     .chat-voucher-bg .cv-2 { top: 14px; right: 14px; transform: rotate(13deg); }
@@ -676,7 +789,7 @@
     .chat-msg {
       max-width: 82%;
       padding: 0.48rem 0.72rem;
-      border-radius: 0.65rem;
+      border-radius: 0.75rem;
       font-size: 0.85rem;
       line-height: 1.4;
       word-break: break-word;
@@ -684,12 +797,12 @@
     }
     .chat-msg.customer {
       align-self: flex-start;
-      background: rgba(51, 65, 85, 0.95);
-      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
     }
     .chat-msg.admin {
       align-self: flex-end;
-      background: rgba(2, 132, 199, 0.96);
+      background: var(--grad-main);
       color: #ffffff;
     }
     .chat-msg-time {
@@ -702,95 +815,125 @@
       display: flex;
       gap: 0.4rem;
       padding: 0.45rem;
-      border-top: 1px solid #334155;
-      background: #0f172a;
+      border-top: 1px solid var(--line);
+      background: rgba(10, 4, 28, 0.85);
       position: relative;
       z-index: 2;
     }
-    .admin-reply-input {
+    .admin-panel .admin-reply-input {
       flex: 1;
+      width: auto;
       padding: 0.45rem 0.65rem;
-      border-radius: 0.45rem;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
       font-size: 0.86rem;
+      border-radius: 0.5rem;
     }
     .admin-reply-btn {
       padding: 0.45rem 0.85rem;
       border: none;
-      border-radius: 0.45rem;
+      border-radius: 0.5rem;
       background: #22c55e;
       color: #052e16;
+      font: inherit;
       font-weight: 800;
       font-size: 0.84rem;
       cursor: pointer;
     }
 
+    /* ===== Form đặt đơn ===== */
     h1 {
-      margin: 0 0 0.25rem;
-      font-size: clamp(1.2rem, 3.2vw, 1.5rem);
-      color: #0f172a;
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.5rem, 4.2vw, 2.1rem);
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: var(--grad-text);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .lead {
-      margin: 0 0 1.15rem;
-      font-size: 0.9rem;
+      margin: 0 0 1.5rem;
+      font-size: 0.92rem;
       color: var(--text-muted);
     }
 
     .section-label {
       display: block;
-      font-weight: 800;
-      font-size: 0.92rem;
-      margin-bottom: 0.45rem;
-      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.93rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-soft);
     }
 
     .cat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      margin-bottom: 1.15rem;
+      gap: 0.8rem;
+      margin-bottom: 1.35rem;
     }
     @media (max-width: 600px) {
       .cat-grid { grid-template-columns: 1fr; }
     }
     .cat-card {
+      position: relative;
       text-align: left;
-      padding: 0.9rem 1rem;
-      border: 2px solid var(--line);
-      border-radius: 0.8rem;
-      background: #ffffff;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font: inherit;
       cursor: pointer;
-      transition: all 0.15s ease;
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
     .cat-card:hover {
-      border-color: #60a5fa;
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
     }
     .cat-card.active {
-      border-color: var(--fb-blue);
-      background: #eff6ff;
-      box-shadow: 0 4px 14px rgba(8, 102, 255, 0.14);
+      border-color: #d8b4fe;
+      background: linear-gradient(150deg, rgba(168, 85, 247, 0.3), rgba(217, 70, 239, 0.12));
+      box-shadow: var(--glow-violet);
+    }
+    .cat-card.active::after {
+      content: "✓";
+      position: absolute;
+      top: 0.75rem;
+      right: 0.8rem;
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--grad-main);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(217, 70, 239, 0.6);
     }
     .cat-tag {
       display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 0.15rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.6rem;
       border-radius: 999px;
-      background: #e2e8f0;
-      color: #334155;
-      margin-bottom: 0.35rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-soft);
+      margin-bottom: 0.45rem;
     }
     .cat-card.active .cat-tag {
-      background: var(--fb-blue);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
     }
     .cat-name {
       display: block;
-      font-weight: 800;
-      font-size: 0.98rem;
-      color: #0f172a;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #ffffff;
+      padding-right: 1.7rem;
     }
     .cat-sub {
       display: block;
@@ -799,59 +942,102 @@
       margin-top: 0.15rem;
     }
     .cat-price {
-      display: block;
-      font-size: 0.88rem;
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
       font-weight: 800;
-      color: #b45309;
-      margin-top: 0.25rem;
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(252, 211, 77, 0.35);
     }
 
     .order-controls {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 0.85rem;
-      margin-bottom: 1rem;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
     }
     @media (max-width: 600px) {
       .order-controls { grid-template-columns: 1fr; }
     }
 
-    select, input[type="text"], input[type="email"], input[type="number"] {
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="password"] {
       width: 100%;
-      padding: 0.7rem 0.8rem;
-      border: 1px solid #94a3b8;
-      border-radius: 0.6rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid rgba(196, 160, 255, 0.3);
+      border-radius: var(--radius-md);
+      font: inherit;
       font-size: 0.98rem;
-      background: #ffffff;
+      background: var(--field-bg);
       color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    select:focus, input:focus {
+    input::placeholder {
+      color: rgba(221, 214, 254, 0.42);
+    }
+    input:focus {
       outline: none;
-      border-color: var(--fb-blue);
-      box-shadow: 0 0 0 3px rgba(8, 102, 255, 0.16);
+      border-color: var(--violet-soft);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.3);
+    }
+    input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Mục 2: hiển thị gói (không còn ô chọn) */
+    .package-display {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 3.1rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--field-bg);
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .package-display img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
     }
 
     .qty-box {
       display: flex;
       align-items: stretch;
-      border: 1px solid #94a3b8;
-      border-radius: 0.6rem;
+      min-height: 3.1rem;
+      border: 1px solid rgba(196, 160, 255, 0.3);
+      border-radius: var(--radius-md);
       overflow: hidden;
-      background: #ffffff;
+      background: var(--field-bg);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .qty-box:focus-within {
+      border-color: var(--violet-soft);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.3);
     }
     .qty-box button {
-      width: 2.85rem;
+      width: 3rem;
       border: none;
-      background: #e2e8f0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #0f172a;
+      background: rgba(168, 85, 247, 0.2);
+      font: inherit;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffffff;
       cursor: pointer;
+      transition: background 0.2s ease;
     }
-    .qty-box button:hover { background: #cbd5e1; }
-    .qty-box input {
+    .qty-box button:hover { background: rgba(168, 85, 247, 0.4); }
+    .qty-box input[type="number"] {
       border: none;
       border-radius: 0;
+      background: transparent;
+      box-shadow: none;
       text-align: center;
       font-weight: 800;
       padding: 0.7rem 0.25rem;
@@ -864,51 +1050,52 @@
     }
 
     .rules-box {
-      background: var(--warn-bg);
-      border: 1.5px solid var(--warn-border);
-      border-radius: 0.8rem;
-      padding: 0.9rem 1rem;
-      margin-bottom: 1rem;
-      color: var(--warn-text);
+      background: rgba(251, 191, 36, 0.07);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+      color: #fef3c7;
     }
     .rules-title {
       font-weight: 800;
       font-size: 0.94rem;
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.5rem;
+      color: var(--gold);
     }
     .rules-box ul {
       margin: 0;
       padding-left: 1.2rem;
       font-size: 0.88rem;
     }
-    .rules-box li {
-      margin-bottom: 0.35rem;
-    }
+    .rules-box li { margin-bottom: 0.4rem; }
     .rules-box li:last-child { margin-bottom: 0; }
+    .rules-box strong { color: #ffffff; }
 
     .cat2-rules-box {
-      background: var(--cat2-bg);
-      border: 1.5px solid var(--cat2-border);
-      border-radius: 0.8rem;
-      padding: 0.9rem 1rem;
-      margin-bottom: 1rem;
-      color: var(--cat2-text);
+      background: rgba(129, 140, 248, 0.09);
+      border: 1px solid rgba(129, 140, 248, 0.42);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+      color: #e0e7ff;
       font-size: 0.9rem;
     }
     .cat2-rules-title {
       font-weight: 800;
       font-size: 0.94rem;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.4rem;
+      color: #a5b4fc;
     }
 
     .dynamic-field {
-      margin-bottom: 1rem;
+      margin-bottom: 1.25rem;
     }
     .hint {
       display: block;
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-top: 0.28rem;
+      margin-top: 0.35rem;
     }
 
     .total-box {
@@ -917,133 +1104,93 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.5rem;
-      background: var(--gold-bg);
-      border: 1px solid var(--gold-border);
-      border-radius: 0.7rem;
-      padding: 0.75rem 1rem;
-      margin-bottom: 0.9rem;
+      background: linear-gradient(100deg, rgba(252, 211, 77, 0.12), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(252, 211, 77, 0.4);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.25rem;
     }
-    .total-cards { font-weight: 700; color: #713f12; font-size: 0.92rem; }
-    .total-price { font-weight: 900; color: #b45309; font-size: 1.2rem; text-align: right; }
-    .total-sub { display: block; font-size: 0.82rem; font-weight: 700; color: #92400e; }
-
-    .payment-box {
-      background: var(--pay-bg);
-      border: 1.5px solid var(--pay-border);
-      border-radius: 0.8rem;
-      padding: 0.9rem 1rem;
-      margin-bottom: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-    .payment-title {
-      font-weight: 800;
+    .total-cards {
+      font-weight: 700;
+      color: #fef3c7;
       font-size: 0.94rem;
-      color: #0f172a;
     }
-    .payment-line-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      font-size: 0.94rem;
+    .total-price {
       font-weight: 800;
-      color: #0f172a;
-      padding: 0.45rem 0.65rem;
-      border-radius: 0.55rem;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      font-size: 1.35rem;
+      text-align: right;
+      color: var(--gold);
+      text-shadow: 0 0 14px rgba(252, 211, 77, 0.45);
     }
-    .copy-info-btn {
-      padding: 0.42rem 0.8rem;
-      border: 1px solid #0284c7;
-      border-radius: 0.5rem;
-      background: #0284c7;
-      color: #ffffff;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-    .copy-info-btn:hover {
-      background: #0369a1;
-    }
-    .copy-info-btn:active {
-      transform: scale(0.98);
+    .total-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fef3c7;
+      text-shadow: none;
+      margin-right: 0.25rem;
     }
 
     .msg-preview {
-      background: var(--surface-soft);
-      border: 1px dashed #94a3b8;
-      border-radius: 0.65rem;
-      padding: 0.75rem 0.9rem;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px dashed rgba(196, 160, 255, 0.45);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
       font-size: 0.86rem;
       white-space: pre-line;
-      color: #334155;
-      margin-bottom: 1rem;
+      color: var(--text-soft);
+      margin-bottom: 1.25rem;
     }
 
-    /* Nhóm 2 nút hành động cạnh nhau */
     .action-btn-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
+      gap: 0.75rem;
     }
     @media (max-width: 640px) {
-      .action-btn-group {
-        grid-template-columns: 1fr;
-      }
+      .action-btn-group { grid-template-columns: 1fr; }
     }
     .submit-fb-btn,
     .direct-chat-buy-btn {
       width: 100%;
-      padding: 0.9rem 1rem;
+      padding: 1rem 1.1rem;
       border: none;
-      border-radius: 0.75rem;
+      border-radius: 1rem;
       color: #ffffff;
-      font-size: 0.94rem;
-      font-weight: 800;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
       cursor: pointer;
       line-height: 1.35;
-      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
     .submit-fb-btn {
-      background: var(--fb-blue);
-      box-shadow: 0 6px 18px rgba(8, 102, 255, 0.25);
-    }
-    .submit-fb-btn:hover:not(:disabled) {
-      background: var(--fb-dark);
+      background: linear-gradient(135deg, #2b7bff, #0a54d8);
+      box-shadow: 0 10px 28px rgba(24, 119, 242, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
     .direct-chat-buy-btn {
-      background: var(--chat-green);
-      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.25);
+      background: var(--grad-main);
+      box-shadow: 0 10px 28px rgba(217, 70, 239, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
-    .direct-chat-buy-btn:hover:not(:disabled) {
-      background: var(--chat-green-dark);
+    .submit-fb-btn:hover,
+    .direct-chat-buy-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
     }
-    .submit-fb-btn:active:not(:disabled),
-    .direct-chat-buy-btn:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-    .submit-fb-btn:disabled,
-    .direct-chat-buy-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      box-shadow: none;
+    .submit-fb-btn:active,
+    .direct-chat-buy-btn:active {
+      transform: translateY(0) scale(0.99);
     }
 
     .status-toast {
-      margin-top: 0.7rem;
+      margin-top: 0.8rem;
       font-size: 0.88rem;
-      font-weight: 700;
+      font-weight: 600;
       text-align: center;
-      color: #0369a1;
+      color: #f0abfc;
       min-height: 1.25rem;
     }
 
-    /* Widget Chat cho Khách hàng góc dưới phải */
+    /* ===== Chat của khách ===== */
     .cust-chat-launcher {
       position: fixed;
       right: 18px;
@@ -1051,73 +1198,91 @@
       z-index: 60;
       display: flex;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.78rem 1.05rem;
+      gap: 0.5rem;
+      padding: 0.85rem 1.2rem;
       border: none;
       border-radius: 999px;
-      background: #0f172a;
+      background: var(--grad-main);
       color: #ffffff;
-      font-weight: 800;
-      font-size: 0.9rem;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
-      transition: transform 0.15s ease;
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.5);
+      transition: transform 0.2s ease;
     }
-    .cust-chat-launcher:hover {
-      transform: translateY(-2px);
+    .cust-chat-launcher::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      border: 2px solid rgba(232, 121, 249, 0.6);
+      pointer-events: none;
+      animation: launcherRing 2.4s ease-out infinite;
     }
+    @keyframes launcherRing {
+      0% { opacity: 0.9; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.22); }
+    }
+    .cust-chat-launcher:hover { transform: translateY(-2px); }
     .cust-unread-dot {
       display: none;
       width: 11px;
       height: 11px;
       border-radius: 999px;
-      background: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
+      background: #f43f5e;
+      box-shadow: 0 0 0 2px #ffffff;
     }
-    .cust-unread-dot.show {
-      display: inline-block;
-    }
+    .cust-unread-dot.show { display: inline-block; }
 
     .cust-chat-window {
       position: fixed;
       right: 18px;
-      bottom: 74px;
+      bottom: 84px;
       z-index: 80;
-      width: min(380px, calc(100vw - 24px));
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 1rem;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+      width: min(390px, calc(100vw - 24px));
+      height: min(640px, calc(100vh - 110px));
+      background: linear-gradient(180deg, #1a0b3d 0%, #0e0524 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: 1.2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(168, 85, 247, 0.25);
       display: none;
       flex-direction: column;
       overflow: hidden;
     }
-    .cust-chat-window.open {
-      display: flex;
-    }
+    .cust-chat-window.open { display: flex; }
     .cust-chat-window.fullscreen {
-      position: fixed;
       inset: 0;
       right: 0;
       bottom: 0;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       max-width: 100vw;
       border-radius: 0;
       z-index: 120;
     }
+    @media (max-width: 480px) {
+      .cust-chat-window {
+        right: 12px;
+        bottom: 78px;
+        height: calc(100vh - 100px);
+        height: calc(100dvh - 100px);
+      }
+    }
     .cust-chat-head {
-      background: #0f172a;
+      background: linear-gradient(135deg, #6d28d9, #a21caf);
       color: #ffffff;
-      padding: 0.7rem 0.9rem;
+      padding: 0.75rem 0.95rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      font-weight: 800;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.92rem;
       position: relative;
       z-index: 2;
+      flex-shrink: 0;
     }
     .cust-head-btns {
       display: flex;
@@ -1125,99 +1290,89 @@
       gap: 0.35rem;
     }
     .cust-icon-btn {
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
       font-size: 0.85rem;
-      border-radius: 0.4rem;
-      padding: 0.2rem 0.45rem;
+      border-radius: 0.5rem;
+      padding: 0.22rem 0.5rem;
       cursor: pointer;
       line-height: 1.1;
     }
-    .cust-icon-btn:hover {
-      background: #334155;
-    }
+    .cust-icon-btn:hover { background: rgba(255, 255, 255, 0.22); }
     .cust-email-gate {
-      padding: 0.55rem 0.75rem;
-      background: #f1f5f9;
-      border-bottom: 1px solid #e2e8f0;
+      padding: 0.6rem 0.8rem;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--line);
       position: relative;
       z-index: 2;
+      flex-shrink: 0;
     }
     .cust-email-label {
       display: block;
       font-size: 0.76rem;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 0.25rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-bottom: 0.3rem;
     }
     .cust-email-row {
       display: flex;
-      gap: 0.35rem;
+      gap: 0.4rem;
     }
-    .cust-name-input {
+    .cust-chat-window .cust-name-input {
       flex: 1;
-      padding: 0.4rem 0.6rem !important;
-      font-size: 0.84rem !important;
-      border-radius: 0.45rem !important;
-      border: 1px solid #cbd5e1 !important;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.85rem;
+      border-radius: 0.6rem;
     }
     .cust-confirm-email-btn {
-      padding: 0.4rem 0.7rem;
+      padding: 0.45rem 0.75rem;
       border: none;
-      border-radius: 0.45rem;
-      background: #0f172a;
+      border-radius: 0.6rem;
+      background: var(--grad-main);
       color: #ffffff;
+      font: inherit;
       font-size: 0.78rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
     .cust-email-status {
       font-size: 0.74rem;
-      margin-top: 0.25rem;
-      font-weight: 700;
-      color: #b91c1c;
+      margin-top: 0.3rem;
+      font-weight: 600;
+      color: #fda4af;
     }
-    .cust-email-status.verified {
-      color: #047857;
-    }
+    .cust-email-status.verified { color: #86efac; }
     .cust-video-note {
-      padding: 0.45rem 0.75rem;
-      background: #fffbeb;
-      border-bottom: 1px solid #fde68a;
-      color: #92400e;
-      font-size: 0.76rem;
-      font-weight: 700;
-      line-height: 1.35;
+      padding: 0.5rem 0.8rem;
+      background: rgba(251, 191, 36, 0.08);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+      color: #fde68a;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.4;
       position: relative;
       z-index: 2;
+      flex-shrink: 0;
     }
     .cust-chat-body-wrap {
       position: relative;
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      min-height: 240px;
-      background: #f8fafc;
-    }
-    .cust-chat-window.fullscreen .cust-chat-body-wrap {
-      flex: 1;
     }
     .cust-messages {
       flex: 1;
-      height: 240px;
+      min-height: 0;
       overflow-y: auto;
-      padding: 0.75rem;
+      padding: 0.8rem;
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.55rem;
       position: relative;
       z-index: 1;
-    }
-    .cust-chat-window.fullscreen .cust-messages {
-      height: auto;
-      flex: 1;
     }
     .cust-msg-row {
       display: flex;
@@ -1229,96 +1384,259 @@
       align-self: flex-end;
       flex-direction: row-reverse;
     }
-    .cust-msg-row.shop {
-      align-self: flex-start;
-    }
+    .cust-msg-row.shop { align-self: flex-start; }
     .shop-chat-avatar {
       width: 28px;
       height: 28px;
       border-radius: 999px;
       object-fit: cover;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--violet-soft);
       background: #ffffff;
       flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(192, 132, 252, 0.5);
     }
     .cust-bubble {
-      padding: 0.5rem 0.75rem;
-      border-radius: 0.75rem;
-      font-size: 0.86rem;
-      line-height: 1.4;
+      padding: 0.55rem 0.8rem;
+      border-radius: 1rem;
+      font-size: 0.87rem;
+      line-height: 1.45;
       word-break: break-word;
       white-space: pre-wrap;
     }
     .cust-msg-row.me .cust-bubble {
-      background: var(--fb-blue);
+      background: var(--grad-main);
       color: #ffffff;
+      border-bottom-right-radius: 0.35rem;
     }
     .cust-msg-row.shop .cust-bubble {
-      background: rgba(226, 232, 240, 0.95);
-      color: #0f172a;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-bottom-left-radius: 0.35rem;
     }
     .cust-bubble-time {
       display: block;
       font-size: 0.68rem;
-      opacity: 0.75;
+      opacity: 0.7;
       margin-top: 0.15rem;
     }
+
+    /* Mục Thanh toán trong chat */
+    .cust-pay {
+      flex-shrink: 0;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      position: relative;
+      z-index: 3;
+    }
+    .cust-pay-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cust-pay-toggle:hover { background: rgba(168, 85, 247, 0.14); }
+    .cust-pay-chevron {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      transition: transform 0.2s ease;
+    }
+    .cust-pay.open .cust-pay-chevron { transform: rotate(180deg); }
+    /* Bảng thanh toán trượt lên phủ trên vùng tin nhắn, không ép nhỏ khung chat */
+    .cust-pay-panel {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 100%;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.8rem;
+      max-height: min(400px, 62vh);
+      overflow-y: auto;
+      background: #170a38;
+      border-top: 1px solid var(--line-strong);
+      border-radius: 1rem 1rem 0 0;
+      box-shadow: 0 -18px 34px rgba(0, 0, 0, 0.5);
+    }
+    .cust-pay.open .cust-pay-panel { display: flex; }
+    .cust-pay-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .cust-pay-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .cust-pay-option {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .cust-pay-option:hover {
+      border-color: var(--line-strong);
+      background: rgba(168, 85, 247, 0.14);
+    }
+    .cust-pay-option.copied {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: rgba(34, 197, 94, 0.12);
+    }
+    .pay-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 0.6rem;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .pay-logo.momo { background: #d82d8b; }
+    .pay-logo.bank { background: linear-gradient(135deg, #005ba3, #0e7ac7); }
+    .pay-logo.binance { background: #f0b90b; color: #1e2026; font-size: 1.15rem; }
+    .pay-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .pay-name {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .pay-value {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+    .pay-copy {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--grad-main);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .cust-pay-option.copied .pay-copy { background: #16a34a; }
+    .cust-pay-feedback {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #86efac;
+    }
+    .cust-pay-feedback.warn { color: #fde68a; }
+    .cust-pay-feedback:empty { display: none; }
+    .cust-pay-note {
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 0.6rem;
+      padding: 0.45rem 0.6rem;
+    }
+
     .cust-input-bar {
       display: flex;
-      gap: 0.4rem;
-      padding: 0.55rem;
-      border-top: 1px solid #e2e8f0;
-      background: #ffffff;
+      gap: 0.45rem;
+      padding: 0.6rem;
+      border-top: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.25);
       position: relative;
       z-index: 2;
+      flex-shrink: 0;
     }
-    .cust-msg-input {
+    .cust-chat-window .cust-msg-input {
       flex: 1;
-      padding: 0.5rem 0.65rem !important;
-      font-size: 0.88rem !important;
-      border-radius: 0.55rem !important;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+      border-radius: 0.75rem;
     }
     .cust-send-btn {
-      padding: 0.5rem 0.85rem;
+      padding: 0.55rem 0.95rem;
       border: none;
-      border-radius: 0.55rem;
-      background: var(--fb-blue);
+      border-radius: 0.75rem;
+      background: var(--grad-main);
       color: #ffffff;
-      font-weight: 800;
-      font-size: 0.85rem;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
       cursor: pointer;
     }
     .cust-send-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
   </style>
 </head>
 <body>
 
-  <div class="loading-bg" aria-hidden="true"></div>
+  <!-- Nền tím neon: các dải sóng ánh sáng được vẽ bằng JS (drawNeonWaves) -->
+  <div class="bg-scene" aria-hidden="true">
+    <svg id="waveSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <filter id="waveGlow" x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="7" result="blur"></feGaussianBlur>
+          <feMerge>
+            <feMergeNode in="blur"></feMergeNode>
+            <feMergeNode in="SourceGraphic"></feMergeNode>
+          </feMerge>
+        </filter>
+        <linearGradient id="waveCore" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#a855f7" stop-opacity="0"></stop>
+          <stop offset="0.35" stop-color="#e879f9" stop-opacity="0.75"></stop>
+          <stop offset="0.6" stop-color="#fdf4ff" stop-opacity="1"></stop>
+          <stop offset="1" stop-color="#c084fc" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="bg-glow"></div>
+  </div>
 
-  <div class="voucher-decor" aria-hidden="true">
-    <img class="v-top-left"  src="assets/voucher-purple.png" alt="">
-    <img class="v-top-right" src="assets/voucher-gold.png" alt="">
-    <img class="v-mid-left"  src="assets/voucher-blue.png" alt="">
-    <img class="v-mid-right" src="assets/voucher-green.png" alt="">
-    <img class="v-bot-left"  src="assets/voucher-green.png" alt="">
-    <img class="v-bot-right" src="assets/voucher-purple.png" alt="">
+  <!-- 4 thẻ màu bay qua bay lại (4 thẻ gần + 4 thẻ xa mờ hơn) -->
+  <div class="voucher-sky" aria-hidden="true">
+    <img class="fly fly-1" src="assets/voucher-purple.png" alt="">
+    <img class="fly fly-2" src="assets/voucher-gold.png" alt="">
+    <img class="fly fly-3" src="assets/voucher-blue.png" alt="">
+    <img class="fly fly-4" src="assets/voucher-green.png" alt="">
+    <img class="fly far fly-5" src="assets/voucher-blue.png" alt="">
+    <img class="fly far fly-6" src="assets/voucher-purple.png" alt="">
+    <img class="fly far fly-7" src="assets/voucher-green.png" alt="">
+    <img class="fly far fly-8" src="assets/voucher-gold.png" alt="">
   </div>
 
   <header>
     <div class="container topbar">
-      <a class="brand" href="#" id="brandTitle">🌾 HAY DAY THẺ MÀU SHOP</a>
+      <a class="brand" href="#">
+        <span class="brand-icon" aria-hidden="true">🌾</span>
+        <span class="brand-text" id="brandTitle">HAY DAY THẺ MÀU SHOP</span>
+      </a>
       <div class="header-right">
         <div class="pill-group" role="group" aria-label="Language / Ngôn ngữ">
           <button type="button" class="pill-btn active" id="btnLangVi" data-lang="vi">Tiếng Việt</button>
           <button type="button" class="pill-btn" id="btnLangEn" data-lang="en">English</button>
-        </div>
-
-        <div class="pill-group" id="currencyGroup" role="group" aria-label="Chọn đơn vị tiền tệ">
-          <button type="button" class="pill-btn active" id="btnCurrVnd" data-curr="VND">25k / 65k</button>
-          <button type="button" class="pill-btn" id="btnCurrUsd" data-curr="USD">$ USD</button>
         </div>
 
         <div class="mini-cards" aria-hidden="true">
@@ -1390,7 +1708,7 @@
           </div>
           <div class="admin-chat-layout">
             <div class="admin-thread-list" id="adminThreadList">
-              <div style="font-size:0.8rem;color:#94a3b8;padding:0.4rem;">Chưa có khách nhắn tin...</div>
+              <div class="admin-thread-empty">Chưa có khách nhắn tin...</div>
             </div>
             <div class="admin-chat-main">
               <div class="chat-voucher-bg" aria-hidden="true">
@@ -1439,21 +1757,24 @@
           <span class="cat-tag" id="cat1Tag">Hạng mục 1</span>
           <span class="cat-name" id="cat1Name">Thẻ màu tự help tự lo thỏi</span>
           <span class="cat-sub" id="cat1Sub" style="display: none;"></span>
-          <span class="cat-price" id="cat1PriceBadge">1000 thẻ 25k/1$</span>
+          <span class="cat-price" id="cat1PriceBadge">1000 thẻ 25k</span>
         </button>
 
         <button type="button" class="cat-card" id="btnCat2" data-cat="2">
           <span class="cat-tag" id="cat2Tag">Hạng mục 2</span>
           <span class="cat-name" id="cat2Name">Thẻ màu giao acc shop làm full</span>
           <span class="cat-sub" id="cat2Sub" style="display: none;"></span>
-          <span class="cat-price" id="cat2PriceBadge">1000 thẻ 65k/2.6$</span>
+          <span class="cat-price" id="cat2PriceBadge">1000 thẻ 65k</span>
         </button>
       </div>
 
       <div class="order-controls">
         <div>
-          <label for="optionSelect" class="section-label" id="labelChoosePackage">2. Chọn gói:</label>
-          <select id="optionSelect"></select>
+          <span class="section-label" id="labelChoosePackage">2. Gói đã chọn:</span>
+          <div class="package-display" id="packageDisplay">
+            <img src="assets/voucher-gold.png" alt="">
+            <span id="packageDisplayText">1000 thẻ 25k</span>
+          </div>
         </div>
 
         <div>
@@ -1477,32 +1798,20 @@
       </div>
 
       <div class="dynamic-field" id="tagFieldWrap">
-        <label for="tagInput" class="section-label" id="labelTag">4. Nhập mã tag nông trại của bạn:</label>
+        <label for="tagInput" class="section-label" id="labelTag">4. Mã tag nông trại của bạn (không bắt buộc):</label>
         <input type="text" id="tagInput" placeholder="Ví dụ: #9Y8U7I6O">
-        <span class="hint" id="hintTag">Vui lòng nhập mã tag để shop thêm bạn và tiến hành đơn hàng.</span>
+        <span class="hint" id="hintTag">Có thể để trống, bạn gửi mã tag cho shop sau khi nhắn tin cũng được.</span>
       </div>
 
       <div class="dynamic-field" id="mailFieldWrap" style="display: none;">
-        <label for="mailInput" class="section-label" id="labelMail">4. Tên mail của acc (không cần mật khẩu nhé bạn):</label>
+        <label for="mailInput" class="section-label" id="labelMail">4. Tên mail của acc (không cần mật khẩu, không bắt buộc):</label>
         <input type="text" id="mailInput" placeholder="Ví dụ: tenacc@gmail.com">
-        <span class="hint" id="hintMail">Vui lòng nhập tên mail của acc (không cần mật khẩu) để mở nút gửi đơn qua Facebook.</span>
+        <span class="hint" id="hintMail">Có thể để trống, bạn gửi tên mail cho shop sau khi nhắn tin cũng được.</span>
       </div>
 
       <div class="total-box">
         <span class="total-cards" id="totalCardsText">Tổng thẻ: 1.000 thẻ</span>
         <div class="total-price" id="totalPriceText"></div>
-      </div>
-
-      <div class="payment-box" id="paymentBox">
-        <div class="payment-title" id="paymentTitle">Thông tin thanh toán chuyển khoản</div>
-        <div class="payment-line-item" id="primaryPaymentRow">
-          <span id="paymentAccountText">Sdt MoMo: 0918548418</span>
-          <button type="button" class="copy-info-btn" id="copyPaymentBtn">Copy sdt</button>
-        </div>
-        <div class="payment-line-item" id="bankPaymentRow">
-          <span id="bankAccountText">stk: 107873121576 — ngân hàng Vietinbank</span>
-          <button type="button" class="copy-info-btn" id="copyBankBtn">Copy stk</button>
-        </div>
       </div>
 
       <span class="section-label" id="labelPreview">Nội dung đơn sẽ tự động copy:</span>
@@ -1559,6 +1868,20 @@
       <div class="cust-messages" id="custMessages"></div>
     </div>
 
+    <!-- Mục Thanh toán: chọn MoMo / Vietinbank / Binance để copy số tương ứng -->
+    <div class="cust-pay" id="custPay">
+      <button type="button" class="cust-pay-toggle" id="custPayToggle" aria-expanded="false" aria-controls="custPayPanel">
+        <span id="custPayToggleText">💳 Thanh toán</span>
+        <span class="cust-pay-chevron" aria-hidden="true">▲</span>
+      </button>
+      <div class="cust-pay-panel" id="custPayPanel">
+        <div class="cust-pay-hint" id="custPayHint">Chọn phương thức, số tài khoản sẽ được copy sẵn cho bạn:</div>
+        <div class="cust-pay-options" id="custPayOptions"></div>
+        <div class="cust-pay-feedback" id="custPayFeedback" role="status" aria-live="polite"></div>
+        <div class="cust-pay-note" id="custPayNote">⚠️ Khi đi chuyển khoản, bạn đừng tắt trang này nhé. Chuyển xong quay lại đây nhắn shop để xác nhận.</div>
+      </div>
+    </div>
+
     <form class="cust-input-bar" id="custChatForm">
       <input type="text" class="cust-msg-input" id="custMsgInput" placeholder="Nhập email ở trên trước khi chat..." autocomplete="off" maxlength="2000" disabled>
       <button type="submit" class="cust-send-btn" id="custSendBtn" disabled>Gửi</button>
@@ -1594,27 +1917,30 @@
         cards: 1000,
         vnd: 25000,
         usd: 1,
-        labelVnd: "1000 thẻ 25k",
-        labelUsd: "1000 thẻ 1$",
-        labelBoth: "1000 thẻ 25k/1$",
+        labelVi: "1000 thẻ 25k",
         labelEn: "1000 vouchers 1$"
       },
       2: {
         cards: 1000,
         vnd: 65000,
         usd: 2.6,
-        labelVnd: "1000 thẻ 65k",
-        labelUsd: "1000 thẻ 2.6$",
-        labelBoth: "1000 thẻ 65k/2.6$",
+        labelVi: "1000 thẻ 65k",
         labelEn: "1000 vouchers 2.6$"
       }
+    };
+
+    // Các phương thức thanh toán hiện trong mục "Thanh toán" của khung chat.
+    const PAYMENT_METHODS = {
+      momo: { icon: "📱", cls: "momo", value: MOMO_PHONE },
+      bank: { icon: "🏦", cls: "bank", value: BANK_STK },
+      binance: { icon: "◆", cls: "binance", value: BINANCE_ID }
     };
 
     const I18N = {
       vi: {
         htmlLang: "vi",
         docTitle: "Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh",
-        brand: "🌾 HAY DAY THẺ MÀU SHOP",
+        brand: "HAY DAY THẺ MÀU SHOP",
         statusOnline: "Shop đang Online — Sẵn sàng nhận đơn",
         statusOffline: "Shop đang Offline — Bạn vẫn có thể gửi đơn, shop sẽ rep sớm",
         remainingPrefix: "Hiện tại hôm nay shop còn",
@@ -1623,15 +1949,6 @@
         selfHelpAfterPrefix: "Thẻ tự help có thể bắt đầu sau",
         viaLoginNow: "Thẻ giao acc shop làm full có thể bắt đầu ngay bây giờ",
         viaLoginAfterPrefix: "Thẻ giao acc shop làm full có thể bắt đầu sau",
-        paymentTitle: "Thông tin thanh toán chuyển khoản",
-        paymentAccountText: `Sdt MoMo: ${MOMO_PHONE}`,
-        copyPaymentBtn: "Copy sdt",
-        copyPaymentValue: MOMO_PHONE,
-        copiedPaymentToast: `Đã copy Sdt MoMo: ${MOMO_PHONE}`,
-        bankAccountText: `stk: ${BANK_STK} — ngân hàng Vietinbank`,
-        copyBankBtn: "Copy stk",
-        copyBankValue: BANK_STK,
-        copiedBankToast: `Đã copy stk: ${BANK_STK}`,
         adminCurrentOnline: "Hiện tại: ONLINE",
         adminCurrentOffline: "Hiện tại: OFFLINE",
         adminSwitchToOffline: "Chuyển sang OFFLINE",
@@ -1645,12 +1962,12 @@
         cat1Tag: "Hạng mục 1",
         cat1Name: "Thẻ màu tự help tự lo thỏi",
         cat1Sub: "",
-        cat1Badge: "1000 thẻ 25k/1$",
+        cat1Badge: "1000 thẻ 25k",
         cat2Tag: "Hạng mục 2",
         cat2Name: "Thẻ màu giao acc shop làm full",
         cat2Sub: "",
-        cat2Badge: "1000 thẻ 65k/2.6$",
-        choosePackage: "2. Chọn gói:",
+        cat2Badge: "1000 thẻ 65k",
+        choosePackage: "2. Gói đã chọn:",
         qtyLabel: "3. Số lượng muốn mua:",
         cat1RulesTitle: "📌 Lưu ý cho Hạng mục 1 (Thẻ màu tự help tự lo thỏi):",
         cat1Rules: [
@@ -1663,22 +1980,19 @@
         ],
         cat2RulesTitle: "📌 Lưu ý cho Hạng mục 2 (Thẻ màu giao acc shop làm full):",
         cat2RulesBody: "Bạn hãy dọn kho trống 200 nhé ạ, thời gian làm 1000 thẻ sẽ là 90 phút, bạn vui lòng kiên nhẫn không vào acc đợi shop làm xong sẽ thoát acc và gửi video thoát acc cho bạn nhé",
-        labelTag: "4. Nhập mã tag nông trại của bạn:",
+        labelTag: "4. Mã tag nông trại của bạn (không bắt buộc):",
         placeholderTag: "Ví dụ: #9Y8U7I6O",
-        hintTag: "Vui lòng nhập mã tag để shop thêm bạn và tiến hành đơn hàng.",
-        labelMail: "4. Tên mail của acc (không cần mật khẩu nhé bạn):",
+        hintTag: "Có thể để trống, bạn gửi mã tag cho shop sau khi nhắn tin cũng được.",
+        labelMail: "4. Tên mail của acc (không cần mật khẩu, không bắt buộc):",
         placeholderMail: "Ví dụ: tenacc@gmail.com",
-        hintMail: "Vui lòng nhập tên mail của acc (không cần mật khẩu) để mở nút gửi đơn qua Facebook.",
+        hintMail: "Có thể để trống, bạn gửi tên mail cho shop sau khi nhắn tin cũng được.",
         totalCardsPrefix: "Tổng thẻ:",
         cardUnit: "thẻ",
         totalPriceLabel: "Tổng tiền:",
-        convertPrefix: "Quy đổi:",
         previewLabel: "Nội dung đơn sẽ tự động copy:",
-        needTagBtn: "Vui lòng nhập mã tag để gửi đơn qua Facebook",
-        needMailBtn: "Vui lòng nhập tên mail của acc để gửi đơn qua Facebook",
+        notProvided: "(Chưa nhập)",
         submitBtn: "Gửi đơn qua Facebook để shop tiến hành đơn hàng",
         directChatBuyBtn: "Chat và mua trực tiếp với shop",
-        needInfoDirectChatBtn: "Nhập đủ thông tin yêu cầu để chat mua trực tiếp",
         copiedToast: "Đã tự động copy thông tin đơn! Đang mở trang Facebook cá nhân của shop...",
         openingToast: "Đang mở trang Facebook cá nhân của shop...",
         directChatToast: "Đã copy đơn hàng! Hãy nhập email (nếu chưa có) và chat trực tiếp với shop.",
@@ -1693,12 +2007,25 @@
         chatInputLockedPlaceholder: "Nhập email ở trên trước khi chat...",
         chatInputPlaceholder: "Nhập tin nhắn hỏi shop...",
         chatSendBtn: "Gửi",
-        chatWelcome: "Xin chào! Bạn cần hỗ trợ đặt thẻ màu cứ nhắn tại đây nhé."
+        chatWelcome: "Xin chào! Bạn cần hỗ trợ đặt thẻ màu cứ nhắn tại đây nhé.",
+        payToggle: "💳 Thanh toán",
+        payHint: "Chọn phương thức, số tài khoản sẽ được copy sẵn cho bạn:",
+        payOrder: ["momo", "bank", "binance"],
+        payMethods: {
+          momo: { name: "Ví MoMo", copiedLabel: "sdt MoMo" },
+          bank: { name: "Ngân hàng Vietinbank", copiedLabel: "stk Vietinbank" },
+          binance: { name: "Binance", copiedLabel: "Binance ID" }
+        },
+        payCopyChip: "Copy",
+        payCopiedChip: "Đã copy ✓",
+        payCopiedPrefix: "Đã copy",
+        payCopyFailPrefix: "Không copy tự động được, bạn chép tay giúp shop",
+        payNote: "⚠️ Khi đi chuyển khoản, bạn đừng tắt trang này nhé. Chuyển xong quay lại đây nhắn shop để xác nhận."
       },
       en: {
         htmlLang: "en",
         docTitle: "HayDay vouchers shop | Quick order",
-        brand: "🌾 HAY DAY VOUCHER SHOP DEVELOPED BY HỒ ĐÌNH QUẾ",
+        brand: "HAY DAY VOUCHER SHOP DEVELOPED BY HỒ ĐÌNH QUẾ",
         statusOnline: "Shop is Online — Ready to take orders",
         statusOffline: "Shop is Offline — You can still submit an order, we will reply soon",
         remainingPrefix: "Today we have",
@@ -1707,15 +2034,6 @@
         selfHelpAfterPrefix: "Self service vouchers will be available after",
         viaLoginNow: "Via login vouchers is available now",
         viaLoginAfterPrefix: "Via login vouchers will be available after",
-        paymentTitle: "Binance payment method",
-        paymentAccountText: `Binance ID: ${BINANCE_ID}`,
-        copyPaymentBtn: "Copy ID",
-        copyPaymentValue: BINANCE_ID,
-        copiedPaymentToast: `Copied Binance ID: ${BINANCE_ID}`,
-        bankAccountText: "",
-        copyBankBtn: "",
-        copyBankValue: "",
-        copiedBankToast: "",
         adminCurrentOnline: "Current: ONLINE",
         adminCurrentOffline: "Current: OFFLINE",
         adminSwitchToOffline: "Switch to OFFLINE",
@@ -1734,7 +2052,7 @@
         cat2Name: "Via Login vouchers",
         cat2Sub: "(We will do all for you)",
         cat2Badge: "1000 vouchers/2.6$",
-        choosePackage: "Choose package",
+        choosePackage: "Your package",
         qtyLabel: "The amount you want to buy",
         cat1RulesTitle: "Important notice for section 1 (self service)",
         cat1Rules: [
@@ -1747,22 +2065,19 @@
         ],
         cat2RulesTitle: "Important notice for Section 2 (Via Login - We will do all for you)",
         cat2RulesBody: "Please clear up 200 slots in your barn inventory. It will take 90 minutes to process 1,000 vouchers. We kindly ask for your patience—please do not log into the account while we work. Once finished, we will log out and send you a video confirming that we have exited the account.",
-        labelTag: "Insert your farm's tag",
+        labelTag: "Your farm's tag (optional)",
         placeholderTag: "Example: #9Y8U7I6O",
-        hintTag: "Please insert your farm's tag so we can addfriend you and proceed the order",
-        labelMail: "Insert your Mail (no password needed)",
+        hintTag: "You can leave this empty and send us your tag after messaging us.",
+        labelMail: "Your account mail (no password needed, optional)",
         placeholderMail: "Example: name@gmail.com",
-        hintMail: "Please insert your mail(no password) to open the Send Order through Facebook button",
+        hintMail: "You can leave this empty and send it to us after messaging us.",
         totalCardsPrefix: "Total:",
         cardUnit: "vouchers",
         totalPriceLabel: "Total price:",
-        convertPrefix: "",
         previewLabel: "The order details will be copied automatically:",
-        needTagBtn: "Please enter the farm's tag to submit your request via Facebook.(paste the order in your clipboard to our chat)",
-        needMailBtn: "Please provide the email address associated with your account so the application can be sent via Facebook.",
+        notProvided: "(Not provided)",
         submitBtn: "Submit an order via Facebook for the shop to process the order.(paste the order in your clipboard to our chat)",
         directChatBuyBtn: "Chat and buy directly with shop",
-        needInfoDirectChatBtn: "Complete required fields to chat & buy directly",
         copiedToast: "Order details have been automatically copied! Opening the shop's personal Facebook page...",
         openingToast: "Opening the shop's personal Facebook page...",
         directChatToast: "Order copied! Enter your email (if not yet entered) to chat directly with the shop.",
@@ -1777,13 +2092,25 @@
         chatInputLockedPlaceholder: "Enter your email above before chatting...",
         chatInputPlaceholder: "Type a message to ask the shop...",
         chatSendBtn: "Send",
-        chatWelcome: "Hi! Feel free to message us here if you need help placing an order."
+        chatWelcome: "Hi! Feel free to message us here if you need help placing an order.",
+        payToggle: "💳 Payment",
+        payHint: "Pick a method and we'll copy the account for you:",
+        payOrder: ["binance", "momo", "bank"],
+        payMethods: {
+          momo: { name: "MoMo wallet (Vietnam)", copiedLabel: "MoMo phone number" },
+          bank: { name: "Vietinbank (Vietnam)", copiedLabel: "Vietinbank account number" },
+          binance: { name: "Binance", copiedLabel: "Binance ID" }
+        },
+        payCopyChip: "Copy",
+        payCopiedChip: "Copied ✓",
+        payCopiedPrefix: "Copied",
+        payCopyFailPrefix: "Couldn't copy automatically, please copy it by hand",
+        payNote: "⚠️ Please keep this page open while you make the transfer. Come back here and message us once it's done."
       }
     };
 
     let selectedLang = "vi";
     let selectedCat = 1;
-    let selectedCurrency = "VND";
     let isShopOnline = true;
     let remainingVouchers = 0;
     let selfHelpWaitMinutes = 0;
@@ -1816,9 +2143,6 @@
 
     const btnLangVi = document.getElementById("btnLangVi");
     const btnLangEn = document.getElementById("btnLangEn");
-    const currencyGroup = document.getElementById("currencyGroup");
-    const btnCurrVnd = document.getElementById("btnCurrVnd");
-    const btnCurrUsd = document.getElementById("btnCurrUsd");
 
     const brandTitle = document.getElementById("brandTitle");
     const pageHeading = document.getElementById("pageHeading");
@@ -1837,7 +2161,7 @@
     const cat2PriceBadge = document.getElementById("cat2PriceBadge");
 
     const labelChoosePackage = document.getElementById("labelChoosePackage");
-    const optionSelect = document.getElementById("optionSelect");
+    const packageDisplayText = document.getElementById("packageDisplayText");
     const labelQty = document.getElementById("labelQty");
     const qtyInput = document.getElementById("qtyInput");
     const minusBtn = document.getElementById("minusBtn");
@@ -1862,12 +2186,6 @@
 
     const totalCardsText = document.getElementById("totalCardsText");
     const totalPriceText = document.getElementById("totalPriceText");
-    const paymentTitle = document.getElementById("paymentTitle");
-    const paymentAccountText = document.getElementById("paymentAccountText");
-    const copyPaymentBtn = document.getElementById("copyPaymentBtn");
-    const bankPaymentRow = document.getElementById("bankPaymentRow");
-    const bankAccountText = document.getElementById("bankAccountText");
-    const copyBankBtn = document.getElementById("copyBankBtn");
     const labelPreview = document.getElementById("labelPreview");
     const msgPreview = document.getElementById("msgPreview");
     const sendFbBtn = document.getElementById("sendFbBtn");
@@ -1891,6 +2209,13 @@
     const custChatForm = document.getElementById("custChatForm");
     const custMsgInput = document.getElementById("custMsgInput");
     const custSendBtn = document.getElementById("custSendBtn");
+    const custPay = document.getElementById("custPay");
+    const custPayToggle = document.getElementById("custPayToggle");
+    const custPayToggleText = document.getElementById("custPayToggleText");
+    const custPayHint = document.getElementById("custPayHint");
+    const custPayOptions = document.getElementById("custPayOptions");
+    const custPayFeedback = document.getElementById("custPayFeedback");
+    const custPayNote = document.getElementById("custPayNote");
 
     const adminChatBox = document.getElementById("adminChatBox");
     const adminExpandBtn = document.getElementById("adminExpandBtn");
@@ -2196,60 +2521,23 @@
       return `${amount.toLocaleString("vi-VN")}đ`;
     }
 
-    function populatePackageOptions() {
-      const opt1 = OPTIONS_BY_CAT[1];
-      const opt2 = OPTIONS_BY_CAT[2];
-
-      optionSelect.innerHTML = "";
-
-      if (selectedLang === "en") {
-        const el1 = document.createElement("option");
-        el1.value = "1";
-        el1.textContent = opt1.labelEn;
-        optionSelect.appendChild(el1);
-
-        const el2 = document.createElement("option");
-        el2.value = "2";
-        el2.textContent = opt2.labelEn;
-        optionSelect.appendChild(el2);
-      } else {
-        const el1 = document.createElement("option");
-        el1.value = "1";
-        el1.textContent = selectedCurrency === "USD" ? opt1.labelUsd : opt1.labelVnd;
-        optionSelect.appendChild(el1);
-
-        const el2 = document.createElement("option");
-        el2.value = "2";
-        el2.textContent = selectedCurrency === "USD" ? opt2.labelUsd : opt2.labelVnd;
-        optionSelect.appendChild(el2);
-      }
-
-      optionSelect.value = String(selectedCat);
-    }
-
     function getOrderSummary() {
-      const chosenCat = Number(optionSelect.value) || selectedCat;
-      const opt = OPTIONS_BY_CAT[chosenCat] || OPTIONS_BY_CAT[selectedCat];
+      const opt = OPTIONS_BY_CAT[selectedCat];
       const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-      const totalCards = opt.cards * qty;
-      const totalVnd = opt.vnd * qty;
-      const totalUsd = Math.round(opt.usd * qty * 100) / 100;
-      const tag = tagInput.value.trim();
-      const mail = mailInput.value.trim();
-
       return {
-        chosenCat,
+        chosenCat: selectedCat,
         opt,
         qty,
-        totalCards,
-        totalVnd,
-        totalUsd,
-        tag,
-        mail
+        totalCards: opt.cards * qty,
+        totalVnd: opt.vnd * qty,
+        totalUsd: Math.round(opt.usd * qty * 100) / 100,
+        tag: tagInput.value.trim(),
+        mail: mailInput.value.trim()
       };
     }
 
     function buildOrderText() {
+      const t = I18N[selectedLang];
       const s = getOrderSummary();
       const cardsFormatted = formatCards(s.totalCards);
 
@@ -2267,9 +2555,9 @@
         ];
 
         if (s.chosenCat === 1) {
-          lines.push(`- Farm tag: ${s.tag || "(Not provided)"}`);
+          lines.push(`- Farm tag: ${s.tag || t.notProvided}`);
         } else {
-          lines.push(`- Account mail (no password needed): ${s.mail || "(Not provided)"}`);
+          lines.push(`- Account mail (no password needed): ${s.mail || t.notProvided}`);
         }
         return lines.join("\n");
       }
@@ -2278,23 +2566,18 @@
         ? "1: Thẻ màu tự help tự lo thỏi"
         : "2: Thẻ màu giao acc shop làm full";
 
-      const priceLineVi = selectedCurrency === "USD"
-        ? `${formatUsd(s.totalUsd)} (Quy đổi: ${formatVnd(s.totalVnd)})`
-        : `${formatVnd(s.totalVnd)} (Quy đổi: ${formatUsd(s.totalUsd)})`;
-
       const linesVi = [
         "ĐƠN ĐẶT THẺ MÀU HAY DAY",
         `- Hạng mục: ${sectionTextVi}`,
-        `- Gói: ${s.opt.labelBoth}`,
+        `- Gói: ${s.opt.labelVi}`,
         `- Số lượng: ${s.qty} (Tổng: ${cardsFormatted} thẻ)`,
-        `- Tiền tệ chọn: ${selectedCurrency}`,
-        `- Thành tiền: ${priceLineVi}`
+        `- Thành tiền: ${formatVnd(s.totalVnd)}`
       ];
 
       if (s.chosenCat === 1) {
-        linesVi.push(`- Mã tag: ${s.tag || "(Chưa nhập)"}`);
+        linesVi.push(`- Mã tag: ${s.tag || t.notProvided}`);
       } else {
-        linesVi.push(`- Tên mail của acc (không cần mật khẩu nhé bạn): ${s.mail || "(Chưa nhập)"}`);
+        linesVi.push(`- Tên mail của acc (không cần mật khẩu nhé bạn): ${s.mail || t.notProvided}`);
       }
 
       return linesVi.join("\n");
@@ -2307,10 +2590,6 @@
 
       btnLangVi.classList.toggle("active", selectedLang === "vi");
       btnLangEn.classList.toggle("active", selectedLang === "en");
-
-      currencyGroup.style.display = selectedLang === "vi" ? "inline-flex" : "none";
-      btnCurrVnd.classList.toggle("active", selectedCurrency === "VND");
-      btnCurrUsd.classList.toggle("active", selectedCurrency === "USD");
 
       brandTitle.textContent = t.brand;
       pageHeading.textContent = t.heading;
@@ -2354,18 +2633,6 @@
       mailInput.placeholder = t.placeholderMail;
       hintMail.textContent = t.hintMail;
 
-      paymentTitle.textContent = t.paymentTitle;
-      paymentAccountText.textContent = t.paymentAccountText;
-      copyPaymentBtn.textContent = t.copyPaymentBtn;
-
-      if (selectedLang === "vi") {
-        bankPaymentRow.style.display = "flex";
-        bankAccountText.textContent = t.bankAccountText;
-        copyBankBtn.textContent = t.copyBankBtn;
-      } else {
-        bankPaymentRow.style.display = "none";
-      }
-
       labelPreview.textContent = t.previewLabel;
       custLauncherText.textContent = t.chatLauncher;
       custChatTitle.textContent = t.chatTitle;
@@ -2385,7 +2652,6 @@
       const t = I18N[selectedLang];
       const isCat1 = selectedCat === 1;
       const isEn = selectedLang === "en";
-      const isUsd = isEn ? true : (selectedCurrency === "USD");
 
       btnCat1.classList.toggle("active", isCat1);
       btnCat2.classList.toggle("active", !isCat1);
@@ -2396,31 +2662,15 @@
       mailFieldWrap.style.display = isCat1 ? "none" : "block";
 
       const s = getOrderSummary();
+      packageDisplayText.textContent = isEn ? s.opt.labelEn : s.opt.labelVi;
       totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
-
-      if (isEn) {
-        totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatUsd(s.totalUsd)}`;
-      } else if (isUsd) {
-        totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatUsd(s.totalUsd)}<span class="total-sub">${t.convertPrefix} ${formatVnd(s.totalVnd)}</span>`;
-      } else {
-        totalPriceText.innerHTML = `${t.totalPriceLabel} ${formatVnd(s.totalVnd)}<span class="total-sub">${t.convertPrefix} ${formatUsd(s.totalUsd)}</span>`;
-      }
+      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span>${isEn ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}`;
 
       msgPreview.textContent = buildOrderText();
 
-      const hasRequiredInfo = isCat1 ? Boolean(s.tag) : Boolean(s.mail);
-
-      if (!hasRequiredInfo) {
-        sendFbBtn.disabled = true;
-        sendFbBtn.textContent = isCat1 ? t.needTagBtn : t.needMailBtn;
-        directChatBuyBtn.disabled = true;
-        directChatBuyBtn.textContent = t.needInfoDirectChatBtn;
-      } else {
-        sendFbBtn.disabled = false;
-        sendFbBtn.textContent = t.submitBtn;
-        directChatBuyBtn.disabled = false;
-        directChatBuyBtn.textContent = t.directChatBuyBtn;
-      }
+      // Mục 4 không bắt buộc: khách luôn có thể qua Facebook hoặc mở chat.
+      sendFbBtn.textContent = t.submitBtn;
+      directChatBuyBtn.textContent = t.directChatBuyBtn;
     }
 
     async function copyTextToClipboard(text) {
@@ -3197,18 +3447,6 @@
     });
 
     // ==================== CÁC SỰ KIỆN GIAO DIỆN ĐẶT ĐƠN ====================
-    copyPaymentBtn.addEventListener("click", async () => {
-      const t = I18N[selectedLang];
-      const copied = await copyTextToClipboard(t.copyPaymentValue);
-      statusToast.textContent = copied ? t.copiedPaymentToast : t.copyPaymentValue;
-    });
-
-    copyBankBtn.addEventListener("click", async () => {
-      const t = I18N[selectedLang];
-      const copied = await copyTextToClipboard(t.copyBankValue);
-      statusToast.textContent = copied ? t.copiedBankToast : t.copyBankValue;
-    });
-
     saveTokenBtn.addEventListener("click", () => {
       const val = (adminTokenInput.value || "").trim();
       try {
@@ -3271,53 +3509,27 @@
       );
     });
 
-    btnLangVi.addEventListener("click", () => {
-      selectedLang = "vi";
+    function setLanguage(lang) {
+      selectedLang = lang;
       statusToast.textContent = "";
-      populatePackageOptions();
       refreshView();
+      renderChatPaymentUI();
+      renderCustomerWelcomeIfIdle();
       if (isAdminMode) renderAdminChatUI();
-    });
+    }
 
-    btnLangEn.addEventListener("click", () => {
-      selectedLang = "en";
-      statusToast.textContent = "";
-      populatePackageOptions();
-      refreshView();
-      if (isAdminMode) renderAdminChatUI();
-    });
-
-    btnCurrVnd.addEventListener("click", () => {
-      selectedCurrency = "VND";
-      populatePackageOptions();
-      refreshView();
-    });
-
-    btnCurrUsd.addEventListener("click", () => {
-      selectedCurrency = "USD";
-      populatePackageOptions();
-      refreshView();
-    });
+    btnLangVi.addEventListener("click", () => setLanguage("vi"));
+    btnLangEn.addEventListener("click", () => setLanguage("en"));
 
     btnCat1.addEventListener("click", () => {
       selectedCat = 1;
       statusToast.textContent = "";
-      populatePackageOptions();
       refreshView();
     });
 
     btnCat2.addEventListener("click", () => {
       selectedCat = 2;
       statusToast.textContent = "";
-      populatePackageOptions();
-      refreshView();
-    });
-
-    optionSelect.addEventListener("change", () => {
-      const chosen = Number(optionSelect.value);
-      if (chosen === 1 || chosen === 2) {
-        selectedCat = chosen;
-      }
       refreshView();
     });
 
@@ -3368,10 +3580,143 @@
       openCustomerChatWindow(s.mail, true);
     });
 
+    // ==================== MỤC THANH TOÁN TRONG CHAT CỦA KHÁCH ====================
+    let payChipResetTimer = null;
+
+    function renderChatPaymentUI() {
+      const t = I18N[selectedLang];
+      custPayToggleText.textContent = t.payToggle;
+      custPayHint.textContent = t.payHint;
+      custPayNote.textContent = t.payNote;
+      custPayFeedback.textContent = "";
+      custPayOptions.innerHTML = "";
+
+      t.payOrder.forEach(key => {
+        const method = PAYMENT_METHODS[key];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cust-pay-option";
+
+        const logo = document.createElement("span");
+        logo.className = `pay-logo ${method.cls}`;
+        logo.setAttribute("aria-hidden", "true");
+        logo.textContent = method.icon;
+
+        const text = document.createElement("span");
+        text.className = "pay-text";
+        const name = document.createElement("span");
+        name.className = "pay-name";
+        name.textContent = t.payMethods[key].name;
+        const value = document.createElement("span");
+        value.className = "pay-value";
+        value.textContent = method.value;
+        text.append(name, value);
+
+        const chip = document.createElement("span");
+        chip.className = "pay-copy";
+        chip.textContent = t.payCopyChip;
+
+        btn.append(logo, text, chip);
+        btn.addEventListener("click", () => copyPaymentMethod(key, btn));
+        custPayOptions.appendChild(btn);
+      });
+    }
+
+    async function copyPaymentMethod(key, btn) {
+      const t = I18N[selectedLang];
+      const method = PAYMENT_METHODS[key];
+      const label = t.payMethods[key].copiedLabel;
+      const ok = await copyTextToClipboard(method.value);
+
+      custPayOptions.querySelectorAll(".cust-pay-option").forEach(el => {
+        el.classList.remove("copied");
+        el.querySelector(".pay-copy").textContent = t.payCopyChip;
+      });
+
+      custPayFeedback.classList.toggle("warn", !ok);
+      if (ok) {
+        btn.classList.add("copied");
+        btn.querySelector(".pay-copy").textContent = t.payCopiedChip;
+        custPayFeedback.textContent = `✅ ${t.payCopiedPrefix} ${label}: ${method.value}`;
+      } else {
+        custPayFeedback.textContent = `${t.payCopyFailPrefix} — ${label}: ${method.value}`;
+      }
+
+      clearTimeout(payChipResetTimer);
+      payChipResetTimer = setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.querySelector(".pay-copy").textContent = I18N[selectedLang].payCopyChip;
+      }, 3000);
+    }
+
+    custPayToggle.addEventListener("click", () => {
+      const isOpen = custPay.classList.toggle("open");
+      custPayToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    // Khách chưa chat lần nào thì vẫn thấy lời chào đúng ngôn ngữ.
+    function renderCustomerWelcomeIfIdle() {
+      if (!isAdminRoute && !customerAuth.signedIn) {
+        renderCustomerMessages(null);
+      }
+    }
+
+    // ==================== NỀN SÓNG NEON TÍM ====================
+    function drawNeonWaves() {
+      const svg = document.getElementById("waveSvg");
+      if (!svg) return;
+      const NS = "http://www.w3.org/2000/svg";
+
+      // Mỗi "dải" gồm nhiều sợi sáng mảnh, xòe ra ở hai đầu và xoắn lại ở giữa.
+      const ribbons = [
+        { lines: 40, y: 560, lift: 300, spread: 7, rgb: "216, 180, 254", alpha: 0.5, core: true },
+        { lines: 26, y: 260, lift: -170, spread: 8, rgb: "240, 171, 252", alpha: 0.26, core: false }
+      ];
+
+      function ribbonPath(r, k) {
+        const s = r.spread;
+        return [
+          `M -120 ${r.y + k * s * 1.8}`,
+          `C 260 ${r.y - r.lift + k * s * 3.2},`,
+          `620 ${r.y + r.lift * 0.85 - k * s * 2.4},`,
+          `980 ${r.y - r.lift * 0.15 + k * s * 0.4}`,
+          `S 1420 ${r.y - r.lift * 1.05 + k * s * 3},`,
+          `1740 ${r.y - r.lift * 0.35 + k * s * 1.6}`
+        ].join(" ");
+      }
+
+      ribbons.forEach(r => {
+        const group = document.createElementNS(NS, "g");
+        const half = (r.lines - 1) / 2;
+        for (let i = 0; i < r.lines; i++) {
+          const k = i - half;
+          const centerWeight = 1 - Math.abs(k) / (half + 1);
+          const path = document.createElementNS(NS, "path");
+          path.setAttribute("d", ribbonPath(r, k));
+          path.setAttribute("class", "wave-line");
+          path.setAttribute("stroke", `rgba(${r.rgb}, ${(r.alpha * (0.25 + 0.75 * centerWeight)).toFixed(3)})`);
+          path.setAttribute("stroke-width", "1");
+          group.appendChild(path);
+        }
+        svg.appendChild(group);
+
+        if (r.core) {
+          const core = document.createElementNS(NS, "path");
+          core.setAttribute("d", ribbonPath(r, 0));
+          core.setAttribute("class", "wave-line");
+          core.setAttribute("stroke", "url(#waveCore)");
+          core.setAttribute("stroke-width", "3");
+          core.setAttribute("filter", "url(#waveGlow)");
+          svg.appendChild(core);
+        }
+      });
+    }
+
+    drawNeonWaves();
     initAdminTokenField();
     hydrateFromLocalFirst();
-    populatePackageOptions();
     refreshView();
+    renderChatPaymentUI();
     fetchShopStatusFromJson();
     setInterval(renderAvailabilityLines, 1000);
     setInterval(fetchShopStatusFromJson, 30000);
