@@ -1620,6 +1620,171 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+
+    /* Ảnh & video trong chat */
+    .cust-attach-btn {
+      flex-shrink: 0;
+      width: 2.6rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.75rem;
+      background: rgba(168, 85, 247, 0.14);
+      color: #e9d5ff;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .cust-attach-btn svg { width: 1.25rem; height: 1.25rem; }
+    .cust-attach-btn:hover:not(:disabled) { background: rgba(168, 85, 247, 0.3); transform: translateY(-1px); }
+    .cust-attach-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .cust-chat-window.drag-over .cust-chat-body-wrap::after {
+      content: attr(data-drop-hint);
+      position: absolute;
+      inset: 0.5rem;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      text-align: center;
+      font-weight: 700;
+      color: #f5f3ff;
+      background: rgba(76, 29, 149, 0.78);
+      border: 2px dashed var(--violet-soft);
+      border-radius: 1rem;
+      pointer-events: none;
+    }
+    .cust-bubble.has-media,
+    .chat-msg.has-media {
+      padding: 0.3rem;
+    }
+    .chat-media {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .chat-media-img,
+    .chat-media-video,
+    .upload-preview {
+      display: block;
+      max-width: 100%;
+      border-radius: 0.75rem;
+      background: rgba(0, 0, 0, 0.35);
+      object-fit: cover;
+    }
+    .chat-media-img { cursor: zoom-in; }
+    .chat-media-video { object-fit: contain; background: #000; }
+    .chat-media-link {
+      align-self: flex-start;
+      padding: 0 0.3rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: inherit;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+    .cust-bubble.has-media .cust-bubble-time,
+    .chat-msg.has-media .chat-msg-time {
+      padding: 0 0.35rem 0.1rem;
+    }
+
+    .upload-wrap {
+      position: relative;
+      width: 200px;
+      max-width: 100%;
+    }
+    .upload-preview {
+      width: 100%;
+      max-height: 240px;
+      opacity: 0.55;
+    }
+    .upload-placeholder {
+      display: grid;
+      place-items: center;
+      height: 120px;
+      font-size: 2.2rem;
+    }
+    .upload-bar {
+      position: absolute;
+      left: 0.6rem;
+      right: 0.6rem;
+      bottom: 0.6rem;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    .upload-bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fcd34d, #f0abfc);
+      transition: width 0.2s ease;
+    }
+    .upload-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem 0.5rem;
+      padding: 0.3rem 0.35rem 0.15rem;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      white-space: normal;
+    }
+    .upload-status-text { flex: 1 1 auto; }
+    .upload-status button {
+      padding: 0.15rem 0.55rem;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.2);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cust-msg-row.failed .cust-bubble {
+      background: rgba(127, 29, 29, 0.55);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+    }
+    .cust-msg-row.failed .upload-bar { display: none; }
+
+    .media-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 3.2rem 0.8rem 0.8rem;
+      background: rgba(6, 2, 18, 0.94);
+      cursor: zoom-out;
+    }
+    .media-lightbox.open { display: flex; }
+    .media-lightbox img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 0.6rem;
+      box-shadow: 0 0 40px rgba(168, 85, 247, 0.35);
+    }
+    .media-lightbox-bar {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.8rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .media-lightbox-bar a,
+    .media-lightbox-bar button {
+      padding: 0.4rem 0.85rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgba(26, 11, 61, 0.9);
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1916,9 +2081,27 @@
     </div>
 
     <form class="cust-input-bar" id="custChatForm">
+      <!-- Gửi ảnh / video: tải lên Cloudinary, tin nhắn chỉ lưu đường link -->
+      <button type="button" class="cust-attach-btn" id="custAttachBtn" title="Gửi ảnh hoặc video" aria-label="Gửi ảnh hoặc video" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <circle cx="8.5" cy="8.5" r="1.6"></circle>
+          <path d="M21 15l-5-5L5 21"></path>
+        </svg>
+      </button>
+      <input type="file" id="custFileInput" accept="image/*,video/*" multiple hidden>
       <input type="text" class="cust-msg-input" id="custMsgInput" placeholder="Nhập email ở trên trước khi chat..." autocomplete="off" maxlength="2000" disabled>
       <button type="submit" class="cust-send-btn" id="custSendBtn" disabled>Gửi</button>
     </form>
+  </div>
+
+  <!-- Xem ảnh trong chat ở kích thước lớn -->
+  <div class="media-lightbox" id="mediaLightbox" role="dialog" aria-modal="true" aria-label="Ảnh">
+    <div class="media-lightbox-bar">
+      <a id="mediaLightboxOpen" href="#" target="_blank" rel="noopener noreferrer">↗ Ảnh gốc</a>
+      <button type="button" id="mediaLightboxClose">✕ Đóng</button>
+    </div>
+    <img id="mediaLightboxImg" alt="">
   </div>
 
   <script>
@@ -1935,6 +2118,14 @@
     const FIREBASE_API_KEY = "AIzaSyBMxaDcWQFRuFXJaYIa1ydyyb0vSBHglt4";
     const FB_CUST_SESSION_KEY = "hayday_fb_cust_session_v1";
     const FB_ADMIN_SESSION_KEY = "hayday_fb_admin_session_v1";
+
+    // Ảnh / video trong chat được tải lên Cloudinary (gói miễn phí), Firebase chỉ lưu đường link.
+    // Upload preset phải ở chế độ "Unsigned". Để trống CLOUDINARY_CLOUD_NAME thì nút gửi ảnh bị ẩn.
+    const CLOUDINARY_CLOUD_NAME = "ak4zynat";
+    const CLOUDINARY_UPLOAD_PRESET = "okenshop_chat";
+    const CHAT_MEDIA_MAX_IMAGE_BYTES = 10 * 1024 * 1024;   // giới hạn ảnh của gói miễn phí
+    const CHAT_MEDIA_MAX_VIDEO_BYTES = 100 * 1024 * 1024;  // giới hạn video của gói miễn phí
+    const CHAT_MEDIA_MAX_FILES = 10;
 
     const GITHUB_OWNER = "Hodinhque-OkenShop";
     const GITHUB_REPO = "ShopTheMauOken";
@@ -2056,6 +2247,21 @@
         chatInputLockedPlaceholder: "Nhập email ở trên trước khi chat...",
         chatInputPlaceholder: "Nhập tin nhắn hỏi shop...",
         chatSendBtn: "Gửi",
+        attachTitle: "Gửi ảnh hoặc video",
+        dropHint: "Thả ảnh / video vào đây để gửi cho shop",
+        mediaUploading: "Đang gửi",
+        mediaKeepOpen: "đừng tắt trang nhé",
+        mediaCancel: "Hủy",
+        mediaRetry: "Gửi lại",
+        mediaDismiss: "Bỏ",
+        mediaFailed: "Gửi chưa được, bạn kiểm tra mạng rồi bấm Gửi lại nhé.",
+        mediaTooBigImage: "Ảnh quá lớn (tối đa 10MB).",
+        mediaTooBigVideo: "Video quá lớn (tối đa 100MB). Bạn cắt ngắn video rồi gửi lại nhé.",
+        mediaUnsupported: "File này không phải ảnh hoặc video.",
+        mediaTooMany: "Mỗi lần gửi tối đa 10 file, các file còn lại bạn gửi tiếp nhé.",
+        msgFailed: "Chưa gửi được, bạn gửi lại nhé.",
+        lightboxOriginal: "↗ Ảnh gốc",
+        lightboxClose: "✕ Đóng",
         chatWelcome: "Xin chào! Bạn cần hỗ trợ đặt thẻ màu cứ nhắn tại đây nhé.",
         payToggle: "💳 Thanh toán",
         payHint: "Nhấn vào phương thức bên dưới sẽ tự động copy số tài khoản:",
@@ -2143,6 +2349,21 @@
         chatInputLockedPlaceholder: "Enter your email above before chatting...",
         chatInputPlaceholder: "Type a message to ask the shop...",
         chatSendBtn: "Send",
+        attachTitle: "Send a photo or video",
+        dropHint: "Drop photos / videos here to send them to the shop",
+        mediaUploading: "Sending",
+        mediaKeepOpen: "please keep this page open",
+        mediaCancel: "Cancel",
+        mediaRetry: "Retry",
+        mediaDismiss: "Dismiss",
+        mediaFailed: "Couldn't send. Check your connection, then tap Retry.",
+        mediaTooBigImage: "Image is too large (max 10MB).",
+        mediaTooBigVideo: "Video is too large (max 100MB). Please trim it and send again.",
+        mediaUnsupported: "This file is not a photo or video.",
+        mediaTooMany: "You can send up to 10 files at a time; please send the rest next.",
+        msgFailed: "Not sent, please try again.",
+        lightboxOriginal: "↗ Original",
+        lightboxClose: "✕ Close",
         chatWelcome: "Hi! Feel free to message us here if you need help placing an order.",
         payToggle: "💳 Payment",
         payHint: "Tap a method below to auto-copy its number/ID:",
@@ -2264,6 +2485,13 @@
     const custChatForm = document.getElementById("custChatForm");
     const custMsgInput = document.getElementById("custMsgInput");
     const custSendBtn = document.getElementById("custSendBtn");
+    const custAttachBtn = document.getElementById("custAttachBtn");
+    const custFileInput = document.getElementById("custFileInput");
+    const custChatBodyWrap = custMessages.parentElement;
+    const mediaLightbox = document.getElementById("mediaLightbox");
+    const mediaLightboxImg = document.getElementById("mediaLightboxImg");
+    const mediaLightboxOpen = document.getElementById("mediaLightboxOpen");
+    const mediaLightboxClose = document.getElementById("mediaLightboxClose");
     const custPay = document.getElementById("custPay");
     const custPayToggle = document.getElementById("custPayToggle");
     const custPayToggleText = document.getElementById("custPayToggleText");
@@ -2696,6 +2924,11 @@
       custConfirmEmailBtn.textContent = t.chatConfirmEmailBtn;
       custVideoNote.textContent = `📌 ${t.chatVideoNote}`;
       custSendBtn.textContent = t.chatSendBtn;
+      custAttachBtn.title = t.attachTitle;
+      custAttachBtn.setAttribute("aria-label", t.attachTitle);
+      custChatBodyWrap.dataset.dropHint = t.dropHint;
+      mediaLightboxOpen.textContent = t.lightboxOriginal;
+      mediaLightboxClose.textContent = t.lightboxClose;
 
       updateCustomerEmailLockUI();
       renderShopStatus();
@@ -2964,12 +3197,14 @@
         try { localStorage.setItem(CUST_EMAIL_KEY, activeEmail); } catch (_) {}
         custMsgInput.disabled = false;
         custSendBtn.disabled = false;
+        custAttachBtn.disabled = false;
         custMsgInput.placeholder = t.chatInputPlaceholder;
         custEmailStatus.textContent = `${t.chatEmailUnlockedPrefix} ${activeEmail}`;
         custEmailStatus.classList.add("verified");
       } else {
         custMsgInput.disabled = true;
         custSendBtn.disabled = true;
+        custAttachBtn.disabled = true;
         custMsgInput.placeholder = t.chatInputLockedPlaceholder;
         custEmailStatus.textContent = t.chatEmailLockedMsg;
         custEmailStatus.classList.remove("verified");
@@ -3031,50 +3266,506 @@
       return img;
     }
 
+    // ==================== ẢNH & VIDEO TRONG CHAT ====================
+    // File được tải thẳng từ trình duyệt lên Cloudinary; tin nhắn Firebase chỉ giữ link (media.url).
+    const CHAT_MEDIA_LABEL = { image: "📷 Ảnh", video: "🎬 Video" };
+    const isChatMediaEnabled = /^[A-Za-z0-9_-]+$/.test(CLOUDINARY_CLOUD_NAME) && CLOUDINARY_CLOUD_NAME !== "YOUR_CLOUD_NAME";
+    const CHAT_MEDIA_URL_RE = /^https:\/\/res\.cloudinary\.com\/([A-Za-z0-9_-]+)\/(image|video)\/upload\/[A-Za-z0-9_.,%\/-]+$/;
+
+    // Chỉ hiển thị link từ đúng tài khoản Cloudinary của shop (Firebase rules cũng chặn link lạ).
+    function isTrustedMediaUrl(url) {
+      if (typeof url !== "string" || url.length > 600) return false;
+      const match = CHAT_MEDIA_URL_RE.exec(url);
+      return !!match && match[1] === CLOUDINARY_CLOUD_NAME;
+    }
+
+    // Chèn phép biến đổi của Cloudinary vào link (thu nhỏ, đổi định dạng) mà không đụng file gốc.
+    function cloudinaryVariant(url, transform) {
+      return url.replace(/\/(image|video)\/upload\//, (part) => `${part}${transform}/`);
+    }
+
+    function fitMediaBox(w, h, maxW, maxH) {
+      w = Number(w) || 0;
+      h = Number(h) || 0;
+      if (!w || !h) return null;
+      const scale = Math.min(1, maxW / w, maxH / h);
+      return { w: Math.max(60, Math.round(w * scale)), h: Math.max(60, Math.round(h * scale)) };
+    }
+
+    function buildChatMediaNode(media, label, forAdmin) {
+      if (!media || !isTrustedMediaUrl(media.url)) return null;
+      const url = media.url;
+      // Khung chat admin thấp (~215px) nên ảnh/video bên admin nhỏ hơn; bấm ảnh để xem lớn.
+      const box = forAdmin ? fitMediaBox(media.w, media.h, 220, 190) : fitMediaBox(media.w, media.h, 240, 300);
+      const wrap = document.createElement("div");
+      wrap.className = "chat-media";
+
+      if (media.kind === "video") {
+        const video = document.createElement("video");
+        video.className = "chat-media-video";
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        if (/\.[A-Za-z0-9]+$/.test(url)) {
+          video.poster = cloudinaryVariant(url, "c_limit,w_480,h_600").replace(/\.[A-Za-z0-9]+$/, ".jpg");
+        }
+        video.src = url;
+        video.style.width = `${box ? box.w : 240}px`;
+        video.style.height = `${box ? box.h : 160}px`;
+        wrap.appendChild(video);
+      } else {
+        const img = document.createElement("img");
+        img.className = "chat-media-img";
+        img.alt = label || CHAT_MEDIA_LABEL.image;
+        img.decoding = "async";
+        if (box) {
+          img.style.width = `${box.w}px`;
+          img.style.height = `${box.h}px`;
+        } else {
+          img.style.maxWidth = "240px";
+          img.style.maxHeight = "300px";
+        }
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = url;
+        };
+        img.src = cloudinaryVariant(url, "c_limit,w_640,h_800,f_auto,q_auto");
+        img.addEventListener("click", () => openMediaLightbox(url));
+        wrap.appendChild(img);
+      }
+
+      if (forAdmin) {
+        const link = document.createElement("a");
+        link.className = "chat-media-link";
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = media.kind === "video" ? "↗ Mở video gốc" : "↗ Mở ảnh gốc";
+        wrap.appendChild(link);
+      }
+      return wrap;
+    }
+
+    function openMediaLightbox(url) {
+      mediaLightboxImg.onerror = function () {
+        this.onerror = null;
+        this.src = url;
+      };
+      mediaLightboxImg.src = cloudinaryVariant(url, "c_limit,w_2000,h_2000,f_auto,q_auto");
+      mediaLightboxOpen.href = url;
+      mediaLightbox.classList.add("open");
+    }
+
+    function closeMediaLightbox() {
+      mediaLightbox.classList.remove("open");
+      mediaLightboxImg.removeAttribute("src");
+    }
+
+    mediaLightbox.addEventListener("click", (e) => {
+      if (e.target === mediaLightboxOpen) return;
+      closeMediaLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && mediaLightbox.classList.contains("open")) {
+        closeMediaLightbox();
+      }
+    });
+
+    function getChatMediaKind(file) {
+      const type = String(file?.type || "").toLowerCase();
+      if (type.startsWith("image/")) return "image";
+      if (type.startsWith("video/")) return "video";
+      const name = String(file?.name || "").toLowerCase();
+      if (/\.(jpe?g|png|gif|webp|heic|heif|bmp)$/.test(name)) return "image";
+      if (/\.(mp4|mov|m4v|webm|3gp|mkv|avi)$/.test(name)) return "video";
+      return "";
+    }
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("decode"));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    // Thu nhỏ ảnh ngay trên máy khách (cạnh dài tối đa 1920px) để gửi nhanh trên 4G.
+    // Ảnh động GIF và ảnh trình duyệt không đọc được (vd. HEIC trên Chrome) thì gửi nguyên file.
+    async function shrinkChatImage(file) {
+      if (/gif|svg/i.test(file.type) || file.size < 300 * 1024) return file;
+      try {
+        const img = await loadImageFromFile(file);
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) return file;
+        const scale = Math.min(1, 1920 / Math.max(w, h));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.86));
+        if (!blob || blob.size >= file.size) return file;
+        const baseName = String(file.name || "anh").replace(/\.[^.]+$/, "") || "anh";
+        return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+      } catch (_) {
+        return file;
+      }
+    }
+
+    function uploadToCloudinary(file, kind, onProgress) {
+      const xhr = new XMLHttpRequest();
+      const promise = new Promise((resolve, reject) => {
+        xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${kind}/upload`);
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total);
+        };
+        xhr.onload = () => {
+          let data = null;
+          try { data = JSON.parse(xhr.responseText); } catch (_) {}
+          if (xhr.status >= 200 && xhr.status < 300 && data && isTrustedMediaUrl(data.secure_url)) {
+            resolve(data);
+          } else {
+            reject(new Error(data?.error?.message || `HTTP ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error("network"));
+        xhr.onabort = () => reject(new Error("aborted"));
+        const form = new FormData();
+        form.append("file", file);
+        form.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        xhr.send(form);
+      });
+      return { promise, abort: () => xhr.abort() };
+    }
+
+    // ---------- Khung chat phía khách ----------
+    // Tin nhắn chưa lên tới Firebase (đang gửi, đang tải ảnh/video) nằm cuối khung chat
+    // và được giữ lại khi khung chat vẽ lại.
+    const custPendingRows = new Set();
+    const custRenderState = { keys: [], lang: "" };
+
+    function appendPendingRow(row) {
+      custPendingRows.add(row);
+      custMessages.appendChild(row);
+      custMessages.scrollTop = custMessages.scrollHeight;
+    }
+
+    function removePendingRow(row) {
+      custPendingRows.delete(row);
+      if (row._objectUrl) {
+        URL.revokeObjectURL(row._objectUrl);
+        row._objectUrl = null;
+      }
+      row.remove();
+    }
+
+    // Một dòng "đang gửi" phía khách: xem trước ảnh/video, thanh tiến trình, nút Hủy / Gửi lại.
+    function createUploadRow(file, kind) {
+      const row = document.createElement("div");
+      row.className = "cust-msg-row me pending";
+      const bubble = document.createElement("div");
+      bubble.className = "cust-bubble has-media";
+
+      const barFill = document.createElement("span");
+      if (file) {
+        const wrapEl = document.createElement("div");
+        wrapEl.className = "upload-wrap";
+        let objectUrl = "";
+        if (kind) {
+          try { objectUrl = URL.createObjectURL(file); } catch (_) {}
+        }
+        row._objectUrl = objectUrl || null;
+
+        const placeholder = () => {
+          const ph = document.createElement("div");
+          ph.className = "upload-preview upload-placeholder";
+          ph.textContent = kind === "video" ? "🎬" : "📷";
+          return ph;
+        };
+        let preview;
+        if (objectUrl && kind === "image") {
+          preview = document.createElement("img");
+          preview.className = "upload-preview";
+          preview.alt = "";
+          preview.onerror = function () {
+            this.onerror = null;
+            this.replaceWith(placeholder());
+          };
+          preview.src = objectUrl;
+        } else if (objectUrl && kind === "video") {
+          preview = document.createElement("video");
+          preview.className = "upload-preview";
+          preview.muted = true;
+          preview.playsInline = true;
+          preview.preload = "metadata";
+          preview.src = `${objectUrl}#t=0.1`;
+        } else {
+          preview = placeholder();
+        }
+        // Ảnh xem trước hiện ra sau khi đã cuộn: cuộn tiếp xuống để dòng đang gửi không bị khuất.
+        const keepRowVisible = () => {
+          if (!row.isConnected) return;
+          const gap = custMessages.scrollHeight - custMessages.scrollTop - custMessages.clientHeight;
+          if (gap < row.offsetHeight + 80) custMessages.scrollTop = custMessages.scrollHeight;
+        };
+        preview.addEventListener("load", keepRowVisible);
+        preview.addEventListener("loadeddata", keepRowVisible);
+        wrapEl.appendChild(preview);
+
+        const bar = document.createElement("div");
+        bar.className = "upload-bar";
+        bar.appendChild(barFill);
+        wrapEl.appendChild(bar);
+        bubble.appendChild(wrapEl);
+      }
+
+      const status = document.createElement("div");
+      status.className = "upload-status";
+      const statusText = document.createElement("span");
+      statusText.className = "upload-status-text";
+      status.appendChild(statusText);
+      const actions = document.createElement("span");
+      status.appendChild(actions);
+      bubble.appendChild(status);
+      row.appendChild(bubble);
+
+      return {
+        row,
+        cancelled: false,
+        uploaded: null,
+        setProgress(p) {
+          barFill.style.width = `${Math.round(Math.max(0, Math.min(1, p)) * 100)}%`;
+        },
+        setStatus(text, buttons) {
+          statusText.textContent = text;
+          actions.innerHTML = "";
+          (buttons || []).forEach(([label, onClick]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = label;
+            b.addEventListener("click", onClick);
+            actions.appendChild(b);
+          });
+        }
+      };
+    }
+
+    function showMediaNotice(text) {
+      const t = I18N[selectedLang];
+      const ui = createUploadRow(null, "");
+      ui.row.classList.add("failed");
+      ui.setStatus(`⚠️ ${text}`, [[t.mediaDismiss, () => removePendingRow(ui.row)]]);
+      appendPendingRow(ui.row);
+    }
+
+    async function sendChatMediaFile(file, ui) {
+      const t = I18N[selectedLang];
+      const kind = getChatMediaKind(file);
+      ui.row.classList.remove("failed");
+
+      const fail = (message, canRetry) => {
+        ui.row.classList.add("failed");
+        const buttons = [];
+        if (canRetry) buttons.push([t.mediaRetry, () => sendChatMediaFile(file, ui)]);
+        buttons.push([t.mediaDismiss, () => removePendingRow(ui.row)]);
+        ui.setStatus(`❌ ${message}`, buttons);
+      };
+
+      if (!kind) return fail(t.mediaUnsupported, false);
+
+      const cancelUpload = () => {
+        ui.cancelled = true;
+        if (ui.abort) ui.abort();
+        removePendingRow(ui.row);
+      };
+
+      try {
+        if (!ui.uploaded) {
+          ui.setProgress(0);
+          ui.setStatus(`${t.mediaUploading}… · ${t.mediaKeepOpen}`, [[t.mediaCancel, cancelUpload]]);
+          const uploadFile = kind === "image" ? await shrinkChatImage(file) : file;
+          if (ui.cancelled) return;
+          const limit = kind === "video" ? CHAT_MEDIA_MAX_VIDEO_BYTES : CHAT_MEDIA_MAX_IMAGE_BYTES;
+          if (uploadFile.size > limit) {
+            return fail(kind === "video" ? t.mediaTooBigVideo : t.mediaTooBigImage, false);
+          }
+
+          const upload = uploadToCloudinary(uploadFile, kind, (p) => {
+            ui.setProgress(p);
+            ui.setStatus(`${t.mediaUploading} ${Math.round(p * 100)}% · ${t.mediaKeepOpen}`, [[t.mediaCancel, cancelUpload]]);
+          });
+          ui.abort = upload.abort;
+          ui.uploaded = await upload.promise;
+          ui.abort = null;
+        }
+        if (ui.cancelled) return;
+
+        const data = ui.uploaded;
+        const media = { url: data.secure_url, kind };
+        const w = Math.round(Number(data.width) || 0);
+        const h = Math.round(Number(data.height) || 0);
+        if (w > 0 && h > 0) {
+          media.w = w;
+          media.h = h;
+        }
+        const label = CHAT_MEDIA_LABEL[kind];
+        const emailName = verifiedCustomerEmail;
+        const now = Date.now();
+
+        ui.setProgress(1);
+        ui.setStatus(`${t.mediaUploading}…`, []);
+        ui.row.dataset.pendingTs = String(now);
+
+        const uid = await ensureCustomerSession();
+        const res = await firebaseDbFetch(customerAuth, `chats/${encodeURIComponent(uid)}/messages.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sender: "customer",
+            text: label,
+            email: emailName,
+            ts: now,
+            media
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        await patchCustomerMeta({
+          email: emailName,
+          name: emailName,
+          lastMessage: label,
+          lastCustomerTs: now,
+          updatedAt: now
+        });
+
+        pollCustomerChat();
+      } catch (_) {
+        ui.abort = null;
+        if (ui.cancelled) return;
+        delete ui.row.dataset.pendingTs;
+        fail(t.mediaFailed, true);
+      }
+    }
+
+    async function sendChatMediaFiles(fileList) {
+      if (!isChatMediaEnabled) return;
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (!files.length) return;
+      if (!confirmCustomerEmailAndSyncMeta()) return;
+
+      const t = I18N[selectedLang];
+      const picked = files.slice(0, CHAT_MEDIA_MAX_FILES);
+      const queue = picked.map(file => {
+        const ui = createUploadRow(file, getChatMediaKind(file));
+        ui.setStatus(`${t.mediaUploading}…`, [[t.mediaCancel, () => {
+          ui.cancelled = true;
+          if (ui.abort) ui.abort();
+          removePendingRow(ui.row);
+        }]]);
+        appendPendingRow(ui.row);
+        return { file, ui };
+      });
+      if (files.length > picked.length) showMediaNotice(t.mediaTooMany);
+
+      // Gửi lần lượt để ảnh hiện đúng thứ tự khách đã chọn.
+      for (const item of queue) {
+        if (item.ui.cancelled) continue;
+        await sendChatMediaFile(item.file, item.ui);
+      }
+    }
+
+    function buildCustomerMsgRow(m) {
+      const isAdminMsg = m.sender === "admin";
+      const row = document.createElement("div");
+      row.className = `cust-msg-row ${isAdminMsg ? "shop" : "me"}`;
+
+      if (isAdminMsg) {
+        row.appendChild(createShopAvatarEl());
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = "cust-bubble";
+      const mediaNode = m.media ? buildChatMediaNode(m.media, m.text, false) : null;
+      if (mediaNode) {
+        bubble.classList.add("has-media");
+        bubble.appendChild(mediaNode);
+      } else {
+        bubble.textContent = m.text;
+      }
+
+      if (m.ts) {
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "cust-bubble-time";
+        timeSpan.textContent = formatChatTime(m.ts);
+        bubble.appendChild(timeSpan);
+      }
+
+      row.appendChild(bubble);
+      return row;
+    }
+
     function renderCustomerMessages(msgMap) {
       const t = I18N[selectedLang];
-      const entries = msgMap ? Object.values(msgMap) : [];
-      entries.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      const entries = msgMap
+        ? Object.entries(msgMap).filter(([, m]) => m && typeof m === "object" && (m.text || m.media))
+        : [];
+      entries.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+      const keys = entries.map(([k]) => k);
+
+      // Chỉ vẽ thêm tin nhắn mới: ảnh không bị nháy và video đang xem không bị tải lại mỗi lần cập nhật.
+      const prevKeys = custRenderState.keys;
+      const canAppend = custRenderState.lang === selectedLang
+        && custMessages.childElementCount === 1 + prevKeys.length + custPendingRows.size
+        && prevKeys.length <= keys.length
+        && prevKeys.every((k, i) => k === keys[i]);
 
       const wasAtBottom = custMessages.scrollHeight - custMessages.scrollTop - custMessages.clientHeight < 40;
-      custMessages.innerHTML = "";
+      const prevScrollTop = custMessages.scrollTop;
 
-      const welcomeRow = document.createElement("div");
-      welcomeRow.className = "cust-msg-row shop";
-      welcomeRow.appendChild(createShopAvatarEl());
-      const welcomeBubble = document.createElement("div");
-      welcomeBubble.className = "cust-bubble";
-      welcomeBubble.textContent = t.chatWelcome;
-      welcomeRow.appendChild(welcomeBubble);
-      custMessages.appendChild(welcomeRow);
+      if (!canAppend) {
+        custMessages.innerHTML = "";
+
+        const welcomeRow = document.createElement("div");
+        welcomeRow.className = "cust-msg-row shop";
+        welcomeRow.appendChild(createShopAvatarEl());
+        const welcomeBubble = document.createElement("div");
+        welcomeBubble.className = "cust-bubble";
+        welcomeBubble.textContent = t.chatWelcome;
+        welcomeRow.appendChild(welcomeBubble);
+        custMessages.appendChild(welcomeRow);
+
+        custPendingRows.forEach(row => custMessages.appendChild(row));
+      }
+
+      let added = 0;
+      for (let i = canAppend ? prevKeys.length : 0; i < entries.length; i++) {
+        const m = entries[i][1];
+        if (m.sender !== "admin" && m.ts) {
+          custPendingRows.forEach(row => {
+            if (row.dataset.pendingTs === String(m.ts)) removePendingRow(row);
+          });
+        }
+        custMessages.insertBefore(buildCustomerMsgRow(m), custMessages.querySelector(".cust-msg-row.pending"));
+        added++;
+      }
+      custRenderState.keys = keys;
+      custRenderState.lang = selectedLang;
 
       let latestAdminTs = 0;
-
-      entries.forEach(m => {
-        if (!m || !m.text) return;
-        const isAdminMsg = m.sender === "admin";
-        const row = document.createElement("div");
-        row.className = `cust-msg-row ${isAdminMsg ? "shop" : "me"}`;
-
-        if (isAdminMsg) {
-          row.appendChild(createShopAvatarEl());
-        }
-
-        const bubble = document.createElement("div");
-        bubble.className = "cust-bubble";
-        bubble.textContent = m.text;
-
-        if (m.ts) {
-          const timeSpan = document.createElement("span");
-          timeSpan.className = "cust-bubble-time";
-          timeSpan.textContent = formatChatTime(m.ts);
-          bubble.appendChild(timeSpan);
-        }
-
-        row.appendChild(bubble);
-        custMessages.appendChild(row);
-
-        if (isAdminMsg && (m.ts || 0) > latestAdminTs) {
+      entries.forEach(([, m]) => {
+        if (m.sender === "admin" && (m.ts || 0) > latestAdminTs) {
           latestAdminTs = m.ts || 0;
         }
       });
@@ -3088,6 +3779,8 @@
 
       if (wasAtBottom || entries.length <= 2) {
         custMessages.scrollTop = custMessages.scrollHeight;
+      } else if (!canAppend) {
+        custMessages.scrollTop = prevScrollTop;
       }
     }
 
@@ -3110,17 +3803,17 @@
       const now = Date.now();
 
       const tempRow = document.createElement("div");
-      tempRow.className = "cust-msg-row me";
+      tempRow.className = "cust-msg-row me pending";
+      tempRow.dataset.pendingTs = String(now);
       const tempBubble = document.createElement("div");
       tempBubble.className = "cust-bubble";
       tempBubble.textContent = trimmed;
       tempRow.appendChild(tempBubble);
-      custMessages.appendChild(tempRow);
-      custMessages.scrollTop = custMessages.scrollHeight;
+      appendPendingRow(tempRow);
 
       try {
         const uid = await ensureCustomerSession();
-        await firebaseDbFetch(customerAuth, `chats/${encodeURIComponent(uid)}/messages.json`, {
+        const res = await firebaseDbFetch(customerAuth, `chats/${encodeURIComponent(uid)}/messages.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -3130,6 +3823,7 @@
             ts: now
           })
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         await patchCustomerMeta({
           email: emailName,
@@ -3140,7 +3834,15 @@
         });
 
         pollCustomerChat();
-      } catch (_) {}
+      } catch (_) {
+        // Tin chưa gửi được: để lại trên màn hình, đánh dấu đỏ để khách biết mà gửi lại.
+        delete tempRow.dataset.pendingTs;
+        tempRow.classList.add("failed");
+        const note = document.createElement("span");
+        note.className = "cust-bubble-time";
+        note.textContent = `❌ ${I18N[selectedLang].msgFailed}`;
+        tempBubble.appendChild(note);
+      }
     }
 
     function openCustomerChatWindow(prefillEmail, focusEmailIfEmpty) {
@@ -3194,11 +3896,67 @@
       sendCustomerMessage(val);
     });
 
+    // Gửi ảnh / video: bấm nút ảnh, dán ảnh (Ctrl+V) hoặc kéo thả file vào khung chat.
+    if (!isChatMediaEnabled) {
+      custAttachBtn.style.display = "none";
+    }
+
+    custAttachBtn.addEventListener("click", () => {
+      if (!isChatMediaEnabled) return;
+      if (!confirmCustomerEmailAndSyncMeta()) return;
+      custFileInput.click();
+    });
+
+    custFileInput.addEventListener("change", () => {
+      const files = Array.from(custFileInput.files || []);
+      custFileInput.value = "";
+      sendChatMediaFiles(files);
+    });
+
+    custMsgInput.addEventListener("paste", (e) => {
+      if (!isChatMediaEnabled) return;
+      const files = Array.from(e.clipboardData?.files || []).filter(f => getChatMediaKind(f));
+      if (!files.length) return;
+      e.preventDefault();
+      sendChatMediaFiles(files);
+    });
+
+    let chatDragDepth = 0;
+    const isFileDrag = (e) => isChatMediaEnabled && Array.from(e.dataTransfer?.types || []).includes("Files");
+
+    custChatWindow.addEventListener("dragenter", (e) => {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+      chatDragDepth++;
+      custChatWindow.classList.add("drag-over");
+    });
+
+    custChatWindow.addEventListener("dragover", (e) => {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+    });
+
+    custChatWindow.addEventListener("dragleave", (e) => {
+      if (!isFileDrag(e)) return;
+      chatDragDepth = Math.max(0, chatDragDepth - 1);
+      if (chatDragDepth === 0) custChatWindow.classList.remove("drag-over");
+    });
+
+    custChatWindow.addEventListener("drop", (e) => {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+      chatDragDepth = 0;
+      custChatWindow.classList.remove("drag-over");
+      sendChatMediaFiles(e.dataTransfer.files);
+    });
+
     // ==================== HỘP THƯ CHAT PHÍA ADMIN ====================
     let allThreadsCache = {};
     let activeAdminThreadId = null;
     const seenCustomerTsMap = {};
     let isFirstAdminLoad = true;
+    const adminRenderState = { threadId: null, keys: [] };
 
     function getThreadEmail(meta, fallbackId) {
       if (meta?.email && isValidEmail(meta.email)) return meta.email.trim();
@@ -3263,29 +4021,52 @@
       adminCopyEmailBtn.textContent = "📋 Copy email";
       deleteThreadBtn.style.display = "inline-block";
 
-      const msgs = activeThread?.messages ? Object.values(activeThread.messages) : [];
-      msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      const msgEntries = activeThread?.messages
+        ? Object.entries(activeThread.messages).filter(([, m]) => m && typeof m === "object" && (m.text || m.media))
+        : [];
+      msgEntries.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+      const keys = msgEntries.map(([k]) => k);
+
+      // Cùng cuộc trò chuyện thì chỉ vẽ thêm tin mới, để video khách gửi đang xem không bị tải lại.
+      const prevKeys = adminRenderState.keys;
+      const canAppend = adminRenderState.threadId === activeAdminThreadId
+        && adminMessages.childElementCount === prevKeys.length
+        && prevKeys.length <= keys.length
+        && prevKeys.every((k, i) => k === keys[i]);
 
       const wasBottom = adminMessages.scrollHeight - adminMessages.scrollTop - adminMessages.clientHeight < 45;
-      adminMessages.innerHTML = "";
+      if (!canAppend) {
+        adminMessages.innerHTML = "";
+      }
 
-      msgs.forEach(m => {
-        if (!m || !m.text) return;
-        const div = document.createElement("div");
-        div.className = `chat-msg ${m.sender === "admin" ? "admin" : "customer"}`;
-        div.textContent = m.text;
-        if (m.ts) {
-          const sp = document.createElement("span");
-          sp.className = "chat-msg-time";
-          sp.textContent = formatChatTime(m.ts);
-          div.appendChild(sp);
-        }
-        adminMessages.appendChild(div);
-      });
+      for (let i = canAppend ? prevKeys.length : 0; i < msgEntries.length; i++) {
+        adminMessages.appendChild(buildAdminMsgNode(msgEntries[i][1]));
+      }
+      adminRenderState.threadId = activeAdminThreadId;
+      adminRenderState.keys = keys;
 
-      if (wasBottom) {
+      if (wasBottom || !canAppend) {
         adminMessages.scrollTop = adminMessages.scrollHeight;
       }
+    }
+
+    function buildAdminMsgNode(m) {
+      const div = document.createElement("div");
+      div.className = `chat-msg ${m.sender === "admin" ? "admin" : "customer"}`;
+      const mediaNode = m.media ? buildChatMediaNode(m.media, m.text, true) : null;
+      if (mediaNode) {
+        div.classList.add("has-media");
+        div.appendChild(mediaNode);
+      } else {
+        div.textContent = m.text;
+      }
+      if (m.ts) {
+        const sp = document.createElement("span");
+        sp.className = "chat-msg-time";
+        sp.textContent = formatChatTime(m.ts);
+        div.appendChild(sp);
+      }
+      return div;
     }
 
     adminCopyEmailBtn.addEventListener("click", async () => {

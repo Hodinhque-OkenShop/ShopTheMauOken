@@ -25,6 +25,14 @@
             "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000" },
             "email": { ".validate": "newData.isString() && newData.val().length <= 200" },
             "ts": { ".validate": "newData.isNumber()" },
+            "media": {
+              ".validate": "newData.hasChildren(['url', 'kind'])",
+              "url": { ".validate": "newData.isString() && newData.val().length <= 600 && newData.val().matches(/^https:\\/\\/res\\.cloudinary\\.com\\/ak4zynat\\/(image|video)\\/upload\\/[A-Za-z0-9_.,%\\/-]+$/)" },
+              "kind": { ".validate": "newData.val() === 'image' || newData.val() === 'video'" },
+              "w": { ".validate": "newData.isNumber() && newData.val() > 0" },
+              "h": { ".validate": "newData.isNumber() && newData.val() > 0" },
+              "$other": { ".validate": false }
+            },
             "$other": { ".validate": false }
           }
         }
