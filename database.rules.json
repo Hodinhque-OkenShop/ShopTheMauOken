@@ -1,0 +1,34 @@
+{
+  "rules": {
+    "chats": {
+      ".read": "auth != null && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2'",
+      ".write": "auth != null && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2'",
+      "$custId": {
+        "meta": {
+          ".read": "auth != null && auth.uid === $custId",
+          ".write": "auth != null && auth.uid === $custId",
+          "customerId": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "email": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "name": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "lastMessage": { ".validate": "newData.isString() && newData.val().length <= 2100" },
+          "lastCustomerTs": { ".validate": "newData.isNumber()" },
+          "adminReadTs": { ".validate": "newData.isNumber()" },
+          "updatedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "messages": {
+          ".read": "auth != null && auth.uid === $custId",
+          "$msgId": {
+            ".write": "auth != null && auth.uid === $custId && !data.exists()",
+            ".validate": "newData.hasChildren(['sender', 'text', 'ts']) && (newData.child('sender').val() === 'customer' || (newData.child('sender').val() === 'admin' && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2'))",
+            "sender": { ".validate": "newData.isString()" },
+            "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000" },
+            "email": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "ts": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

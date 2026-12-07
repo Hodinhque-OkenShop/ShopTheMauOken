@@ -378,6 +378,41 @@
       cursor: pointer;
       white-space: nowrap;
     }
+
+    /* Form đăng nhập Admin (Firebase Authentication) */
+    .admin-login-box {
+      display: none;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 0.8rem;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .admin-login-box.visible {
+      display: flex;
+    }
+    .admin-login-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .admin-login-box .admin-token-input {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid #334155;
+      border-radius: 0.5rem;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.88rem;
+    }
+    .admin-login-status {
+      min-height: 1rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fca5a5;
+    }
     .toggle-status-btn {
       padding: 0.65rem 1.1rem;
       border: none;
@@ -1298,6 +1333,14 @@
 
   <main class="container">
     <section class="card">
+      <form class="admin-login-box" id="adminLoginBox">
+        <div class="admin-login-title">🔐 Đăng nhập quản trị</div>
+        <input type="email" class="admin-token-input" id="adminLoginEmail" placeholder="Email admin" autocomplete="username" required>
+        <input type="password" class="admin-token-input" id="adminLoginPassword" placeholder="Mật khẩu" autocomplete="current-password" required>
+        <button type="submit" class="save-token-btn" id="adminLoginBtn">Đăng nhập</button>
+        <div class="admin-login-status" id="adminLoginStatus" role="status" aria-live="polite"></div>
+      </form>
+
       <div class="admin-panel" id="adminPanel">
         <div class="admin-row">
           <div class="admin-info">
@@ -1333,6 +1376,7 @@
         <div class="admin-token-box">
           <input type="password" class="admin-token-input" id="adminTokenInput" placeholder="Dán Token GitHub tại đây (chỉ lưu trên trình duyệt này)">
           <button type="button" class="save-token-btn" id="saveTokenBtn">Lưu token</button>
+          <button type="button" class="expand-chat-btn" id="adminLogoutBtn">Đăng xuất</button>
         </div>
 
         <!-- Hộp thư Chat trực tuyến trong Admin -->
@@ -1364,7 +1408,7 @@
               </div>
               <div class="admin-messages" id="adminMessages"></div>
               <form class="admin-reply-bar" id="adminReplyForm">
-                <input type="text" class="admin-reply-input" id="adminReplyInput" placeholder="Nhập tin nhắn trả lời khách..." autocomplete="off">
+                <input type="text" class="admin-reply-input" id="adminReplyInput" placeholder="Nhập tin nhắn trả lời khách..." autocomplete="off" maxlength="2000">
                 <button type="submit" class="admin-reply-btn">Gửi</button>
               </form>
             </div>
@@ -1495,7 +1539,7 @@
     <div class="cust-email-gate">
       <label for="custEmailInput" class="cust-email-label" id="custEmailLabel">Tên hiển thị bắt buộc bằng Email của bạn:</label>
       <div class="cust-email-row">
-        <input type="email" class="cust-name-input" id="custEmailInput" placeholder="Ví dụ: tenban@gmail.com">
+        <input type="email" class="cust-name-input" id="custEmailInput" placeholder="Ví dụ: tenban@gmail.com" maxlength="200">
         <button type="button" class="cust-confirm-email-btn" id="custConfirmEmailBtn">Xác nhận</button>
       </div>
       <div class="cust-email-status" id="custEmailStatus">Vui lòng nhập email hợp lệ để mở khóa khung chat.</div>
@@ -1516,7 +1560,7 @@
     </div>
 
     <form class="cust-input-bar" id="custChatForm">
-      <input type="text" class="cust-msg-input" id="custMsgInput" placeholder="Nhập email ở trên trước khi chat..." autocomplete="off" disabled>
+      <input type="text" class="cust-msg-input" id="custMsgInput" placeholder="Nhập email ở trên trước khi chat..." autocomplete="off" maxlength="2000" disabled>
       <button type="submit" class="cust-send-btn" id="custSendBtn" disabled>Gửi</button>
     </form>
   </div>
@@ -1530,6 +1574,11 @@
 
     // Firebase Realtime Database của bạn (khu vực Singapore)
     const FIREBASE_DB_URL = "https://oken1-16fa2-default-rtdb.asia-southeast1.firebasedatabase.app";
+    // Web API Key (Firebase Console > Project settings > General). Khóa này được phép để công khai:
+    // dữ liệu chat được bảo vệ bằng Firebase Security Rules (database.rules.json), không phải bằng khóa.
+    const FIREBASE_API_KEY = "AIzaSyBMxaDcWQFRuFXJaYIa1ydyyb0vSBHglt4";
+    const FB_CUST_SESSION_KEY = "hayday_fb_cust_session_v1";
+    const FB_ADMIN_SESSION_KEY = "hayday_fb_admin_session_v1";
 
     const GITHUB_OWNER = "Hodinhque-OkenShop";
     const GITHUB_REPO = "ShopTheMauOken";
@@ -1537,10 +1586,8 @@
     const GITHUB_STATUS_PATH = "status.json";
     const TOKEN_STORAGE_KEY = "hayday_github_pat_v1";
     const LOCAL_STATE_KEY = "hayday_shop_local_state_v1";
-    const CUST_ID_KEY = "hayday_chat_cust_id_v1";
     const CUST_EMAIL_KEY = "hayday_chat_cust_email_v1";
     const GITHUB_TOKEN = "";
-    const ADMIN_KEY = "oken2911";
 
     const OPTIONS_BY_CAT = {
       1: {
@@ -1746,7 +1793,9 @@
     let lastUpdatedAt = 0;
 
     const urlParams = new URLSearchParams(window.location.search);
-    const isAdminMode = Boolean(ADMIN_KEY) && urlParams.get("admin") === ADMIN_KEY;
+    // ?admin chỉ hiện form đăng nhập; quyền admin thật do Firebase Rules kiểm tra.
+    const isAdminRoute = urlParams.has("admin");
+    let isAdminMode = false;
 
     const adminPanel = document.getElementById("adminPanel");
     const adminStatusLabel = document.getElementById("adminStatusLabel");
@@ -1853,6 +1902,12 @@
     const adminMessages = document.getElementById("adminMessages");
     const adminReplyForm = document.getElementById("adminReplyForm");
     const adminReplyInput = document.getElementById("adminReplyInput");
+    const adminLoginBox = document.getElementById("adminLoginBox");
+    const adminLoginEmail = document.getElementById("adminLoginEmail");
+    const adminLoginPassword = document.getElementById("adminLoginPassword");
+    const adminLoginBtn = document.getElementById("adminLoginBtn");
+    const adminLoginStatus = document.getElementById("adminLoginStatus");
+    const adminLogoutBtn = document.getElementById("adminLogoutBtn");
 
     function saveLocalState(stateObj) {
       try {
@@ -2454,7 +2509,7 @@
       });
     }
     window.addEventListener("pointerdown", () => {
-      if (isAdminMode) unlockAudioContext();
+      if (isAdminRoute) unlockAudioContext();
     }, { once: true });
 
     // ==================== HỆ THỐNG CHAT REALTIME VỚI FIREBASE ====================
@@ -2462,20 +2517,125 @@
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val || "").trim());
     }
 
-    function getOrCreateCustomerId() {
+    // ---------- Đăng nhập Firebase qua REST API (không cần thư viện ngoài) ----------
+    // Mỗi phiên lưu idToken (hết hạn sau 1 giờ) và refreshToken (dùng để lấy idToken mới).
+    function createFirebaseSession(storageKey) {
+      let session = null;
+      let refreshing = null;
       try {
-        let id = localStorage.getItem(CUST_ID_KEY);
-        if (!id) {
-          id = "khach_" + Math.random().toString(36).slice(2, 8) + "_" + Date.now().toString(36).slice(-4);
-          localStorage.setItem(CUST_ID_KEY, id);
-        }
-        return id;
-      } catch (_) {
-        return "khach_" + Date.now().toString(36);
+        session = JSON.parse(localStorage.getItem(storageKey) || "null");
+      } catch (_) {}
+
+      function store(data) {
+        session = {
+          uid: data.localId || data.user_id,
+          idToken: data.idToken || data.id_token,
+          refreshToken: data.refreshToken || data.refresh_token,
+          expiresAt: Date.now() + (Number(data.expiresIn || data.expires_in) || 3600) * 1000
+        };
+        try { localStorage.setItem(storageKey, JSON.stringify(session)); } catch (_) {}
+        return session;
       }
+
+      function clear() {
+        session = null;
+        try { localStorage.removeItem(storageKey); } catch (_) {}
+      }
+
+      async function callAuth(url, body, isForm) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": isForm ? "application/x-www-form-urlencoded" : "application/json" },
+          body: isForm ? body : JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = new Error(data?.error?.message || `HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
+
+      return {
+        get uid() { return session?.uid || ""; },
+        get signedIn() { return Boolean(session?.uid && session?.refreshToken); },
+        async signInAnonymously() {
+          return store(await callAuth(
+            `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`,
+            { returnSecureToken: true }
+          ));
+        },
+        async signInWithPassword(email, password) {
+          return store(await callAuth(
+            `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`,
+            { email, password, returnSecureToken: true }
+          ));
+        },
+        async getIdToken(forceRefresh) {
+          if (!session?.refreshToken) throw new Error("NOT_SIGNED_IN");
+          if (!forceRefresh && session.idToken && Date.now() < session.expiresAt - 5 * 60000) {
+            return session.idToken;
+          }
+          if (!refreshing) {
+            refreshing = callAuth(
+              `https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`,
+              `grant_type=refresh_token&refresh_token=${encodeURIComponent(session.refreshToken)}`,
+              true
+            ).then(store).catch(err => {
+              // 4xx = phiên không còn hợp lệ (tài khoản bị xóa/khóa, đổi mật khẩu): xóa để đăng nhập lại.
+              if (err.status >= 400 && err.status < 500) clear();
+              throw err;
+            }).finally(() => { refreshing = null; });
+          }
+          return (await refreshing).idToken;
+        },
+        signOut: clear
+      };
     }
 
-    const myCustomerId = getOrCreateCustomerId();
+    // Gọi Realtime Database kèm idToken; nếu token bị từ chối thì làm mới token và thử lại 1 lần.
+    async function firebaseDbFetch(fbSession, path, options = {}) {
+      const run = async (forceRefresh) => {
+        const token = await fbSession.getIdToken(forceRefresh);
+        const sep = path.includes("?") ? "&" : "?";
+        return fetch(`${FIREBASE_DB_URL}/${path}${sep}auth=${encodeURIComponent(token)}`, {
+          cache: "no-store",
+          ...options
+        });
+      };
+      let res = await run(false);
+      if (res.status === 401) {
+        res = await run(true);
+      }
+      return res;
+    }
+
+    const customerAuth = createFirebaseSession(FB_CUST_SESSION_KEY);
+    const adminAuth = createFirebaseSession(FB_ADMIN_SESSION_KEY);
+    let customerSignInPromise = null;
+
+    // Khách chỉ được cấp tài khoản ẩn danh khi thật sự chat (xác nhận email hoặc gửi tin).
+    async function ensureCustomerSession() {
+      if (customerAuth.signedIn) return customerAuth.uid;
+      if (!customerSignInPromise) {
+        customerSignInPromise = customerAuth.signInAnonymously().finally(() => {
+          customerSignInPromise = null;
+        });
+      }
+      await customerSignInPromise;
+      return customerAuth.uid;
+    }
+
+    async function patchCustomerMeta(fields) {
+      const uid = await ensureCustomerSession();
+      return firebaseDbFetch(customerAuth, `chats/${encodeURIComponent(uid)}/meta.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId: uid, ...fields })
+      });
+    }
+
     let lastKnownAdminReplyTs = 0;
     let verifiedCustomerEmail = "";
 
@@ -2519,15 +2679,10 @@
       verifiedCustomerEmail = val;
       try { localStorage.setItem(CUST_EMAIL_KEY, val); } catch (_) {}
       updateCustomerEmailLockUI();
-      fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(myCustomerId)}/meta.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customerId: myCustomerId,
-          email: val,
-          name: val,
-          updatedAt: Date.now()
-        })
+      patchCustomerMeta({
+        email: val,
+        name: val,
+        updatedAt: Date.now()
       }).catch(() => {});
       return true;
     }
@@ -2630,11 +2785,9 @@
     }
 
     async function pollCustomerChat() {
-      if (isAdminMode) return;
+      if (isAdminRoute || !customerAuth.signedIn) return;
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(myCustomerId)}/messages.json?t=${Date.now()}`, {
-          cache: "no-store"
-        });
+        const res = await firebaseDbFetch(customerAuth, `chats/${encodeURIComponent(customerAuth.uid)}/messages.json`);
         if (!res.ok) return;
         const data = await res.json();
         renderCustomerMessages(data);
@@ -2659,7 +2812,8 @@
       custMessages.scrollTop = custMessages.scrollHeight;
 
       try {
-        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(myCustomerId)}/messages.json`, {
+        const uid = await ensureCustomerSession();
+        await firebaseDbFetch(customerAuth, `chats/${encodeURIComponent(uid)}/messages.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2670,17 +2824,12 @@
           })
         });
 
-        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(myCustomerId)}/meta.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            customerId: myCustomerId,
-            email: emailName,
-            name: emailName,
-            lastMessage: trimmed,
-            lastCustomerTs: now,
-            updatedAt: now
-          })
+        await patchCustomerMeta({
+          email: emailName,
+          name: emailName,
+          lastMessage: trimmed,
+          lastCustomerTs: now,
+          updatedAt: now
         });
 
         pollCustomerChat();
@@ -2867,7 +3016,7 @@
         allThreadsCache[custId].meta.adminReadTs = now;
       }
       try {
-        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(custId)}/meta.json`, {
+        await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(custId)}/meta.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ adminReadTs: now })
@@ -2878,7 +3027,11 @@
     async function pollAdminChats() {
       if (!isAdminMode) return;
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/chats.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await firebaseDbFetch(adminAuth, "chats.json");
+        if (res.status === 401) {
+          exitAdminMode("Phiên đăng nhập hết hạn hoặc tài khoản không có quyền quản trị. Vui lòng đăng nhập lại.");
+          return;
+        }
         if (!res.ok) return;
         const data = (await res.json()) || {};
 
@@ -2906,8 +3059,96 @@
             markThreadAsReadByAdmin(activeAdminThreadId);
           }
         }
-      } catch (_) {}
+      } catch (_) {
+        if (isAdminMode && !adminAuth.signedIn) {
+          exitAdminMode("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        }
+      }
     }
+
+    // ---------- Đăng nhập / đăng xuất Admin ----------
+    let adminPollTimer = null;
+
+    function showAdminLogin(message) {
+      adminLoginBox.classList.add("visible");
+      adminLoginStatus.textContent = message || "";
+    }
+
+    function enterAdminMode() {
+      isAdminMode = true;
+      adminLoginBox.classList.remove("visible");
+      renderShopStatus();
+      pollAdminChats();
+      if (!adminPollTimer) {
+        adminPollTimer = setInterval(pollAdminChats, 2000);
+      }
+    }
+
+    function exitAdminMode(message) {
+      isAdminMode = false;
+      adminAuth.signOut();
+      if (adminPollTimer) {
+        clearInterval(adminPollTimer);
+        adminPollTimer = null;
+      }
+      allThreadsCache = {};
+      activeAdminThreadId = null;
+      adminThreadList.innerHTML = "";
+      adminMessages.innerHTML = "";
+      adminChatBox.classList.remove("fullscreen");
+      adminPanel.classList.remove("visible");
+      showAdminLogin(message);
+    }
+
+    function describeAuthError(err) {
+      const code = String(err?.message || "");
+      if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(code)) {
+        return "Sai email hoặc mật khẩu.";
+      }
+      if (code.startsWith("TOO_MANY_ATTEMPTS")) {
+        return "Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.";
+      }
+      if (code.startsWith("USER_DISABLED")) {
+        return "Tài khoản này đã bị khóa trong Firebase.";
+      }
+      if (/^(OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED)/.test(code)) {
+        return "Chưa bật đăng nhập Email/Password trong Firebase Authentication.";
+      }
+      if (/API key|API_KEY/i.test(code)) {
+        return "FIREBASE_API_KEY chưa đúng.";
+      }
+      return `Không đăng nhập được (${code || "lỗi mạng"}).`;
+    }
+
+    adminLoginBox.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      unlockAudioContext();
+      const email = (adminLoginEmail.value || "").trim();
+      const password = adminLoginPassword.value || "";
+      if (!email || !password) return;
+
+      adminLoginBtn.disabled = true;
+      adminLoginStatus.textContent = "Đang đăng nhập...";
+      try {
+        await adminAuth.signInWithPassword(email, password);
+        const check = await firebaseDbFetch(adminAuth, "chats.json?shallow=true");
+        if (!check.ok) {
+          adminAuth.signOut();
+          adminLoginStatus.textContent = "Tài khoản này không có quyền quản trị.";
+          return;
+        }
+        adminLoginPassword.value = "";
+        enterAdminMode();
+      } catch (err) {
+        adminLoginStatus.textContent = describeAuthError(err);
+      } finally {
+        adminLoginBtn.disabled = false;
+      }
+    });
+
+    adminLogoutBtn.addEventListener("click", () => {
+      exitAdminMode("Đã đăng xuất.");
+    });
 
     adminReplyForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2918,7 +3159,7 @@
       const now = Date.now();
 
       try {
-        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(activeAdminThreadId)}/messages.json`, {
+        await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(activeAdminThreadId)}/messages.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2928,7 +3169,7 @@
           })
         });
 
-        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(activeAdminThreadId)}/meta.json`, {
+        await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(activeAdminThreadId)}/meta.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2949,7 +3190,7 @@
       activeAdminThreadId = null;
       renderAdminChatUI();
       try {
-        await fetch(`${FIREBASE_DB_URL}/chats/${encodeURIComponent(targetId)}.json`, {
+        await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(targetId)}.json`, {
           method: "DELETE"
         });
       } catch (_) {}
@@ -3135,12 +3376,16 @@
     setInterval(renderAvailabilityLines, 1000);
     setInterval(fetchShopStatusFromJson, 30000);
 
-    // Chạy đồng bộ chat mỗi 2 giây
-    if (isAdminMode) {
+    // Chạy đồng bộ chat (admin mỗi 2 giây sau khi đăng nhập, khách mỗi 2,5 giây)
+    if (isAdminRoute) {
       custChatLauncher.style.display = "none";
-      pollAdminChats();
-      setInterval(pollAdminChats, 2000);
+      if (adminAuth.signedIn) {
+        enterAdminMode();
+      } else {
+        showAdminLogin("");
+      }
     } else {
+      renderCustomerMessages(null);
       pollCustomerChat();
       setInterval(pollCustomerChat, 2500);
     }
