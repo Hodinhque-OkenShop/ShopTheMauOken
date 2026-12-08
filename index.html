@@ -3151,6 +3151,114 @@
       return res;
     }
 
+    // ---------- Luồng thời gian thực của Firebase (thay cho việc hỏi lại liên tục) ----------
+    // Firebase gửi toàn bộ dữ liệu 1 lần lúc kết nối, sau đó chỉ gửi phần thay đổi.
+    // Nhờ vậy lượng tải về giảm rất mạnh so với tải lại tất cả mỗi 2 giây.
+    const canStreamFirebase = typeof EventSource !== "undefined";
+
+    function applyFirebaseEvent(root, type, path, data) {
+      const parts = String(path || "/").split("/").filter(Boolean);
+      if (type === "patch") {
+        let next = root;
+        Object.keys(data || {}).forEach(key => {
+          next = applyFirebaseEvent(next, "put", [...parts, key].join("/"), data[key]);
+        });
+        return next;
+      }
+      if (!parts.length) return data;
+      const base = root && typeof root === "object" ? root : {};
+      let node = base;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!node[parts[i]] || typeof node[parts[i]] !== "object") node[parts[i]] = {};
+        node = node[parts[i]];
+      }
+      const last = parts[parts.length - 1];
+      if (data === null || data === undefined) {
+        delete node[last];
+      } else {
+        node[last] = data;
+      }
+      return base;
+    }
+
+    function openFirebaseStream(fbSession, path, handlers) {
+      let source = null;
+      let stopped = false;
+      let retryTimer = null;
+      let failures = 0;
+
+      const closeSource = () => {
+        if (source) {
+          source.close();
+          source = null;
+        }
+      };
+      const stop = () => {
+        stopped = true;
+        clearTimeout(retryTimer);
+        retryTimer = null;
+        closeSource();
+      };
+      const retry = (forceRefresh) => {
+        if (stopped || retryTimer) return;
+        failures++;
+        const delay = Math.min(30000, 1000 * 2 ** Math.min(failures, 5));
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          connect(forceRefresh);
+        }, delay);
+      };
+
+      async function connect(forceRefresh) {
+        if (stopped) return;
+        let token;
+        try {
+          token = await fbSession.getIdToken(forceRefresh);
+        } catch (_) {
+          if (!fbSession.signedIn) {
+            stop();
+            if (handlers.onAuthLost) handlers.onAuthLost();
+            return;
+          }
+          retry(false);
+          return;
+        }
+        if (stopped) return;
+
+        const sep = path.includes("?") ? "&" : "?";
+        source = new EventSource(`${FIREBASE_DB_URL}/${path}${sep}auth=${encodeURIComponent(token)}`);
+        const onData = (type) => (e) => {
+          failures = 0;
+          let msg = null;
+          try { msg = JSON.parse(e.data); } catch (_) {}
+          if (!msg || typeof msg.path !== "string") return;
+          handlers.onEvent(type, msg.path, msg.data);
+        };
+        source.addEventListener("put", onData("put"));
+        source.addEventListener("patch", onData("patch"));
+        // Token hết hạn (mỗi giờ): lấy token mới rồi nối lại.
+        source.addEventListener("auth_revoked", () => {
+          closeSource();
+          connect(true);
+        });
+        // Bị Security Rules từ chối quyền đọc.
+        source.addEventListener("cancel", () => {
+          stop();
+          if (handlers.onCancel) handlers.onCancel();
+        });
+        source.onerror = () => {
+          // Rớt mạng thì trình duyệt tự nối lại; chỉ tự xử lý khi kết nối đã đóng hẳn (vd. token bị từ chối).
+          if (source && source.readyState === EventSource.CLOSED) {
+            closeSource();
+            retry(true);
+          }
+        };
+      }
+
+      connect(false);
+      return { close: stop };
+    }
+
     const customerAuth = createFirebaseSession(FB_CUST_SESSION_KEY);
     const adminAuth = createFirebaseSession(FB_ADMIN_SESSION_KEY);
     let customerSignInPromise = null;
@@ -3225,7 +3333,7 @@
         email: val,
         name: val,
         updatedAt: Date.now()
-      }).catch(() => {});
+      }).then(() => syncCustomerChat()).catch(() => {});
       return true;
     }
 
@@ -3650,7 +3758,7 @@
           updatedAt: now
         });
 
-        pollCustomerChat();
+        syncCustomerChat(true);
       } catch (_) {
         ui.abort = null;
         if (ui.cancelled) return;
@@ -3794,6 +3902,55 @@
       } catch (_) {}
     }
 
+    // Khi khung chat đang mở: nghe tin mới theo thời gian thực.
+    // Khi đóng: ngắt kết nối, chỉ thỉnh thoảng xem tin mới nhất để bật chấm đỏ báo shop đã trả lời.
+    let custStream = null;
+    let custStreamUid = "";
+    let custMsgCache = null;
+
+    function syncCustomerChat(justSent) {
+      const wantLive = !isAdminRoute && customerAuth.signedIn && custChatWindow.classList.contains("open");
+      if (!canStreamFirebase) {
+        if (wantLive || justSent) pollCustomerChat();
+        return;
+      }
+      if (custStream && (!wantLive || custStreamUid !== customerAuth.uid)) {
+        custStream.close();
+        custStream = null;
+      }
+      if (justSent && !wantLive) pollCustomerChat();
+      if (!wantLive || custStream) return;
+
+      custStreamUid = customerAuth.uid;
+      custMsgCache = null;
+      custStream = openFirebaseStream(customerAuth, `chats/${encodeURIComponent(custStreamUid)}/messages.json`, {
+        onEvent(type, path, data) {
+          custMsgCache = applyFirebaseEvent(custMsgCache, type, path, data);
+          renderCustomerMessages(custMsgCache);
+        },
+        onCancel() { custStream = null; },
+        onAuthLost() { custStream = null; }
+      });
+    }
+
+    async function checkCustomerUnread() {
+      if (isAdminRoute || !customerAuth.signedIn || custStream) return;
+      if (custChatWindow.classList.contains("open") || document.visibilityState !== "visible") return;
+      try {
+        const res = await firebaseDbFetch(customerAuth, `chats/${encodeURIComponent(customerAuth.uid)}/messages.json?orderBy=%22%24key%22&limitToLast=1`);
+        if (!res.ok) return;
+        const data = (await res.json()) || {};
+        Object.values(data).forEach(m => {
+          if (!m || m.sender !== "admin") return;
+          const ts = Number(m.ts) || 0;
+          if (ts > lastKnownAdminReplyTs) {
+            if (lastKnownAdminReplyTs !== 0) custUnreadDot.classList.add("show");
+            lastKnownAdminReplyTs = ts;
+          }
+        });
+      } catch (_) {}
+    }
+
     async function sendCustomerMessage(text) {
       if (!confirmCustomerEmailAndSyncMeta()) return;
       const trimmed = (text || "").trim();
@@ -3833,7 +3990,7 @@
           updatedAt: now
         });
 
-        pollCustomerChat();
+        syncCustomerChat(true);
       } catch (_) {
         // Tin chưa gửi được: để lại trên màn hình, đánh dấu đỏ để khách biết mà gửi lại.
         delete tempRow.dataset.pendingTs;
@@ -3853,7 +4010,7 @@
       custChatWindow.classList.add("open");
       custUnreadDot.classList.remove("show");
       updateCustomerEmailLockUI();
-      pollCustomerChat();
+      syncCustomerChat();
 
       setTimeout(() => {
         custMessages.scrollTop = custMessages.scrollHeight;
@@ -3871,6 +4028,7 @@
       if (custChatWindow.classList.contains("open")) {
         custChatWindow.classList.remove("open");
         custChatWindow.classList.remove("fullscreen");
+        syncCustomerChat();
       } else {
         openCustomerChatWindow(mailInput.value, false);
       }
@@ -3879,6 +4037,7 @@
     custChatClose.addEventListener("click", () => {
       custChatWindow.classList.remove("open");
       custChatWindow.classList.remove("fullscreen");
+      syncCustomerChat();
     });
 
     custExpandBtn.addEventListener("click", () => {
@@ -4121,8 +4280,48 @@
           return;
         }
         if (!res.ok) return;
-        const data = (await res.json()) || {};
+        processAdminThreads((await res.json()) || {});
+      } catch (_) {
+        if (isAdminMode && !adminAuth.signedIn) {
+          exitAdminMode("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        }
+      }
+    }
 
+    // Admin nghe thay đổi của toàn bộ /chats theo thời gian thực.
+    let adminStream = null;
+    let adminProcessTimer = null;
+
+    function startAdminStream() {
+      stopAdminStream();
+      allThreadsCache = {};
+      adminStream = openFirebaseStream(adminAuth, "chats.json", {
+        onEvent(type, path, data) {
+          allThreadsCache = applyFirebaseEvent(allThreadsCache, type, path, data) || {};
+          // Gom các thay đổi đến cùng lúc (tin nhắn + meta) để vẽ và báo chuông 1 lần.
+          clearTimeout(adminProcessTimer);
+          adminProcessTimer = setTimeout(() => processAdminThreads(allThreadsCache), 120);
+        },
+        onCancel() {
+          exitAdminMode("Tài khoản không có quyền quản trị hoặc phiên đã hết hạn. Vui lòng đăng nhập lại.");
+        },
+        onAuthLost() {
+          exitAdminMode("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        }
+      });
+    }
+
+    function stopAdminStream() {
+      clearTimeout(adminProcessTimer);
+      if (adminStream) {
+        adminStream.close();
+        adminStream = null;
+      }
+    }
+
+    function processAdminThreads(data) {
+      if (!isAdminMode) return;
+      try {
         let hasNewCustomerMessage = false;
 
         Object.keys(data).forEach(custId => {
@@ -4166,15 +4365,20 @@
       isAdminMode = true;
       adminLoginBox.classList.remove("visible");
       renderShopStatus();
-      pollAdminChats();
-      if (!adminPollTimer) {
-        adminPollTimer = setInterval(pollAdminChats, 2000);
+      if (canStreamFirebase) {
+        startAdminStream();
+      } else {
+        pollAdminChats();
+        if (!adminPollTimer) {
+          adminPollTimer = setInterval(pollAdminChats, 2000);
+        }
       }
     }
 
     function exitAdminMode(message) {
       isAdminMode = false;
       adminAuth.signOut();
+      stopAdminStream();
       if (adminPollTimer) {
         clearInterval(adminPollTimer);
         adminPollTimer = null;
@@ -4267,7 +4471,7 @@
           })
         });
 
-        pollAdminChats();
+        if (!adminStream) pollAdminChats();
       } catch (_) {}
     });
 
@@ -4559,7 +4763,8 @@
     setInterval(renderAvailabilityLines, 1000);
     setInterval(fetchShopStatusFromJson, 30000);
 
-    // Chạy đồng bộ chat (admin mỗi 2 giây sau khi đăng nhập, khách mỗi 2,5 giây)
+    // Đồng bộ chat: admin nghe thay đổi theo thời gian thực sau khi đăng nhập;
+    // khách chỉ nghe khi mở khung chat, đóng chat thì 30 giây xem tin mới nhất 1 lần.
     if (isAdminRoute) {
       custChatLauncher.style.display = "none";
       if (adminAuth.signedIn) {
@@ -4569,8 +4774,14 @@
       }
     } else {
       renderCustomerMessages(null);
-      pollCustomerChat();
-      setInterval(pollCustomerChat, 2500);
+      if (canStreamFirebase) {
+        syncCustomerChat();
+        checkCustomerUnread();
+        setInterval(checkCustomerUnread, 30000);
+      } else {
+        pollCustomerChat();
+        setInterval(pollCustomerChat, 2500);
+      }
     }
   </script>
 </body>
