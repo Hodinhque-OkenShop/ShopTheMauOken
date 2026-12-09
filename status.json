@@ -5,5 +5,62 @@
   "viaLoginWaitMinutes": 9999,
   "selfHelpEndAt": 1797419845010,
   "viaLoginEndAt": 1797419845010,
-  "updatedAt": 1796819905010
+  "theme": "noel",
+  "prices": {
+    "1": [
+      {
+        "cards": 1000,
+        "vnd": 25000,
+        "usd": 1
+      },
+      {
+        "cards": 2000,
+        "vnd": 50000,
+        "usd": 2
+      },
+      {
+        "cards": 3000,
+        "vnd": 75000,
+        "usd": 3
+      },
+      {
+        "cards": 4000,
+        "vnd": 100000,
+        "usd": 4
+      },
+      {
+        "cards": 5000,
+        "vnd": 125000,
+        "usd": 5
+      }
+    ],
+    "2": [
+      {
+        "cards": 1000,
+        "vnd": 65000,
+        "usd": 2.6
+      },
+      {
+        "cards": 2000,
+        "vnd": 130000,
+        "usd": 5.2
+      },
+      {
+        "cards": 3000,
+        "vnd": 195000,
+        "usd": 7.8
+      },
+      {
+        "cards": 4000,
+        "vnd": 260000,
+        "usd": 10.4
+      },
+      {
+        "cards": 5000,
+        "vnd": 325000,
+        "usd": 13
+      }
+    ]
+  },
+  "updatedAt": 1796847296168
 }
