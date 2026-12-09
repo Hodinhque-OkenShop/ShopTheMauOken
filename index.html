@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
+  <meta name="description" content="Shop thẻ màu Hay Day: chọn gói, đặt đơn và chat trực tiếp với shop ngay trên web. 1000 thẻ 25k (tự help) hoặc 65k (giao acc làm full). Thanh toán MoMo, Vietinbank, Binance.">
+
+  <!-- Icon trên tab trình duyệt và khi lưu ra màn hình điện thoại -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+
+  <!-- Khung xem trước khi dán link lên Facebook, Messenger, Zalo... (ảnh phải là link đầy đủ) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shop Thẻ Màu Hay Day">
+  <meta property="og:url" content="https://hodinhque-okenshop.github.io/ShopTheMauOken/">
+  <meta property="og:title" content="Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh">
+  <meta property="og:description" content="Chọn gói, đặt đơn và chat trực tiếp với shop. 1000 thẻ 25k (tự help) hoặc 65k (giao acc làm full).">
+  <meta property="og:image" content="https://hodinhque-okenshop.github.io/ShopTheMauOken/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Shop Thẻ Màu Hay Day: 1000 thẻ 25k và 65k">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh">
+  <meta name="twitter:description" content="Chọn gói, đặt đơn và chat trực tiếp với shop. 1000 thẻ 25k (tự help) hoặc 65k (giao acc làm full).">
+  <meta name="twitter:image" content="https://hodinhque-okenshop.github.io/ShopTheMauOken/assets/og-image.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -531,6 +554,43 @@
       white-space: nowrap;
     }
     .save-token-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    /* Dọn ảnh/video khách gửi trên Cloudinary */
+    .admin-cloud-box {
+      flex: 1 1 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .admin-cloud-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-soft);
+    }
+    .admin-cloud-row {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+    .admin-panel .admin-cloud-days {
+      width: 4.2rem;
+      min-width: 0;
+      flex: 0 0 auto;
+      text-align: center;
+    }
+    .admin-cloud-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #86efac;
+    }
+    .admin-cloud-status.warn { color: #fde68a; }
+    .admin-cloud-status:empty { display: none; }
     .toggle-status-btn {
       padding: 0.65rem 1.1rem;
       border: none;
@@ -1588,6 +1648,65 @@
       border-radius: 0.6rem;
       padding: 0.45rem 0.6rem;
     }
+    /* Mã QR của phương thức vừa chọn */
+    .cust-pay-qr {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+      padding: 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .cust-pay-qr[hidden] { display: none; }
+    .cust-pay-qr-img {
+      width: 132px;
+      max-height: 200px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 0.5rem;
+      background: #ffffff;
+      cursor: zoom-in;
+    }
+    .cust-pay-qr-side {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--text-soft);
+    }
+    .cust-pay-qr-info strong { color: #ffffff; }
+    .cust-pay-qr-amount {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .cust-pay-qr-amount[hidden] { display: none; }
+    .cust-pay-qr-amount input {
+      width: 7.5rem;
+      padding: 0.3rem 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 0.45rem;
+    }
+    .cust-pay-qr-save {
+      align-self: flex-start;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: var(--grad-main);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .cust-pay-qr-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
 
     .cust-input-bar {
       display: flex;
@@ -1893,6 +2012,23 @@
           <button type="button" class="expand-chat-btn" id="adminLogoutBtn">Đăng xuất</button>
         </div>
 
+        <!-- Dọn ảnh/video khách gửi: cần API Key + API Secret của Cloudinary, chỉ lưu trên trình duyệt này -->
+        <div class="admin-cloud-box">
+          <div class="admin-cloud-title">☁️ Dọn ảnh/video trên Cloudinary</div>
+          <div class="admin-cloud-row">
+            <input type="text" class="admin-token-input" id="cloudKeyInput" placeholder="API Key Cloudinary" autocomplete="off">
+            <input type="password" class="admin-token-input" id="cloudSecretInput" placeholder="API Secret Cloudinary (chỉ lưu trên trình duyệt này)" autocomplete="off">
+            <button type="button" class="save-token-btn" id="saveCloudKeyBtn">Lưu key</button>
+          </div>
+          <div class="admin-cloud-row">
+            <span>Xóa ảnh/video khách gửi cũ hơn</span>
+            <input type="number" class="admin-token-input admin-cloud-days" id="cloudCleanDays" value="30" min="1" max="3650">
+            <span>ngày</span>
+            <button type="button" class="save-token-btn" id="cloudCleanBtn">🧹 Dọn ngay</button>
+          </div>
+          <div class="admin-cloud-status" id="cloudStatus" role="status" aria-live="polite"></div>
+        </div>
+
         <!-- Hộp thư Chat trực tuyến trong Admin -->
         <div class="admin-chat-box" id="adminChatBox">
           <div class="admin-chat-header">
@@ -2076,6 +2212,18 @@
         <div class="cust-pay-hint" id="custPayHint">Chọn phương thức, số tài khoản sẽ được copy sẵn cho bạn:</div>
         <div class="cust-pay-options" id="custPayOptions"></div>
         <div class="cust-pay-feedback" id="custPayFeedback" role="status" aria-live="polite"></div>
+        <div class="cust-pay-qr" id="custPayQr" hidden>
+          <img class="cust-pay-qr-img" id="custPayQrImg" alt="QR">
+          <div class="cust-pay-qr-side">
+            <div class="cust-pay-qr-info" id="custPayQrInfo"></div>
+            <label class="cust-pay-qr-amount" id="custPayQrAmountRow" hidden>
+              <span id="custPayQrAmountLabel">Số tiền (đ):</span>
+              <input type="number" id="custPayQrAmount" min="0" step="1000" inputmode="numeric">
+            </label>
+            <a class="cust-pay-qr-save" id="custPayQrSave" href="#" download="qr.png">💾 Lưu ảnh QR</a>
+            <div class="cust-pay-qr-hint" id="custPayQrHint"></div>
+          </div>
+        </div>
         <div class="cust-pay-note" id="custPayNote">⚠️ Khi đi chuyển khoản, bạn đừng tắt trang này nhé. Chuyển xong quay lại đây nhắn shop để xác nhận.</div>
       </div>
     </div>
@@ -2109,6 +2257,9 @@
     const MOMO_PHONE = "0918548418";
     const BANK_STK = "107873121576";
     const BINANCE_ID = "768696366";
+    // VietQR cho Vietinbank: mã ngân hàng (BIN) theo Napas và tên chủ tài khoản.
+    const BANK_BIN = "970415";
+    const BANK_ACCOUNT_NAME = "HO DINH QUE";
     const SHOP_AVATAR_URL = "assets/shop-avatar.png";
 
     // Firebase Realtime Database của bạn (khu vực Singapore)
@@ -2154,10 +2305,11 @@
     };
 
     // Các phương thức thanh toán hiện trong mục "Thanh toán" của khung chat.
+    // qrImg: ảnh QR có sẵn. Vietinbank tạo QR riêng theo đơn (điền sẵn số tiền + nội dung), ảnh có sẵn chỉ để dự phòng.
     const PAYMENT_METHODS = {
-      momo: { icon: "📱", cls: "momo", value: MOMO_PHONE },
-      bank: { icon: "🏦", cls: "bank", value: BANK_STK },
-      binance: { icon: "◆", cls: "binance", value: BINANCE_ID }
+      momo: { icon: "📱", cls: "momo", value: MOMO_PHONE, qrImg: "assets/qr-momo.jpg" },
+      bank: { icon: "🏦", cls: "bank", value: BANK_STK, qrImg: "assets/qr-vietinbank.jpg", vietQr: true },
+      binance: { icon: "◆", cls: "binance", value: BINANCE_ID, qrImg: "assets/qr-binance.jpg" }
     };
 
     // 4 thẻ màu đặt cạnh chữ (cao bằng cỡ chữ nhờ class voucher-inline).
@@ -2275,7 +2427,14 @@
         payCopiedChip: "Đã copy ✓",
         payCopiedPrefix: "Đã copy",
         payCopyFailPrefix: "Không copy tự động được, bạn chép tay giúp shop",
-        payNote: "⚠️ Khi đi chuyển khoản, bạn đừng tắt trang này nhé. Chuyển xong quay lại đây nhắn shop để xác nhận."
+        payNote: "⚠️ Khi đi chuyển khoản, bạn đừng tắt trang này nhé. Chuyển xong quay lại đây nhắn shop để xác nhận.",
+        payQrSave: "💾 Lưu ảnh QR",
+        payQrAmountLabel: "Số tiền (đ):",
+        payQrOwner: "Chủ TK",
+        payQrMemo: "Nội dung",
+        payQrBankHint: "Quét bằng app ngân hàng là số tiền và nội dung tự điền. Shop báo giá khác thì bạn sửa số tiền ở trên.",
+        payQrPhoneHint: "📱 Đang dùng điện thoại: bấm Lưu ảnh QR, rồi mở app chọn Quét QR → chọn ảnh từ thư viện.",
+        payQrZoom: "Bấm vào mã QR để phóng to."
       },
       en: {
         htmlLang: "en",
@@ -2377,7 +2536,14 @@
         payCopiedChip: "Copied ✓",
         payCopiedPrefix: "Copied",
         payCopyFailPrefix: "Couldn't copy automatically, please copy it by hand",
-        payNote: "⚠️ Please keep this page open while you make the transfer. Come back here and message us once it's done."
+        payNote: "⚠️ Please keep this page open while you make the transfer. Come back here and message us once it's done.",
+        payQrSave: "💾 Save QR image",
+        payQrAmountLabel: "Amount (VND):",
+        payQrOwner: "Account name",
+        payQrMemo: "Transfer note",
+        payQrBankHint: "Scan with a Vietnamese banking app and the amount and note fill in. If the shop quoted a different price, change the amount above.",
+        payQrPhoneHint: "📱 On a phone: tap Save QR image, then open your app, choose Scan QR and pick the image from your gallery.",
+        payQrZoom: "Tap the QR code to enlarge it."
       }
     };
 
@@ -2499,6 +2665,14 @@
     const custPayOptions = document.getElementById("custPayOptions");
     const custPayFeedback = document.getElementById("custPayFeedback");
     const custPayNote = document.getElementById("custPayNote");
+    const custPayQr = document.getElementById("custPayQr");
+    const custPayQrImg = document.getElementById("custPayQrImg");
+    const custPayQrInfo = document.getElementById("custPayQrInfo");
+    const custPayQrAmountRow = document.getElementById("custPayQrAmountRow");
+    const custPayQrAmountLabel = document.getElementById("custPayQrAmountLabel");
+    const custPayQrAmount = document.getElementById("custPayQrAmount");
+    const custPayQrSave = document.getElementById("custPayQrSave");
+    const custPayQrHint = document.getElementById("custPayQrHint");
 
     const adminChatBox = document.getElementById("adminChatBox");
     const adminExpandBtn = document.getElementById("adminExpandBtn");
@@ -2781,7 +2955,7 @@
         });
 
         if (putRes.ok) {
-          statusToast.textContent = `Đã cập nhật và bắt đầu đếm ngược ngay! Còn ${formatCards(nextRemaining)} thẻ màu.`;
+          statusToast.textContent = "";
         } else {
           statusToast.textContent = "Đã chạy bộ đếm tại trình duyệt, nhưng ghi GitHub thất bại — hãy kiểm tra Token.";
         }
@@ -3454,13 +3628,15 @@
       return wrap;
     }
 
-    function openMediaLightbox(url) {
+    // plain = ảnh không phải của Cloudinary (vd mã QR): hiện nguyên ảnh, ẩn link "Ảnh gốc".
+    function openMediaLightbox(url, plain) {
       mediaLightboxImg.onerror = function () {
         this.onerror = null;
         this.src = url;
       };
-      mediaLightboxImg.src = cloudinaryVariant(url, "c_limit,w_2000,h_2000,f_auto,q_auto");
-      mediaLightboxOpen.href = url;
+      mediaLightboxImg.src = plain ? url : cloudinaryVariant(url, "c_limit,w_2000,h_2000,f_auto,q_auto");
+      mediaLightboxOpen.href = plain ? "#" : url;
+      mediaLightboxOpen.hidden = !!plain;
       mediaLightbox.classList.add("open");
     }
 
@@ -3830,7 +4006,8 @@
         ? Object.entries(msgMap).filter(([, m]) => m && typeof m === "object" && (m.text || m.media))
         : [];
       entries.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
-      const keys = entries.map(([k]) => k);
+      // Thêm dấu "#" khi tin không còn ảnh/video (đã dọn), để tin đó được vẽ lại.
+      const keys = entries.map(([k, m]) => (m.media ? k : `${k}#`));
 
       // Chỉ vẽ thêm tin nhắn mới: ảnh không bị nháy và video đang xem không bị tải lại mỗi lần cập nhật.
       const prevKeys = custRenderState.keys;
@@ -4184,7 +4361,7 @@
         ? Object.entries(activeThread.messages).filter(([, m]) => m && typeof m === "object" && (m.text || m.media))
         : [];
       msgEntries.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
-      const keys = msgEntries.map(([k]) => k);
+      const keys = msgEntries.map(([k, m]) => (m.media ? k : `${k}#`));
 
       // Cùng cuộc trò chuyện thì chỉ vẽ thêm tin mới, để video khách gửi đang xem không bị tải lại.
       const prevKeys = adminRenderState.keys;
@@ -4475,11 +4652,226 @@
       } catch (_) {}
     });
 
+    // ==================== DỌN ẢNH/VIDEO TRÊN CLOUDINARY (chỉ admin) ====================
+    // Xóa file trên Cloudinary cần API Key + API Secret. Hai khóa này chỉ lưu trong trình duyệt của admin
+    // (giống Token GitHub), không nằm trong mã nguồn nên khách không thấy được.
+    const CLOUD_CREDS_STORAGE_KEY = "okenshop_cloudinary_admin_v1";
+    const cloudKeyInput = document.getElementById("cloudKeyInput");
+    const cloudSecretInput = document.getElementById("cloudSecretInput");
+    const saveCloudKeyBtn = document.getElementById("saveCloudKeyBtn");
+    const cloudCleanDays = document.getElementById("cloudCleanDays");
+    const cloudCleanBtn = document.getElementById("cloudCleanBtn");
+    const cloudStatus = document.getElementById("cloudStatus");
+
+    function loadCloudCreds() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CLOUD_CREDS_STORAGE_KEY) || "null");
+        if (c && c.key && c.secret) return c;
+      } catch (_) {}
+      return null;
+    }
+
+    function setCloudStatus(text, warn) {
+      cloudStatus.textContent = text || "";
+      cloudStatus.classList.toggle("warn", !!warn);
+    }
+
+    // Link Cloudinary -> loại file + public_id (bỏ phần v123/ và đuôi file).
+    function parseCloudinaryAsset(url) {
+      if (!isTrustedMediaUrl(url)) return null;
+      const m = /\/(image|video)\/upload\/(.+)$/.exec(url);
+      if (!m) return null;
+      let rest = m[2].replace(/^v\d+\//, "");
+      try { rest = decodeURIComponent(rest); } catch (_) {}
+      return { type: m[1], publicId: rest.replace(/\.[A-Za-z0-9]+$/, "") };
+    }
+
+    async function sha1Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function callCloudinaryDestroy(type, publicId, creds) {
+      const timestamp = Math.floor(Date.now() / 1000);
+      const signature = await sha1Hex(`invalidate=true&public_id=${publicId}&timestamp=${timestamp}${creds.secret}`);
+      const form = new FormData();
+      form.append("public_id", publicId);
+      form.append("invalidate", "true");
+      form.append("timestamp", String(timestamp));
+      form.append("api_key", creds.key);
+      form.append("signature", signature);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${type}/destroy`, {
+        method: "POST",
+        body: form
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data?.error?.message || `HTTP ${res.status}`);
+        err.authFailed = res.status === 401 || res.status === 403;
+        throw err;
+      }
+      // "not found" nghĩa là file đã không còn, coi như đã xóa xong.
+      if (data.result === "ok" || data.result === "not found") return data.result;
+      throw new Error(String(data.result || "unknown"));
+    }
+
+    async function destroyCloudinaryAsset(url, creds) {
+      const asset = parseCloudinaryAsset(url);
+      if (!asset) return "skip";
+      return callCloudinaryDestroy(asset.type, asset.publicId, creds);
+    }
+
+    // Xóa lần lượt, dừng sớm nếu key sai (lỗi đó sẽ lặp lại với mọi file).
+    async function destroyCloudinaryUrls(urls, creds, onProgress) {
+      const failed = [];
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          await destroyCloudinaryAsset(urls[i], creds);
+        } catch (err) {
+          failed.push({ url: urls[i], message: err.message });
+          if (err.authFailed) {
+            for (let j = i + 1; j < urls.length; j++) failed.push({ url: urls[j], message: err.message });
+            break;
+          }
+        }
+        if (onProgress) onProgress(i + 1, urls.length);
+      }
+      return failed;
+    }
+
+    function describeCloudError(message) {
+      if (/signature|api key|api_key|unknown api/i.test(message || "")) {
+        return "API Key hoặc API Secret không đúng";
+      }
+      return message || "lỗi mạng";
+    }
+
+    function collectThreadMediaUrls(thread) {
+      return Object.values(thread?.messages || {})
+        .filter(m => m && m.media && typeof m.media.url === "string")
+        .map(m => m.media.url);
+    }
+
+    function initCloudCredsFields() {
+      const creds = loadCloudCreds();
+      if (creds) {
+        cloudKeyInput.value = creds.key;
+        cloudSecretInput.value = creds.secret;
+      }
+    }
+
+    saveCloudKeyBtn.addEventListener("click", async () => {
+      const key = (cloudKeyInput.value || "").trim();
+      const secret = (cloudSecretInput.value || "").trim();
+      if (!key && !secret) {
+        try { localStorage.removeItem(CLOUD_CREDS_STORAGE_KEY); } catch (_) {}
+        setCloudStatus("Đã xóa API Key Cloudinary khỏi trình duyệt này.");
+        return;
+      }
+      if (!/^\d{6,20}$/.test(key) || secret.length < 10) {
+        setCloudStatus("API Key là dãy số, API Secret là chuỗi chữ dài. Bạn copy lại cả hai trong Cloudinary nhé.", true);
+        return;
+      }
+      // Kiểm tra key bằng lệnh xóa một file không tồn tại: key đúng thì Cloudinary trả "not found".
+      saveCloudKeyBtn.disabled = true;
+      setCloudStatus("Đang kiểm tra key...");
+      try {
+        await callCloudinaryDestroy("image", "okenshop_key_check_not_a_file", { key, secret });
+        localStorage.setItem(CLOUD_CREDS_STORAGE_KEY, JSON.stringify({ key, secret }));
+        setCloudStatus("✅ Key đúng, đã lưu trên trình duyệt này. Từ giờ xóa chat sẽ xóa luôn ảnh/video của chat đó.");
+      } catch (err) {
+        setCloudStatus(`Chưa lưu: ${describeCloudError(err.message)}.`, true);
+      } finally {
+        saveCloudKeyBtn.disabled = false;
+      }
+    });
+
+    cloudCleanBtn.addEventListener("click", async () => {
+      const creds = loadCloudCreds();
+      if (!creds) {
+        setCloudStatus("Bạn dán API Key và API Secret rồi bấm Lưu key trước nhé.", true);
+        return;
+      }
+      const days = Math.min(3650, Math.max(1, parseInt(cloudCleanDays.value, 10) || 30));
+      cloudCleanDays.value = days;
+      const cutoff = Date.now() - days * 86400000;
+      const items = [];
+      Object.entries(allThreadsCache).forEach(([threadId, thread]) => {
+        Object.entries(thread?.messages || {}).forEach(([msgId, m]) => {
+          if (m && m.media && typeof m.media.url === "string" && (Number(m.ts) || 0) < cutoff) {
+            items.push({ threadId, msgId, m });
+          }
+        });
+      });
+      if (!items.length) {
+        setCloudStatus(`Không có ảnh/video nào cũ hơn ${days} ngày.`);
+        return;
+      }
+      if (!confirm(`Xóa ${items.length} ảnh/video khách gửi cũ hơn ${days} ngày?\n\nTin nhắn vẫn giữ lại, chỉ ảnh/video bị xóa và không lấy lại được.`)) {
+        return;
+      }
+
+      cloudCleanBtn.disabled = true;
+      let done = 0;
+      let lastError = "";
+      for (let i = 0; i < items.length; i++) {
+        const { threadId, msgId, m } = items[i];
+        setCloudStatus(`Đang dọn ${i + 1}/${items.length}...`);
+        try {
+          await destroyCloudinaryAsset(m.media.url, creds);
+          const label = m.media.kind === "video" ? CHAT_MEDIA_LABEL.video : CHAT_MEDIA_LABEL.image;
+          const res = await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(msgId)}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ media: null, text: `${label} (đã xóa sau ${days} ngày)` })
+          });
+          if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
+          done++;
+        } catch (err) {
+          lastError = err.message;
+          if (err.authFailed) break;
+        }
+      }
+      cloudCleanBtn.disabled = false;
+      if (done === items.length) {
+        setCloudStatus(`✅ Đã xóa ${done} ảnh/video cũ hơn ${days} ngày.`);
+      } else {
+        setCloudStatus(`Đã xóa ${done}/${items.length} file. Lỗi: ${describeCloudError(lastError)}.`, true);
+      }
+      if (!adminStream) pollAdminChats();
+    });
+
     deleteThreadBtn.addEventListener("click", async () => {
       if (!activeAdminThreadId) return;
       const targetId = activeAdminThreadId;
+
+      // Xóa luôn ảnh/video của chat này trên Cloudinary để không bị đầy dung lượng.
+      const mediaUrls = collectThreadMediaUrls(allThreadsCache[targetId]);
+      if (mediaUrls.length) {
+        const creds = loadCloudCreds();
+        if (!creds) {
+          if (!confirm(`Chat này có ${mediaUrls.length} ảnh/video. Bạn chưa lưu API Key Cloudinary (ô "Dọn ảnh/video" phía trên) nên các file này sẽ vẫn nằm trên Cloudinary.\n\nVẫn xóa chat?`)) {
+            return;
+          }
+        } else {
+          deleteThreadBtn.disabled = true;
+          const failed = await destroyCloudinaryUrls(mediaUrls, creds, (n, total) => {
+            setCloudStatus(`Đang xóa ảnh/video của chat ${n}/${total}...`);
+          });
+          deleteThreadBtn.disabled = false;
+          if (failed.length) {
+            setCloudStatus(`Không xóa được ${failed.length}/${mediaUrls.length} file trên Cloudinary: ${describeCloudError(failed[0].message)}.`, true);
+            if (!confirm(`Không xóa được ${failed.length}/${mediaUrls.length} ảnh/video trên Cloudinary (${describeCloudError(failed[0].message)}).\n\nVẫn xóa chat?`)) {
+              return;
+            }
+          } else {
+            setCloudStatus(`✅ Đã xóa ${mediaUrls.length} ảnh/video của chat này trên Cloudinary.`);
+          }
+        }
+      }
+
       delete allThreadsCache[targetId];
-      activeAdminThreadId = null;
+      if (activeAdminThreadId === targetId) activeAdminThreadId = null;
       renderAdminChatUI();
       try {
         await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(targetId)}.json`, {
@@ -4622,8 +5014,391 @@
       openCustomerChatWindow(s.mail, true);
     });
 
+    // ==================== TẠO MÃ QR (byte mode, mức sửa lỗi M) ====================
+    // Tự tạo QR ngay trên trình duyệt, không gọi dịch vụ ngoài, để ra ảnh PNG khách lưu được.
+    const QR_EC_M = {
+      // version: [số mã sửa lỗi mỗi khối, số khối]
+      1: [10, 1], 2: [16, 1], 3: [26, 1], 4: [18, 2], 5: [24, 2], 6: [16, 4], 7: [18, 4], 8: [22, 4],
+      9: [22, 5], 10: [26, 5], 11: [30, 5], 12: [22, 8], 13: [22, 9], 14: [24, 9], 15: [24, 10]
+    };
+
+    function qrRawModules(ver) {
+      let n = (16 * ver + 128) * ver + 64;
+      if (ver >= 2) {
+        const align = Math.floor(ver / 7) + 2;
+        n -= (25 * align - 10) * align - 55;
+        if (ver >= 7) n -= 36;
+      }
+      return n;
+    }
+
+    function qrDataCapacity(ver) {
+      const [ec, blocks] = QR_EC_M[ver];
+      return Math.floor(qrRawModules(ver) / 8) - ec * blocks;
+    }
+
+    function gfMul(x, y) {
+      let z = 0;
+      for (let i = 7; i >= 0; i--) {
+        z = (z << 1) ^ ((z >>> 7) * 0x11D);
+        z ^= ((y >>> i) & 1) * x;
+      }
+      return z & 0xFF;
+    }
+
+    function rsDivisor(degree) {
+      const result = new Array(degree).fill(0);
+      result[degree - 1] = 1;
+      let root = 1;
+      for (let i = 0; i < degree; i++) {
+        for (let j = 0; j < result.length; j++) {
+          result[j] = gfMul(result[j], root);
+          if (j + 1 < result.length) result[j] ^= result[j + 1];
+        }
+        root = gfMul(root, 0x02);
+      }
+      return result;
+    }
+
+    function rsRemainder(data, divisor) {
+      const result = divisor.map(() => 0);
+      for (const b of data) {
+        const factor = b ^ result.shift();
+        result.push(0);
+        divisor.forEach((coef, i) => { result[i] ^= gfMul(coef, factor); });
+      }
+      return result;
+    }
+
+    function qrAlignmentPositions(ver) {
+      if (ver === 1) return [];
+      const size = ver * 4 + 17;
+      const count = Math.floor(ver / 7) + 2;
+      const step = Math.ceil((ver * 4 + 4) / (count * 2 - 2)) * 2;
+      const result = [6];
+      for (let pos = size - 7; result.length < count; pos -= step) result.splice(1, 0, pos);
+      return result;
+    }
+
+    function makeQrMatrix(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let ver = 1;
+      for (; ver <= 15; ver++) {
+        const countBits = ver <= 9 ? 8 : 16;
+        if (4 + countBits + bytes.length * 8 <= qrDataCapacity(ver) * 8) break;
+      }
+      if (ver > 15) throw new Error("QR text too long");
+
+      // Dãy bit dữ liệu: mode byte, độ dài, nội dung, kết thúc, đệm.
+      const capacityBits = qrDataCapacity(ver) * 8;
+      const bits = [];
+      const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      push(0x4, 4);
+      push(bytes.length, ver <= 9 ? 8 : 16);
+      bytes.forEach(b => push(b, 8));
+      push(0, Math.min(4, capacityBits - bits.length));
+      push(0, (8 - bits.length % 8) % 8);
+      for (let pad = 0xEC; bits.length < capacityBits; pad ^= 0xEC ^ 0x11) push(pad, 8);
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0;
+        for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        data.push(b);
+      }
+
+      // Chia khối, thêm mã sửa lỗi Reed-Solomon, xen kẽ các khối.
+      const [ecLen, numBlocks] = QR_EC_M[ver];
+      const rawCodewords = Math.floor(qrRawModules(ver) / 8);
+      const numShort = numBlocks - rawCodewords % numBlocks;
+      const shortLen = Math.floor(rawCodewords / numBlocks);
+      const divisor = rsDivisor(ecLen);
+      const blocks = [];
+      for (let i = 0, k = 0; i < numBlocks; i++) {
+        const dat = data.slice(k, k + shortLen - ecLen + (i < numShort ? 0 : 1));
+        k += dat.length;
+        const ecc = rsRemainder(dat, divisor);
+        if (i < numShort) dat.push(0);
+        blocks.push(dat.concat(ecc));
+      }
+      const codewords = [];
+      for (let i = 0; i < blocks[0].length; i++) {
+        blocks.forEach((blk, j) => {
+          if (i !== shortLen - ecLen || j >= numShort) codewords.push(blk[i]);
+        });
+      }
+
+      // Vẽ các mẫu cố định.
+      const size = ver * 4 + 17;
+      const modules = Array.from({ length: size }, () => new Array(size).fill(false));
+      const isFn = Array.from({ length: size }, () => new Array(size).fill(false));
+      const setFn = (x, y, dark) => { modules[y][x] = dark; isFn[y][x] = true; };
+
+      for (let i = 0; i < size; i++) {
+        setFn(6, i, i % 2 === 0);
+        setFn(i, 6, i % 2 === 0);
+      }
+      [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => {
+        for (let dy = -4; dy <= 4; dy++) {
+          for (let dx = -4; dx <= 4; dx++) {
+            const x = cx + dx, y = cy + dy;
+            if (x < 0 || y < 0 || x >= size || y >= size) continue;
+            const dist = Math.max(Math.abs(dx), Math.abs(dy));
+            setFn(x, y, dist !== 2 && dist !== 4);
+          }
+        }
+      });
+      const alignPos = qrAlignmentPositions(ver);
+      const last = alignPos.length - 1;
+      alignPos.forEach((ay, i) => {
+        alignPos.forEach((ax, j) => {
+          if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) return;
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+              setFn(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+            }
+          }
+        });
+      });
+
+      const drawFormat = (mask) => {
+        const fdata = (0 << 3) | mask; // mức M = 00
+        let rem = fdata;
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        const fbits = ((fdata << 10) | rem) ^ 0x5412;
+        const bit = (i) => ((fbits >>> i) & 1) !== 0;
+        for (let i = 0; i <= 5; i++) setFn(8, i, bit(i));
+        setFn(8, 7, bit(6));
+        setFn(8, 8, bit(7));
+        setFn(7, 8, bit(8));
+        for (let i = 9; i < 15; i++) setFn(14 - i, 8, bit(i));
+        for (let i = 0; i < 8; i++) setFn(size - 1 - i, 8, bit(i));
+        for (let i = 8; i < 15; i++) setFn(8, size - 15 + i, bit(i));
+        setFn(8, size - 8, true);
+      };
+      drawFormat(0);
+
+      if (ver >= 7) {
+        let rem = ver;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+        const vbits = (ver << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const dark = ((vbits >>> i) & 1) !== 0;
+          const a = size - 11 + i % 3, b = Math.floor(i / 3);
+          setFn(a, b, dark);
+          setFn(b, a, dark);
+        }
+      }
+
+      // Đặt dữ liệu theo đường zigzag.
+      let bitIdx = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const upward = ((right + 1) & 2) === 0;
+            const y = upward ? size - 1 - vert : vert;
+            if (!isFn[y][x] && bitIdx < codewords.length * 8) {
+              modules[y][x] = ((codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1) !== 0;
+              bitIdx++;
+            }
+          }
+        }
+      }
+
+      // Thử 8 mặt nạ, chọn cái dễ quét nhất.
+      const maskFns = [
+        (x, y) => (x + y) % 2 === 0,
+        (x, y) => y % 2 === 0,
+        (x, y) => x % 3 === 0,
+        (x, y) => (x + y) % 3 === 0,
+        (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+        (x, y) => x * y % 2 + x * y % 3 === 0,
+        (x, y) => (x * y % 2 + x * y % 3) % 2 === 0,
+        (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
+      ];
+      const applyMask = (m) => {
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            if (!isFn[y][x] && maskFns[m](x, y)) modules[y][x] = !modules[y][x];
+          }
+        }
+      };
+      const penalty = () => {
+        let score = 0, dark = 0;
+        const lines = [];
+        for (let i = 0; i < size; i++) {
+          lines.push(modules[i].map(v => (v ? "1" : "0")).join(""));
+          lines.push(modules.map(row => (row[i] ? "1" : "0")).join(""));
+        }
+        lines.forEach(line => {
+          (line.match(/0{5,}|1{5,}/g) || []).forEach(run => { score += run.length - 2; });
+          let idx = -1;
+          while ((idx = line.indexOf("1011101", idx + 1)) !== -1) {
+            if (line.slice(Math.max(0, idx - 4), idx) === "0000" || line.slice(idx + 7, idx + 11) === "0000") score += 40;
+          }
+        });
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            if (modules[y][x]) dark++;
+            if (x < size - 1 && y < size - 1) {
+              const c = modules[y][x];
+              if (c === modules[y][x + 1] && c === modules[y + 1][x] && c === modules[y + 1][x + 1]) score += 3;
+            }
+          }
+        }
+        const total = size * size;
+        score += Math.max(0, Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+        return score;
+      };
+      let bestMask = 0, bestScore = Infinity;
+      for (let m = 0; m < 8; m++) {
+        applyMask(m);
+        drawFormat(m);
+        const s = penalty();
+        if (s < bestScore) { bestScore = s; bestMask = m; }
+        applyMask(m);
+      }
+      applyMask(bestMask);
+      drawFormat(bestMask);
+      return modules;
+    }
+
+    // Vẽ QR ra canvas (có viền trắng 4 ô theo chuẩn) rồi trả về ảnh PNG.
+    function qrToDataUrl(text, scale) {
+      const modules = makeQrMatrix(text);
+      const border = 4;
+      const px = scale || 8;
+      const dim = (modules.length + border * 2) * px;
+      const canvas = document.createElement("canvas");
+      canvas.width = dim;
+      canvas.height = dim;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, dim, dim);
+      ctx.fillStyle = "#000000";
+      modules.forEach((row, y) => {
+        row.forEach((dark, x) => {
+          if (dark) ctx.fillRect((x + border) * px, (y + border) * px, px, px);
+        });
+      });
+      return canvas.toDataURL("image/png");
+    }
+
+    // ==================== VIETQR: chuẩn chuyển khoản Napas 247 ====================
+    function crc16Ccitt(str) {
+      let crc = 0xFFFF;
+      for (const b of new TextEncoder().encode(str)) {
+        crc ^= b << 8;
+        for (let i = 0; i < 8; i++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function emvField(id, value) {
+      return id + String(value.length).padStart(2, "0") + value;
+    }
+
+    function buildVietQrPayload(bankBin, accountNo, amount, memo) {
+      const account = emvField("00", "A000000727")
+        + emvField("01", emvField("00", bankBin) + emvField("01", accountNo))
+        + emvField("02", "QRIBFTTA");
+      let payload = emvField("00", "01")
+        + emvField("01", amount ? "12" : "11")
+        + emvField("38", account)
+        + emvField("53", "704");
+      if (amount) payload += emvField("54", String(Math.round(amount)));
+      payload += emvField("58", "VN");
+      if (memo) payload += emvField("62", emvField("08", memo));
+      payload += "6304";
+      return payload + crc16Ccitt(payload);
+    }
+
     // ==================== MỤC THANH TOÁN TRONG CHAT CỦA KHÁCH ====================
     let payChipResetTimer = null;
+    let payQrKey = null;
+
+    // Nội dung chuyển khoản: "OKEN" + phần trước @ của email khách, bỏ dấu, tối đa 25 ký tự.
+    function buildTransferMemo() {
+      const email = [verifiedCustomerEmail, custEmailInput.value, mailInput.value]
+        .map(v => (v || "").trim())
+        .find(v => isValidEmail(v)) || "";
+      const local = email.split("@")[0]
+        .normalize("NFD") // tách dấu khỏi chữ, dòng cuối sẽ bỏ dấu đi
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .replace(/[^A-Za-z0-9]/g, "");
+      return (local ? `OKEN ${local}` : "OKEN THE MAU").slice(0, 25);
+    }
+
+    function showPaymentQr(key) {
+      const t = I18N[selectedLang];
+      const method = PAYMENT_METHODS[key];
+      payQrKey = key;
+      if (!method || !method.qrImg) {
+        custPayQr.hidden = true;
+        return;
+      }
+
+      let src = method.qrImg;
+      let fileName = `qr-${key}.jpg`;
+      const lines = [`<strong>${escapeHtml(t.payMethods[key].name)}</strong>`];
+      custPayQrAmountRow.hidden = !method.vietQr;
+
+      if (method.vietQr) {
+        const amount = Math.max(0, Math.round(Number(custPayQrAmount.value) || 0));
+        const memo = buildTransferMemo();
+        try {
+          src = qrToDataUrl(buildVietQrPayload(BANK_BIN, method.value, amount, memo), 8);
+          fileName = "qr-vietinbank.png";
+        } catch (_) {
+          src = method.qrImg;
+        }
+        lines.push(`${escapeHtml(t.payQrOwner)}: <strong>${escapeHtml(BANK_ACCOUNT_NAME)}</strong>`);
+        lines.push(`STK: <strong>${escapeHtml(method.value)}</strong>`);
+        lines.push(`${escapeHtml(t.payQrMemo)}: <strong>${escapeHtml(memo)}</strong>`);
+      } else {
+        lines.push(`<strong>${escapeHtml(method.value)}</strong>`);
+      }
+
+      custPayQrImg.src = src;
+      custPayQrImg.alt = `QR ${t.payMethods[key].name}`;
+      custPayQrInfo.innerHTML = lines.join("<br>");
+      custPayQrAmountLabel.textContent = t.payQrAmountLabel;
+      custPayQrSave.href = src;
+      custPayQrSave.download = fileName;
+      custPayQrSave.textContent = t.payQrSave;
+      custPayQrHint.textContent = [method.vietQr ? t.payQrBankHint : "", t.payQrPhoneHint, t.payQrZoom]
+        .filter(Boolean).join(" ");
+      custPayQr.hidden = false;
+    }
+
+    // Số tiền trong QR lấy theo đơn đang chọn trên trang.
+    function syncPayQrAmountFromOrder() {
+      custPayQrAmount.value = String(getOrderSummary().totalVnd);
+      if (payQrKey && PAYMENT_METHODS[payQrKey]?.vietQr && !custPayQr.hidden) {
+        showPaymentQr(payQrKey);
+      }
+    }
+
+    // Bảng thanh toán cuộn được: cuộn xuống cho thấy trọn mã QR vừa hiện.
+    function scrollPayQrIntoView() {
+      const panel = custPayQr.parentElement;
+      const bottom = custPayQr.offsetTop + custPayQr.offsetHeight + 8;
+      if (bottom > panel.scrollTop + panel.clientHeight) {
+        panel.scrollTop = bottom - panel.clientHeight;
+      }
+    }
+
+    custPayQrAmount.addEventListener("input", () => {
+      if (payQrKey === "bank") showPaymentQr("bank");
+    });
+
+    custPayQrImg.addEventListener("click", () => {
+      if (custPayQrImg.src) openMediaLightbox(custPayQrImg.src, true);
+    });
 
     function renderChatPaymentUI() {
       const t = I18N[selectedLang];
@@ -4632,6 +5407,8 @@
       custPayNote.textContent = t.payNote;
       custPayFeedback.textContent = "";
       custPayOptions.innerHTML = "";
+      custPayQr.hidden = true;
+      payQrKey = null;
 
       t.payOrder.forEach(key => {
         const method = PAYMENT_METHODS[key];
@@ -4668,6 +5445,9 @@
       const t = I18N[selectedLang];
       const method = PAYMENT_METHODS[key];
       const label = t.payMethods[key].copiedLabel;
+      showPaymentQr(key);
+      custPayQrImg.onload = scrollPayQrIntoView;
+      scrollPayQrIntoView();
       const ok = await copyTextToClipboard(method.value);
 
       custPayOptions.querySelectorAll(".cust-pay-option").forEach(el => {
@@ -4694,6 +5474,7 @@
     custPayToggle.addEventListener("click", () => {
       const isOpen = custPay.classList.toggle("open");
       custPayToggle.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) syncPayQrAmountFromOrder();
     });
 
     // Khách chưa chat lần nào thì vẫn thấy lời chào đúng ngôn ngữ.
@@ -4756,6 +5537,7 @@
 
     drawNeonWaves();
     initAdminTokenField();
+    initCloudCredsFields();
     hydrateFromLocalFirst();
     refreshView();
     renderChatPaymentUI();
