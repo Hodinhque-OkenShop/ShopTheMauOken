@@ -2342,9 +2342,9 @@
       .step-icon { margin: 0; grid-row: span 2; }
     }
 
-    /* ==================== THANH KHO THẺ (MỐC 17.000) ==================== */
+    /* ==================== KHO THẺ ==================== */
     .stock-meter {
-      margin: -0.25rem 0 0.6rem;
+      margin: 0;
       padding: 0.7rem 1rem 0.8rem;
       border-radius: var(--radius-md);
       border: 1px solid var(--line);
@@ -2411,6 +2411,107 @@
       color: #fca5a5;
     }
     .stock-meter-note:empty { display: none; }
+
+    /* Thông tin trực tiếp ở đầu trang: kho thẻ + khi nào chạy được */
+    .hero-live {
+      margin-top: 0.8rem;
+      max-width: 32rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      text-align: left;
+    }
+    .hero .stock-meter { align-self: flex-start; padding-right: 1.1rem; }
+    .hero .stock-meter-head { justify-content: flex-start; gap: 0.4rem; margin-bottom: 0; }
+    @media (max-width: 720px) {
+      .hero .stock-meter { align-self: center; }
+    }
+    .hero-status {
+      border-radius: 1.1rem;
+      text-align: left;
+      line-height: 1.4;
+    }
+    @media (max-width: 720px) {
+      .hero-live { margin-left: auto; margin-right: auto; }
+    }
+
+    /* Mục 2: chọn gói */
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 600px) {
+      .pkg-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .pkg-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.75rem 0.35rem 0.7rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--field-bg);
+      color: #ffffff;
+      font: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .pkg-btn:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+    .pkg-btn img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+    }
+    .pkg-cards { font-weight: 800; font-size: 1rem; line-height: 1.1; }
+    .pkg-unit { font-size: 0.78rem; color: var(--text-muted); line-height: 1.1; }
+    .pkg-price { font-weight: 800; font-size: 0.9rem; color: var(--gold); }
+    .pkg-btn.active {
+      border-color: var(--violet-soft);
+      background: rgba(168, 85, 247, 0.24);
+      box-shadow: var(--glow-violet);
+    }
+
+    /* Admin: bảng giá các gói */
+    .admin-price-box {
+      flex: 1 1 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .admin-price-scroll { overflow-x: auto; }
+    .admin-price-table {
+      width: 100%;
+      min-width: 30rem;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+    .admin-price-table th,
+    .admin-price-table td {
+      padding: 0.3rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .admin-price-table thead th { color: var(--text-muted); font-weight: 700; }
+    .admin-panel .admin-price-table input {
+      width: 100%;
+      min-width: 5.5rem;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.85rem;
+      border-radius: 0.5rem;
+    }
+    .admin-price-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
 
     /* ==================== CHÂN TRANG ==================== */
     .site-footer {
@@ -2798,7 +2899,16 @@
         <span class="hero-kicker" id="heroKicker"></span>
         <h1 class="hero-title" id="heroTitle">Shop Thẻ Màu Hay Day</h1>
         <p class="hero-sub" id="heroSub"></p>
-        <div class="hero-status" id="heroStatus"><span class="status-dot" aria-hidden="true"></span><span id="heroStatusText"></span></div>
+        <div class="hero-status" id="heroStatus" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="heroStatusText"></span></div>
+        <div class="hero-live">
+          <div class="stock-meter" id="stockMeter">
+            <div class="stock-meter-head">
+              <span id="stockMeterLabel">Kho thẻ hôm nay</span>
+              <span class="stock-meter-count" id="stockMeterCount"></span>
+            </div>
+            <div class="stock-meter-note" id="stockMeterNote"></div>
+          </div>
+        </div>
         <div class="hero-ctas">
           <a class="hero-btn primary shine" id="heroOrderBtn" href="#order">Đặt ngay</a>
           <button type="button" class="hero-btn ghost" id="heroChatBtn">Chat với shop</button>
@@ -2845,20 +2955,19 @@
           </div>
         </div>
         <div class="admin-row">
-          <div class="admin-wait-box">
-            <div class="admin-wait-title">Khi nào chạy được</div>
-            <div class="admin-wait-fields">
-              <label for="adminSelfHelpInput" class="admin-wait-item">
-                <span>1. thẻ tự help</span>
-                <input type="number" class="admin-wait-input" id="adminSelfHelpInput" min="0" step="1" value="0">
-                <span>phút</span>
-              </label>
-              <label for="adminViaLoginInput" class="admin-wait-item">
-                <span>2. thẻ giao acc</span>
-                <input type="number" class="admin-wait-input" id="adminViaLoginInput" min="0" step="1" value="0">
-                <span>phút</span>
-              </label>
-              <button type="button" class="save-stock-btn" id="saveWaitBtn">Cập nhật thời gian</button>
+          <div class="admin-price-box">
+            <span class="admin-wait-title">Bảng giá các gói</span>
+            <div class="admin-price-scroll">
+              <table class="admin-price-table">
+                <thead>
+                  <tr><th>Gói</th><th>Tự help (đ)</th><th>Tự help ($)</th><th>Giao acc (đ)</th><th>Giao acc ($)</th></tr>
+                </thead>
+                <tbody id="adminPriceBody"></tbody>
+              </table>
+            </div>
+            <div class="admin-price-actions">
+              <button type="button" class="save-stock-btn" id="savePricesBtn">Lưu bảng giá</button>
+              <span>Giá đ hiện cho khách tiếng Việt, giá $ hiện cho khách tiếng Anh và tiếng Thái.</span>
             </div>
           </div>
         </div>
@@ -2932,28 +3041,6 @@
         </div>
       </div>
 
-      <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
-        <div class="status-left">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="statusBannerText">Shop đang Online — Sẵn sàng nhận đơn</span>
-        </div>
-      </div>
-
-      <div class="remaining-line" id="remainingLine" role="status" aria-live="polite"></div>
-      <div class="stock-meter" id="stockMeter">
-        <div class="stock-meter-head">
-          <span id="stockMeterLabel">Kho thẻ hôm nay</span>
-          <span class="stock-meter-count" id="stockMeterCount"></span>
-        </div>
-        <div class="stock-track"><div class="stock-fill" id="stockFill"></div></div>
-        <div class="stock-meter-note" id="stockMeterNote"></div>
-      </div>
-
-      <div class="availability-line" id="availabilityLine" role="status" aria-live="polite">
-        <div class="availability-item" id="selfHelpAvailText"></div>
-        <div class="availability-item" id="viaLoginAvailText"></div>
-      </div>
-
       <h2 class="order-heading" id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h2>
       <p class="lead" id="pageLead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.</p>
 
@@ -2974,24 +3061,8 @@
         </button>
       </div>
 
-      <div class="order-controls">
-        <div>
-          <span class="section-label" id="labelChoosePackage">2. Gói đã chọn:</span>
-          <div class="package-display" id="packageDisplay">
-            <img src="assets/voucher-gold.png" alt="">
-            <span id="packageDisplayText">1000 thẻ 25k</span>
-          </div>
-        </div>
-
-        <div>
-          <label for="qtyInput" class="section-label" id="labelQty">3. Số lượng muốn mua:</label>
-          <div class="qty-box">
-            <button type="button" id="minusBtn" aria-label="Decrease / Giảm số lượng">−</button>
-            <input type="number" id="qtyInput" value="1" min="1" max="999">
-            <button type="button" id="plusBtn" aria-label="Increase / Tăng số lượng">+</button>
-          </div>
-        </div>
-      </div>
+      <span class="section-label" id="labelChoosePackage">2. Chọn gói:</span>
+      <div class="pkg-grid" id="pkgGrid" role="radiogroup" aria-labelledby="labelChoosePackage"></div>
 
       <div class="rules-box" id="cat1Rules">
         <div class="rules-title" id="cat1RulesTitle">📌 Lưu ý cho Hạng mục 1 (Thẻ màu tự help tự lo thỏi):</div>
@@ -3106,9 +3177,6 @@
       <div class="cust-email-status" id="custEmailStatus">Vui lòng nhập email hợp lệ để mở khóa khung chat.</div>
     </div>
 
-    <div class="cust-video-note" id="custVideoNote">
-      📌 Khi mua thẻ màu giao acc shop làm full, video thoát acc sẽ được gửi tới email, nếu bạn nhập sai email thì sẽ không nhận được video thoát acc.
-    </div>
 
     <div class="cust-chat-body-wrap">
       <div class="chat-voucher-bg" aria-hidden="true">
@@ -3205,24 +3273,53 @@
     const CUST_EMAIL_KEY = "hayday_chat_cust_email_v1";
     const GITHUB_TOKEN = "";
 
-    const OPTIONS_BY_CAT = {
-      1: {
-        cards: 1000,
-        vnd: 25000,
-        usd: 1,
-        labelVi: "1000 thẻ 25k",
-        labelEn: "1000 vouchers 1$",
-        labelTh: "1000 วอชเชอร์ 1$"
-      },
-      2: {
-        cards: 1000,
-        vnd: 65000,
-        usd: 2.6,
-        labelVi: "1000 thẻ 65k",
-        labelEn: "1000 vouchers 2.6$",
-        labelTh: "1000 วอชเชอร์ 2.6$"
-      }
+    // Mỗi hạng mục có 5 gói. Giá do admin đặt trong trang admin (lưu ở status.json);
+    // chưa đặt thì lấy giá mặc định theo 1000 thẻ bên dưới.
+    const PACKAGE_SIZES = [1000, 2000, 3000, 4000, 5000];
+    const DEFAULT_PRICE_PER_1000 = {
+      1: { vnd: 25000, usd: 1 },
+      2: { vnd: 65000, usd: 2.6 }
     };
+    const PACKAGE_ICONS = ["purple", "gold", "blue", "green", "gold"];
+
+    function defaultPrices() {
+      const out = {};
+      [1, 2].forEach(cat => {
+        out[cat] = PACKAGE_SIZES.map(cards => ({
+          cards,
+          vnd: DEFAULT_PRICE_PER_1000[cat].vnd * cards / 1000,
+          usd: Math.round(DEFAULT_PRICE_PER_1000[cat].usd * cards / 10) / 100
+        }));
+      });
+      return out;
+    }
+
+    // Đọc bảng giá từ status.json; ô nào thiếu hoặc sai thì giữ giá mặc định.
+    function normalizePrices(raw) {
+      const base = defaultPrices();
+      if (!raw || typeof raw !== "object") return base;
+      [1, 2].forEach(cat => {
+        const list = raw[cat] || raw[String(cat)];
+        if (!Array.isArray(list)) return;
+        base[cat] = base[cat].map(def => {
+          const found = list.find(x => x && Number(x.cards) === def.cards);
+          if (!found) return def;
+          const vnd = Number(found.vnd);
+          const usd = Number(found.usd);
+          return {
+            cards: def.cards,
+            vnd: Number.isFinite(vnd) && vnd >= 0 ? Math.round(vnd) : def.vnd,
+            usd: Number.isFinite(usd) && usd >= 0 ? Math.round(usd * 100) / 100 : def.usd
+          };
+        });
+      });
+      return base;
+    }
+
+    let sitePrices = defaultPrices();
+    let selectedPkg = 0;
+    let lastRenderedPrices = "";
+    let pricesReady = false; // bật sau khi trang khởi động xong, tránh vẽ lại khi chưa sẵn sàng
 
     // Các phương thức thanh toán hiện trong mục "Thanh toán" của khung chat.
     // qrImg: ảnh QR có sẵn. Vietinbank tạo QR riêng theo đơn (điền sẵn số tiền + nội dung), ảnh có sẵn chỉ để dự phòng.
@@ -3267,7 +3364,7 @@
         adminSaveStock: "Cập nhật số thẻ",
         adminSaving: "Đang cập nhật status.json...",
         heading: "Đặt Mua Thẻ Màu Hay Day",
-        lead: "Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.",
+        lead: "Chọn hạng mục và gói muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.",
         chooseSection: "1. Chọn hạng mục:",
         cat1Tag: "Hạng mục 1",
         cat1Name: "Thẻ màu tự help tự lo thỏi",
@@ -3277,8 +3374,7 @@
         cat2Name: "Thẻ màu giao acc shop làm full",
         cat2Sub: "",
         cat2Badge: "1000 thẻ 65k",
-        choosePackage: "2. Gói đã chọn:",
-        qtyLabel: "3. Số lượng muốn mua:",
+        choosePackage: "2. Chọn gói:",
         cat1RulesTitle: "Lưu ý cho Hạng mục 1 (Thẻ màu tự help tự lo thỏi):",
         cat1Rules: [
           "Mỗi 1000 thẻ cần 900 thỏi bạc, 100 thỏi vàng, 100 thỏi bạch kim, xin bạn hãy tự chuẩn bị trước nhé ạ",
@@ -3290,10 +3386,10 @@
         ],
         cat2RulesTitle: "Lưu ý cho Hạng mục 2 (Thẻ màu giao acc shop làm full):",
         cat2RulesBody: "Bạn hãy dọn kho trống 200 nhé ạ, thời gian làm 1000 thẻ sẽ là 90 phút, bạn vui lòng kiên nhẫn không vào acc đợi shop làm xong sẽ thoát acc và gửi video thoát acc cho bạn nhé",
-        labelTag: "4. Mã tag nông trại của bạn (không bắt buộc):",
+        labelTag: "3. Mã tag nông trại của bạn (không bắt buộc):",
         placeholderTag: "Ví dụ: #9Y8U7I6O",
         hintTag: "Có thể để trống, bạn gửi mã tag cho shop sau khi nhắn tin cũng được.",
-        labelMail: "4. Tên mail của acc (không cần mật khẩu, không bắt buộc):",
+        labelMail: "3. Tên mail của acc (không cần mật khẩu, không bắt buộc):",
         placeholderMail: "Ví dụ: tenacc@gmail.com",
         hintMail: "Có thể để trống, bạn gửi tên mail cho shop sau khi nhắn tin cũng được.",
         totalCardsPrefix: "Tổng thẻ:",
@@ -3376,7 +3472,7 @@
         adminSaveStock: "Update vouchers",
         adminSaving: "Updating status.json...",
         heading: "Place vouchers order",
-        lead: "Choose section and the amount you want to purchase. When you click send, the system will automaticlly copy the information of the order and open the shop's Facebook page",
+        lead: "Choose a section and a package. When you click send, the system will automatically copy your order and open the shop's Facebook page.",
         chooseSection: "Choose section",
         cat1Tag: "Section 1",
         cat1Name: "Self service vouchers",
@@ -3386,8 +3482,7 @@
         cat2Name: "Via Login vouchers",
         cat2Sub: "(We will do all for you)",
         cat2Badge: "1000 vouchers/2.6$",
-        choosePackage: "Your package",
-        qtyLabel: "The amount you want to buy",
+        choosePackage: "Choose a package",
         cat1RulesTitle: "Important notice for section 1 (self service)",
         cat1Rules: [
           "Each 1000 vouchers need 900 silver bars, 100 gold bars, 100 platinum bars. Please prepare before you buy thank you",
@@ -3477,16 +3572,16 @@
       timeUnits: { h: "giờ", m: "phút", s: "giây" },
       heroKicker: "Đặt đơn nhanh · Chat trực tiếp",
       heroTitle: "Shop Thẻ Màu Hay Day",
-      heroSub: "Chọn gói, đặt đơn và chat với shop ngay trên web. 1000 thẻ chỉ từ 25k, thanh toán MoMo, Vietinbank hoặc Binance.",
+      heroSub: "Chọn gói, đặt đơn và chat với shop ngay trên web. 1000 thẻ chỉ từ {price}, thanh toán MoMo, Vietinbank hoặc Binance.",
       heroOrderBtn: "Đặt ngay",
       heroChatBtn: "Chat với shop",
       heroStockSuffix: "thẻ còn lại hôm nay",
-      stockBarLabel: "Kho thẻ hôm nay",
+      stockBarLabel: "Hôm nay shop còn",
       stockLow: "Sắp hết thẻ, bạn đặt sớm nhé!",
       stockOut: "Tạm hết thẻ, bạn nhắn shop để hỏi đợt tiếp theo nhé.",
       stepsTitle: "Cách đặt hàng",
       steps: [
-        ["Chọn gói", "Chọn hạng mục và số lượng thẻ, đơn hàng được copy sẵn cho bạn."],
+        ["Chọn gói", "Chọn gói và liên hệ shop xác nhận, không tự ý chuyển khoản cho shop."],
         ["Thanh toán", "Chuyển khoản MoMo, Vietinbank hoặc Binance ngay trong khung chat, có sẵn mã QR."],
         ["Nhận thẻ", "Shop làm ngay khi tới lượt: thẻ tự help tối đa 5 tiếng, giao acc khoảng 90 phút cho 1000 thẻ."]
       ],
@@ -3513,16 +3608,16 @@
       timeUnits: { h: ["hour", "hours"], m: ["minute", "minutes"], s: ["second", "seconds"] },
       heroKicker: "Quick order · Live chat",
       heroTitle: "Hay Day Voucher Shop",
-      heroSub: "Pick a package, place your order and chat with us right here. From $1 per 1000 vouchers, pay with Binance, MoMo or Vietinbank.",
+      heroSub: "Pick a package, place your order and chat with us right here. From {price} per 1000 vouchers, pay with Binance, MoMo or Vietinbank.",
       heroOrderBtn: "Order now",
       heroChatBtn: "Chat with us",
       heroStockSuffix: "vouchers left today",
-      stockBarLabel: "Today's stock",
+      stockBarLabel: "Vouchers left today",
       stockLow: "Almost sold out, order soon!",
       stockOut: "Out of stock for now. Message us to ask about the next batch.",
       stepsTitle: "How to order",
       steps: [
-        ["Pick a package", "Choose the section and how many vouchers you want. Your order is copied for you."],
+        ["Pick a package", "Pick a package and contact us to confirm. Please don't transfer any money before we confirm."],
         ["Pay", "Pay with Binance, MoMo or Vietinbank right in the chat, QR codes included."],
         ["Get your vouchers", "We start as soon as it's your turn: self service takes up to 5 hours, via login about 90 minutes per 1000 vouchers."]
       ],
@@ -3550,55 +3645,54 @@
       timeUnits: { h: "ชั่วโมง", m: "นาที", s: "วินาที" },
       // Đơn hàng gửi cho shop luôn viết bằng tiếng Anh để shop đọc được.
       orderInEnglish: true,
-      docTitle: "ร้านวอชเชอร์ Hay Day | สั่งซื้อด่วน",
+      docTitle: "ร้านขาย Vouchers Hay Day | สั่งซื้อด่วน",
       brand: "HAY DAY VOUCHER SHOP",
       statusOnline: "ร้านออนไลน์ — พร้อมรับออเดอร์",
       statusOffline: "ร้านออฟไลน์ — ยังสั่งซื้อได้ ร้านจะตอบกลับโดยเร็ว",
       remainingPrefix: "วันนี้ร้านเหลือ",
-      remainingSuffix: "วอชเชอร์",
-      selfHelpNow: "วอชเชอร์แบบช่วยเหลือตัวเอง เริ่มได้ทันที",
-      selfHelpAfterPrefix: "วอชเชอร์แบบช่วยเหลือตัวเอง เริ่มได้ในอีก",
-      viaLoginNow: "วอชเชอร์แบบล็อกอินบัญชี (ร้านทำให้ทั้งหมด) เริ่มได้ทันที",
-      viaLoginAfterPrefix: "วอชเชอร์แบบล็อกอินบัญชี เริ่มได้ในอีก",
+      remainingSuffix: "vouchers",
+      selfHelpNow: "Vouchers แบบช่วยเหลือตัวเอง เริ่มได้ทันที",
+      selfHelpAfterPrefix: "Vouchers แบบช่วยเหลือตัวเอง เริ่มได้ในอีก",
+      viaLoginNow: "Vouchers แบบล็อกอินบัญชี (ร้านทำให้ทั้งหมด) เริ่มได้ทันที",
+      viaLoginAfterPrefix: "Vouchers แบบล็อกอินบัญชี เริ่มได้ในอีก",
       adminCurrentOnline: "สถานะ: ออนไลน์",
       adminCurrentOffline: "สถานะ: ออฟไลน์",
       adminSwitchToOffline: "เปลี่ยนเป็นออฟไลน์",
       adminSwitchToOnline: "เปลี่ยนเป็นออนไลน์",
-      adminStockLabel: "วอชเชอร์คงเหลือ:",
+      adminStockLabel: "Vouchers คงเหลือ:",
       adminSaveStock: "อัปเดตจำนวน",
       adminSaving: "กำลังอัปเดต status.json...",
-      heading: "สั่งซื้อวอชเชอร์ Hay Day",
-      lead: "เลือกประเภทและจำนวนที่ต้องการ เมื่อกดส่ง ระบบจะคัดลอกรายละเอียดคำสั่งซื้อให้อัตโนมัติและเปิดหน้า Facebook ของร้าน",
+      heading: "สั่งซื้อ vouchers Hay Day",
+      lead: "เลือกประเภทและแพ็กเกจที่ต้องการ เมื่อกดส่ง ระบบจะคัดลอกรายละเอียดคำสั่งซื้อให้อัตโนมัติและเปิดหน้า Facebook ของร้าน",
       chooseSection: "1. เลือกประเภท:",
       cat1Tag: "ประเภท 1",
-      cat1Name: "วอชเชอร์แบบช่วยเหลือตัวเอง",
+      cat1Name: "Vouchers แบบช่วยเหลือตัวเอง",
       cat1Sub: "(ร้านไม่มีแท่งให้)",
-      cat1Badge: "1000 วอชเชอร์/1$",
+      cat1Badge: "1000 vouchers/1$",
       cat2Tag: "ประเภท 2",
-      cat2Name: "วอชเชอร์แบบล็อกอินบัญชี",
+      cat2Name: "Vouchers แบบล็อกอินบัญชี",
       cat2Sub: "(ร้านทำให้ทั้งหมด)",
-      cat2Badge: "1000 วอชเชอร์/2.6$",
-      choosePackage: "2. แพ็กเกจที่เลือก:",
-      qtyLabel: "3. จำนวนที่ต้องการซื้อ:",
+      cat2Badge: "1000 vouchers/2.6$",
+      choosePackage: "2. เลือกแพ็กเกจ:",
       cat1RulesTitle: "ข้อควรทราบสำหรับประเภท 1 (ช่วยเหลือตัวเอง):",
       cat1Rules: [
-        "ทุก 1000 วอชเชอร์ ต้องใช้แท่งเงิน 900 แท่ง แท่งทอง 100 แท่ง และแท่งแพลตินัม 100 แท่ง กรุณาเตรียมไว้ให้พร้อมก่อนสั่งซื้อ",
+        "ทุก 1000 vouchers ต้องใช้แท่งเงิน 900 แท่ง แท่งทอง 100 แท่ง และแท่งแพลตินัม 100 แท่ง กรุณาเตรียมไว้ให้พร้อมก่อนสั่งซื้อ",
         "กรุณาลบเพื่อนในเกมให้เหลือประมาณ <strong>100/500</strong>",
-        "กรุณากดยอมรับบัญชีที่ร้านแอดไปให้ครบก่อน แล้วจึงเริ่มช่วยออเดอร์รถบรรทุกเพื่อรับวอชเชอร์ <strong>ห้ามลบเพื่อนคนใดระหว่างทำ</strong> มิฉะนั้นวอชเชอร์จะไม่ครบเมื่อเสร็จงาน และร้านจะไม่แอดให้ใหม่ในกรณีนี้",
-        "<strong>กรุณากดยอมรับอย่างต่อเนื่อง อย่าปล่อยให้คำขอเป็นเพื่อนเต็ม 100</strong> ถ้าคำขอเต็ม 100 ร้านจะแอดไม่ได้และวอชเชอร์จะขาด ร้านจะไม่แอดให้ใหม่ในกรณีนี้",
+        "กรุณากดยอมรับบัญชีที่ร้านแอดไปให้ครบก่อน แล้วจึงเริ่มช่วยออเดอร์รถบรรทุกเพื่อรับ vouchers <strong>ห้ามลบเพื่อนคนใดระหว่างทำ</strong> มิฉะนั้น vouchers จะไม่ครบเมื่อเสร็จงาน และร้านจะไม่แอดให้ใหม่ในกรณีนี้",
+        "<strong>กรุณากดยอมรับอย่างต่อเนื่อง อย่าปล่อยให้คำขอเป็นเพื่อนเต็ม 100</strong> ถ้าคำขอเต็ม 100 ร้านจะแอดไม่ได้และ vouchers จะขาด ร้านจะไม่แอดให้ใหม่ในกรณีนี้",
         "<strong>ย้ำอีกครั้ง</strong> ร้านจะไม่แอดให้ใหม่ถ้าคุณปล่อยให้คำขอเต็ม 100 กรุณากดยอมรับอย่างต่อเนื่อง",
         "เวลาช่วยสูงสุด <strong>5 ชั่วโมง</strong>"
       ],
       cat2RulesTitle: "ข้อควรทราบสำหรับประเภท 2 (ล็อกอินบัญชี - ร้านทำให้ทั้งหมด):",
-      cat2RulesBody: "กรุณาเคลียร์ยุ้งฉางให้ว่าง 200 ช่อง ใช้เวลาประมาณ 90 นาทีต่อ 1,000 วอชเชอร์ ระหว่างที่ร้านทำ กรุณาอย่าเข้าบัญชี เมื่อเสร็จแล้วร้านจะออกจากระบบและส่งวิดีโอยืนยันการออกจากบัญชีให้คุณ",
-      labelTag: "4. แท็กฟาร์มของคุณ (ไม่บังคับ):",
+      cat2RulesBody: "กรุณาเคลียร์ยุ้งฉางให้ว่าง 200 ช่อง ใช้เวลาประมาณ 90 นาทีต่อ 1,000 vouchers ระหว่างที่ร้านทำ กรุณาอย่าเข้าบัญชี เมื่อเสร็จแล้วร้านจะออกจากระบบและส่งวิดีโอยืนยันการออกจากบัญชีให้คุณ",
+      labelTag: "3. แท็กฟาร์มของคุณ (ไม่บังคับ):",
       placeholderTag: "ตัวอย่าง: #9Y8U7I6O",
       hintTag: "เว้นว่างได้ คุณส่งแท็กให้ร้านหลังจากทักแชทก็ได้",
-      labelMail: "4. อีเมลของบัญชี (ไม่ต้องใช้รหัสผ่าน, ไม่บังคับ):",
+      labelMail: "3. อีเมลของบัญชี (ไม่ต้องใช้รหัสผ่าน, ไม่บังคับ):",
       placeholderMail: "ตัวอย่าง: name@gmail.com",
       hintMail: "เว้นว่างได้ คุณส่งอีเมลให้ร้านหลังจากทักแชทก็ได้",
       totalCardsPrefix: "รวม:",
-      cardUnit: "วอชเชอร์",
+      cardUnit: "vouchers",
       totalPriceLabel: "ราคารวม:",
       previewLabel: "รายละเอียดคำสั่งซื้อที่จะคัดลอกให้อัตโนมัติ (เป็นภาษาอังกฤษเพื่อให้ร้านอ่านได้):",
       notProvided: "(Not provided)",
@@ -3616,7 +3710,7 @@
       chatConfirmEmailBtn: "ยืนยัน",
       chatEmailLockedMsg: "กรุณากรอกอีเมลที่ถูกต้องเพื่อเปิดใช้แชท",
       chatEmailUnlockedPrefix: "ยืนยันอีเมลแล้ว:",
-      chatVideoNote: "เมื่อซื้อวอชเชอร์แบบล็อกอินบัญชี (ร้านทำให้ทั้งหมด) วิดีโอยืนยันการออกจากบัญชีจะถูกส่งไปที่อีเมลนี้ ถ้ากรอกอีเมลผิดจะไม่ได้รับวิดีโอ",
+      chatVideoNote: "เมื่อซื้อ vouchers แบบล็อกอินบัญชี (ร้านทำให้ทั้งหมด) วิดีโอยืนยันการออกจากบัญชีจะถูกส่งไปที่อีเมลนี้ ถ้ากรอกอีเมลผิดจะไม่ได้รับวิดีโอ",
       chatInputLockedPlaceholder: "กรอกอีเมลด้านบนก่อนเริ่มแชท...",
       chatInputPlaceholder: "พิมพ์ข้อความถึงร้าน...",
       chatSendBtn: "ส่ง",
@@ -3635,7 +3729,7 @@
       msgFailed: "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง",
       lightboxOriginal: "↗ รูปต้นฉบับ",
       lightboxClose: "✕ ปิด",
-      chatWelcome: "สวัสดี! ถ้าต้องการความช่วยเหลือเรื่องสั่งวอชเชอร์ ทักมาที่นี่ได้เลย",
+      chatWelcome: "สวัสดี! ถ้าต้องการความช่วยเหลือเรื่องสั่ง vouchers ทักมาที่นี่ได้เลย",
       payToggle: "ชำระเงิน",
       payHint: "กดเลือกช่องทางด้านล่าง ระบบจะคัดลอกเลขบัญชี/ID ให้อัตโนมัติ:",
       payOrder: ["binance", "momo", "bank"],
@@ -3657,21 +3751,21 @@
       payQrPhoneHint: "ใช้มือถือ: กดบันทึกรูป QR แล้วเปิดแอป เลือกสแกน QR และเลือกรูปจากคลังภาพ",
       payQrZoom: "กดที่ QR เพื่อขยาย",
       heroKicker: "สั่งซื้อด่วน · แชทสด",
-      heroTitle: "ร้านวอชเชอร์ Hay Day",
-      heroSub: "เลือกแพ็กเกจ สั่งซื้อ และแชทกับร้านได้ที่นี่เลย 1000 วอชเชอร์ เริ่มต้นเพียง 1$ ชำระผ่าน Binance, MoMo หรือ Vietinbank",
+      heroTitle: "ร้านขาย Vouchers Hay Day",
+      heroSub: "เลือกแพ็กเกจ สั่งซื้อ และแชทกับร้านได้ที่นี่เลย 1000 vouchers เริ่มต้นเพียง {price} ชำระผ่าน Binance, MoMo หรือ Vietinbank",
       heroOrderBtn: "สั่งซื้อเลย",
       heroChatBtn: "แชทกับร้าน",
-      heroStockSuffix: "วอชเชอร์คงเหลือวันนี้",
-      stockBarLabel: "สต็อกวันนี้",
+      heroStockSuffix: "Vouchers คงเหลือวันนี้",
+      stockBarLabel: "Vouchers คงเหลือวันนี้",
       stockLow: "ใกล้หมดแล้ว รีบสั่งเลย!",
       stockOut: "หมดชั่วคราว ทักแชทถามรอบถัดไปได้เลย",
       stepsTitle: "วิธีสั่งซื้อ",
       steps: [
-        ["เลือกแพ็กเกจ", "เลือกประเภทและจำนวนวอชเชอร์ ระบบจะคัดลอกคำสั่งซื้อให้คุณ"],
+        ["เลือกแพ็กเกจ", "เลือกแพ็กเกจแล้วติดต่อร้านเพื่อยืนยัน กรุณาอย่าโอนเงินก่อนร้านยืนยัน"],
         ["ชำระเงิน", "ชำระผ่าน Binance, MoMo หรือ Vietinbank ได้ในแชท มี QR ให้พร้อม"],
-        ["รับวอชเชอร์", "ร้านเริ่มทำทันทีเมื่อถึงคิว: แบบช่วยเหลือตัวเองไม่เกิน 5 ชั่วโมง แบบล็อกอินประมาณ 90 นาทีต่อ 1000 วอชเชอร์"]
+        ["รับ vouchers", "ร้านเริ่มทำทันทีเมื่อถึงคิว: แบบช่วยเหลือตัวเองไม่เกิน 5 ชั่วโมง แบบล็อกอินประมาณ 90 นาทีต่อ 1000 vouchers"]
       ],
-      footAbout: "ร้านขายวอชเชอร์ Hay Day: สั่งซื้อบนเว็บ แชทกับร้านโดยตรง ชำระเงินรวดเร็ว",
+      footAbout: "ร้านขาย vouchers Hay Day: สั่งซื้อบนเว็บ แชทกับร้านโดยตรง ชำระเงินรวดเร็ว",
       footContact: "ติดต่อ",
       footFacebook: "Facebook ของร้าน",
       footChat: "แชทบนเว็บ",
@@ -3686,17 +3780,6 @@
       seasonNoel: "สุขสันต์วันคริสต์มาส!",
       seasonTet: "สวัสดีปีใหม่!"
     };
-
-    // Trình duyệt không biết từ "วอชเชอร์" nên có thể ngắt dòng giữa từ: chèn ký tự nối từ (vô hình).
-    (function keepThaiWordsTogether(obj) {
-      const WORD = "วอชเชอร์";
-      const JOINED = "ว\u2060อ\u2060ช\u2060เ\u2060ช\u2060อ\u2060ร์";
-      const fix = (v) => (typeof v === "string" ? v.split(WORD).join(JOINED)
-        : Array.isArray(v) ? v.map(fix)
-        : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]))
-        : v);
-      Object.keys(obj).forEach(k => { obj[k] = fix(obj[k]); });
-    })(I18N.th);
 
     let selectedLang = "vi";
     let siteTheme = "default";
@@ -3720,14 +3803,8 @@
     const adminStockLabel = document.getElementById("adminStockLabel");
     const adminStockInput = document.getElementById("adminStockInput");
     const saveStockBtn = document.getElementById("saveStockBtn");
-    const adminSelfHelpInput = document.getElementById("adminSelfHelpInput");
-    const adminViaLoginInput = document.getElementById("adminViaLoginInput");
-    const saveWaitBtn = document.getElementById("saveWaitBtn");
     const adminTokenInput = document.getElementById("adminTokenInput");
     const saveTokenBtn = document.getElementById("saveTokenBtn");
-    const statusBanner = document.getElementById("statusBanner");
-    const statusBannerText = document.getElementById("statusBannerText");
-    const remainingLine = document.getElementById("remainingLine");
     const selfHelpAvailText = document.getElementById("selfHelpAvailText");
     const viaLoginAvailText = document.getElementById("viaLoginAvailText");
 
@@ -3752,11 +3829,10 @@
     const cat2PriceBadge = document.getElementById("cat2PriceBadge");
 
     const labelChoosePackage = document.getElementById("labelChoosePackage");
-    const packageDisplayText = document.getElementById("packageDisplayText");
-    const labelQty = document.getElementById("labelQty");
-    const qtyInput = document.getElementById("qtyInput");
-    const minusBtn = document.getElementById("minusBtn");
-    const plusBtn = document.getElementById("plusBtn");
+    const pkgGrid = document.getElementById("pkgGrid");
+    const adminPriceBody = document.getElementById("adminPriceBody");
+    const savePricesBtn = document.getElementById("savePricesBtn");
+    let priceInputsDirty = false;
 
     const cat1Rules = document.getElementById("cat1Rules");
     const cat1RulesTitle = document.getElementById("cat1RulesTitle");
@@ -3799,7 +3875,6 @@
     const custEmailInput = document.getElementById("custEmailInput");
     const custConfirmEmailBtn = document.getElementById("custConfirmEmailBtn");
     const custEmailStatus = document.getElementById("custEmailStatus");
-    const custVideoNote = document.getElementById("custVideoNote");
     const custMessages = document.getElementById("custMessages");
     const custChatForm = document.getElementById("custChatForm");
     const custMsgInput = document.getElementById("custMsgInput");
@@ -3892,6 +3967,9 @@
         viaLoginEndAt = viaLoginWaitMinutes > 0 ? refTime + viaLoginWaitMinutes * 60000 : 0;
       }
 
+      if (data.prices && typeof data.prices === "object") {
+        sitePrices = normalizePrices(data.prices);
+      }
       if (typeof data.theme === "string" && ["default", "noel", "tet"].includes(data.theme)) {
         siteTheme = data.theme;
       }
@@ -3965,6 +4043,8 @@
         viaLoginWaitMinutes = 0;
       }
 
+      // Dòng thời gian bắt đầu đã bỏ khỏi trang khách; admin vẫn đặt được thời gian chờ.
+      if (!selfHelpAvailText || !viaLoginAvailText) return;
       const shSecs = getRemainingSeconds(selfHelpEndAt);
       const vlSecs = getRemainingSeconds(viaLoginEndAt);
 
@@ -3979,14 +4059,21 @@
 
     function renderShopStatus() {
       const t = I18N[selectedLang];
-      statusBanner.classList.toggle("offline", !isShopOnline);
-      statusBannerText.textContent = isShopOnline ? t.statusOnline : t.statusOffline;
       renderStockAndStatus();
       applySiteTheme();
       renderAvailabilityLines();
+      const priceKey = JSON.stringify(sitePrices);
+      if (priceKey !== lastRenderedPrices) {
+        lastRenderedPrices = priceKey;
+        if (pricesReady) {
+          refreshView();
+          renderSiteSections();
+        }
+      }
 
       if (isAdminMode) {
         adminPanel.classList.add("visible");
+        renderAdminPriceInputs();
         adminStatusLabel.textContent = isShopOnline ? t.adminCurrentOnline : t.adminCurrentOffline;
         toggleStatusBtn.textContent = isShopOnline ? t.adminSwitchToOffline : t.adminSwitchToOnline;
         toggleStatusBtn.classList.toggle("is-offline", isShopOnline);
@@ -3994,12 +4081,6 @@
         saveStockBtn.textContent = t.adminSaveStock;
         if (document.activeElement !== adminStockInput) {
           adminStockInput.value = String(remainingVouchers);
-        }
-        if (document.activeElement !== adminSelfHelpInput) {
-          adminSelfHelpInput.value = String(selfHelpWaitMinutes);
-        }
-        if (document.activeElement !== adminViaLoginInput) {
-          adminViaLoginInput.value = String(viaLoginWaitMinutes);
         }
       }
     }
@@ -4036,6 +4117,7 @@
           selfHelpEndAt,
           viaLoginEndAt,
           theme: siteTheme,
+          prices: sitePrices,
           updatedAt: lastUpdatedAt
         });
         renderShopStatus();
@@ -4050,7 +4132,8 @@
       nextSelfHelpEndAt,
       nextViaLoginEndAt,
       commitNote,
-      nextTheme = siteTheme
+      nextTheme = siteTheme,
+      nextPrices = sitePrices
     ) {
       const t = I18N[selectedLang];
       const nowStamp = Date.now();
@@ -4062,6 +4145,7 @@
         selfHelpEndAt: nextSelfHelpEndAt,
         viaLoginEndAt: nextViaLoginEndAt,
         theme: nextTheme,
+        prices: nextPrices,
         updatedAt: nowStamp
       };
 
@@ -4077,8 +4161,8 @@
 
       toggleStatusBtn.disabled = true;
       saveStockBtn.disabled = true;
-      saveWaitBtn.disabled = true;
       seasonBtns.forEach(b => { b.disabled = true; });
+      savePricesBtn.disabled = true;
       toggleStatusBtn.textContent = t.adminSaving;
 
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(GITHUB_OWNER)}/${encodeURIComponent(GITHUB_REPO)}/contents/${encodeURIComponent(GITHUB_STATUS_PATH)}`;
@@ -4119,8 +4203,8 @@
       } finally {
         toggleStatusBtn.disabled = false;
         saveStockBtn.disabled = false;
-        saveWaitBtn.disabled = false;
         seasonBtns.forEach(b => { b.disabled = false; });
+        savePricesBtn.disabled = false;
         renderShopStatus();
       }
     }
@@ -4135,24 +4219,61 @@
     }
 
     function getOrderSummary() {
-      const opt = OPTIONS_BY_CAT[selectedCat];
-      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      const pkg = sitePrices[selectedCat][selectedPkg] || sitePrices[selectedCat][0];
       return {
         chosenCat: selectedCat,
-        opt,
-        qty,
-        totalCards: opt.cards * qty,
-        totalVnd: opt.vnd * qty,
-        totalUsd: Math.round(opt.usd * qty * 100) / 100,
+        pkg,
+        totalCards: pkg.cards,
+        totalVnd: pkg.vnd,
+        totalUsd: pkg.usd,
         tag: tagInput.value.trim(),
         mail: mailInput.value.trim()
       };
     }
 
+    // "1000 thẻ" / "1000 vouchers"
+    function packageLabel(cards, lang) {
+      return `${cards} ${I18N[lang || selectedLang].cardUnit}`;
+    }
+
+    // Giá theo ngôn ngữ: tiếng Việt dùng đ (dạng ngắn "25k"), tiếng Anh / Thái dùng $.
+    function formatPackagePrice(pkg, short) {
+      if (I18N[selectedLang].currency === "usd") return formatUsd(pkg.usd);
+      if (short && pkg.vnd % 1000 === 0) return `${(pkg.vnd / 1000).toLocaleString("vi-VN")}k`;
+      return formatVnd(pkg.vnd);
+    }
+
+    function renderPackages() {
+      const t = I18N[selectedLang];
+      const list = sitePrices[selectedCat];
+      if (!list[selectedPkg]) selectedPkg = 0;
+      pkgGrid.innerHTML = list.map((pkg, i) => `
+        <button type="button" class="pkg-btn${i === selectedPkg ? " active" : ""}" role="radio" aria-checked="${i === selectedPkg}" data-i="${i}">
+          <img src="assets/voucher-${PACKAGE_ICONS[i]}.png" alt="">
+          <span class="pkg-cards">${escapeHtml(formatCards(pkg.cards))}</span>
+          <span class="pkg-unit">${escapeHtml(t.cardUnit)}</span>
+          <span class="pkg-price">${escapeHtml(formatPackagePrice(pkg, true))}</span>
+        </button>`).join("");
+      [1, 2].forEach(cat => {
+        const first = sitePrices[cat][0];
+        const badge = t.currency === "usd"
+          ? `${packageLabel(first.cards)}/${formatPackagePrice(first)}`
+          : `${packageLabel(first.cards)} ${formatPackagePrice(first, true)}`;
+        (cat === 1 ? cat1PriceBadge : cat2PriceBadge).textContent = badge;
+      });
+    }
+
+    pkgGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pkg-btn");
+      if (!btn) return;
+      selectedPkg = Number(btn.dataset.i) || 0;
+      statusToast.textContent = "";
+      refreshView();
+    });
+
     function buildOrderText() {
       const t = I18N[selectedLang];
       const s = getOrderSummary();
-      const cardsFormatted = formatCards(s.totalCards);
 
       if (selectedLang === "en" || t.orderInEnglish) {
         const sectionText = s.chosenCat === 1
@@ -4162,8 +4283,7 @@
         const lines = [
           selectedLang === "th" ? "HAY DAY VOUCHERS ORDER (Thai customer)" : "HAY DAY VOUCHERS ORDER",
           `- Section: ${sectionText}`,
-          `- Package: ${s.opt.labelEn}`,
-          `- Amount: ${s.qty} (Total: ${cardsFormatted} vouchers)`,
+          `- Package: ${s.totalCards} vouchers`,
           `- Total price: ${formatUsd(s.totalUsd)}`
         ];
 
@@ -4182,8 +4302,7 @@
       const linesVi = [
         "ĐƠN ĐẶT THẺ MÀU HAY DAY",
         `- Hạng mục: ${sectionTextVi}`,
-        `- Gói: ${s.opt.labelVi}`,
-        `- Số lượng: ${s.qty} (Tổng: ${cardsFormatted} thẻ)`,
+        `- Gói: ${s.totalCards} thẻ`,
         `- Thành tiền: ${formatVnd(s.totalVnd)}`
       ];
 
@@ -4218,7 +4337,6 @@
       } else {
         cat1Sub.style.display = "none";
       }
-      cat1PriceBadge.textContent = t.cat1Badge;
 
       cat2Tag.textContent = t.cat2Tag;
       cat2Name.textContent = t.cat2Name;
@@ -4228,10 +4346,8 @@
       } else {
         cat2Sub.style.display = "none";
       }
-      cat2PriceBadge.textContent = t.cat2Badge;
 
       labelChoosePackage.textContent = t.choosePackage;
-      labelQty.textContent = t.qtyLabel;
 
       setIconText(cat1RulesTitle, "info", t.cat1RulesTitle);
       cat1RulesList.innerHTML = t.cat1Rules.map(item => `<li>${item}</li>`).join("");
@@ -4255,7 +4371,6 @@
       custEmailLabel.textContent = t.chatEmailLabel;
       custEmailInput.placeholder = t.chatEmailPlaceholder;
       custConfirmEmailBtn.textContent = t.chatConfirmEmailBtn;
-      setIconText(custVideoNote, "info", t.chatVideoNote);
       custSendBtn.textContent = t.chatSendBtn;
       custAttachBtn.title = t.attachTitle;
       custAttachBtn.setAttribute("aria-label", t.attachTitle);
@@ -4283,7 +4398,7 @@
       mailFieldWrap.style.display = isCat1 ? "none" : "block";
 
       const s = getOrderSummary();
-      packageDisplayText.textContent = s.opt[t.pkgLabel] || s.opt.labelVi;
+      renderPackages();
       totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
       totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span>${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}`;
 
@@ -6082,27 +6197,6 @@
       );
     });
 
-    saveWaitBtn.addEventListener("click", () => {
-      const nextSelfHelp = Math.max(0, parseInt(adminSelfHelpInput.value, 10) || 0);
-      const nextViaLogin = Math.max(0, parseInt(adminViaLoginInput.value, 10) || 0);
-      const now = Date.now();
-      const nextSelfHelpEndAt = nextSelfHelp > 0 ? now + nextSelfHelp * 60000 : 0;
-      const nextViaLoginEndAt = nextViaLogin > 0 ? now + nextViaLogin * 60000 : 0;
-
-      adminSelfHelpInput.value = String(nextSelfHelp);
-      adminViaLoginInput.value = String(nextViaLogin);
-
-      saveStatusJsonToGitHub(
-        isShopOnline,
-        remainingVouchers,
-        nextSelfHelp,
-        nextViaLogin,
-        nextSelfHelpEndAt,
-        nextViaLoginEndAt,
-        `Update wait countdown: selfHelp=${nextSelfHelp}m, viaLogin=${nextViaLogin}m`
-      );
-    });
-
     function setLanguage(lang) {
       selectedLang = lang;
       statusToast.textContent = "";
@@ -6129,13 +6223,6 @@
       refreshView();
     });
 
-    qtyInput.addEventListener("input", () => {
-      if (qtyInput.value !== "" && Number(qtyInput.value) < 1) {
-        qtyInput.value = 1;
-      }
-      refreshView();
-    });
-
     tagInput.addEventListener("input", refreshView);
     mailInput.addEventListener("input", () => {
       refreshView();
@@ -6143,20 +6230,6 @@
         custEmailInput.value = mailInput.value.trim();
         updateCustomerEmailLockUI();
       }
-    });
-
-    minusBtn.addEventListener("click", () => {
-      const cur = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-      if (cur > 1) {
-        qtyInput.value = cur - 1;
-        refreshView();
-      }
-    });
-
-    plusBtn.addEventListener("click", () => {
-      const cur = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-      qtyInput.value = cur + 1;
-      refreshView();
     });
 
     sendFbBtn.addEventListener("click", async () => {
@@ -6734,14 +6807,13 @@
       el.innerHTML = `${ico(iconName)}<span>${escapeHtml(text)}</span>`;
     }
 
-    // ==================== KHO THẺ: thanh năng lượng, mốc tối đa 17.000 thẻ ====================
-    const MAX_STOCK = 17000;
+    // ==================== KHO THẺ: chỉ hiện số thẻ còn lại ====================
+    const LOW_STOCK = 3000; // còn từ mức này trở xuống thì hiện "Sắp hết thẻ"
     const heroStatus = document.getElementById("heroStatus");
     const heroStatusText = document.getElementById("heroStatusText");
     const stockMeter = document.getElementById("stockMeter");
     const stockMeterLabel = document.getElementById("stockMeterLabel");
     const stockMeterCount = document.getElementById("stockMeterCount");
-    const stockFill = document.getElementById("stockFill");
     const stockMeterNote = document.getElementById("stockMeterNote");
     const footStatus = document.getElementById("footStatus");
     const footStatusText = document.getElementById("footStatusText");
@@ -6776,27 +6848,22 @@
     function renderStockAndStatus() {
       const t = I18N[selectedLang];
       const stock = Math.max(0, remainingVouchers);
-      const ratio = Math.min(1, stock / MAX_STOCK);
 
-      // Dòng "Hiện tại hôm nay shop còn ... thẻ màu": số giữ nguyên node để chạy số.
-      let numEl = remainingLine.querySelector(".remaining-num");
+      // Số thẻ giữ nguyên node để chạy số từ số cũ lên số mới.
+      let numEl = stockMeterCount.querySelector(".stock-num");
       if (!numEl) {
-        remainingLine.innerHTML = '<span class="rl-prefix"></span> <span class="remaining-num">0</span> <span class="rl-suffix"></span>';
-        numEl = remainingLine.querySelector(".remaining-num");
+        stockMeterCount.innerHTML = '<strong class="stock-num">0</strong> <span class="stock-unit"></span>';
+        numEl = stockMeterCount.querySelector(".stock-num");
       }
-      remainingLine.querySelector(".rl-prefix").textContent = t.remainingPrefix;
-      remainingLine.querySelector(".rl-suffix").innerHTML = textWithVouchers(t.remainingSuffix);
+      // Không hiện mức tối đa (bí mật của shop), chỉ hiện số thẻ còn lại.
+      stockMeterCount.querySelector(".stock-unit").textContent = t.cardUnit;
       animateNumber(numEl, stock, formatCards);
-
       stockMeterLabel.textContent = t.stockBarLabel;
-      stockMeterCount.innerHTML = `<strong>${escapeHtml(formatCards(stock))}</strong> / ${escapeHtml(formatCards(MAX_STOCK))}`;
-      stockFill.style.width = `${(ratio * 100).toFixed(2)}%`;
-      stockMeter.classList.toggle("low", ratio < 0.15);
-      stockMeter.classList.toggle("mid", ratio >= 0.15 && ratio < 0.4);
-      stockMeterNote.textContent = stock === 0 ? t.stockOut : (ratio < 0.15 ? t.stockLow : "");
+      stockMeter.classList.toggle("low", stock <= LOW_STOCK);
+      stockMeterNote.textContent = stock === 0 ? t.stockOut : (stock <= LOW_STOCK ? t.stockLow : "");
 
       heroStatus.classList.toggle("offline", !isShopOnline);
-      heroStatusText.innerHTML = `${escapeHtml(isShopOnline ? "Online" : "Offline")} · <span class="hero-stock">${escapeHtml(formatCards(stock))}</span> ${escapeHtml(t.heroStockSuffix)}`;
+      heroStatusText.textContent = isShopOnline ? t.statusOnline : t.statusOffline;
       footStatus.classList.toggle("offline", !isShopOnline);
       footStatusText.textContent = isShopOnline ? t.footOnline : t.footOffline;
     }
@@ -6840,7 +6907,9 @@
         : (theme === "tet" ? t.seasonTet : t.heroKicker);
       setIconText(heroKicker, kickerIcon, kickerText);
       heroTitle.textContent = t.heroTitle;
-      heroSub.textContent = t.heroSub;
+      const cheapest = [sitePrices[1][0], sitePrices[2][0]]
+        .sort((x, y) => (t.currency === "usd" ? x.usd - y.usd : x.vnd - y.vnd))[0];
+      heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true));
       heroOrderBtn.innerHTML = `<span>${escapeHtml(t.heroOrderBtn)}</span>${ico("arrowDown")}`;
       heroChatBtn.innerHTML = `${ico("chat")}<span>${escapeHtml(t.heroChatBtn)}</span>`;
 
@@ -6871,7 +6940,7 @@
       const t = I18N[selectedLang];
       const s = getOrderSummary();
       stickyTotalValue.textContent = t.currency === "usd" ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd);
-      stickyTotalCards.textContent = `${formatCards(s.totalCards)} ${t.cardUnit}`;
+      stickyTotalCards.textContent = packageLabel(s.totalCards);
     }
 
     footFbLink.href = FB_PROFILE_URL;
@@ -6986,6 +7055,53 @@
     sendFbBtn.addEventListener("click", () => fireConfetti(sendFbBtn));
     directChatBuyBtn.addEventListener("click", (e) => {
       fireConfetti(e.isTrusted ? directChatBuyBtn : stickyChatBtn);
+    });
+
+    // ==================== ADMIN: BẢNG GIÁ CÁC GÓI ====================
+
+    function renderAdminPriceInputs(force) {
+      if (priceInputsDirty && !force) return;
+      adminPriceBody.innerHTML = PACKAGE_SIZES.map((cards, i) => `
+        <tr>
+          <th>${cards} thẻ</th>
+          ${[1, 2].map(cat => `
+          <td><input type="number" min="0" step="1000" inputmode="numeric" data-cat="${cat}" data-i="${i}" data-f="vnd" value="${sitePrices[cat][i].vnd}"></td>
+          <td><input type="number" min="0" step="0.1" inputmode="decimal" data-cat="${cat}" data-i="${i}" data-f="usd" value="${sitePrices[cat][i].usd}"></td>`).join("")}
+        </tr>`).join("");
+    }
+
+    adminPriceBody.addEventListener("input", () => { priceInputsDirty = true; });
+
+    savePricesBtn.addEventListener("click", () => {
+      const next = JSON.parse(JSON.stringify(sitePrices));
+      let bad = false;
+      adminPriceBody.querySelectorAll("input").forEach(input => {
+        const v = Number(input.value);
+        if (input.value.trim() === "" || !Number.isFinite(v) || v < 0) {
+          bad = true;
+          return;
+        }
+        const item = next[input.dataset.cat][Number(input.dataset.i)];
+        item[input.dataset.f] = input.dataset.f === "vnd" ? Math.round(v) : Math.round(v * 100) / 100;
+      });
+      if (bad) {
+        statusToast.textContent = "Bảng giá có ô trống hoặc số âm, bạn kiểm tra lại nhé.";
+        return;
+      }
+      priceInputsDirty = false;
+      saveStatusJsonToGitHub(
+        isShopOnline,
+        remainingVouchers,
+        selfHelpWaitMinutes,
+        viaLoginWaitMinutes,
+        selfHelpEndAt,
+        viaLoginEndAt,
+        "Update prices",
+        siteTheme,
+        next
+      );
+      refreshView();
+      renderAdminPriceInputs(true);
     });
 
     // ==================== GIAO DIỆN THEO MÙA (admin bật/tắt, lưu trong status.json) ====================
@@ -7111,6 +7227,7 @@
     initCloudCredsFields();
     hydrateFromLocalFirst();
     refreshView();
+    pricesReady = true;
     renderChatPaymentUI();
     fetchShopStatusFromJson();
     setInterval(renderAvailabilityLines, 1000);
