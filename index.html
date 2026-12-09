@@ -30,7 +30,7 @@
   <meta name="twitter:image" content="https://hodinhque-okenshop.github.io/ShopTheMauOken/assets/og-image.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-0: #07030f;
@@ -51,12 +51,14 @@
       --card-pad: clamp(1.05rem, 3vw, 1.85rem);
       --radius-lg: 1.4rem;
       --radius-md: 0.9rem;
-      --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font: "Be Vietnam Pro", "Prompt", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; }
 
-    html { color-scheme: dark; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    #order { scroll-margin-top: 4.5rem; }
 
     body {
       margin: 0;
@@ -240,6 +242,7 @@
       font-size: 1.15rem;
       filter: drop-shadow(0 0 8px rgba(252, 211, 77, 0.5));
     }
+    .order-heading { margin-top: 0; }
     .brand-text {
       font-weight: 800;
       font-size: clamp(0.88rem, 2.4vw, 1.08rem);
@@ -900,7 +903,7 @@
     }
 
     /* ===== Form đặt đơn ===== */
-    h1 {
+    .order-heading {
       margin: 0 0 0.35rem;
       font-size: clamp(1.5rem, 4.2vw, 2.1rem);
       line-height: 1.25;
@@ -1263,9 +1266,16 @@
     /* Dòng ghi chú nhỏ bên dưới chữ chính của nút */
     .btn-main {
       display: block;
+      position: relative;
+      z-index: 2;
     }
     .btn-note {
-      display: block;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35em;
       margin-top: 0.3rem;
       font-size: 0.76rem;
       font-weight: 600;
@@ -1904,9 +1914,824 @@
       text-decoration: none;
       cursor: pointer;
     }
+
+    /* ==================== BỘ ICON VẼ RIÊNG (thay emoji) ==================== */
+    .ico {
+      width: 1.15em;
+      height: 1.15em;
+      flex-shrink: 0;
+      vertical-align: -0.2em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ico.solid { fill: currentColor; stroke: none; }
+    .with-ico {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+    }
+    .pay-logo .ico { width: 1.2rem; height: 1.2rem; color: #ffffff; }
+    .pay-logo.binance .ico { color: #1e2026; }
+    .brand-icon {
+      display: inline-flex;
+      color: var(--gold);
+    }
+    .brand-icon .ico { width: 1.35rem; height: 1.35rem; }
+    .cust-icon-btn .ico { width: 1rem; height: 1rem; vertical-align: middle; }
+    .availability-item::before {
+      content: "";
+      width: 1em;
+      height: 1em;
+      align-self: center;
+      background: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .rules-title .ico,
+    .cat2-rules-title .ico { margin-right: 0.35em; }
+
+    /* ==================== MÀN HÌNH CHỜ ==================== */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(900px 600px at 50% 30%, #2e1065 0%, #0b0420 70%);
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+      /* Dự phòng: nếu JS lỗi thì màn hình chờ vẫn tự tắt */
+      animation: splashAutoOut 0.5s ease 4.5s forwards;
+    }
+    .splash.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+    @keyframes splashAutoOut {
+      to { opacity: 0; visibility: hidden; }
+    }
+    .splash-inner {
+      width: min(92vw, 640px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      text-align: center;
+    }
+    .splash-art {
+      width: 100%;
+      aspect-ratio: 1024 / 460;
+      object-fit: cover;
+      border-radius: 1.4rem;
+      box-shadow: 0 0 0 1px rgba(216, 180, 254, 0.35), 0 20px 60px rgba(168, 85, 247, 0.45);
+      animation: splashFloat 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes splashFloat {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-6px) scale(1.01); }
+    }
+    .splash-brand {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: clamp(1rem, 3.4vw, 1.35rem);
+      background: var(--grad-text);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .splash-bar {
+      width: min(70vw, 320px);
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .splash-bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #fcd34d, #f472b6, #a855f7);
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.7);
+      animation: splashFill 1.3s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+    }
+    @keyframes splashFill {
+      to { width: 100%; }
+    }
+    .splash-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ==================== HIỆN DẦN KHI CUỘN ==================== */
+    .js-reveal .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition-delay: var(--reveal-delay, 0s);
+    }
+    .js-reveal .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Vệt sáng chạy qua nút chính */
+    .shine {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .shine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -70%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      transform: skewX(-20deg);
+      animation: shineSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @keyframes shineSweep {
+      0%, 55% { left: -70%; }
+      85%, 100% { left: 130%; }
+    }
+
+    /* ==================== KHUNG MỞ ĐẦU ==================== */
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 1.5rem;
+      padding: clamp(1.4rem, 5vw, 3rem) 0 clamp(1.6rem, 5vw, 2.6rem);
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(168, 85, 247, 0.16);
+      color: #f5d0fe;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .hero-kicker .ico { color: var(--gold); }
+    .hero-title {
+      margin: 0.9rem 0 0.6rem;
+      font-size: clamp(2.2rem, 7.4vw, 3.7rem);
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -0.015em;
+      background: var(--grad-text);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(168, 85, 247, 0.45));
+    }
+    .hero-sub {
+      margin: 0 0 1rem;
+      max-width: 34rem;
+      font-size: clamp(0.92rem, 2.4vw, 1.02rem);
+      color: var(--text-soft);
+    }
+    .hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .hero-status.offline {
+      border-color: rgba(248, 113, 113, 0.5);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+    .hero-status.offline .status-dot {
+      background: #f87171;
+      box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.18), 0 0 12px #f87171;
+    }
+    .hero-status .hero-stock { color: var(--gold); }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1.2rem;
+    }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-width: 9.5rem;
+      padding: 0.9rem 1.4rem;
+      border-radius: 1rem;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease, background 0.2s ease;
+    }
+    .hero-btn.primary {
+      background: var(--grad-main);
+      box-shadow: 0 12px 30px rgba(217, 70, 239, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .hero-btn.ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--line-strong);
+    }
+    .hero-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .hero-btn .ico { position: relative; z-index: 2; }
+    .hero-btn span { position: relative; z-index: 2; }
+
+    /* 4 thẻ màu nổi 3D xoay nhẹ */
+    .hero-visual {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 1;
+      justify-self: center;
+      perspective: 900px;
+    }
+    .hero-glow {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232, 121, 249, 0.45), rgba(168, 85, 247, 0) 70%);
+      filter: blur(6px);
+    }
+    .hero-cards {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      animation: heroSpin 9s ease-in-out infinite alternate;
+    }
+    @keyframes heroSpin {
+      0% { transform: rotateY(-16deg) rotateX(8deg); }
+      100% { transform: rotateY(16deg) rotateX(-4deg); }
+    }
+    .hc {
+      position: absolute;
+      width: 44%;
+      aspect-ratio: 1;
+      animation: hcFloat 4.6s ease-in-out infinite alternate;
+    }
+    .hc img:not(.santa-hat) {
+      width: 100%;
+      height: 100%;
+      border-radius: 22%;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.16), 0 0 26px rgba(192, 132, 252, 0.55);
+    }
+    .hc-1 { left: 4%;  top: 4%;  --r: -12deg; --z: 40px; animation-delay: 0s; }
+    .hc-2 { left: 52%; top: 0;   --r: 9deg;   --z: 70px; animation-delay: -1.2s; }
+    .hc-3 { left: 2%;  top: 52%; --r: 7deg;   --z: 60px; animation-delay: -2.3s; }
+    .hc-4 { left: 54%; top: 50%; --r: -8deg;  --z: 30px; animation-delay: -3.4s; }
+    @keyframes hcFloat {
+      from { transform: translateZ(var(--z)) rotate(var(--r)) translateY(0); }
+      to { transform: translateZ(var(--z)) rotate(var(--r)) translateY(-12px); }
+    }
+    /* Mũ Noel trên thẻ (chỉ hiện ở giao diện Noel) */
+    .hc .santa-hat {
+      display: none;
+      position: absolute;
+      width: 52%;
+      left: -12%;
+      top: -26%;
+      transform: rotate(-20deg);
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+    }
+    .theme-noel .hc .santa-hat { display: block; }
+
+    @media (max-width: 720px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 0.4rem;
+      }
+      .hero-sub { margin-left: auto; margin-right: auto; }
+      .hero-ctas { justify-content: center; }
+      .hero-btn { flex: 1 1 9rem; }
+      .hero-visual {
+        order: -1;
+        width: min(56vw, 210px);
+        margin: 0.4rem auto 0.6rem;
+      }
+      .hc-1, .hc-2, .hc-3, .hc-4 { --z: 20px; }
+      .hero-btn {
+        min-width: 0;
+        padding: 0.85rem 0.9rem;
+        font-size: 0.95rem;
+        white-space: nowrap;
+      }
+    }
+
+    /* ==================== CÁCH ĐẶT HÀNG 3 BƯỚC ==================== */
+    .section-title {
+      margin: 0 0 1rem;
+      text-align: center;
+      font-size: clamp(1.3rem, 4vw, 1.7rem);
+      font-weight: 800;
+      background: var(--grad-text);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .steps { margin-bottom: 1.8rem; }
+    .steps-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+    .steps-grid::before {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      top: 2.1rem;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--violet-soft), var(--fuchsia), transparent);
+      opacity: 0.6;
+    }
+    .step {
+      position: relative;
+      padding: 1.1rem 1rem 1.2rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, rgba(46, 18, 96, 0.6), rgba(16, 6, 40, 0.75));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .step:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+    .step-icon {
+      position: relative;
+      width: 2.6rem;
+      height: 2.6rem;
+      margin: 0 auto 0.6rem;
+      display: grid;
+      place-items: center;
+      border-radius: 0.9rem;
+      background: var(--grad-main);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(217, 70, 239, 0.4);
+    }
+    .step-icon .ico { width: 1.35rem; height: 1.35rem; }
+    .step-num {
+      position: absolute;
+      top: -0.45rem;
+      right: -0.45rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #3b0764;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .step-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #ffffff;
+      margin-bottom: 0.25rem;
+    }
+    .step-desc {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    @media (max-width: 640px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .steps-grid::before {
+        left: 2.3rem;
+        right: auto;
+        top: 12%;
+        bottom: 12%;
+        width: 2px;
+        height: auto;
+        background: linear-gradient(180deg, transparent, var(--violet-soft), var(--fuchsia), transparent);
+      }
+      .step {
+        display: grid;
+        grid-template-columns: 2.6rem 1fr;
+        column-gap: 0.85rem;
+        text-align: left;
+        align-items: center;
+      }
+      .step-icon { margin: 0; grid-row: span 2; }
+    }
+
+    /* ==================== THANH KHO THẺ (MỐC 17.000) ==================== */
+    .stock-meter {
+      margin: -0.25rem 0 0.6rem;
+      padding: 0.7rem 1rem 0.8rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: rgba(168, 85, 247, 0.08);
+    }
+    .stock-meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+    .stock-meter-count { color: var(--text-soft); }
+    .stock-meter-count strong { color: var(--gold); }
+    .stock-track {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .stock-fill {
+      position: relative;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8b5cf6, #d946ef 60%, #fcd34d);
+      box-shadow: 0 0 16px rgba(217, 70, 239, 0.65);
+      transition: width 1.4s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.4s ease;
+      overflow: hidden;
+    }
+    /* Vân năng lượng chạy trên thanh */
+    .stock-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px);
+      animation: stockStripes 1.2s linear infinite;
+    }
+    @keyframes stockStripes {
+      to { background-position: 22.6px 0; }
+    }
+    .stock-meter.mid .stock-fill {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.6);
+    }
+    .stock-meter.low .stock-fill {
+      background: linear-gradient(90deg, #dc2626, #f87171);
+      box-shadow: 0 0 18px rgba(248, 113, 113, 0.75);
+      animation: stockPulse 1.2s ease-in-out infinite;
+    }
+    @keyframes stockPulse {
+      50% { filter: brightness(1.35); }
+    }
+    .stock-meter-note {
+      margin-top: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fca5a5;
+    }
+    .stock-meter-note:empty { display: none; }
+
+    /* ==================== CHÂN TRANG ==================== */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: 1rem;
+      padding: 2rem 0 1.4rem;
+      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(12, 4, 30, 0.35), rgba(7, 3, 15, 0.85));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 1.4rem;
+    }
+    .foot-brand-name {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      margin-bottom: 0.4rem;
+    }
+    .foot-brand-name .ico { color: var(--gold); width: 1.3rem; height: 1.3rem; }
+    .foot-about {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .foot-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--violet-soft);
+      margin-bottom: 0.55rem;
+    }
+    .foot-link {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0;
+      margin-bottom: 0.45rem;
+      border: none;
+      background: none;
+      color: var(--text-soft);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .foot-link:hover { color: #ffffff; }
+    .pay-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .pay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .pay-badge .ico { width: 0.95rem; height: 0.95rem; }
+    .pay-badge.momo { background: #d82d8b; }
+    .pay-badge.bank { background: linear-gradient(135deg, #005ba3, #0e7ac7); }
+    .pay-badge.binance { background: #f0b90b; color: #1e2026; }
+    .foot-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #bbf7d0;
+    }
+    .foot-status.offline { color: #fecaca; }
+    .foot-status.offline .status-dot {
+      background: #f87171;
+      box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.18), 0 0 12px #f87171;
+    }
+    .foot-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+      margin-top: 1.4rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(196, 160, 255, 0.12);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    @media (max-width: 720px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .foot-brand { grid-column: 1 / -1; }
+    }
+
+    /* ==================== THANH DÍNH DƯỚI ĐÁY (ĐIỆN THOẠI) ==================== */
+    .sticky-bar {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 55;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.6rem 0.6rem 1rem;
+      border-radius: 1.1rem;
+      border: 1px solid var(--line-strong);
+      background: rgba(20, 8, 48, 0.9);
+      backdrop-filter: blur(16px) saturate(1.3);
+      -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(168, 85, 247, 0.3);
+      transform: translateY(140%);
+      transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .sticky-total {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .sticky-total-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .sticky-total-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .sticky-total-cards {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+    .sticky-chat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.8rem 1.25rem;
+      border: none;
+      border-radius: 0.85rem;
+      background: var(--grad-main);
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(217, 70, 239, 0.45);
+      white-space: nowrap;
+    }
+    .sticky-chat-btn > * { position: relative; z-index: 2; }
+    @media (max-width: 720px) {
+      .sticky-bar { display: flex; }
+      body.sticky-on .sticky-bar { transform: translateY(0); }
+      body.sticky-on .cust-chat-launcher { opacity: 0; pointer-events: none; transform: translateY(20px); }
+      .cust-chat-launcher { transition: opacity 0.25s ease, transform 0.25s ease; }
+      .site-footer { padding-bottom: 6rem; }
+    }
+
+    /* ==================== GIAO DIỆN THEO MÙA ==================== */
+    .season-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .season-layer .flake {
+      position: absolute;
+      top: -6vh;
+      left: var(--x);
+      width: var(--s);
+      height: var(--s);
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: var(--o);
+      filter: blur(var(--b));
+      animation: flakeFall var(--d) linear var(--delay) infinite;
+    }
+    .season-layer .petal {
+      position: absolute;
+      top: -8vh;
+      left: var(--x);
+      width: var(--s);
+      height: var(--s);
+      opacity: var(--o);
+      animation: petalFall var(--d) linear var(--delay) infinite;
+    }
+    @keyframes flakeFall {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(var(--sway), 55vh, 0); }
+      100% { transform: translate3d(0, 112vh, 0); }
+    }
+    @keyframes petalFall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(var(--sway), 55vh, 0) rotate(200deg); }
+      100% { transform: translate3d(0, 114vh, 0) rotate(400deg); }
+    }
+
+    /* Tết: chuyển tông đỏ vàng */
+    body.theme-tet {
+      --violet: #ef4444;
+      --violet-soft: #fca5a5;
+      --fuchsia: #fb923c;
+      --text-soft: #fde8d7;
+      --text-muted: #f3c6a5;
+      --line: rgba(252, 165, 165, 0.24);
+      --line-strong: rgba(253, 186, 116, 0.55);
+      --grad-main: linear-gradient(135deg, #dc2626 0%, #ea580c 55%, #f59e0b 100%);
+      --grad-text: linear-gradient(90deg, #fef3c7 0%, #fbbf24 45%, #fca5a5 100%);
+    }
+    .theme-tet .bg-scene {
+      background:
+        radial-gradient(1100px 650px at 85% -8%, rgba(185, 28, 28, 0.55) 0%, transparent 62%),
+        radial-gradient(900px 620px at -12% 105%, rgba(180, 83, 9, 0.45) 0%, transparent 60%),
+        linear-gradient(180deg, #2a0707 0%, #0f0303 100%);
+    }
+    .theme-tet .bg-scene svg { filter: hue-rotate(100deg) saturate(1.2); }
+    .theme-tet .bg-glow { filter: hue-rotate(100deg); }
+    .theme-tet header { background: rgba(40, 6, 6, 0.6); }
+    .theme-tet .card,
+    .theme-tet .step {
+      background: linear-gradient(160deg, rgba(110, 20, 20, 0.7) 0%, rgba(40, 8, 8, 0.85) 100%);
+    }
+    .theme-tet .cust-chat-head { background: linear-gradient(135deg, #b91c1c, #c2410c); }
+    .theme-tet .cust-chat-window { background: linear-gradient(180deg, #3b0a0a 0%, #1a0505 100%); }
+    .theme-tet .hero-kicker { background: rgba(239, 68, 68, 0.18); color: #fde68a; }
+    .theme-tet .hc img:not(.santa-hat) { box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(253, 224, 71, 0.4), 0 0 26px rgba(251, 191, 36, 0.55); }
+    .theme-tet .hero-glow { background: radial-gradient(circle, rgba(251, 191, 36, 0.4), rgba(239, 68, 68, 0) 70%); }
+    .theme-tet .voucher-sky .fly { filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.55)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45)); }
+    .theme-tet .site-footer { background: linear-gradient(180deg, rgba(40, 6, 6, 0.4), rgba(15, 3, 3, 0.9)); }
+    .theme-tet .sticky-bar { background: rgba(48, 8, 8, 0.92); }
+    .theme-noel .hero-kicker { border-color: rgba(134, 239, 172, 0.55); }
+    .theme-noel .hero-kicker .ico { color: #86efac; }
+
+    /* Chọn giao diện trong admin */
+    .admin-season-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .season-btns { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .season-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.6rem;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-soft);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .season-btn.active {
+      background: var(--grad-main);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .season-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Trang admin: ẩn các khối giới thiệu cho gọn */
+    body.is-admin-route .hero,
+    body.is-admin-route .steps,
+    body.is-admin-route .sticky-bar { display: none !important; }
+
+    /* Pháo giấy khi đặt đơn */
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 250;
+      pointer-events: none;
+    }
+
+    @media (max-width: 420px) {
+      .mini-cards { display: none; }
+      .pill-btn { padding: 0.3rem 0.6rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-cards, .hc, .shine::after, .stock-fill::after, .stock-meter.low .stock-fill,
+      .splash-art, .season-layer .flake, .season-layer .petal {
+        animation: none !important;
+      }
+      .season-layer { display: none; }
+      .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
+    }
   </style>
 </head>
 <body>
+  <!-- Màn hình chờ: chỉ hiện lần đầu mở web trong mỗi phiên -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <img class="splash-art" src="assets/bg-loading.jpg" alt="">
+      <div class="splash-brand">HAY DAY THẺ MÀU SHOP</div>
+      <div class="splash-bar"><span></span></div>
+      <div class="splash-text">Đang tải · Loading · กำลังโหลด</div>
+    </div>
+  </div>
+  <script>
+    try {
+      if (sessionStorage.getItem("okenshop_splash_seen") || /[?&]admin/.test(location.search)) {
+        document.getElementById("splash").remove();
+      }
+    } catch (e) {}
+  </script>
 
   <!-- Nền tím neon: các dải sóng ánh sáng được vẽ bằng JS (drawNeonWaves) -->
   <div class="bg-scene" aria-hidden="true">
@@ -1941,17 +2766,19 @@
     <img class="fly far fly-7" src="assets/voucher-green.png" alt="">
     <img class="fly far fly-8" src="assets/voucher-gold.png" alt="">
   </div>
+  <div class="season-layer" id="seasonLayer" aria-hidden="true"></div>
 
   <header>
     <div class="container topbar">
       <a class="brand" href="#">
-        <span class="brand-icon" aria-hidden="true">🌾</span>
+        <span class="brand-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5V8"/><path d="M12 8c-2.6-.7-3.9-2.8-3.6-5.6C11 3.1 12.3 5.2 12 8zM12 8c2.6-.7 3.9-2.8 3.6-5.6C13 3.1 11.7 5.2 12 8z"/><path d="M12 13.5c-2.6-.7-3.9-2.8-3.6-5.6 2.6.7 3.9 2.8 3.6 5.6zM12 13.5c2.6-.7 3.9-2.8 3.6-5.6-2.6.7-3.9 2.8-3.6 5.6z"/><path d="M12 19c-2.6-.7-3.9-2.8-3.6-5.6 2.6.7 3.9 2.8 3.6 5.6zM12 19c2.6-.7 3.9-2.8 3.6-5.6-2.6.7-3.9 2.8-3.6 5.6z"/></svg></span>
         <span class="brand-text" id="brandTitle">HAY DAY THẺ MÀU SHOP</span>
       </a>
       <div class="header-right">
         <div class="pill-group" role="group" aria-label="Language / Ngôn ngữ">
           <button type="button" class="pill-btn active" id="btnLangVi" data-lang="vi">Tiếng Việt</button>
           <button type="button" class="pill-btn" id="btnLangEn" data-lang="en">English</button>
+          <button type="button" class="pill-btn" id="btnLangTh" data-lang="th">ไทย</button>
         </div>
 
         <div class="mini-cards" aria-hidden="true">
@@ -1965,7 +2792,36 @@
   </header>
 
   <main class="container">
-    <section class="card">
+    <!-- Khung mở đầu -->
+    <section class="hero reveal" id="hero">
+      <div class="hero-text">
+        <span class="hero-kicker" id="heroKicker"></span>
+        <h1 class="hero-title" id="heroTitle">Shop Thẻ Màu Hay Day</h1>
+        <p class="hero-sub" id="heroSub"></p>
+        <div class="hero-status" id="heroStatus"><span class="status-dot" aria-hidden="true"></span><span id="heroStatusText"></span></div>
+        <div class="hero-ctas">
+          <a class="hero-btn primary shine" id="heroOrderBtn" href="#order">Đặt ngay</a>
+          <button type="button" class="hero-btn ghost" id="heroChatBtn">Chat với shop</button>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-cards">
+          <div class="hc hc-1"><img src="assets/voucher-purple.png" alt=""></div>
+          <div class="hc hc-2"><img src="assets/voucher-gold.png" alt=""></div>
+          <div class="hc hc-3"><img src="assets/voucher-blue.png" alt=""></div>
+          <div class="hc hc-4"><img src="assets/voucher-green.png" alt=""></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cách đặt hàng 3 bước -->
+    <section class="steps" id="howto">
+      <h2 class="section-title reveal" id="stepsTitle">Cách đặt hàng</h2>
+      <div class="steps-grid" id="stepsGrid"></div>
+    </section>
+
+    <section class="card" id="order">
       <form class="admin-login-box" id="adminLoginBox">
         <div class="admin-login-title">🔐 Đăng nhập quản trị</div>
         <input type="email" class="admin-token-input" id="adminLoginEmail" placeholder="Email admin" autocomplete="username" required>
@@ -2003,6 +2859,16 @@
                 <span>phút</span>
               </label>
               <button type="button" class="save-stock-btn" id="saveWaitBtn">Cập nhật thời gian</button>
+            </div>
+          </div>
+        </div>
+        <div class="admin-row">
+          <div class="admin-season-box">
+            <span class="admin-wait-title">Giao diện theo mùa</span>
+            <div class="season-btns">
+              <button type="button" class="season-btn" data-theme="default">Mặc định</button>
+              <button type="button" class="season-btn" data-theme="noel">🎄 Noel</button>
+              <button type="button" class="season-btn" data-theme="tet">🧧 Tết</button>
             </div>
           </div>
         </div>
@@ -2074,13 +2940,21 @@
       </div>
 
       <div class="remaining-line" id="remainingLine" role="status" aria-live="polite"></div>
+      <div class="stock-meter" id="stockMeter">
+        <div class="stock-meter-head">
+          <span id="stockMeterLabel">Kho thẻ hôm nay</span>
+          <span class="stock-meter-count" id="stockMeterCount"></span>
+        </div>
+        <div class="stock-track"><div class="stock-fill" id="stockFill"></div></div>
+        <div class="stock-meter-note" id="stockMeterNote"></div>
+      </div>
 
       <div class="availability-line" id="availabilityLine" role="status" aria-live="polite">
         <div class="availability-item" id="selfHelpAvailText"></div>
         <div class="availability-item" id="viaLoginAvailText"></div>
       </div>
 
-      <h1 id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h1>
+      <h2 class="order-heading" id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h2>
       <p class="lead" id="pageLead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.</p>
 
       <span class="section-label" id="labelChooseSection">1. Chọn hạng mục:</span>
@@ -2150,11 +3024,11 @@
       <div class="msg-preview" id="msgPreview"></div>
 
       <div class="action-btn-group">
-        <button type="button" class="submit-fb-btn" id="sendFbBtn">
+        <button type="button" class="submit-fb-btn shine" id="sendFbBtn">
           <span class="btn-main" id="sendFbText">Gửi đơn qua Facebook để shop tiến hành đơn hàng</span>
           <span class="btn-note" id="sendFbNote">📋 Nhấn vào sẽ tự động copy đơn hàng</span>
         </button>
-        <button type="button" class="direct-chat-buy-btn" id="directChatBuyBtn">
+        <button type="button" class="direct-chat-buy-btn shine" id="directChatBuyBtn">
           <span class="btn-main" id="directChatBuyText">Chat và mua trực tiếp với shop</span>
           <span class="btn-note" id="directChatBuyNote">📋 Nhấn vào sẽ tự động copy đơn hàng</span>
         </button>
@@ -2163,6 +3037,50 @@
       <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
     </section>
   </main>
+
+  <footer class="site-footer reveal">
+    <div class="container footer-grid">
+      <div class="foot-brand">
+        <div class="foot-brand-name"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5V8"/><path d="M12 8c-2.6-.7-3.9-2.8-3.6-5.6C11 3.1 12.3 5.2 12 8zM12 8c2.6-.7 3.9-2.8 3.6-5.6C13 3.1 11.7 5.2 12 8z"/><path d="M12 13.5c-2.6-.7-3.9-2.8-3.6-5.6 2.6.7 3.9 2.8 3.6 5.6zM12 13.5c2.6-.7 3.9-2.8 3.6-5.6-2.6.7-3.9 2.8-3.6 5.6z"/><path d="M12 19c-2.6-.7-3.9-2.8-3.6-5.6 2.6.7 3.9 2.8 3.6 5.6zM12 19c2.6-.7 3.9-2.8 3.6-5.6-2.6.7-3.9 2.8-3.6 5.6z"/></svg>HAY DAY THẺ MÀU SHOP</div>
+        <p class="foot-about" id="footAbout"></p>
+      </div>
+      <div class="foot-col">
+        <div class="foot-title" id="footContactTitle">Liên hệ</div>
+        <a class="foot-link" id="footFbLink" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <button type="button" class="foot-link" id="footChatBtn">Chat</button>
+      </div>
+      <div class="foot-col">
+        <div class="foot-title" id="footPayTitle">Thanh toán</div>
+        <div class="pay-badges">
+          <span class="pay-badge momo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5V6a2 2 0 0 1 2-2h11.5v3.5"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.2"/><path d="M16 13.8h2"/></svg>MoMo</span>
+          <span class="pay-badge bank"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v7.5M9.7 10v7.5M14.3 10v7.5M19 10v7.5M3 20h18"/></svg>Vietinbank</span>
+          <span class="pay-badge binance"><svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 2.6L12 8.4 9.4 5.8zM6.4 8.8 9 11.4l-2.6 2.6-2.6-2.6zM17.6 8.8l2.6 2.6-2.6 2.6-2.6-2.6zM12 14.4l2.6 2.6-2.6 2.6L9.4 17zM12 9.6l1.8 1.8-1.8 1.8-1.8-1.8z"/></svg>Binance</span>
+        </div>
+      </div>
+      <div class="foot-col">
+        <div class="foot-title" id="footStatusTitle">Trạng thái</div>
+        <div class="foot-status" id="footStatus"><span class="status-dot" aria-hidden="true"></span><span id="footStatusText"></span></div>
+      </div>
+    </div>
+    <div class="container foot-bottom">
+      <span id="footRights"></span>
+      <span id="footDisclaimer"></span>
+    </div>
+  </footer>
+
+  <!-- Thanh dính dưới đáy trên điện thoại: tổng tiền + nút Chat ngay -->
+  <div class="sticky-bar" id="stickyBar" aria-hidden="true">
+    <div class="sticky-total">
+      <span class="sticky-total-label" id="stickyTotalLabel">Tổng</span>
+      <strong class="sticky-total-value" id="stickyTotalValue"></strong>
+      <span class="sticky-total-cards" id="stickyTotalCards"></span>
+    </div>
+    <button type="button" class="sticky-chat-btn shine" id="stickyChatBtn">
+      <span class="cust-unread-dot" id="stickyUnreadDot"></span>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.8A8.5 8.5 0 1 1 21 12z"/></svg>
+      <span id="stickyChatText">Chat ngay</span>
+    </button>
+  </div>
 
   <!-- Nút & Khung chat trực tuyến dành cho Khách hàng -->
   <button type="button" class="cust-chat-launcher" id="custChatLauncher">
@@ -2174,8 +3092,8 @@
     <div class="cust-chat-head">
       <span id="custChatTitle">💬 Chat trực tiếp với Shop</span>
       <div class="cust-head-btns">
-        <button type="button" class="cust-icon-btn" id="custExpandBtn" title="Fullscreen">⛶</button>
-        <button type="button" class="cust-icon-btn" id="custChatClose" aria-label="Close">✕</button>
+        <button type="button" class="cust-icon-btn" id="custExpandBtn" title="Fullscreen" aria-label="Fullscreen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button type="button" class="cust-icon-btn" id="custChatClose" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
     </div>
 
@@ -2293,23 +3211,25 @@
         vnd: 25000,
         usd: 1,
         labelVi: "1000 thẻ 25k",
-        labelEn: "1000 vouchers 1$"
+        labelEn: "1000 vouchers 1$",
+        labelTh: "1000 วอชเชอร์ 1$"
       },
       2: {
         cards: 1000,
         vnd: 65000,
         usd: 2.6,
         labelVi: "1000 thẻ 65k",
-        labelEn: "1000 vouchers 2.6$"
+        labelEn: "1000 vouchers 2.6$",
+        labelTh: "1000 วอชเชอร์ 2.6$"
       }
     };
 
     // Các phương thức thanh toán hiện trong mục "Thanh toán" của khung chat.
     // qrImg: ảnh QR có sẵn. Vietinbank tạo QR riêng theo đơn (điền sẵn số tiền + nội dung), ảnh có sẵn chỉ để dự phòng.
     const PAYMENT_METHODS = {
-      momo: { icon: "📱", cls: "momo", value: MOMO_PHONE, qrImg: "assets/qr-momo.jpg" },
-      bank: { icon: "🏦", cls: "bank", value: BANK_STK, qrImg: "assets/qr-vietinbank.jpg", vietQr: true },
-      binance: { icon: "◆", cls: "binance", value: BINANCE_ID, qrImg: "assets/qr-binance.jpg" }
+      momo: { icon: "wallet", cls: "momo", value: MOMO_PHONE, qrImg: "assets/qr-momo.jpg" },
+      bank: { icon: "bank", cls: "bank", value: BANK_STK, qrImg: "assets/qr-vietinbank.jpg", vietQr: true },
+      binance: { icon: "binance", cls: "binance", value: BINANCE_ID, qrImg: "assets/qr-binance.jpg" }
     };
 
     // 4 thẻ màu đặt cạnh chữ (cao bằng cỡ chữ nhờ class voucher-inline).
@@ -2359,7 +3279,7 @@
         cat2Badge: "1000 thẻ 65k",
         choosePackage: "2. Gói đã chọn:",
         qtyLabel: "3. Số lượng muốn mua:",
-        cat1RulesTitle: "📌 Lưu ý cho Hạng mục 1 (Thẻ màu tự help tự lo thỏi):",
+        cat1RulesTitle: "Lưu ý cho Hạng mục 1 (Thẻ màu tự help tự lo thỏi):",
         cat1Rules: [
           "Mỗi 1000 thẻ cần 900 thỏi bạc, 100 thỏi vàng, 100 thỏi bạch kim, xin bạn hãy tự chuẩn bị trước nhé ạ",
           "Bạn xóa bớt số lượng bạn bè, chừa lại tầm <strong>100/500</strong> nha.",
@@ -2368,7 +3288,7 @@
           "<strong>Nhắc lần 2</strong>, shop không add lại nếu bạn để full 100 lời mời nên bạn hãy chấp nhận liên tục nha.",
           "Thời gian help <strong>tối đa 5 tiếng</strong> nha."
         ],
-        cat2RulesTitle: "📌 Lưu ý cho Hạng mục 2 (Thẻ màu giao acc shop làm full):",
+        cat2RulesTitle: "Lưu ý cho Hạng mục 2 (Thẻ màu giao acc shop làm full):",
         cat2RulesBody: "Bạn hãy dọn kho trống 200 nhé ạ, thời gian làm 1000 thẻ sẽ là 90 phút, bạn vui lòng kiên nhẫn không vào acc đợi shop làm xong sẽ thoát acc và gửi video thoát acc cho bạn nhé",
         labelTag: "4. Mã tag nông trại của bạn (không bắt buộc):",
         placeholderTag: "Ví dụ: #9Y8U7I6O",
@@ -2382,14 +3302,14 @@
         previewLabel: "Nội dung đơn sẽ tự động copy:",
         notProvided: "(Chưa nhập)",
         submitBtn: "Gửi đơn qua Facebook để shop tiến hành đơn hàng",
-        submitNote: "📋 Nhấn vào sẽ tự động copy đơn hàng",
+        submitNote: "Nhấn vào sẽ tự động copy đơn hàng",
         directChatBuyBtn: "Chat và mua trực tiếp với shop",
-        directChatNote: "📋 Nhấn vào sẽ tự động copy đơn hàng",
+        directChatNote: "Nhấn vào sẽ tự động copy đơn hàng",
         copiedToast: "Đã tự động copy thông tin đơn! Đang mở trang Facebook cá nhân của shop...",
         openingToast: "Đang mở trang Facebook cá nhân của shop...",
         directChatToast: "Đã copy đơn hàng! Hãy nhập email (nếu chưa có) và chat trực tiếp với shop.",
-        chatLauncher: "💬 Chat với Shop",
-        chatTitle: "💬 Chat trực tiếp với Shop",
+        chatLauncher: "Chat với Shop",
+        chatTitle: "Chat trực tiếp với Shop",
         chatEmailLabel: "Tên hiển thị bắt buộc bằng Email của bạn:",
         chatEmailPlaceholder: "Ví dụ: tenban@gmail.com",
         chatConfirmEmailBtn: "Xác nhận",
@@ -2415,7 +3335,7 @@
         lightboxOriginal: "↗ Ảnh gốc",
         lightboxClose: "✕ Đóng",
         chatWelcome: "Xin chào! Bạn cần hỗ trợ đặt thẻ màu cứ nhắn tại đây nhé.",
-        payToggle: "💳 Thanh toán",
+        payToggle: "Thanh toán",
         payHint: "Nhấn vào phương thức bên dưới sẽ tự động copy số tài khoản:",
         payOrder: ["momo", "bank", "binance"],
         payMethods: {
@@ -2427,13 +3347,13 @@
         payCopiedChip: "Đã copy ✓",
         payCopiedPrefix: "Đã copy",
         payCopyFailPrefix: "Không copy tự động được, bạn chép tay giúp shop",
-        payNote: "⚠️ Khi đi chuyển khoản, bạn đừng tắt trang này nhé. Chuyển xong quay lại đây nhắn shop để xác nhận.",
-        payQrSave: "💾 Lưu ảnh QR",
+        payNote: "Khi đi chuyển khoản, bạn đừng tắt trang này nhé. Chuyển xong quay lại đây nhắn shop để xác nhận.",
+        payQrSave: "Lưu ảnh QR",
         payQrAmountLabel: "Số tiền (đ):",
         payQrOwner: "Chủ TK",
         payQrMemo: "Nội dung",
         payQrBankHint: "Quét bằng app ngân hàng là số tiền và nội dung tự điền. Shop báo giá khác thì bạn sửa số tiền ở trên.",
-        payQrPhoneHint: "📱 Đang dùng điện thoại: bấm Lưu ảnh QR, rồi mở app chọn Quét QR → chọn ảnh từ thư viện.",
+        payQrPhoneHint: "Đang dùng điện thoại: bấm Lưu ảnh QR, rồi mở app chọn Quét QR → chọn ảnh từ thư viện.",
         payQrZoom: "Bấm vào mã QR để phóng to."
       },
       en: {
@@ -2491,14 +3411,14 @@
         previewLabel: "The order details will be copied automatically:",
         notProvided: "(Not provided)",
         submitBtn: "Submit an order via Facebook for the shop to process the order",
-        submitNote: "📋 Tap to auto-copy your order, then paste it in our chat",
+        submitNote: "Tap to auto-copy your order, then paste it in our chat",
         directChatBuyBtn: "Chat and buy directly with shop",
-        directChatNote: "📋 Tap to auto-copy your order",
+        directChatNote: "Tap to auto-copy your order",
         copiedToast: "Order details have been automatically copied! Opening the shop's personal Facebook page...",
         openingToast: "Opening the shop's personal Facebook page...",
         directChatToast: "Order copied! Enter your email (if not yet entered) to chat directly with the shop.",
-        chatLauncher: "💬 Live Chat",
-        chatTitle: "💬 Live Chat with Shop",
+        chatLauncher: "Live Chat",
+        chatTitle: "Live Chat with Shop",
         chatEmailLabel: "Your display name must be your Email:",
         chatEmailPlaceholder: "Example: yourname@gmail.com",
         chatConfirmEmailBtn: "Confirm",
@@ -2524,7 +3444,7 @@
         lightboxOriginal: "↗ Original",
         lightboxClose: "✕ Close",
         chatWelcome: "Hi! Feel free to message us here if you need help placing an order.",
-        payToggle: "💳 Payment",
+        payToggle: "Payment",
         payHint: "Tap a method below to auto-copy its number/ID:",
         payOrder: ["binance", "momo", "bank"],
         payMethods: {
@@ -2536,18 +3456,250 @@
         payCopiedChip: "Copied ✓",
         payCopiedPrefix: "Copied",
         payCopyFailPrefix: "Couldn't copy automatically, please copy it by hand",
-        payNote: "⚠️ Please keep this page open while you make the transfer. Come back here and message us once it's done.",
-        payQrSave: "💾 Save QR image",
+        payNote: "Please keep this page open while you make the transfer. Come back here and message us once it's done.",
+        payQrSave: "Save QR image",
         payQrAmountLabel: "Amount (VND):",
         payQrOwner: "Account name",
         payQrMemo: "Transfer note",
         payQrBankHint: "Scan with a Vietnamese banking app and the amount and note fill in. If the shop quoted a different price, change the amount above.",
-        payQrPhoneHint: "📱 On a phone: tap Save QR image, then open your app, choose Scan QR and pick the image from your gallery.",
+        payQrPhoneHint: "On a phone: tap Save QR image, then open your app, choose Scan QR and pick the image from your gallery.",
         payQrZoom: "Tap the QR code to enlarge it."
       }
     };
 
+
+    // ==================== CHỮ CHO CÁC KHỐI MỚI + TIẾNG THÁI ====================
+    // Cách hiển thị riêng của từng ngôn ngữ: định dạng số, đơn vị tiền, đơn vị thời gian.
+    Object.assign(I18N.vi, {
+      numLocale: "vi-VN",
+      currency: "vnd",
+      pkgLabel: "labelVi",
+      timeUnits: { h: "giờ", m: "phút", s: "giây" },
+      heroKicker: "Đặt đơn nhanh · Chat trực tiếp",
+      heroTitle: "Shop Thẻ Màu Hay Day",
+      heroSub: "Chọn gói, đặt đơn và chat với shop ngay trên web. 1000 thẻ chỉ từ 25k, thanh toán MoMo, Vietinbank hoặc Binance.",
+      heroOrderBtn: "Đặt ngay",
+      heroChatBtn: "Chat với shop",
+      heroStockSuffix: "thẻ còn lại hôm nay",
+      stockBarLabel: "Kho thẻ hôm nay",
+      stockLow: "Sắp hết thẻ, bạn đặt sớm nhé!",
+      stockOut: "Tạm hết thẻ, bạn nhắn shop để hỏi đợt tiếp theo nhé.",
+      stepsTitle: "Cách đặt hàng",
+      steps: [
+        ["Chọn gói", "Chọn hạng mục và số lượng thẻ, đơn hàng được copy sẵn cho bạn."],
+        ["Thanh toán", "Chuyển khoản MoMo, Vietinbank hoặc Binance ngay trong khung chat, có sẵn mã QR."],
+        ["Nhận thẻ", "Shop làm ngay khi tới lượt: thẻ tự help tối đa 5 tiếng, giao acc khoảng 90 phút cho 1000 thẻ."]
+      ],
+      footAbout: "Shop bán thẻ màu Hay Day: đặt đơn trên web, chat trực tiếp với shop, thanh toán nhanh gọn.",
+      footContact: "Liên hệ",
+      footFacebook: "Facebook của shop",
+      footChat: "Chat trên web",
+      footPay: "Thanh toán",
+      footStatus: "Trạng thái",
+      footOnline: "Đang online",
+      footOffline: "Đang offline",
+      footRights: "Phát triển bởi Hồ Đình Quế",
+      footDisclaimer: "Hay Day là thương hiệu của Supercell. Shop không liên kết với Supercell.",
+      stickyTotal: "Tổng",
+      stickyChat: "Chat ngay",
+      seasonNoel: "Giáng sinh an lành!",
+      seasonTet: "Chúc mừng năm mới!"
+    });
+
+    Object.assign(I18N.en, {
+      numLocale: "en-US",
+      currency: "usd",
+      pkgLabel: "labelEn",
+      timeUnits: { h: ["hour", "hours"], m: ["minute", "minutes"], s: ["second", "seconds"] },
+      heroKicker: "Quick order · Live chat",
+      heroTitle: "Hay Day Voucher Shop",
+      heroSub: "Pick a package, place your order and chat with us right here. From $1 per 1000 vouchers, pay with Binance, MoMo or Vietinbank.",
+      heroOrderBtn: "Order now",
+      heroChatBtn: "Chat with us",
+      heroStockSuffix: "vouchers left today",
+      stockBarLabel: "Today's stock",
+      stockLow: "Almost sold out, order soon!",
+      stockOut: "Out of stock for now. Message us to ask about the next batch.",
+      stepsTitle: "How to order",
+      steps: [
+        ["Pick a package", "Choose the section and how many vouchers you want. Your order is copied for you."],
+        ["Pay", "Pay with Binance, MoMo or Vietinbank right in the chat, QR codes included."],
+        ["Get your vouchers", "We start as soon as it's your turn: self service takes up to 5 hours, via login about 90 minutes per 1000 vouchers."]
+      ],
+      footAbout: "Hay Day voucher shop: order on the web, chat with us directly, pay quickly.",
+      footContact: "Contact",
+      footFacebook: "Our Facebook",
+      footChat: "Chat on this site",
+      footPay: "Payment",
+      footStatus: "Status",
+      footOnline: "Online now",
+      footOffline: "Offline",
+      footRights: "Developed by Hồ Đình Quế",
+      footDisclaimer: "Hay Day is a trademark of Supercell. This shop is not affiliated with Supercell.",
+      stickyTotal: "Total",
+      stickyChat: "Chat now",
+      seasonNoel: "Merry Christmas!",
+      seasonTet: "Happy Lunar New Year!"
+    });
+
+    I18N.th = {
+      htmlLang: "th",
+      numLocale: "th-TH",
+      currency: "usd",
+      pkgLabel: "labelTh",
+      timeUnits: { h: "ชั่วโมง", m: "นาที", s: "วินาที" },
+      // Đơn hàng gửi cho shop luôn viết bằng tiếng Anh để shop đọc được.
+      orderInEnglish: true,
+      docTitle: "ร้านวอชเชอร์ Hay Day | สั่งซื้อด่วน",
+      brand: "HAY DAY VOUCHER SHOP",
+      statusOnline: "ร้านออนไลน์ — พร้อมรับออเดอร์",
+      statusOffline: "ร้านออฟไลน์ — ยังสั่งซื้อได้ ร้านจะตอบกลับโดยเร็ว",
+      remainingPrefix: "วันนี้ร้านเหลือ",
+      remainingSuffix: "วอชเชอร์",
+      selfHelpNow: "วอชเชอร์แบบช่วยเหลือตัวเอง เริ่มได้ทันที",
+      selfHelpAfterPrefix: "วอชเชอร์แบบช่วยเหลือตัวเอง เริ่มได้ในอีก",
+      viaLoginNow: "วอชเชอร์แบบล็อกอินบัญชี (ร้านทำให้ทั้งหมด) เริ่มได้ทันที",
+      viaLoginAfterPrefix: "วอชเชอร์แบบล็อกอินบัญชี เริ่มได้ในอีก",
+      adminCurrentOnline: "สถานะ: ออนไลน์",
+      adminCurrentOffline: "สถานะ: ออฟไลน์",
+      adminSwitchToOffline: "เปลี่ยนเป็นออฟไลน์",
+      adminSwitchToOnline: "เปลี่ยนเป็นออนไลน์",
+      adminStockLabel: "วอชเชอร์คงเหลือ:",
+      adminSaveStock: "อัปเดตจำนวน",
+      adminSaving: "กำลังอัปเดต status.json...",
+      heading: "สั่งซื้อวอชเชอร์ Hay Day",
+      lead: "เลือกประเภทและจำนวนที่ต้องการ เมื่อกดส่ง ระบบจะคัดลอกรายละเอียดคำสั่งซื้อให้อัตโนมัติและเปิดหน้า Facebook ของร้าน",
+      chooseSection: "1. เลือกประเภท:",
+      cat1Tag: "ประเภท 1",
+      cat1Name: "วอชเชอร์แบบช่วยเหลือตัวเอง",
+      cat1Sub: "(ร้านไม่มีแท่งให้)",
+      cat1Badge: "1000 วอชเชอร์/1$",
+      cat2Tag: "ประเภท 2",
+      cat2Name: "วอชเชอร์แบบล็อกอินบัญชี",
+      cat2Sub: "(ร้านทำให้ทั้งหมด)",
+      cat2Badge: "1000 วอชเชอร์/2.6$",
+      choosePackage: "2. แพ็กเกจที่เลือก:",
+      qtyLabel: "3. จำนวนที่ต้องการซื้อ:",
+      cat1RulesTitle: "ข้อควรทราบสำหรับประเภท 1 (ช่วยเหลือตัวเอง):",
+      cat1Rules: [
+        "ทุก 1000 วอชเชอร์ ต้องใช้แท่งเงิน 900 แท่ง แท่งทอง 100 แท่ง และแท่งแพลตินัม 100 แท่ง กรุณาเตรียมไว้ให้พร้อมก่อนสั่งซื้อ",
+        "กรุณาลบเพื่อนในเกมให้เหลือประมาณ <strong>100/500</strong>",
+        "กรุณากดยอมรับบัญชีที่ร้านแอดไปให้ครบก่อน แล้วจึงเริ่มช่วยออเดอร์รถบรรทุกเพื่อรับวอชเชอร์ <strong>ห้ามลบเพื่อนคนใดระหว่างทำ</strong> มิฉะนั้นวอชเชอร์จะไม่ครบเมื่อเสร็จงาน และร้านจะไม่แอดให้ใหม่ในกรณีนี้",
+        "<strong>กรุณากดยอมรับอย่างต่อเนื่อง อย่าปล่อยให้คำขอเป็นเพื่อนเต็ม 100</strong> ถ้าคำขอเต็ม 100 ร้านจะแอดไม่ได้และวอชเชอร์จะขาด ร้านจะไม่แอดให้ใหม่ในกรณีนี้",
+        "<strong>ย้ำอีกครั้ง</strong> ร้านจะไม่แอดให้ใหม่ถ้าคุณปล่อยให้คำขอเต็ม 100 กรุณากดยอมรับอย่างต่อเนื่อง",
+        "เวลาช่วยสูงสุด <strong>5 ชั่วโมง</strong>"
+      ],
+      cat2RulesTitle: "ข้อควรทราบสำหรับประเภท 2 (ล็อกอินบัญชี - ร้านทำให้ทั้งหมด):",
+      cat2RulesBody: "กรุณาเคลียร์ยุ้งฉางให้ว่าง 200 ช่อง ใช้เวลาประมาณ 90 นาทีต่อ 1,000 วอชเชอร์ ระหว่างที่ร้านทำ กรุณาอย่าเข้าบัญชี เมื่อเสร็จแล้วร้านจะออกจากระบบและส่งวิดีโอยืนยันการออกจากบัญชีให้คุณ",
+      labelTag: "4. แท็กฟาร์มของคุณ (ไม่บังคับ):",
+      placeholderTag: "ตัวอย่าง: #9Y8U7I6O",
+      hintTag: "เว้นว่างได้ คุณส่งแท็กให้ร้านหลังจากทักแชทก็ได้",
+      labelMail: "4. อีเมลของบัญชี (ไม่ต้องใช้รหัสผ่าน, ไม่บังคับ):",
+      placeholderMail: "ตัวอย่าง: name@gmail.com",
+      hintMail: "เว้นว่างได้ คุณส่งอีเมลให้ร้านหลังจากทักแชทก็ได้",
+      totalCardsPrefix: "รวม:",
+      cardUnit: "วอชเชอร์",
+      totalPriceLabel: "ราคารวม:",
+      previewLabel: "รายละเอียดคำสั่งซื้อที่จะคัดลอกให้อัตโนมัติ (เป็นภาษาอังกฤษเพื่อให้ร้านอ่านได้):",
+      notProvided: "(Not provided)",
+      submitBtn: "ส่งคำสั่งซื้อทาง Facebook ให้ร้านดำเนินการ",
+      submitNote: "กดแล้วระบบจะคัดลอกคำสั่งซื้อให้อัตโนมัติ",
+      directChatBuyBtn: "แชทและซื้อกับร้านโดยตรง",
+      directChatNote: "กดแล้วระบบจะคัดลอกคำสั่งซื้อให้อัตโนมัติ",
+      copiedToast: "คัดลอกรายละเอียดคำสั่งซื้อแล้ว! กำลังเปิดหน้า Facebook ของร้าน...",
+      openingToast: "กำลังเปิดหน้า Facebook ของร้าน...",
+      directChatToast: "คัดลอกคำสั่งซื้อแล้ว! กรอกอีเมล (ถ้ายังไม่ได้กรอก) แล้วแชทกับร้านได้เลย",
+      chatLauncher: "แชทกับร้าน",
+      chatTitle: "แชทสดกับร้าน",
+      chatEmailLabel: "ชื่อที่แสดงต้องเป็นอีเมลของคุณ:",
+      chatEmailPlaceholder: "ตัวอย่าง: yourname@gmail.com",
+      chatConfirmEmailBtn: "ยืนยัน",
+      chatEmailLockedMsg: "กรุณากรอกอีเมลที่ถูกต้องเพื่อเปิดใช้แชท",
+      chatEmailUnlockedPrefix: "ยืนยันอีเมลแล้ว:",
+      chatVideoNote: "เมื่อซื้อวอชเชอร์แบบล็อกอินบัญชี (ร้านทำให้ทั้งหมด) วิดีโอยืนยันการออกจากบัญชีจะถูกส่งไปที่อีเมลนี้ ถ้ากรอกอีเมลผิดจะไม่ได้รับวิดีโอ",
+      chatInputLockedPlaceholder: "กรอกอีเมลด้านบนก่อนเริ่มแชท...",
+      chatInputPlaceholder: "พิมพ์ข้อความถึงร้าน...",
+      chatSendBtn: "ส่ง",
+      attachTitle: "ส่งรูปหรือวิดีโอ",
+      dropHint: "วางรูป / วิดีโอที่นี่เพื่อส่งให้ร้าน",
+      mediaUploading: "กำลังส่ง",
+      mediaKeepOpen: "กรุณาอย่าปิดหน้านี้",
+      mediaCancel: "ยกเลิก",
+      mediaRetry: "ส่งอีกครั้ง",
+      mediaDismiss: "ปิด",
+      mediaFailed: "ส่งไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง",
+      mediaTooBigImage: "รูปใหญ่เกินไป (สูงสุด 10MB)",
+      mediaTooBigVideo: "วิดีโอใหญ่เกินไป (สูงสุด 100MB) กรุณาตัดให้สั้นลงแล้วส่งใหม่",
+      mediaUnsupported: "ไฟล์นี้ไม่ใช่รูปหรือวิดีโอ",
+      mediaTooMany: "ส่งได้ครั้งละไม่เกิน 10 ไฟล์ ไฟล์ที่เหลือกรุณาส่งในครั้งถัดไป",
+      msgFailed: "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง",
+      lightboxOriginal: "↗ รูปต้นฉบับ",
+      lightboxClose: "✕ ปิด",
+      chatWelcome: "สวัสดี! ถ้าต้องการความช่วยเหลือเรื่องสั่งวอชเชอร์ ทักมาที่นี่ได้เลย",
+      payToggle: "ชำระเงิน",
+      payHint: "กดเลือกช่องทางด้านล่าง ระบบจะคัดลอกเลขบัญชี/ID ให้อัตโนมัติ:",
+      payOrder: ["binance", "momo", "bank"],
+      payMethods: {
+        momo: { name: "MoMo วอลเล็ต (เวียดนาม)", copiedLabel: "เบอร์ MoMo" },
+        bank: { name: "Vietinbank (เวียดนาม)", copiedLabel: "เลขบัญชี Vietinbank" },
+        binance: { name: "Binance", copiedLabel: "Binance ID" }
+      },
+      payCopyChip: "คัดลอก",
+      payCopiedChip: "คัดลอกแล้ว ✓",
+      payCopiedPrefix: "คัดลอกแล้ว",
+      payCopyFailPrefix: "คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกเอง",
+      payNote: "ระหว่างโอนเงิน กรุณาอย่าปิดหน้านี้ โอนเสร็จแล้วกลับมาทักแชทแจ้งร้านเพื่อยืนยัน",
+      payQrSave: "บันทึกรูป QR",
+      payQrAmountLabel: "จำนวนเงิน (VND):",
+      payQrOwner: "ชื่อบัญชี",
+      payQrMemo: "บันทึกการโอน",
+      payQrBankHint: "สแกนด้วยแอปธนาคารเวียดนาม จำนวนเงินและบันทึกจะกรอกให้อัตโนมัติ ถ้าร้านแจ้งราคาอื่น แก้จำนวนเงินด้านบนได้",
+      payQrPhoneHint: "ใช้มือถือ: กดบันทึกรูป QR แล้วเปิดแอป เลือกสแกน QR และเลือกรูปจากคลังภาพ",
+      payQrZoom: "กดที่ QR เพื่อขยาย",
+      heroKicker: "สั่งซื้อด่วน · แชทสด",
+      heroTitle: "ร้านวอชเชอร์ Hay Day",
+      heroSub: "เลือกแพ็กเกจ สั่งซื้อ และแชทกับร้านได้ที่นี่เลย 1000 วอชเชอร์ เริ่มต้นเพียง 1$ ชำระผ่าน Binance, MoMo หรือ Vietinbank",
+      heroOrderBtn: "สั่งซื้อเลย",
+      heroChatBtn: "แชทกับร้าน",
+      heroStockSuffix: "วอชเชอร์คงเหลือวันนี้",
+      stockBarLabel: "สต็อกวันนี้",
+      stockLow: "ใกล้หมดแล้ว รีบสั่งเลย!",
+      stockOut: "หมดชั่วคราว ทักแชทถามรอบถัดไปได้เลย",
+      stepsTitle: "วิธีสั่งซื้อ",
+      steps: [
+        ["เลือกแพ็กเกจ", "เลือกประเภทและจำนวนวอชเชอร์ ระบบจะคัดลอกคำสั่งซื้อให้คุณ"],
+        ["ชำระเงิน", "ชำระผ่าน Binance, MoMo หรือ Vietinbank ได้ในแชท มี QR ให้พร้อม"],
+        ["รับวอชเชอร์", "ร้านเริ่มทำทันทีเมื่อถึงคิว: แบบช่วยเหลือตัวเองไม่เกิน 5 ชั่วโมง แบบล็อกอินประมาณ 90 นาทีต่อ 1000 วอชเชอร์"]
+      ],
+      footAbout: "ร้านขายวอชเชอร์ Hay Day: สั่งซื้อบนเว็บ แชทกับร้านโดยตรง ชำระเงินรวดเร็ว",
+      footContact: "ติดต่อ",
+      footFacebook: "Facebook ของร้าน",
+      footChat: "แชทบนเว็บ",
+      footPay: "ชำระเงิน",
+      footStatus: "สถานะ",
+      footOnline: "ออนไลน์อยู่",
+      footOffline: "ออฟไลน์",
+      footRights: "พัฒนาโดย Hồ Đình Quế",
+      footDisclaimer: "Hay Day เป็นเครื่องหมายการค้าของ Supercell ร้านนี้ไม่มีส่วนเกี่ยวข้องกับ Supercell",
+      stickyTotal: "รวม",
+      stickyChat: "แชทเลย",
+      seasonNoel: "สุขสันต์วันคริสต์มาส!",
+      seasonTet: "สวัสดีปีใหม่!"
+    };
+
+    // Trình duyệt không biết từ "วอชเชอร์" nên có thể ngắt dòng giữa từ: chèn ký tự nối từ (vô hình).
+    (function keepThaiWordsTogether(obj) {
+      const WORD = "วอชเชอร์";
+      const JOINED = "ว\u2060อ\u2060ช\u2060เ\u2060ช\u2060อ\u2060ร์";
+      const fix = (v) => (typeof v === "string" ? v.split(WORD).join(JOINED)
+        : Array.isArray(v) ? v.map(fix)
+        : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]))
+        : v);
+      Object.keys(obj).forEach(k => { obj[k] = fix(obj[k]); });
+    })(I18N.th);
+
     let selectedLang = "vi";
+    let siteTheme = "default";
     let selectedCat = 1;
     let isShopOnline = true;
     let remainingVouchers = 0;
@@ -2581,6 +3733,7 @@
 
     const btnLangVi = document.getElementById("btnLangVi");
     const btnLangEn = document.getElementById("btnLangEn");
+    const btnLangTh = document.getElementById("btnLangTh");
 
     const brandTitle = document.getElementById("brandTitle");
     const pageHeading = document.getElementById("pageHeading");
@@ -2739,6 +3892,10 @@
         viaLoginEndAt = viaLoginWaitMinutes > 0 ? refTime + viaLoginWaitMinutes * 60000 : 0;
       }
 
+      if (typeof data.theme === "string" && ["default", "noel", "tet"].includes(data.theme)) {
+        siteTheme = data.theme;
+      }
+
       lastUpdatedAt = Number(data.updatedAt) || refTime;
     }
 
@@ -2771,9 +3928,7 @@
     }
 
     function formatCards(totalCards) {
-      return selectedLang === "en"
-        ? totalCards.toLocaleString("en-US")
-        : totalCards.toLocaleString("vi-VN");
+      return totalCards.toLocaleString(I18N[selectedLang].numLocale || "vi-VN");
     }
 
     function getRemainingSeconds(endAt) {
@@ -2788,19 +3943,14 @@
       const mins = Math.floor((secs % 3600) / 60);
       const remSecs = secs % 60;
 
-      if (lang === "en") {
-        const parts = [];
-        if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
-        if (mins > 0) parts.push(`${mins} ${mins === 1 ? "minute" : "minutes"}`);
-        if (remSecs > 0 || parts.length === 0) parts.push(`${remSecs} ${remSecs === 1 ? "second" : "seconds"}`);
-        return parts.join(" ");
-      }
-
-      const partsVi = [];
-      if (hours > 0) partsVi.push(`${hours} giờ`);
-      if (mins > 0) partsVi.push(`${mins} phút`);
-      if (remSecs > 0 || partsVi.length === 0) partsVi.push(`${remSecs} giây`);
-      return partsVi.join(" ");
+      // Đơn vị theo ngôn ngữ; tiếng Anh có số ít / số nhiều.
+      const units = (I18N[lang] || I18N.vi).timeUnits;
+      const unit = (n, k) => (Array.isArray(units[k]) ? units[k][n === 1 ? 0 : 1] : units[k]);
+      const parts = [];
+      if (hours > 0) parts.push(`${hours} ${unit(hours, "h")}`);
+      if (mins > 0) parts.push(`${mins} ${unit(mins, "m")}`);
+      if (remSecs > 0 || parts.length === 0) parts.push(`${remSecs} ${unit(remSecs, "s")}`);
+      return parts.join(" ");
     }
 
     function renderAvailabilityLines() {
@@ -2831,7 +3981,8 @@
       const t = I18N[selectedLang];
       statusBanner.classList.toggle("offline", !isShopOnline);
       statusBannerText.textContent = isShopOnline ? t.statusOnline : t.statusOffline;
-      remainingLine.innerHTML = `${t.remainingPrefix} <span class="remaining-num">${formatCards(remainingVouchers)}</span> ${textWithVouchers(t.remainingSuffix)}`;
+      renderStockAndStatus();
+      applySiteTheme();
       renderAvailabilityLines();
 
       if (isAdminMode) {
@@ -2884,6 +4035,7 @@
           viaLoginWaitMinutes,
           selfHelpEndAt,
           viaLoginEndAt,
+          theme: siteTheme,
           updatedAt: lastUpdatedAt
         });
         renderShopStatus();
@@ -2897,7 +4049,8 @@
       nextViaLogin,
       nextSelfHelpEndAt,
       nextViaLoginEndAt,
-      commitNote
+      commitNote,
+      nextTheme = siteTheme
     ) {
       const t = I18N[selectedLang];
       const nowStamp = Date.now();
@@ -2908,6 +4061,7 @@
         viaLoginWaitMinutes: nextViaLogin,
         selfHelpEndAt: nextSelfHelpEndAt,
         viaLoginEndAt: nextViaLoginEndAt,
+        theme: nextTheme,
         updatedAt: nowStamp
       };
 
@@ -2924,6 +4078,7 @@
       toggleStatusBtn.disabled = true;
       saveStockBtn.disabled = true;
       saveWaitBtn.disabled = true;
+      seasonBtns.forEach(b => { b.disabled = true; });
       toggleStatusBtn.textContent = t.adminSaving;
 
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(GITHUB_OWNER)}/${encodeURIComponent(GITHUB_REPO)}/contents/${encodeURIComponent(GITHUB_STATUS_PATH)}`;
@@ -2965,6 +4120,7 @@
         toggleStatusBtn.disabled = false;
         saveStockBtn.disabled = false;
         saveWaitBtn.disabled = false;
+        seasonBtns.forEach(b => { b.disabled = false; });
         renderShopStatus();
       }
     }
@@ -2998,13 +4154,13 @@
       const s = getOrderSummary();
       const cardsFormatted = formatCards(s.totalCards);
 
-      if (selectedLang === "en") {
+      if (selectedLang === "en" || t.orderInEnglish) {
         const sectionText = s.chosenCat === 1
           ? "Section 1: Self service vouchers (We will not provides bars)"
           : "Section 2: Via Login vouchers (We will do all for you)";
 
         const lines = [
-          "HAY DAY VOUCHERS ORDER",
+          selectedLang === "th" ? "HAY DAY VOUCHERS ORDER (Thai customer)" : "HAY DAY VOUCHERS ORDER",
           `- Section: ${sectionText}`,
           `- Package: ${s.opt.labelEn}`,
           `- Amount: ${s.qty} (Total: ${cardsFormatted} vouchers)`,
@@ -3047,6 +4203,7 @@
 
       btnLangVi.classList.toggle("active", selectedLang === "vi");
       btnLangEn.classList.toggle("active", selectedLang === "en");
+      btnLangTh.classList.toggle("active", selectedLang === "th");
 
       brandTitle.textContent = t.brand;
       pageHeading.innerHTML = textWithVouchers(t.heading);
@@ -3076,10 +4233,10 @@
       labelChoosePackage.textContent = t.choosePackage;
       labelQty.textContent = t.qtyLabel;
 
-      cat1RulesTitle.textContent = t.cat1RulesTitle;
+      setIconText(cat1RulesTitle, "info", t.cat1RulesTitle);
       cat1RulesList.innerHTML = t.cat1Rules.map(item => `<li>${item}</li>`).join("");
 
-      cat2RulesTitle.textContent = t.cat2RulesTitle;
+      setIconText(cat2RulesTitle, "info", t.cat2RulesTitle);
       cat2RulesBody.textContent = t.cat2RulesBody;
 
       labelTag.textContent = t.labelTag;
@@ -3091,12 +4248,14 @@
       hintMail.textContent = t.hintMail;
 
       labelPreview.textContent = t.previewLabel;
-      custLauncherText.textContent = t.chatLauncher;
-      custChatTitle.textContent = t.chatTitle;
+      setIconText(custLauncherText, "chat", t.chatLauncher);
+      custLauncherText.classList.add("with-ico");
+      setIconText(custChatTitle, "chat", t.chatTitle);
+      custChatTitle.classList.add("with-ico");
       custEmailLabel.textContent = t.chatEmailLabel;
       custEmailInput.placeholder = t.chatEmailPlaceholder;
       custConfirmEmailBtn.textContent = t.chatConfirmEmailBtn;
-      custVideoNote.textContent = `📌 ${t.chatVideoNote}`;
+      setIconText(custVideoNote, "info", t.chatVideoNote);
       custSendBtn.textContent = t.chatSendBtn;
       custAttachBtn.title = t.attachTitle;
       custAttachBtn.setAttribute("aria-label", t.attachTitle);
@@ -3113,7 +4272,7 @@
 
       const t = I18N[selectedLang];
       const isCat1 = selectedCat === 1;
-      const isEn = selectedLang === "en";
+      const isUsd = t.currency === "usd";
 
       btnCat1.classList.toggle("active", isCat1);
       btnCat2.classList.toggle("active", !isCat1);
@@ -3124,17 +4283,18 @@
       mailFieldWrap.style.display = isCat1 ? "none" : "block";
 
       const s = getOrderSummary();
-      packageDisplayText.textContent = isEn ? s.opt.labelEn : s.opt.labelVi;
+      packageDisplayText.textContent = s.opt[t.pkgLabel] || s.opt.labelVi;
       totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
-      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span>${isEn ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}`;
+      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span>${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}`;
 
       msgPreview.textContent = buildOrderText();
 
       // Mục 4 không bắt buộc: khách luôn có thể qua Facebook hoặc mở chat.
       sendFbText.textContent = t.submitBtn;
-      sendFbNote.textContent = t.submitNote;
+      setIconText(sendFbNote, "copy", t.submitNote);
       directChatBuyText.innerHTML = textWithVouchers(t.directChatBuyBtn);
-      directChatBuyNote.textContent = t.directChatNote;
+      setIconText(directChatBuyNote, "copy", t.directChatNote);
+      renderStickyTotal();
     }
 
     async function copyTextToClipboard(text) {
@@ -4947,6 +6107,7 @@
       selectedLang = lang;
       statusToast.textContent = "";
       refreshView();
+      renderSiteSections();
       renderChatPaymentUI();
       renderCustomerWelcomeIfIdle();
       if (isAdminMode) renderAdminChatUI();
@@ -4954,6 +6115,7 @@
 
     btnLangVi.addEventListener("click", () => setLanguage("vi"));
     btnLangEn.addEventListener("click", () => setLanguage("en"));
+    btnLangTh.addEventListener("click", () => setLanguage("th"));
 
     btnCat1.addEventListener("click", () => {
       selectedCat = 1;
@@ -5369,7 +6531,7 @@
       custPayQrAmountLabel.textContent = t.payQrAmountLabel;
       custPayQrSave.href = src;
       custPayQrSave.download = fileName;
-      custPayQrSave.textContent = t.payQrSave;
+      setIconText(custPayQrSave, "download", t.payQrSave);
       custPayQrHint.textContent = [method.vietQr ? t.payQrBankHint : "", t.payQrPhoneHint, t.payQrZoom]
         .filter(Boolean).join(" ");
       custPayQr.hidden = false;
@@ -5402,9 +6564,11 @@
 
     function renderChatPaymentUI() {
       const t = I18N[selectedLang];
-      custPayToggleText.textContent = t.payToggle;
+      setIconText(custPayToggleText, "card", t.payToggle);
+      custPayToggleText.classList.add("with-ico");
       custPayHint.textContent = t.payHint;
-      custPayNote.textContent = t.payNote;
+      setIconText(custPayNote, "alert", t.payNote);
+      custPayNote.classList.add("with-ico");
       custPayFeedback.textContent = "";
       custPayOptions.innerHTML = "";
       custPayQr.hidden = true;
@@ -5419,7 +6583,7 @@
         const logo = document.createElement("span");
         logo.className = `pay-logo ${method.cls}`;
         logo.setAttribute("aria-hidden", "true");
-        logo.textContent = method.icon;
+        logo.innerHTML = ico(method.icon);
 
         const text = document.createElement("span");
         text.className = "pay-text";
@@ -5459,7 +6623,7 @@
       if (ok) {
         btn.classList.add("copied");
         btn.querySelector(".pay-copy").textContent = t.payCopiedChip;
-        custPayFeedback.textContent = `✅ ${t.payCopiedPrefix} ${label}: ${method.value}`;
+        custPayFeedback.textContent = `✓ ${t.payCopiedPrefix} ${label}: ${method.value}`;
       } else {
         custPayFeedback.textContent = `${t.payCopyFailPrefix} — ${label}: ${method.value}`;
       }
@@ -5535,6 +6699,413 @@
       });
     }
 
+
+    // ==================== BỘ ICON VẼ RIÊNG (thay emoji, hiển thị giống nhau trên mọi máy) ====================
+    const ICON_PATHS = {
+      chat: '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.8A8.5 8.5 0 1 1 21 12z"/>',
+      card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+      alert: '<path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>',
+      download: '<path d="M12 3.5v11M7 10l5 5 5-5M4.5 20h15"/>',
+      copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/>',
+      wheat: '<path d="M12 21.5V8"/><path d="M12 8c-2.6-.7-3.9-2.8-3.6-5.6C11 3.1 12.3 5.2 12 8zM12 8c2.6-.7 3.9-2.8 3.6-5.6C13 3.1 11.7 5.2 12 8z"/><path d="M12 13.5c-2.6-.7-3.9-2.8-3.6-5.6 2.6.7 3.9 2.8 3.6 5.6zM12 13.5c2.6-.7 3.9-2.8 3.6-5.6-2.6.7-3.9 2.8-3.6 5.6z"/><path d="M12 19c-2.6-.7-3.9-2.8-3.6-5.6 2.6.7 3.9 2.8 3.6 5.6zM12 19c2.6-.7 3.9-2.8 3.6-5.6-2.6.7-3.9 2.8-3.6 5.6z"/>',
+      wallet: '<path d="M4 7.5V6a2 2 0 0 1 2-2h11.5v3.5"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.2"/><path d="M16 13.8h2"/>',
+      bank: '<path d="M3 9.5 12 4l9 5.5M5 10v7.5M9.7 10v7.5M14.3 10v7.5M19 10v7.5M3 20h18"/>',
+      binance: '<path class="fillme" d="M12 3.2l2.6 2.6L12 8.4 9.4 5.8zM6.4 8.8 9 11.4l-2.6 2.6-2.6-2.6zM17.6 8.8l2.6 2.6-2.6 2.6-2.6-2.6zM12 14.4l2.6 2.6-2.6 2.6L9.4 17zM12 9.6l1.8 1.8-1.8 1.8-1.8-1.8z"/>',
+      expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+      close: '<path d="M6 6l12 12M18 6 6 18"/>',
+      bolt: '<path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+      tree: '<path d="M12 2.5l5 6h-2.8l4.3 5.5h-2.8l4.3 5.5H4l4.3-5.5H5.5L9.8 8.5H7z"/><path d="M12 19.5V22"/>',
+      flower: '<circle cx="12" cy="12" r="2.4"/><path d="M12 9.6C9.6 7.4 10.2 3.4 12 3.4s2.4 4 0 6.2zM14.3 11.3c1-3.1 4.9-4.2 5.5-2.4s-2.5 4.4-5.5 2.4zM13.4 14.1c2.6 1.9 2 5.9.1 6.4-1.8.5-2.6-3.4-.1-6.4zM10.6 14.1c2.5 3 1.7 6.9-.1 6.4-1.9-.5-2.5-4.5.1-6.4zM9.7 11.3c-3 2-6.1-.6-5.5-2.4s4.5-.7 5.5 2.4z"/>',
+      cart: '<path d="M3 4h2.2l2.4 11h11l2.2-7.5H7"/><circle cx="9.5" cy="19.3" r="1.5"/><circle cx="17.5" cy="19.3" r="1.5"/>',
+      gift: '<rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M5 12.5V21h14v-8.5M12 8v13M12 8c-1-3.2-5.2-4.2-5.2-1.6C6.8 8 10 8 12 8zM12 8c1-3.2 5.2-4.2 5.2-1.6C17.2 8 14 8 12 8z"/>',
+      facebook: '<path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4a20 20 0 0 0-2.4-.1c-2.4 0-4 1.5-4 4.1v2.1H8.6v3h2.7V21"/>',
+      arrowDown: '<path d="M12 4.5v15M6 13.5l6 6 6-6"/>',
+      check: '<path d="M5 12.5l4.5 4.5L19 7"/>'
+    };
+
+    function ico(name, extraClass) {
+      const solid = name === "binance";
+      return `<svg class="ico${solid ? " solid" : ""}${extraClass ? " " + extraClass : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ""}</svg>`;
+    }
+
+    // Đặt chữ kèm icon phía trước (chữ luôn được escape).
+    function setIconText(el, iconName, text) {
+      el.innerHTML = `${ico(iconName)}<span>${escapeHtml(text)}</span>`;
+    }
+
+    // ==================== KHO THẺ: thanh năng lượng, mốc tối đa 17.000 thẻ ====================
+    const MAX_STOCK = 17000;
+    const heroStatus = document.getElementById("heroStatus");
+    const heroStatusText = document.getElementById("heroStatusText");
+    const stockMeter = document.getElementById("stockMeter");
+    const stockMeterLabel = document.getElementById("stockMeterLabel");
+    const stockMeterCount = document.getElementById("stockMeterCount");
+    const stockFill = document.getElementById("stockFill");
+    const stockMeterNote = document.getElementById("stockMeterNote");
+    const footStatus = document.getElementById("footStatus");
+    const footStatusText = document.getElementById("footStatusText");
+
+    // Số chạy từ số cũ lên số mới (lần đầu chạy từ 0).
+    const counterState = new WeakMap();
+    function animateNumber(el, target, format) {
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const state = counterState.get(el) || { value: 0, raf: 0 };
+      cancelAnimationFrame(state.raf);
+      const from = state.value;
+      if (reduce || from === target) {
+        state.value = target;
+        el.textContent = format(target);
+        counterState.set(el, state);
+        return;
+      }
+      const start = performance.now();
+      const duration = 1300;
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const v = Math.round(from + (target - from) * eased);
+        el.textContent = format(v);
+        state.value = v;
+        if (p < 1) state.raf = requestAnimationFrame(step);
+      };
+      state.raf = requestAnimationFrame(step);
+      counterState.set(el, state);
+    }
+
+    function renderStockAndStatus() {
+      const t = I18N[selectedLang];
+      const stock = Math.max(0, remainingVouchers);
+      const ratio = Math.min(1, stock / MAX_STOCK);
+
+      // Dòng "Hiện tại hôm nay shop còn ... thẻ màu": số giữ nguyên node để chạy số.
+      let numEl = remainingLine.querySelector(".remaining-num");
+      if (!numEl) {
+        remainingLine.innerHTML = '<span class="rl-prefix"></span> <span class="remaining-num">0</span> <span class="rl-suffix"></span>';
+        numEl = remainingLine.querySelector(".remaining-num");
+      }
+      remainingLine.querySelector(".rl-prefix").textContent = t.remainingPrefix;
+      remainingLine.querySelector(".rl-suffix").innerHTML = textWithVouchers(t.remainingSuffix);
+      animateNumber(numEl, stock, formatCards);
+
+      stockMeterLabel.textContent = t.stockBarLabel;
+      stockMeterCount.innerHTML = `<strong>${escapeHtml(formatCards(stock))}</strong> / ${escapeHtml(formatCards(MAX_STOCK))}`;
+      stockFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+      stockMeter.classList.toggle("low", ratio < 0.15);
+      stockMeter.classList.toggle("mid", ratio >= 0.15 && ratio < 0.4);
+      stockMeterNote.textContent = stock === 0 ? t.stockOut : (ratio < 0.15 ? t.stockLow : "");
+
+      heroStatus.classList.toggle("offline", !isShopOnline);
+      heroStatusText.innerHTML = `${escapeHtml(isShopOnline ? "Online" : "Offline")} · <span class="hero-stock">${escapeHtml(formatCards(stock))}</span> ${escapeHtml(t.heroStockSuffix)}`;
+      footStatus.classList.toggle("offline", !isShopOnline);
+      footStatusText.textContent = isShopOnline ? t.footOnline : t.footOffline;
+    }
+
+    // ==================== KHUNG MỞ ĐẦU, 3 BƯỚC, CHÂN TRANG, THANH DÍNH ĐÁY ====================
+    const heroKicker = document.getElementById("heroKicker");
+    const heroTitle = document.getElementById("heroTitle");
+    const heroSub = document.getElementById("heroSub");
+    const heroOrderBtn = document.getElementById("heroOrderBtn");
+    const heroChatBtn = document.getElementById("heroChatBtn");
+    const stepsTitle = document.getElementById("stepsTitle");
+    const stepsGrid = document.getElementById("stepsGrid");
+    const footAbout = document.getElementById("footAbout");
+    const footContactTitle = document.getElementById("footContactTitle");
+    const footFbLink = document.getElementById("footFbLink");
+    const footChatBtn = document.getElementById("footChatBtn");
+    const footPayTitle = document.getElementById("footPayTitle");
+    const footStatusTitle = document.getElementById("footStatusTitle");
+    const footRights = document.getElementById("footRights");
+    const footDisclaimer = document.getElementById("footDisclaimer");
+    const stickyBar = document.getElementById("stickyBar");
+    const stickyTotalLabel = document.getElementById("stickyTotalLabel");
+    const stickyTotalValue = document.getElementById("stickyTotalValue");
+    const stickyTotalCards = document.getElementById("stickyTotalCards");
+    const stickyChatBtn = document.getElementById("stickyChatBtn");
+    const stickyChatText = document.getElementById("stickyChatText");
+    const stickyUnreadDot = document.getElementById("stickyUnreadDot");
+
+    const STEP_ICONS = ["cart", "card", "gift"];
+
+    // Giao diện đang hiển thị: link xem thử (?theme=...) được ưu tiên hơn giao diện đã lưu.
+    function currentTheme() {
+      return previewTheme || siteTheme;
+    }
+
+    function renderSiteSections() {
+      const t = I18N[selectedLang];
+      const theme = currentTheme();
+      const kickerIcon = theme === "noel" ? "tree" : (theme === "tet" ? "flower" : "bolt");
+      const kickerText = theme === "noel" ? t.seasonNoel
+        : (theme === "tet" ? t.seasonTet : t.heroKicker);
+      setIconText(heroKicker, kickerIcon, kickerText);
+      heroTitle.textContent = t.heroTitle;
+      heroSub.textContent = t.heroSub;
+      heroOrderBtn.innerHTML = `<span>${escapeHtml(t.heroOrderBtn)}</span>${ico("arrowDown")}`;
+      heroChatBtn.innerHTML = `${ico("chat")}<span>${escapeHtml(t.heroChatBtn)}</span>`;
+
+      stepsTitle.textContent = t.stepsTitle;
+      stepsGrid.innerHTML = t.steps.map(([title, desc], i) => `
+        <div class="step reveal" style="--reveal-delay:${(i * 0.12).toFixed(2)}s">
+          <div class="step-icon">${ico(STEP_ICONS[i])}<span class="step-num">${i + 1}</span></div>
+          <div class="step-title">${escapeHtml(title)}</div>
+          <div class="step-desc">${escapeHtml(desc)}</div>
+        </div>`).join("");
+      observeReveal(stepsGrid.querySelectorAll(".reveal"));
+
+      footAbout.textContent = t.footAbout;
+      footContactTitle.textContent = t.footContact;
+      setIconText(footFbLink, "facebook", t.footFacebook);
+      setIconText(footChatBtn, "chat", t.footChat);
+      footPayTitle.textContent = t.footPay;
+      footStatusTitle.textContent = t.footStatus;
+      footRights.textContent = `© ${new Date().getFullYear()} Hay Day Voucher Shop · ${t.footRights}`;
+      footDisclaimer.textContent = t.footDisclaimer;
+
+      stickyTotalLabel.textContent = t.stickyTotal;
+      stickyChatText.textContent = t.stickyChat;
+      renderStickyTotal();
+    }
+
+    function renderStickyTotal() {
+      const t = I18N[selectedLang];
+      const s = getOrderSummary();
+      stickyTotalValue.textContent = t.currency === "usd" ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd);
+      stickyTotalCards.textContent = `${formatCards(s.totalCards)} ${t.cardUnit}`;
+    }
+
+    footFbLink.href = FB_PROFILE_URL;
+    heroChatBtn.addEventListener("click", () => openCustomerChatWindow("", true));
+    footChatBtn.addEventListener("click", () => openCustomerChatWindow("", true));
+    // "Chat ngay" làm giống nút "Chat và mua trực tiếp": copy đơn rồi mở chat.
+    stickyChatBtn.addEventListener("click", () => directChatBuyBtn.click());
+
+    // Chấm đỏ báo tin mới của nút chat nổi cũng hiện trên thanh dính đáy.
+    new MutationObserver(() => {
+      stickyUnreadDot.classList.toggle("show", custUnreadDot.classList.contains("show"));
+    }).observe(custUnreadDot, { attributes: true, attributeFilter: ["class"] });
+
+    // Thanh dính đáy chỉ hiện khi đã cuộn qua 2 nút của khung mở đầu và khung chat đang đóng.
+    let heroCtasVisible = true;
+    function updateStickyBar() {
+      const show = !isAdminRoute && !heroCtasVisible && !custChatWindow.classList.contains("open");
+      document.body.classList.toggle("sticky-on", show);
+      stickyBar.setAttribute("aria-hidden", String(!show));
+    }
+    const heroCtas = document.querySelector(".hero-ctas");
+    function checkHeroCtas() {
+      const r = heroCtas.getBoundingClientRect();
+      const visible = r.bottom > 0 && r.top < window.innerHeight && r.height > 0;
+      if (visible !== heroCtasVisible) {
+        heroCtasVisible = visible;
+        updateStickyBar();
+      }
+    }
+    // Trình duyệt chỉ gửi sự kiện cuộn tối đa 1 lần mỗi khung hình, nên kiểm tra trực tiếp là đủ nhẹ.
+    window.addEventListener("scroll", checkHeroCtas, { passive: true });
+    window.addEventListener("resize", checkHeroCtas);
+    new MutationObserver(updateStickyBar).observe(custChatWindow, { attributes: true, attributeFilter: ["class"] });
+
+    // ==================== HIỆN DẦN KHI CUỘN ====================
+    // Khối nào cuộn tới gần màn hình thì hiện ra; kiểm tra khi cuộn, đổi cỡ màn hình và lúc tải xong.
+    const revealPending = new Set();
+    function checkReveal() {
+      const limit = window.innerHeight * 0.94;
+      revealPending.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.top < limit && r.bottom > 0) {
+          el.classList.add("in");
+          revealPending.delete(el);
+        }
+      });
+    }
+    function observeReveal(nodes) {
+      nodes.forEach(n => { if (!n.classList.contains("in")) revealPending.add(n); });
+      checkReveal();
+    }
+    document.documentElement.classList.add("js-reveal");
+    window.addEventListener("scroll", checkReveal, { passive: true });
+    window.addEventListener("resize", checkReveal);
+    window.addEventListener("load", checkReveal);
+    observeReveal(document.querySelectorAll(".reveal"));
+
+    // ==================== PHÁO GIẤY KHI ĐẶT ĐƠN ====================
+    function fireConfetti(originEl) {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.createElement("canvas");
+      canvas.className = "confetti-canvas";
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      const ox = rect.left + rect.width / 2;
+      const oy = rect.top + rect.height / 2;
+      const colors = currentTheme() === "tet"
+        ? ["#fbbf24", "#ef4444", "#f97316", "#fde68a", "#ffffff"]
+        : ["#a855f7", "#e879f9", "#fcd34d", "#60a5fa", "#4ade80", "#ffffff"];
+      const parts = Array.from({ length: 110 }, () => {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
+        const speed = 7 + Math.random() * 9;
+        return {
+          x: ox, y: oy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.35,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      });
+      const start = performance.now();
+      const tick = (now) => {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.vy += 0.32;
+          p.vx *= 0.985;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - elapsed / 1900);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (elapsed < 1900) requestAnimationFrame(tick);
+        else canvas.remove();
+      };
+      requestAnimationFrame(tick);
+    }
+    sendFbBtn.addEventListener("click", () => fireConfetti(sendFbBtn));
+    directChatBuyBtn.addEventListener("click", (e) => {
+      fireConfetti(e.isTrusted ? directChatBuyBtn : stickyChatBtn);
+    });
+
+    // ==================== GIAO DIỆN THEO MÙA (admin bật/tắt, lưu trong status.json) ====================
+    const SITE_THEMES = ["default", "noel", "tet"];
+    const seasonLayer = document.getElementById("seasonLayer");
+    const seasonBtns = Array.from(document.querySelectorAll(".season-btn"));
+    // Xem thử không cần lưu: thêm ?theme=noel hoặc ?theme=tet vào cuối link.
+    const previewTheme = SITE_THEMES.includes(urlParams.get("theme")) ? urlParams.get("theme") : "";
+
+    const SANTA_HAT_SVG = "data:image/svg+xml," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'>"
+      + "<path d='M9 42C12 26 22 10 40 7c9-1.5 15 4 16 14l-6 3c-1-5-4-7-8-6-8 2-10 12-8 24z' fill='#dc2626'/>"
+      + "<path d='M15 40c3-12 9-22 20-27' fill='none' stroke='#fca5a5' stroke-width='2.5' stroke-linecap='round' opacity='.55'/>"
+      + "<rect x='4' y='38' width='42' height='12' rx='6' fill='#ffffff'/>"
+      + "<circle cx='53' cy='24' r='6.5' fill='#ffffff'/></svg>");
+    const LIXI_SVG = "data:image/svg+xml," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 84'>"
+      + "<defs><linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f87171'/><stop offset='1' stop-color='#b91c1c'/></linearGradient></defs>"
+      + "<rect x='2' y='2' width='56' height='80' rx='9' fill='url(#r)' stroke='#fbbf24' stroke-width='2.5'/>"
+      + "<path d='M2 26Q30 46 58 26' fill='none' stroke='#fbbf24' stroke-width='2.5'/>"
+      + "<circle cx='30' cy='38' r='10' fill='#fbbf24'/><circle cx='30' cy='38' r='5.5' fill='none' stroke='#b91c1c' stroke-width='2'/>"
+      + "<path d='M14 62h32M18 70h24' stroke='#fde68a' stroke-width='2' stroke-linecap='round' opacity='.7'/></svg>");
+    const BLOSSOM_SVG = (petal, center) => "data:image/svg+xml," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g fill='" + petal + "'>"
+      + [0, 72, 144, 216, 288].map(a => "<ellipse cx='20' cy='10.5' rx='6.5' ry='9' transform='rotate(" + a + " 20 20)'/>").join("")
+      + "</g><circle cx='20' cy='20' r='4.2' fill='" + center + "'/></svg>");
+
+    document.querySelectorAll(".hc").forEach(hc => {
+      const hat = document.createElement("img");
+      hat.className = "santa-hat";
+      hat.src = SANTA_HAT_SVG;
+      hat.alt = "";
+      hc.appendChild(hat);
+    });
+
+    function buildSeasonLayer(theme) {
+      seasonLayer.innerHTML = "";
+      if (theme === "default") return;
+      const isMobile = window.innerWidth < 640;
+      const frag = document.createDocumentFragment();
+      const rand = (a, b) => a + Math.random() * (b - a);
+      if (theme === "noel") {
+        const count = isMobile ? 34 : 60;
+        for (let i = 0; i < count; i++) {
+          const f = document.createElement("span");
+          f.className = "flake";
+          const size = rand(2.5, 7);
+          f.style.cssText = `--x:${rand(0, 100).toFixed(1)}vw;--s:${size.toFixed(1)}px;--o:${rand(0.35, 0.9).toFixed(2)};`
+            + `--b:${size > 5.5 ? 1 : 0}px;--d:${rand(9, 20).toFixed(1)}s;--delay:${(-rand(0, 20)).toFixed(1)}s;--sway:${rand(-40, 40).toFixed(0)}px`;
+          frag.appendChild(f);
+        }
+      } else if (theme === "tet") {
+        const mai = BLOSSOM_SVG("#facc15", "#b45309");
+        const dao = BLOSSOM_SVG("#f9a8d4", "#be185d");
+        const count = isMobile ? 14 : 24;
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("img");
+          p.className = "petal";
+          p.alt = "";
+          p.src = i % 2 ? dao : mai;
+          p.style.cssText = `--x:${rand(0, 100).toFixed(1)}vw;--s:${rand(14, 26).toFixed(0)}px;--o:${rand(0.6, 0.95).toFixed(2)};`
+            + `--d:${rand(11, 22).toFixed(1)}s;--delay:${(-rand(0, 22)).toFixed(1)}s;--sway:${rand(-70, 70).toFixed(0)}px`;
+          frag.appendChild(p);
+        }
+      }
+      seasonLayer.appendChild(frag);
+    }
+
+    let appliedTheme = null;
+    function applySiteTheme() {
+      const theme = currentTheme();
+      seasonBtns.forEach(b => b.classList.toggle("active", b.dataset.theme === siteTheme));
+      if (theme === appliedTheme) return;
+      appliedTheme = theme;
+      document.body.classList.toggle("theme-noel", theme === "noel");
+      document.body.classList.toggle("theme-tet", theme === "tet");
+      // Tết: bao lì xì bay thay cho thẻ màu.
+      document.querySelectorAll(".voucher-sky .fly").forEach(img => {
+        if (!img.dataset.src) img.dataset.src = img.getAttribute("src");
+        img.src = theme === "tet" ? LIXI_SVG : img.dataset.src;
+      });
+      buildSeasonLayer(theme);
+      renderSiteSections();
+    }
+
+    seasonBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.theme;
+        if (!SITE_THEMES.includes(next) || next === siteTheme) return;
+        saveStatusJsonToGitHub(
+          isShopOnline,
+          remainingVouchers,
+          selfHelpWaitMinutes,
+          viaLoginWaitMinutes,
+          selfHelpEndAt,
+          viaLoginEndAt,
+          `Update site theme: ${next}`,
+          next
+        );
+      });
+    });
+
+    // ==================== MÀN HÌNH CHỜ ====================
+    (function hideSplash() {
+      const splash = document.getElementById("splash");
+      if (!splash) return;
+      const shownAt = performance.now();
+      const done = () => {
+        const wait = Math.max(0, 1300 - (performance.now() - shownAt));
+        setTimeout(() => {
+          splash.classList.add("hide");
+          try { sessionStorage.setItem("okenshop_splash_seen", "1"); } catch (_) {}
+          setTimeout(() => splash.remove(), 600);
+        }, wait);
+      };
+      if (document.readyState === "complete") done();
+      else window.addEventListener("load", done, { once: true });
+    })();
+
+    if (isAdminRoute) document.body.classList.add("is-admin-route");
     drawNeonWaves();
     initAdminTokenField();
     initCloudCredsFields();
