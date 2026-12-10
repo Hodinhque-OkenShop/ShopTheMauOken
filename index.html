@@ -2089,8 +2089,9 @@
     .hero-kicker .ico { color: var(--gold); }
     .hero-title {
       margin: 0.9rem 0 0.6rem;
-      font-size: clamp(2.2rem, 7.4vw, 3.7rem);
-      line-height: 1.04;
+      font-size: clamp(1.8rem, 5.4vw, 2.7rem);
+      line-height: 1.08;
+      text-wrap: balance;
       font-weight: 900;
       letter-spacing: -0.015em;
       background: var(--grad-text);
@@ -2423,6 +2424,10 @@
     }
     .hero .stock-meter { align-self: flex-start; padding-right: 1.1rem; }
     .hero .stock-meter-head { justify-content: flex-start; gap: 0.4rem; margin-bottom: 0; }
+    /* Trạng thái shop + số thẻ còn lại: cùng cỡ chữ với đoạn giới thiệu */
+    .hero .hero-status,
+    .hero .stock-meter-head,
+    .hero .stock-meter-note { font-size: clamp(0.92rem, 2.4vw, 1.02rem); }
     @media (max-width: 720px) {
       .hero .stock-meter { align-self: center; }
     }
