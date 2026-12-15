@@ -1026,7 +1026,8 @@
     input[type="text"],
     input[type="email"],
     input[type="number"],
-    input[type="password"] {
+    input[type="password"],
+    textarea.chat-textarea {
       width: 100%;
       padding: 0.75rem 0.9rem;
       border: 1px solid rgba(196, 160, 255, 0.3);
@@ -1037,17 +1038,28 @@
       color: var(--text);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    input::placeholder {
+    input::placeholder,
+    textarea.chat-textarea::placeholder {
       color: rgba(221, 214, 254, 0.42);
     }
-    input:focus {
+    input:focus,
+    textarea.chat-textarea:focus {
       outline: none;
       border-color: var(--violet-soft);
       box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.3);
     }
-    input:disabled {
+    input:disabled,
+    textarea.chat-textarea:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    textarea.chat-textarea {
+      display: block;
+      resize: none;
+      line-height: 1.4;
+      max-height: 8.5rem;
+      overflow-y: auto;
     }
 
     /* Mục 2: hiển thị gói (không còn ô chọn) */
@@ -3038,7 +3050,7 @@
               </div>
               <div class="admin-messages" id="adminMessages"></div>
               <form class="admin-reply-bar" id="adminReplyForm">
-                <input type="text" class="admin-reply-input" id="adminReplyInput" placeholder="Nhập tin nhắn trả lời khách..." autocomplete="off" maxlength="2000">
+                <textarea class="admin-reply-input chat-textarea" id="adminReplyInput" rows="1" placeholder="Nhập tin nhắn trả lời khách... (Shift+Enter để xuống dòng)" maxlength="2000"></textarea>
                 <button type="submit" class="admin-reply-btn">Gửi</button>
               </form>
             </div>
@@ -3229,7 +3241,7 @@
         </svg>
       </button>
       <input type="file" id="custFileInput" accept="image/*,video/*" multiple hidden>
-      <input type="text" class="cust-msg-input" id="custMsgInput" placeholder="Nhập email ở trên trước khi chat..." autocomplete="off" maxlength="2000" disabled>
+      <textarea class="cust-msg-input chat-textarea" id="custMsgInput" rows="1" placeholder="Nhập email ở trên trước khi chat..." maxlength="2000" disabled></textarea>
       <button type="submit" class="cust-send-btn" id="custSendBtn" disabled>Gửi</button>
     </form>
   </div>
@@ -5280,12 +5292,18 @@
       return row;
     }
 
+    // Mã tin do máy chủ Firebase tạo khi POST, xếp chữ (không dùng localeCompare) là đúng thứ tự gửi.
+    // Không xếp theo ts: ts lấy từ đồng hồ máy người gửi, điện thoại khách lệch giờ là đảo thứ tự.
+    function byServerOrder(a, b) {
+      return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+    }
+
     function renderCustomerMessages(msgMap) {
       const t = I18N[selectedLang];
       const entries = msgMap
         ? Object.entries(msgMap).filter(([, m]) => m && typeof m === "object" && (m.text || m.media))
         : [];
-      entries.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+      entries.sort(byServerOrder);
       // Thêm dấu "#" khi tin không còn ảnh/video (đã dọn), để tin đó được vẽ lại.
       const keys = entries.map(([k, m]) => (m.media ? k : `${k}#`));
 
@@ -5504,6 +5522,24 @@
       }, 60);
     });
 
+    // Ô chat nhiều dòng: máy tính Enter = gửi, Shift+Enter = xuống dòng; điện thoại Enter = xuống dòng, gửi bằng nút.
+    function setupChatTextarea(ta, form) {
+      const grow = () => {
+        ta.style.height = "auto";
+        ta.style.height = `${ta.scrollHeight + 2}px`;
+      };
+      ta.addEventListener("input", grow);
+      ta.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+        if (window.matchMedia("(pointer: coarse)").matches) return;
+        e.preventDefault();
+        form.requestSubmit();
+      });
+      form.addEventListener("submit", () => setTimeout(grow, 0));
+    }
+    setupChatTextarea(custMsgInput, custChatForm);
+    setupChatTextarea(adminReplyInput, adminReplyForm);
+
     custChatForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const val = custMsgInput.value;
@@ -5640,7 +5676,7 @@
       const msgEntries = activeThread?.messages
         ? Object.entries(activeThread.messages).filter(([, m]) => m && typeof m === "object" && (m.text || m.media))
         : [];
-      msgEntries.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+      msgEntries.sort(byServerOrder);
       const keys = msgEntries.map(([k, m]) => (m.media ? k : `${k}#`));
 
       // Cùng cuộc trò chuyện thì chỉ vẽ thêm tin mới, để video khách gửi đang xem không bị tải lại.
