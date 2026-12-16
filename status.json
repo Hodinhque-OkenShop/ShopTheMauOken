@@ -1,10 +1,10 @@
 {
-  "online": false,
+  "online": true,
   "remainingVouchers": 0,
-  "selfHelpWaitMinutes": 9999,
-  "viaLoginWaitMinutes": 9999,
-  "selfHelpEndAt": 1797419845010,
-  "viaLoginEndAt": 1797419845010,
+  "selfHelpWaitMinutes": 0,
+  "viaLoginWaitMinutes": 0,
+  "selfHelpEndAt": 0,
+  "viaLoginEndAt": 0,
   "theme": "noel",
   "prices": {
     "1": [
@@ -62,5 +62,5 @@
       }
     ]
   },
-  "updatedAt": 1797408547947
+  "updatedAt": 1797424292086
 }
