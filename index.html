@@ -259,31 +259,51 @@
       gap: 0.6rem;
       flex-wrap: wrap;
     }
-    .pill-group {
+    /* Chọn ngôn ngữ: biểu tượng quả địa cầu + chữ "Ngôn ngữ / Language" + ô thả xuống */
+    .lang-picker {
       display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding-block: 0.2rem;
+      padding-inline: 0.65rem 0.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
       background: rgba(255, 255, 255, 0.06);
-      padding: 0.2rem;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-    }
-    .pill-btn {
-      border: none;
-      background: transparent;
-      padding: 0.3rem 0.85rem;
-      border-radius: 999px;
-      font: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
       color: var(--text-soft);
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      font-size: 0.78rem;
+      font-weight: 700;
       white-space: nowrap;
     }
-    .pill-btn:hover { color: #ffffff; }
-    .pill-btn.active {
-      background: var(--grad-main);
+    .lang-picker > .ico { color: var(--gold); }
+    .lang-picker label { cursor: pointer; }
+    .lang-select-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .lang-select-wrap select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding-block: 0.32rem;
+      padding-inline: 0.8rem 1.75rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
       color: #ffffff;
+      background: var(--grad-main);
       box-shadow: 0 0 16px rgba(217, 70, 239, 0.45);
+      cursor: pointer;
+    }
+    .lang-select-wrap select:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+    .lang-select-wrap option { background: #1d0b38; color: #ffffff; }
+    .lang-chevron {
+      position: absolute;
+      inset-inline-end: 0.55rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #ffffff;
+      pointer-events: none;
     }
     .mini-cards {
       display: flex;
@@ -939,7 +959,7 @@
     }
     .cat-card {
       position: relative;
-      text-align: left;
+      text-align: start;
       padding: 1rem 1.1rem;
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
@@ -963,7 +983,7 @@
       content: "✓";
       position: absolute;
       top: 0.75rem;
-      right: 0.8rem;
+      inset-inline-end: 0.8rem;
       width: 1.45rem;
       height: 1.45rem;
       border-radius: 999px;
@@ -996,7 +1016,7 @@
       font-weight: 700;
       font-size: 1rem;
       color: #ffffff;
-      padding-right: 1.7rem;
+      padding-inline-end: 1.7rem;
     }
     .cat-sub {
       display: block;
@@ -1140,7 +1160,7 @@
     }
     .rules-box ul {
       margin: 0;
-      padding-left: 1.2rem;
+      padding-inline-start: 1.2rem;
       font-size: 0.88rem;
     }
     .rules-box li { margin-bottom: 0.4rem; }
@@ -1193,7 +1213,7 @@
     .total-price {
       font-weight: 800;
       font-size: 1.35rem;
-      text-align: right;
+      text-align: end;
       color: var(--gold);
       text-shadow: 0 0 14px rgba(252, 211, 77, 0.45);
     }
@@ -1202,7 +1222,7 @@
       font-weight: 700;
       color: #fef3c7;
       text-shadow: none;
-      margin-right: 0.25rem;
+      margin-inline-end: 0.25rem;
     }
 
     .msg-preview {
@@ -1261,7 +1281,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.12em;
-      margin-left: 0.35em;
+      margin-inline-start: 0.35em;
       white-space: nowrap;
       vertical-align: -0.14em;
     }
@@ -1602,7 +1622,7 @@
       background: rgba(255, 255, 255, 0.05);
       color: var(--text);
       font: inherit;
-      text-align: left;
+      text-align: start;
       cursor: pointer;
       transition: border-color 0.2s ease, background 0.2s ease;
     }
@@ -1963,7 +1983,7 @@
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
     }
     .rules-title .ico,
-    .cat2-rules-title .ico { margin-right: 0.35em; }
+    .cat2-rules-title .ico { margin-inline-end: 0.35em; }
 
     /* ==================== MÀN HÌNH CHỜ ==================== */
     .splash {
@@ -2312,7 +2332,7 @@
     .step-num {
       position: absolute;
       top: -0.45rem;
-      right: -0.45rem;
+      inset-inline-end: -0.45rem;
       width: 1.25rem;
       height: 1.25rem;
       border-radius: 999px;
@@ -2337,8 +2357,8 @@
     @media (max-width: 640px) {
       .steps-grid { grid-template-columns: 1fr; }
       .steps-grid::before {
-        left: 2.3rem;
-        right: auto;
+        inset-inline-start: 2.3rem;
+        inset-inline-end: auto;
         top: 12%;
         bottom: 12%;
         width: 2px;
@@ -2349,7 +2369,7 @@
         display: grid;
         grid-template-columns: 2.6rem 1fr;
         column-gap: 0.85rem;
-        text-align: left;
+        text-align: start;
         align-items: center;
       }
       .step-icon { margin: 0; grid-row: span 2; }
@@ -2432,9 +2452,9 @@
       display: flex;
       flex-direction: column;
       gap: 0.55rem;
-      text-align: left;
+      text-align: start;
     }
-    .hero .stock-meter { align-self: flex-start; padding-right: 1.1rem; }
+    .hero .stock-meter { align-self: flex-start; padding-inline-end: 1.1rem; }
     .hero .stock-meter-head { justify-content: flex-start; gap: 0.4rem; margin-bottom: 0; }
     /* Trạng thái shop + số thẻ còn lại: cùng cỡ chữ với đoạn giới thiệu */
     .hero .hero-status,
@@ -2445,7 +2465,7 @@
     }
     .hero-status {
       border-radius: 1.1rem;
-      text-align: left;
+      text-align: start;
       line-height: 1.4;
     }
     @media (max-width: 720px) {
@@ -2820,7 +2840,7 @@
 
     @media (max-width: 420px) {
       .mini-cards { display: none; }
-      .pill-btn { padding: 0.3rem 0.6rem; }
+      .lang-picker { font-size: 0.72rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2893,10 +2913,21 @@
         <span class="brand-text" id="brandTitle">HAY DAY THẺ MÀU SHOP</span>
       </a>
       <div class="header-right">
-        <div class="pill-group" role="group" aria-label="Language / Ngôn ngữ">
-          <button type="button" class="pill-btn active" id="btnLangVi" data-lang="vi">Tiếng Việt</button>
-          <button type="button" class="pill-btn" id="btnLangEn" data-lang="en">English</button>
-          <button type="button" class="pill-btn" id="btnLangTh" data-lang="th">ไทย</button>
+        <div class="lang-picker">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <label for="langSelect" id="langPickerLabel">Ngôn ngữ / Language</label>
+          <span class="lang-select-wrap">
+            <select id="langSelect">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+              <option value="th">ไทย · Thai</option>
+              <option value="ar">العربية · Arabic</option>
+              <option value="km">ខ្មែរ · Khmer</option>
+              <option value="id">Bahasa Indonesia</option>
+              <option value="fil">Filipino</option>
+            </select>
+            <svg class="ico lang-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
         </div>
 
         <div class="mini-cards" aria-hidden="true">
@@ -3050,7 +3081,7 @@
               </div>
               <div class="admin-messages" id="adminMessages"></div>
               <form class="admin-reply-bar" id="adminReplyForm">
-                <textarea class="admin-reply-input chat-textarea" id="adminReplyInput" rows="1" placeholder="Nhập tin nhắn trả lời khách... (Shift+Enter để xuống dòng)" maxlength="2000"></textarea>
+                <textarea class="admin-reply-input chat-textarea" id="adminReplyInput" dir="auto" rows="1" placeholder="Nhập tin nhắn trả lời khách... (Shift+Enter để xuống dòng)" maxlength="2000"></textarea>
                 <button type="submit" class="admin-reply-btn">Gửi</button>
               </form>
             </div>
@@ -3093,13 +3124,13 @@
 
       <div class="dynamic-field" id="tagFieldWrap">
         <label for="tagInput" class="section-label" id="labelTag">4. Mã tag nông trại của bạn (không bắt buộc):</label>
-        <input type="text" id="tagInput" placeholder="Ví dụ: #9Y8U7I6O">
+        <input dir="auto" type="text" id="tagInput" placeholder="Ví dụ: #9Y8U7I6O">
         <span class="hint" id="hintTag">Có thể để trống, bạn gửi mã tag cho shop sau khi nhắn tin cũng được.</span>
       </div>
 
       <div class="dynamic-field" id="mailFieldWrap" style="display: none;">
         <label for="mailInput" class="section-label" id="labelMail">4. Tên mail của acc (không cần mật khẩu, không bắt buộc):</label>
-        <input type="text" id="mailInput" placeholder="Ví dụ: tenacc@gmail.com">
+        <input dir="auto" type="text" id="mailInput" placeholder="Ví dụ: tenacc@gmail.com">
         <span class="hint" id="hintMail">Có thể để trống, bạn gửi tên mail cho shop sau khi nhắn tin cũng được.</span>
       </div>
 
@@ -3109,7 +3140,7 @@
       </div>
 
       <span class="section-label" id="labelPreview">Nội dung đơn sẽ tự động copy:</span>
-      <div class="msg-preview" id="msgPreview"></div>
+      <div class="msg-preview" id="msgPreview" dir="ltr"></div>
 
       <div class="action-btn-group">
         <button type="button" class="submit-fb-btn shine" id="sendFbBtn">
@@ -3188,7 +3219,7 @@
     <div class="cust-email-gate">
       <label for="custEmailInput" class="cust-email-label" id="custEmailLabel">Tên hiển thị bắt buộc bằng Email của bạn:</label>
       <div class="cust-email-row">
-        <input type="email" class="cust-name-input" id="custEmailInput" placeholder="Ví dụ: tenban@gmail.com" maxlength="200">
+        <input type="email" class="cust-name-input" id="custEmailInput" dir="auto" placeholder="Ví dụ: tenban@gmail.com" maxlength="200">
         <button type="button" class="cust-confirm-email-btn" id="custConfirmEmailBtn">Xác nhận</button>
       </div>
       <div class="cust-email-status" id="custEmailStatus">Vui lòng nhập email hợp lệ để mở khóa khung chat.</div>
@@ -3241,7 +3272,7 @@
         </svg>
       </button>
       <input type="file" id="custFileInput" accept="image/*,video/*" multiple hidden>
-      <textarea class="cust-msg-input chat-textarea" id="custMsgInput" rows="1" placeholder="Nhập email ở trên trước khi chat..." maxlength="2000" disabled></textarea>
+      <textarea class="cust-msg-input chat-textarea" id="custMsgInput" dir="auto" rows="1" placeholder="Nhập email ở trên trước khi chat..." maxlength="2000" disabled></textarea>
       <button type="submit" class="cust-send-btn" id="custSendBtn" disabled>Gửi</button>
     </form>
   </div>
@@ -3363,6 +3394,7 @@
     const I18N = {
       vi: {
         htmlLang: "vi",
+        langLabel: "Ngôn ngữ / Language",
         docTitle: "Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh",
         brand: "HAY DAY THẺ MÀU SHOP",
         statusOnline: "Shop đang Online — Sẵn sàng nhận đơn",
@@ -3471,6 +3503,7 @@
       },
       en: {
         htmlLang: "en",
+        langLabel: "Language",
         docTitle: "HayDay vouchers shop | Quick order",
         brand: "HAY DAY VOUCHER SHOP DEVELOPED BY HỒ ĐÌNH QUẾ",
         statusOnline: "Shop is Online — Ready to take orders",
@@ -3662,6 +3695,8 @@
       timeUnits: { h: "ชั่วโมง", m: "นาที", s: "วินาที" },
       // Đơn hàng gửi cho shop luôn viết bằng tiếng Anh để shop đọc được.
       orderInEnglish: true,
+      orderTag: "Thai customer",
+      langLabel: "ภาษา / Language",
       docTitle: "ร้านขาย Vouchers Hay Day | สั่งซื้อด่วน",
       brand: "HAY DAY VOUCHER SHOP",
       statusOnline: "ร้านออนไลน์ — พร้อมรับออเดอร์",
@@ -3798,6 +3833,463 @@
       seasonTet: "สวัสดีปีใหม่!"
     };
 
+    // ==================== Ả RẬP, KHMER, INDONESIA, PHILIPPINES ====================
+    // 4 ngôn ngữ này chỉ trả bằng $ qua Binance; đơn copy bằng tiếng Anh để shop đọc được.
+    // Chữ nào không dịch (phần admin, mã QR ngân hàng) thì lấy tiếng Anh.
+    const BINANCE_ONLY_LANG = {
+      currency: "usd",
+      orderInEnglish: true,
+      payOrder: ["binance"],
+      cardUnit: "vouchers",
+      brand: "HAY DAY VOUCHER SHOP"
+    };
+
+    I18N.ar = Object.assign({}, I18N.en, BINANCE_ONLY_LANG, {
+      htmlLang: "ar",
+      dir: "rtl",
+      numLocale: "en-US",
+      orderTag: "Arabic customer",
+      langLabel: "اللغة / Language",
+      docTitle: "متجر Hay Day Vouchers | طلب سريع",
+      statusOnline: "المتجر متصل الآن — جاهز لاستقبال الطلبات",
+      statusOffline: "المتجر غير متصل — لا يزال بإمكانك إرسال طلبك، وسنرد عليك قريبًا",
+      heading: "اطلب Hay Day vouchers",
+      lead: "اختر الفئة والباقة. عند الضغط على إرسال، سينسخ النظام تفاصيل طلبك تلقائيًا ويفتح صفحة المتجر على فيسبوك.",
+      chooseSection: "1. اختر الفئة:",
+      cat1Tag: "الفئة 1",
+      cat1Name: "Vouchers بالخدمة الذاتية",
+      cat1Sub: "(المتجر لا يوفّر السبائك)",
+      cat2Tag: "الفئة 2",
+      cat2Name: "Vouchers عبر تسجيل الدخول",
+      cat2Sub: "(نقوم بكل شيء نيابةً عنك)",
+      choosePackage: "2. اختر الباقة:",
+      cat1RulesTitle: "ملاحظات مهمة للفئة 1 (الخدمة الذاتية):",
+      cat1Rules: [
+        "كل 1000 vouchers تحتاج إلى 900 سبيكة فضة و100 سبيكة ذهب و100 سبيكة بلاتين. يُرجى تجهيزها قبل الشراء.",
+        "يُرجى حذف بعض الأصدقاء في اللعبة حتى يبقى العدد حوالي <strong>100/500</strong>.",
+        "اقبل أولًا جميع الحسابات التي نضيفها، ثم ابدأ بمساعدة طلبات الشاحنة للحصول على vouchers. <strong>لا تحذف أي صديق</strong> أثناء العمل، وإلا ستنقص vouchers عند الانتهاء، ولن نعيد الإضافة في هذه الحالة.",
+        "<strong>اقبل طلبات الصداقة باستمرار، ولا تترك الطلبات تصل إلى 100.</strong> إذا وصلت إلى 100 طلب فلن نتمكن من الإضافة وستنقص vouchers، ولن نعيد الإضافة في هذه الحالة.",
+        "<strong>تذكير مرة أخرى:</strong> لن نعيد الإضافة إذا تركت الطلبات تصل إلى 100، لذا اقبلها باستمرار.",
+        "مدة المساعدة <strong>5 ساعات كحد أقصى</strong>."
+      ],
+      cat2RulesTitle: "ملاحظات مهمة للفئة 2 (عبر تسجيل الدخول - نقوم بكل شيء):",
+      cat2RulesBody: "يُرجى إفراغ 200 خانة في الحظيرة. تستغرق معالجة 1,000 vouchers حوالي 90 دقيقة. نرجو منك الصبر وعدم الدخول إلى الحساب أثناء عملنا. عند الانتهاء سنسجّل الخروج ونرسل لك فيديو يثبت خروجنا من الحساب.",
+      labelTag: "3. رمز مزرعتك Tag (اختياري):",
+      placeholderTag: "#9Y8U7I6O",
+      hintTag: "يمكنك تركه فارغًا وإرسال الرمز إلى المتجر بعد المراسلة.",
+      labelMail: "3. البريد الإلكتروني للحساب (بدون كلمة مرور، اختياري):",
+      placeholderMail: "name@gmail.com",
+      hintMail: "يمكنك تركه فارغًا وإرساله إلى المتجر بعد المراسلة.",
+      totalCardsPrefix: "المجموع:",
+      totalPriceLabel: "السعر الإجمالي:",
+      previewLabel: "تفاصيل الطلب التي ستُنسخ تلقائيًا (بالإنجليزية ليتمكن المتجر من قراءتها):",
+      submitBtn: "أرسل الطلب عبر فيسبوك ليقوم المتجر بتنفيذه",
+      submitNote: "اضغط لنسخ طلبك تلقائيًا",
+      directChatBuyBtn: "تحدّث واشترِ مباشرةً من المتجر",
+      directChatNote: "اضغط لنسخ طلبك تلقائيًا",
+      copiedToast: "تم نسخ تفاصيل الطلب تلقائيًا! جارٍ فتح صفحة المتجر على فيسبوك...",
+      openingToast: "جارٍ فتح صفحة المتجر على فيسبوك...",
+      directChatToast: "تم نسخ الطلب! أدخل بريدك الإلكتروني (إن لم تفعل) وتحدّث مباشرةً مع المتجر.",
+      chatLauncher: "تحدّث مع المتجر",
+      chatTitle: "دردشة مباشرة مع المتجر",
+      chatEmailLabel: "يجب أن يكون اسم العرض هو بريدك الإلكتروني:",
+      chatEmailPlaceholder: "yourname@gmail.com",
+      chatConfirmEmailBtn: "تأكيد",
+      chatEmailLockedMsg: "يُرجى إدخال بريد إلكتروني صالح لفتح الدردشة.",
+      chatEmailUnlockedPrefix: "تم تأكيد البريد:",
+      chatInputLockedPlaceholder: "أدخل بريدك الإلكتروني في الأعلى قبل الدردشة...",
+      chatInputPlaceholder: "اكتب رسالتك إلى المتجر...",
+      chatSendBtn: "إرسال",
+      attachTitle: "إرسال صورة أو فيديو",
+      dropHint: "أفلت الصور / الفيديوهات هنا لإرسالها إلى المتجر",
+      mediaUploading: "جارٍ الإرسال",
+      mediaKeepOpen: "يُرجى عدم إغلاق هذه الصفحة",
+      mediaCancel: "إلغاء",
+      mediaRetry: "إعادة الإرسال",
+      mediaDismiss: "إغلاق",
+      mediaFailed: "تعذّر الإرسال. تحقّق من الاتصال ثم اضغط إعادة الإرسال.",
+      mediaTooBigImage: "الصورة كبيرة جدًا (الحد الأقصى 10MB).",
+      mediaTooBigVideo: "الفيديو كبير جدًا (الحد الأقصى 100MB). يُرجى قصّه ثم إرساله مرة أخرى.",
+      mediaUnsupported: "هذا الملف ليس صورة أو فيديو.",
+      mediaTooMany: "يمكنك إرسال 10 ملفات كحد أقصى في كل مرة، أرسل الباقي بعدها.",
+      msgFailed: "لم يتم الإرسال، يُرجى المحاولة مرة أخرى.",
+      lightboxOriginal: "↗ الصورة الأصلية",
+      lightboxClose: "✕ إغلاق",
+      chatWelcome: "مرحبًا! إذا احتجت إلى مساعدة في طلب vouchers فراسلنا هنا.",
+      payToggle: "الدفع",
+      payHint: "اضغط على Binance بالأسفل لنسخ المعرّف تلقائيًا:",
+      payCopyChip: "نسخ",
+      payCopiedChip: "تم النسخ ✓",
+      payCopiedPrefix: "تم نسخ",
+      payCopyFailPrefix: "تعذّر النسخ تلقائيًا، يُرجى نسخه يدويًا",
+      payNote: "الدفع بالدولار ($) عبر Binance فقط. يُرجى عدم إغلاق هذه الصفحة أثناء التحويل، وبعد الانتهاء عُد إلى هنا وراسل المتجر للتأكيد.",
+      payQrSave: "حفظ صورة QR",
+      payQrPhoneHint: "على الهاتف: اضغط حفظ صورة QR، ثم افتح التطبيق واختر مسح QR واختر الصورة من المعرض.",
+      payQrZoom: "اضغط على رمز QR لتكبيره.",
+      heroKicker: "طلب سريع · دردشة مباشرة",
+      heroTitle: "متجر Hay\u00a0Day Vouchers",
+      // \u2066 \u2069 giữ "$1" đứng đúng thứ tự giữa chữ Ả Rập (đọc phải sang trái).
+      heroSub: "اختر باقتك واطلب وتحدّث معنا هنا مباشرةً. 1000 vouchers تبدأ من \u2066{price}\u2069 فقط، والدفع بالدولار عبر Binance.",
+      heroOrderBtn: "اطلب الآن",
+      heroChatBtn: "تحدّث معنا",
+      stockBarLabel: "المتبقي اليوم",
+      stockLow: "أوشكت على النفاد، اطلب الآن!",
+      stockOut: "نفدت الكمية حاليًا. راسلنا لتسأل عن الدفعة القادمة.",
+      stepsTitle: "طريقة الطلب",
+      steps: [
+        ["اختر الباقة", "اختر الباقة وتواصل مع المتجر للتأكيد. يُرجى عدم تحويل أي مبلغ قبل أن نؤكد."],
+        ["ادفع", "ادفع بالدولار عبر Binance مباشرةً من نافذة الدردشة، ورمز QR جاهز."],
+        ["استلم vouchers", "نبدأ فور وصول دورك: الخدمة الذاتية حتى 5 ساعات، وعبر تسجيل الدخول حوالي 90 دقيقة لكل 1000 vouchers."]
+      ],
+      footAbout: "متجر Hay Day vouchers: اطلب عبر الموقع، وتحدّث مع المتجر مباشرةً، وادفع بسرعة.",
+      footContact: "تواصل",
+      footFacebook: "فيسبوك المتجر",
+      footChat: "الدردشة على الموقع",
+      footPay: "الدفع",
+      footStatus: "الحالة",
+      footOnline: "متصل الآن",
+      footOffline: "غير متصل",
+      footRights: "تطوير Hồ Đình Quế",
+      footDisclaimer: "Hay Day علامة تجارية لشركة Supercell. هذا المتجر غير تابع لشركة Supercell.",
+      stickyTotal: "المجموع",
+      stickyChat: "تحدّث الآن",
+      seasonNoel: "عيد ميلاد مجيد!",
+      seasonTet: "سنة قمرية جديدة سعيدة!"
+    });
+
+    I18N.km = Object.assign({}, I18N.en, BINANCE_ONLY_LANG, {
+      htmlLang: "km",
+      numLocale: "en-US",
+      orderTag: "Cambodian customer",
+      langLabel: "ភាសា / Language",
+      docTitle: "ហាង Vouchers Hay Day | បញ្ជាទិញរហ័ស",
+      statusOnline: "ហាងកំពុងអនឡាញ — រួចរាល់ទទួលការបញ្ជាទិញ",
+      statusOffline: "ហាងកំពុងអហ្វឡាញ — អ្នកនៅតែអាចផ្ញើការបញ្ជាទិញបាន ហាងនឹងឆ្លើយតបឆាប់ៗ",
+      heading: "បញ្ជាទិញ vouchers Hay Day",
+      lead: "ជ្រើសរើសប្រភេទ និងកញ្ចប់ដែលអ្នកចង់ទិញ។ ពេលចុចផ្ញើ ប្រព័ន្ធនឹងចម្លងព័ត៌មានការបញ្ជាទិញដោយស្វ័យប្រវត្តិ ហើយបើកទំព័រ Facebook របស់ហាង។",
+      chooseSection: "1. ជ្រើសរើសប្រភេទ៖",
+      cat1Tag: "ប្រភេទ 1",
+      cat1Name: "Vouchers ជួយខ្លួនឯង",
+      cat1Sub: "(ហាងមិនផ្តល់ដុំលោហៈ bars ទេ)",
+      cat2Tag: "ប្រភេទ 2",
+      cat2Name: "Vouchers តាមរយៈការចូលគណនី",
+      cat2Sub: "(ហាងធ្វើឱ្យទាំងអស់)",
+      choosePackage: "2. ជ្រើសរើសកញ្ចប់៖",
+      cat1RulesTitle: "ចំណាំសំខាន់សម្រាប់ប្រភេទ 1 (ជួយខ្លួនឯង)៖",
+      cat1Rules: [
+        "រាល់ 1000 vouchers ត្រូវការដុំប្រាក់ 900 ដុំមាស 100 និងដុំប្លាទីន 100។ សូមរៀបចំឱ្យរួចជាមុន មុនពេលទិញ។",
+        "សូមលុបមិត្តភក្តិក្នុងហ្គេមខ្លះ ឱ្យនៅសល់ប្រហែល <strong>100/500</strong>។",
+        "សូមទទួលយកគណនីទាំងអស់ដែលហាងបន្ថែមទៅឱ្យហើយសិន ទើបចាប់ផ្តើមជួយការបញ្ជាទិញឡានដឹកទំនិញ ដើម្បីទទួល vouchers។ <strong>កុំលុបមិត្តភក្តិណាម្នាក់</strong> ក្នុងពេលកំពុងធ្វើ បើមិនដូច្នោះទេ vouchers នឹងខ្វះពេលបញ្ចប់ ហើយហាងនឹងមិនបន្ថែមឡើងវិញក្នុងករណីនេះទេ។",
+        "<strong>សូមទទួលយកជាបន្តបន្ទាប់ កុំទុកឱ្យសំណើមិត្តភក្តិពេញ 100។</strong> បើពេញ 100 ហាងនឹងមិនអាចបន្ថែមបាន ហើយ vouchers នឹងខ្វះ ហាងក៏មិនបន្ថែមឡើងវិញក្នុងករណីនេះដែរ។",
+        "<strong>រំលឹកម្តងទៀត៖</strong> ហាងនឹងមិនបន្ថែមឡើងវិញទេ បើអ្នកទុកឱ្យសំណើពេញ 100 ដូច្នេះសូមទទួលយកជាបន្តបន្ទាប់។",
+        "រយៈពេលជួយ <strong>យូរបំផុត 5 ម៉ោង</strong>។"
+      ],
+      cat2RulesTitle: "ចំណាំសំខាន់សម្រាប់ប្រភេទ 2 (ចូលគណនី - ហាងធ្វើឱ្យទាំងអស់)៖",
+      cat2RulesBody: "សូមសម្អាតជង្រុកឱ្យទំនេរ 200 កន្លែង។ ការធ្វើ 1,000 vouchers ចំណាយពេលប្រហែល 90 នាទី។ សូមអត់ធ្មត់ ហើយកុំចូលគណនីខណៈពេលហាងកំពុងធ្វើ។ ពេលរួចរាល់ ហាងនឹងចាកចេញពីគណនី ហើយផ្ញើវីដេអូបញ្ជាក់ការចាកចេញជូនអ្នក។",
+      labelTag: "3. Tag កសិដ្ឋានរបស់អ្នក (មិនបង្ខំ)៖",
+      placeholderTag: "ឧទាហរណ៍៖ #9Y8U7I6O",
+      hintTag: "អាចទុកទទេបាន អ្នកអាចផ្ញើ tag ទៅហាងក្រោយពេលឆាតក៏បាន។",
+      labelMail: "3. អ៊ីមែលរបស់គណនី (មិនត្រូវការពាក្យសម្ងាត់ មិនបង្ខំ)៖",
+      placeholderMail: "ឧទាហរណ៍៖ name@gmail.com",
+      hintMail: "អាចទុកទទេបាន អ្នកអាចផ្ញើអ៊ីមែលទៅហាងក្រោយពេលឆាតក៏បាន។",
+      totalCardsPrefix: "សរុប៖",
+      totalPriceLabel: "តម្លៃសរុប៖",
+      previewLabel: "ព័ត៌មានការបញ្ជាទិញដែលនឹងចម្លងដោយស្វ័យប្រវត្តិ (ជាភាសាអង់គ្លេស ដើម្បីឱ្យហាងអានបាន)៖",
+      submitBtn: "ផ្ញើការបញ្ជាទិញតាម Facebook ដើម្បីឱ្យហាងដំណើរការ",
+      submitNote: "ចុចដើម្បីចម្លងការបញ្ជាទិញដោយស្វ័យប្រវត្តិ",
+      directChatBuyBtn: "ឆាត និងទិញផ្ទាល់ជាមួយហាង",
+      directChatNote: "ចុចដើម្បីចម្លងការបញ្ជាទិញដោយស្វ័យប្រវត្តិ",
+      copiedToast: "បានចម្លងព័ត៌មានការបញ្ជាទិញរួចហើយ! កំពុងបើកទំព័រ Facebook របស់ហាង...",
+      openingToast: "កំពុងបើកទំព័រ Facebook របស់ហាង...",
+      directChatToast: "បានចម្លងការបញ្ជាទិញ! សូមបញ្ចូលអ៊ីមែល (បើមិនទាន់) ហើយឆាតផ្ទាល់ជាមួយហាង។",
+      chatLauncher: "ឆាតជាមួយហាង",
+      chatTitle: "ឆាតផ្ទាល់ជាមួយហាង",
+      chatEmailLabel: "ឈ្មោះបង្ហាញត្រូវតែជាអ៊ីមែលរបស់អ្នក៖",
+      chatEmailPlaceholder: "ឧទាហរណ៍៖ yourname@gmail.com",
+      chatConfirmEmailBtn: "បញ្ជាក់",
+      chatEmailLockedMsg: "សូមបញ្ចូលអ៊ីមែលត្រឹមត្រូវ ដើម្បីបើកការឆាត។",
+      chatEmailUnlockedPrefix: "អ៊ីមែលបានបញ្ជាក់៖",
+      chatInputLockedPlaceholder: "សូមបញ្ចូលអ៊ីមែលខាងលើមុនពេលឆាត...",
+      chatInputPlaceholder: "វាយសារទៅហាង...",
+      chatSendBtn: "ផ្ញើ",
+      attachTitle: "ផ្ញើរូបភាព ឬវីដេអូ",
+      dropHint: "ទម្លាក់រូបភាព / វីដេអូនៅទីនេះ ដើម្បីផ្ញើទៅហាង",
+      mediaUploading: "កំពុងផ្ញើ",
+      mediaKeepOpen: "សូមកុំបិទទំព័រនេះ",
+      mediaCancel: "បោះបង់",
+      mediaRetry: "ផ្ញើម្តងទៀត",
+      mediaDismiss: "បិទ",
+      mediaFailed: "ផ្ញើមិនបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចចុចផ្ញើម្តងទៀត។",
+      mediaTooBigImage: "រូបភាពធំពេក (អតិបរមា 10MB)។",
+      mediaTooBigVideo: "វីដេអូធំពេក (អតិបរមា 100MB)។ សូមកាត់ឱ្យខ្លី រួចផ្ញើម្តងទៀត។",
+      mediaUnsupported: "ឯកសារនេះមិនមែនជារូបភាព ឬវីដេអូទេ។",
+      mediaTooMany: "ផ្ញើបានអតិបរមា 10 ឯកសារក្នុងមួយដង សូមផ្ញើឯកសារដែលនៅសល់នៅលើកក្រោយ។",
+      msgFailed: "មិនទាន់ផ្ញើបានទេ សូមព្យាយាមម្តងទៀត។",
+      lightboxOriginal: "↗ រូបភាពដើម",
+      lightboxClose: "✕ បិទ",
+      chatWelcome: "សួស្តី! បើត្រូវការជំនួយក្នុងការបញ្ជាទិញ vouchers សូមផ្ញើសារមកទីនេះ។",
+      payToggle: "ការទូទាត់",
+      payHint: "ចុចលើ Binance ខាងក្រោម ដើម្បីចម្លង ID ដោយស្វ័យប្រវត្តិ៖",
+      payCopyChip: "ចម្លង",
+      payCopiedChip: "បានចម្លង ✓",
+      payCopiedPrefix: "បានចម្លង",
+      payCopyFailPrefix: "មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ សូមចម្លងដោយដៃ",
+      payNote: "ទូទាត់ជាដុល្លារ ($) តាម Binance តែប៉ុណ្ណោះ។ សូមកុំបិទទំព័រនេះពេលកំពុងផ្ទេរប្រាក់។ ផ្ទេររួច សូមត្រលប់មកទីនេះ ហើយផ្ញើសារទៅហាងដើម្បីបញ្ជាក់។",
+      payQrSave: "រក្សាទុករូប QR",
+      payQrPhoneHint: "លើទូរស័ព្ទ៖ ចុចរក្សាទុករូប QR រួចបើកកម្មវិធី ជ្រើសស្កេន QR ហើយជ្រើសរូបពីវិចិត្រសាល។",
+      payQrZoom: "ចុចលើកូដ QR ដើម្បីពង្រីក។",
+      heroKicker: "បញ្ជាទិញរហ័ស · ឆាតផ្ទាល់",
+      heroTitle: "ហាង Vouchers Hay Day",
+      heroSub: "ជ្រើសរើសកញ្ចប់ បញ្ជាទិញ និងឆាតជាមួយហាងនៅទីនេះផ្ទាល់។ 1000 vouchers ចាប់ពីត្រឹមតែ {price} ទូទាត់ជាដុល្លារតាម Binance។",
+      heroOrderBtn: "បញ្ជាទិញឥឡូវ",
+      heroChatBtn: "ឆាតជាមួយហាង",
+      stockBarLabel: "Vouchers នៅសល់ថ្ងៃនេះ",
+      stockLow: "ជិតអស់ហើយ ប្រញាប់បញ្ជាទិញ!",
+      stockOut: "អស់ស្តុកបណ្តោះអាសន្ន។ សូមផ្ញើសារសួរហាងអំពីជុំបន្ទាប់។",
+      stepsTitle: "របៀបបញ្ជាទិញ",
+      steps: [
+        ["ជ្រើសរើសកញ្ចប់", "ជ្រើសរើសកញ្ចប់ ហើយទាក់ទងហាងដើម្បីបញ្ជាក់។ សូមកុំផ្ទេរប្រាក់មុនពេលហាងបញ្ជាក់។"],
+        ["ទូទាត់", "ទូទាត់ជាដុល្លារតាម Binance ក្នុងប្រអប់ឆាតផ្ទាល់ មានកូដ QR ស្រាប់។"],
+        ["ទទួល vouchers", "ហាងចាប់ផ្តើមធ្វើភ្លាមពេលដល់វេនអ្នក៖ ជួយខ្លួនឯងយូរបំផុត 5 ម៉ោង ចូលគណនីប្រហែល 90 នាទីក្នុង 1000 vouchers។"]
+      ],
+      footAbout: "ហាងលក់ vouchers Hay Day៖ បញ្ជាទិញលើគេហទំព័រ ឆាតផ្ទាល់ជាមួយហាង ទូទាត់រហ័ស។",
+      footContact: "ទំនាក់ទំនង",
+      footFacebook: "Facebook របស់ហាង",
+      footChat: "ឆាតលើគេហទំព័រ",
+      footPay: "ការទូទាត់",
+      footStatus: "ស្ថានភាព",
+      footOnline: "កំពុងអនឡាញ",
+      footOffline: "អហ្វឡាញ",
+      footRights: "បង្កើតដោយ Hồ Đình Quế",
+      footDisclaimer: "Hay Day ជាពាណិជ្ជសញ្ញារបស់ Supercell។ ហាងនេះមិនមានទំនាក់ទំនងជាមួយ Supercell ទេ។",
+      stickyTotal: "សរុប",
+      stickyChat: "ឆាតឥឡូវ",
+      seasonNoel: "រីករាយបុណ្យណូអែល!",
+      seasonTet: "សួស្តីឆ្នាំថ្មី!"
+    });
+
+    I18N.id = Object.assign({}, I18N.en, BINANCE_ONLY_LANG, {
+      htmlLang: "id",
+      numLocale: "id-ID",
+      orderTag: "Indonesian customer",
+      langLabel: "Bahasa / Language",
+      docTitle: "Toko Vouchers Hay Day | Pesan Cepat",
+      statusOnline: "Toko sedang Online — Siap menerima pesanan",
+      statusOffline: "Toko sedang Offline — Kamu tetap bisa mengirim pesanan, kami akan segera membalas",
+      heading: "Pesan vouchers Hay Day",
+      lead: "Pilih kategori dan paket. Saat kamu menekan kirim, sistem otomatis menyalin detail pesanan dan membuka halaman Facebook toko.",
+      chooseSection: "1. Pilih kategori:",
+      cat1Tag: "Kategori 1",
+      cat1Name: "Vouchers layanan mandiri",
+      cat1Sub: "(Toko tidak menyediakan batangan)",
+      cat2Tag: "Kategori 2",
+      cat2Name: "Vouchers via login akun",
+      cat2Sub: "(Toko yang mengerjakan semuanya)",
+      choosePackage: "2. Pilih paket:",
+      cat1RulesTitle: "Catatan penting untuk Kategori 1 (layanan mandiri):",
+      cat1Rules: [
+        "Setiap 1000 vouchers membutuhkan 900 batangan perak, 100 batangan emas, dan 100 batangan platinum. Mohon siapkan sebelum membeli ya.",
+        "Hapus sebagian teman di game sampai tersisa sekitar <strong>100/500</strong>.",
+        "Terima dulu semua akun yang kami tambahkan, baru mulai membantu pesanan truk untuk mendapatkan vouchers. <strong>Jangan menghapus teman mana pun</strong> selama proses, kalau tidak vouchers akan kurang saat selesai dan toko tidak akan menambahkan ulang dalam kasus ini.",
+        "<strong>Terima permintaan pertemanan terus-menerus, jangan biarkan sampai penuh 100 permintaan.</strong> Kalau penuh 100, toko tidak bisa menambahkan dan vouchers akan kurang, toko juga tidak akan menambahkan ulang dalam kasus ini.",
+        "<strong>Pengingat kedua:</strong> toko tidak akan menambahkan ulang kalau kamu membiarkan permintaan penuh 100, jadi terima terus-menerus ya.",
+        "Waktu pengerjaan <strong>maksimal 5 jam</strong>."
+      ],
+      cat2RulesTitle: "Catatan penting untuk Kategori 2 (via login - toko mengerjakan semuanya):",
+      cat2RulesBody: "Kosongkan 200 slot di lumbung kamu. Pengerjaan 1.000 vouchers memakan waktu sekitar 90 menit. Mohon bersabar dan jangan masuk ke akun selama kami bekerja. Setelah selesai, kami akan keluar dari akun dan mengirimkan video bukti keluar akun kepadamu.",
+      labelTag: "3. Tag pertanian kamu (opsional):",
+      placeholderTag: "Contoh: #9Y8U7I6O",
+      hintTag: "Boleh dikosongkan, kamu bisa mengirim tag ke toko setelah mengirim pesan.",
+      labelMail: "3. Email akun (tanpa kata sandi, opsional):",
+      placeholderMail: "Contoh: nama@gmail.com",
+      hintMail: "Boleh dikosongkan, kamu bisa mengirim email ke toko setelah mengirim pesan.",
+      totalCardsPrefix: "Total:",
+      totalPriceLabel: "Total harga:",
+      previewLabel: "Detail pesanan yang akan disalin otomatis (dalam bahasa Inggris agar toko bisa membacanya):",
+      submitBtn: "Kirim pesanan lewat Facebook agar toko memprosesnya",
+      submitNote: "Tekan untuk menyalin pesanan secara otomatis",
+      directChatBuyBtn: "Chat dan beli langsung dengan toko",
+      directChatNote: "Tekan untuk menyalin pesanan secara otomatis",
+      copiedToast: "Detail pesanan sudah disalin otomatis! Membuka halaman Facebook toko...",
+      openingToast: "Membuka halaman Facebook toko...",
+      directChatToast: "Pesanan sudah disalin! Masukkan email kamu (jika belum) lalu chat langsung dengan toko.",
+      chatLauncher: "Chat dengan Toko",
+      chatTitle: "Chat langsung dengan Toko",
+      chatEmailLabel: "Nama tampilan wajib berupa email kamu:",
+      chatEmailPlaceholder: "Contoh: namakamu@gmail.com",
+      chatConfirmEmailBtn: "Konfirmasi",
+      chatEmailLockedMsg: "Masukkan email yang valid untuk membuka chat.",
+      chatEmailUnlockedPrefix: "Email terverifikasi:",
+      chatInputLockedPlaceholder: "Masukkan email di atas sebelum chat...",
+      chatInputPlaceholder: "Ketik pesan untuk toko...",
+      chatSendBtn: "Kirim",
+      attachTitle: "Kirim foto atau video",
+      dropHint: "Letakkan foto / video di sini untuk dikirim ke toko",
+      mediaUploading: "Mengirim",
+      mediaKeepOpen: "jangan tutup halaman ini ya",
+      mediaCancel: "Batal",
+      mediaRetry: "Kirim ulang",
+      mediaDismiss: "Tutup",
+      mediaFailed: "Gagal mengirim. Periksa koneksi lalu tekan Kirim ulang.",
+      mediaTooBigImage: "Foto terlalu besar (maks. 10MB).",
+      mediaTooBigVideo: "Video terlalu besar (maks. 100MB). Potong videonya lalu kirim lagi ya.",
+      mediaUnsupported: "File ini bukan foto atau video.",
+      mediaTooMany: "Maksimal 10 file sekali kirim, kirim sisanya berikutnya ya.",
+      msgFailed: "Belum terkirim, silakan kirim lagi.",
+      lightboxOriginal: "↗ Foto asli",
+      lightboxClose: "✕ Tutup",
+      chatWelcome: "Halo! Kalau butuh bantuan memesan vouchers, kirim pesan di sini ya.",
+      payToggle: "Pembayaran",
+      payHint: "Tekan Binance di bawah untuk menyalin ID secara otomatis:",
+      payCopyChip: "Salin",
+      payCopiedChip: "Tersalin ✓",
+      payCopiedPrefix: "Tersalin",
+      payCopyFailPrefix: "Tidak bisa menyalin otomatis, silakan salin manual",
+      payNote: "Pembayaran hanya dalam $ lewat Binance. Jangan tutup halaman ini saat mentransfer. Setelah selesai, kembali ke sini dan kirim pesan ke toko untuk konfirmasi.",
+      payQrSave: "Simpan gambar QR",
+      payQrPhoneHint: "Di HP: tekan Simpan gambar QR, lalu buka aplikasi, pilih Pindai QR dan pilih gambar dari galeri.",
+      payQrZoom: "Tekan kode QR untuk memperbesar.",
+      heroKicker: "Pesan cepat · Chat langsung",
+      heroTitle: "Toko Vouchers Hay Day",
+      heroSub: "Pilih paket, pesan, dan chat dengan toko langsung di sini. 1000 vouchers mulai dari {price}, bayar dalam $ lewat Binance.",
+      heroOrderBtn: "Pesan sekarang",
+      heroChatBtn: "Chat dengan toko",
+      stockBarLabel: "Vouchers tersisa hari ini",
+      stockLow: "Hampir habis, segera pesan!",
+      stockOut: "Sedang habis. Kirim pesan ke toko untuk menanyakan stok berikutnya.",
+      stepsTitle: "Cara memesan",
+      steps: [
+        ["Pilih paket", "Pilih paket dan hubungi toko untuk konfirmasi. Jangan transfer uang sebelum toko mengonfirmasi."],
+        ["Bayar", "Bayar dalam $ lewat Binance langsung di jendela chat, kode QR sudah tersedia."],
+        ["Terima vouchers", "Toko langsung mengerjakan saat giliranmu tiba: layanan mandiri maksimal 5 jam, via login sekitar 90 menit per 1000 vouchers."]
+      ],
+      footAbout: "Toko vouchers Hay Day: pesan di web, chat langsung dengan toko, bayar cepat.",
+      footContact: "Kontak",
+      footFacebook: "Facebook toko",
+      footChat: "Chat di web",
+      footPay: "Pembayaran",
+      footStatus: "Status",
+      footOnline: "Sedang online",
+      footOffline: "Sedang offline",
+      footRights: "Dikembangkan oleh Hồ Đình Quế",
+      footDisclaimer: "Hay Day adalah merek dagang Supercell. Toko ini tidak berafiliasi dengan Supercell.",
+      stickyTotal: "Total",
+      stickyChat: "Chat sekarang",
+      seasonNoel: "Selamat Natal!",
+      seasonTet: "Selamat Tahun Baru Imlek!"
+    });
+
+    I18N.fil = Object.assign({}, I18N.en, BINANCE_ONLY_LANG, {
+      htmlLang: "fil",
+      numLocale: "en-US",
+      orderTag: "Filipino customer",
+      langLabel: "Wika / Language",
+      docTitle: "Hay Day Vouchers Shop | Mabilis na Order",
+      statusOnline: "Online ang shop — Handang tumanggap ng order",
+      statusOffline: "Offline ang shop — Puwede ka pa ring mag-order, sasagot kami agad",
+      heading: "Mag-order ng Hay Day vouchers",
+      lead: "Pumili ng kategorya at package. Kapag pinindot mo ang send, awtomatikong makokopya ang detalye ng order at bubuksan ang Facebook page ng shop.",
+      chooseSection: "1. Pumili ng kategorya:",
+      cat1Tag: "Kategorya 1",
+      cat1Name: "Self-service vouchers",
+      cat1Sub: "(Walang bars na ibibigay ang shop)",
+      cat2Tag: "Kategorya 2",
+      cat2Name: "Vouchers via login",
+      cat2Sub: "(Kami na ang gagawa ng lahat)",
+      choosePackage: "2. Pumili ng package:",
+      cat1RulesTitle: "Mahalagang paalala para sa Kategorya 1 (self-service):",
+      cat1Rules: [
+        "Bawat 1000 vouchers ay nangangailangan ng 900 silver bars, 100 gold bars at 100 platinum bars. Pakihanda muna bago bumili.",
+        "Magbura ng ilang kaibigan sa laro hanggang matira ang mga <strong>100/500</strong>.",
+        "Tanggapin muna ang lahat ng account na ina-add namin bago simulan ang pag-help sa truck orders para makuha ang vouchers. <strong>Huwag magbura ng kahit sinong kaibigan</strong> habang ginagawa, kung hindi ay kukulangin ang vouchers pagkatapos at hindi na kami mag-a-add ulit sa ganitong kaso.",
+        "<strong>Tuloy-tuloy na tanggapin ang requests, huwag hayaang mapuno ang 100 friend requests.</strong> Kapag umabot sa 100, hindi na kami makaka-add at kukulangin ang vouchers, at hindi na kami mag-a-add ulit sa ganitong kaso.",
+        "<strong>Paalala ulit:</strong> hindi na kami mag-a-add ulit kung hinayaan mong mapuno ang 100 requests, kaya tuloy-tuloy na tanggapin.",
+        "Ang pag-help ay tatagal nang <strong>hanggang 5 oras</strong>."
+      ],
+      cat2RulesTitle: "Mahalagang paalala para sa Kategorya 2 (via login - kami ang gagawa ng lahat):",
+      cat2RulesBody: "Paki-bakante ang 200 slots sa barn mo. Mga 90 minuto ang pagproseso ng 1,000 vouchers. Pakihintay at huwag mag-log in sa account habang ginagawa namin. Pagkatapos, magla-log out kami at magpapadala ng video bilang patunay na nakalabas na kami sa account.",
+      labelTag: "3. Farm tag mo (opsyonal):",
+      placeholderTag: "Halimbawa: #9Y8U7I6O",
+      hintTag: "Puwedeng iwanang blangko, maipapadala mo ang tag sa shop pagkatapos mag-message.",
+      labelMail: "3. Email ng account (hindi kailangan ng password, opsyonal):",
+      placeholderMail: "Halimbawa: pangalan@gmail.com",
+      hintMail: "Puwedeng iwanang blangko, maipapadala mo ang email sa shop pagkatapos mag-message.",
+      totalCardsPrefix: "Kabuuan:",
+      totalPriceLabel: "Kabuuang presyo:",
+      previewLabel: "Ang detalye ng order na awtomatikong makokopya (sa English para mabasa ng shop):",
+      submitBtn: "Ipadala ang order sa Facebook para maproseso ng shop",
+      submitNote: "Pindutin para awtomatikong makopya ang order",
+      directChatBuyBtn: "Mag-chat at bumili nang direkta sa shop",
+      directChatNote: "Pindutin para awtomatikong makopya ang order",
+      copiedToast: "Nakopya na ang detalye ng order! Binubuksan ang Facebook page ng shop...",
+      openingToast: "Binubuksan ang Facebook page ng shop...",
+      directChatToast: "Nakopya na ang order! Ilagay ang email mo (kung wala pa) at mag-chat nang direkta sa shop.",
+      chatLauncher: "Chat sa Shop",
+      chatTitle: "Live Chat sa Shop",
+      chatEmailLabel: "Kailangang email mo ang display name:",
+      chatEmailPlaceholder: "Halimbawa: pangalanmo@gmail.com",
+      chatConfirmEmailBtn: "Kumpirmahin",
+      chatEmailLockedMsg: "Maglagay ng tamang email para mabuksan ang chat.",
+      chatEmailUnlockedPrefix: "Na-verify na email:",
+      chatInputLockedPlaceholder: "Ilagay muna ang email sa itaas bago mag-chat...",
+      chatInputPlaceholder: "Mag-type ng mensahe sa shop...",
+      chatSendBtn: "Ipadala",
+      attachTitle: "Magpadala ng larawan o video",
+      dropHint: "I-drop dito ang larawan / video para ipadala sa shop",
+      mediaUploading: "Ipinapadala",
+      mediaKeepOpen: "huwag isara ang page na ito",
+      mediaCancel: "Kanselahin",
+      mediaRetry: "Subukan ulit",
+      mediaDismiss: "Isara",
+      mediaFailed: "Hindi naipadala. Tingnan ang koneksyon mo at pindutin ang Subukan ulit.",
+      mediaTooBigImage: "Masyadong malaki ang larawan (max 10MB).",
+      mediaTooBigVideo: "Masyadong malaki ang video (max 100MB). Paikliin ito at ipadala ulit.",
+      mediaUnsupported: "Hindi larawan o video ang file na ito.",
+      mediaTooMany: "Hanggang 10 file lang bawat padala, ipadala ang iba sa susunod.",
+      msgFailed: "Hindi naipadala, pakisubukan ulit.",
+      lightboxOriginal: "↗ Orihinal",
+      lightboxClose: "✕ Isara",
+      chatWelcome: "Hi! Kung kailangan mo ng tulong sa pag-order ng vouchers, mag-message ka lang dito.",
+      payToggle: "Bayad",
+      payHint: "Pindutin ang Binance sa ibaba para awtomatikong makopya ang ID:",
+      payCopyChip: "Kopyahin",
+      payCopiedChip: "Nakopya ✓",
+      payCopiedPrefix: "Nakopya ang",
+      payCopyFailPrefix: "Hindi makopya nang awtomatiko, pakikopya nang mano-mano",
+      payNote: "Sa Binance lang kami tumatanggap ng bayad, sa $ (USD). Huwag isara ang page na ito habang nagbabayad. Pagkatapos, bumalik dito at mag-message sa shop para kumpirmahin.",
+      payQrSave: "I-save ang QR",
+      payQrPhoneHint: "Sa phone: pindutin ang I-save ang QR, buksan ang app, piliin ang Scan QR at piliin ang larawan sa gallery.",
+      payQrZoom: "Pindutin ang QR code para lumaki.",
+      heroKicker: "Mabilis na order · Live chat",
+      heroTitle: "Hay Day Voucher Shop",
+      heroSub: "Pumili ng package, mag-order at makipag-chat sa amin dito mismo. 1000 vouchers mula {price} lang, bayad sa $ gamit ang Binance.",
+      heroOrderBtn: "Mag-order na",
+      heroChatBtn: "Chat sa amin",
+      stockBarLabel: "Natitirang vouchers ngayon",
+      stockLow: "Malapit nang maubos, mag-order na!",
+      stockOut: "Ubos muna ngayon. Mag-message sa amin para sa susunod na batch.",
+      stepsTitle: "Paano mag-order",
+      steps: [
+        ["Pumili ng package", "Pumili ng package at kontakin ang shop para kumpirmahin. Huwag munang magbayad hangga't hindi pa kami nagkukumpirma."],
+        ["Magbayad", "Magbayad sa $ gamit ang Binance mismo sa chat, may QR code na."],
+        ["Tanggapin ang vouchers", "Sisimulan namin agad pagdating ng turn mo: self-service hanggang 5 oras, via login mga 90 minuto bawat 1000 vouchers."]
+      ],
+      footAbout: "Hay Day voucher shop: mag-order sa web, makipag-chat nang direkta sa shop, mabilis na bayaran.",
+      footContact: "Kontak",
+      footFacebook: "Facebook ng shop",
+      footChat: "Chat sa web",
+      footPay: "Bayad",
+      footStatus: "Status",
+      footOnline: "Online ngayon",
+      footOffline: "Offline",
+      footRights: "Gawa ni Hồ Đình Quế",
+      footDisclaimer: "Ang Hay Day ay trademark ng Supercell. Hindi kaanib ng Supercell ang shop na ito.",
+      stickyTotal: "Kabuuan",
+      stickyChat: "Chat na",
+      seasonNoel: "Maligayang Pasko!",
+      seasonTet: "Manigong Bagong Taon!"
+    });
+
     let selectedLang = "vi";
     let siteTheme = "default";
     let selectedCat = 1;
@@ -3825,9 +4317,8 @@
     const selfHelpAvailText = document.getElementById("selfHelpAvailText");
     const viaLoginAvailText = document.getElementById("viaLoginAvailText");
 
-    const btnLangVi = document.getElementById("btnLangVi");
-    const btnLangEn = document.getElementById("btnLangEn");
-    const btnLangTh = document.getElementById("btnLangTh");
+    const langSelect = document.getElementById("langSelect");
+    const langPickerLabel = document.getElementById("langPickerLabel");
 
     const brandTitle = document.getElementById("brandTitle");
     const pageHeading = document.getElementById("pageHeading");
@@ -4276,7 +4767,7 @@
         const badge = t.currency === "usd"
           ? `${packageLabel(first.cards)}/${formatPackagePrice(first)}`
           : `${packageLabel(first.cards)} ${formatPackagePrice(first, true)}`;
-        (cat === 1 ? cat1PriceBadge : cat2PriceBadge).textContent = badge;
+        (cat === 1 ? cat1PriceBadge : cat2PriceBadge).textContent = `\u2066${badge}\u2069`;
       });
     }
 
@@ -4298,7 +4789,7 @@
           : "Section 2: Via Login vouchers (We will do all for you)";
 
         const lines = [
-          selectedLang === "th" ? "HAY DAY VOUCHERS ORDER (Thai customer)" : "HAY DAY VOUCHERS ORDER",
+          t.orderTag ? `HAY DAY VOUCHERS ORDER (${t.orderTag})` : "HAY DAY VOUCHERS ORDER",
           `- Section: ${sectionText}`,
           `- Package: ${s.totalCards} vouchers`,
           `- Total price: ${formatUsd(s.totalUsd)}`
@@ -4335,11 +4826,11 @@
     function renderStaticText() {
       const t = I18N[selectedLang];
       document.documentElement.lang = t.htmlLang;
+      document.documentElement.dir = t.dir || "ltr";
       document.title = t.docTitle;
 
-      btnLangVi.classList.toggle("active", selectedLang === "vi");
-      btnLangEn.classList.toggle("active", selectedLang === "en");
-      btnLangTh.classList.toggle("active", selectedLang === "th");
+      langSelect.value = selectedLang;
+      langPickerLabel.textContent = t.langLabel;
 
       brandTitle.textContent = t.brand;
       pageHeading.innerHTML = textWithVouchers(t.heading);
@@ -4417,7 +4908,7 @@
       const s = getOrderSummary();
       renderPackages();
       totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
-      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span>${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}`;
+      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span><bdi>${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}</bdi>`;
 
       msgPreview.textContent = buildOrderText();
 
@@ -5273,6 +5764,7 @@
 
       const bubble = document.createElement("div");
       bubble.className = "cust-bubble";
+      bubble.dir = "auto";
       const mediaNode = m.media ? buildChatMediaNode(m.media, m.text, false) : null;
       if (mediaNode) {
         bubble.classList.add("has-media");
@@ -5439,6 +5931,7 @@
       tempRow.dataset.pendingTs = String(now);
       const tempBubble = document.createElement("div");
       tempBubble.className = "cust-bubble";
+      tempBubble.dir = "auto";
       tempBubble.textContent = trimmed;
       tempRow.appendChild(tempBubble);
       appendPendingRow(tempRow);
@@ -5705,6 +6198,7 @@
     function buildAdminMsgNode(m) {
       const div = document.createElement("div");
       div.className = `chat-msg ${m.sender === "admin" ? "admin" : "customer"}`;
+      div.dir = "auto";
       const mediaNode = m.media ? buildChatMediaNode(m.media, m.text, true) : null;
       if (mediaNode) {
         div.classList.add("has-media");
@@ -6248,9 +6742,7 @@
       if (isAdminMode) renderAdminChatUI();
     }
 
-    btnLangVi.addEventListener("click", () => setLanguage("vi"));
-    btnLangEn.addEventListener("click", () => setLanguage("en"));
-    btnLangTh.addEventListener("click", () => setLanguage("th"));
+    langSelect.addEventListener("change", () => setLanguage(langSelect.value));
 
     btnCat1.addEventListener("click", () => {
       selectedCat = 1;
@@ -6737,9 +7229,9 @@
       if (ok) {
         btn.classList.add("copied");
         btn.querySelector(".pay-copy").textContent = t.payCopiedChip;
-        custPayFeedback.textContent = `✓ ${t.payCopiedPrefix} ${label}: ${method.value}`;
+        custPayFeedback.textContent = `✓ ${t.payCopiedPrefix} \u2066${label}: ${method.value}\u2069`;
       } else {
-        custPayFeedback.textContent = `${t.payCopyFailPrefix} — ${label}: ${method.value}`;
+        custPayFeedback.textContent = `${t.payCopyFailPrefix} — \u2066${label}: ${method.value}\u2069`;
       }
 
       clearTimeout(payChipResetTimer);
@@ -6968,6 +7460,9 @@
       setIconText(footFbLink, "facebook", t.footFacebook);
       setIconText(footChatBtn, "chat", t.footChat);
       footPayTitle.textContent = t.footPay;
+      document.querySelectorAll(".pay-badges .pay-badge").forEach(badge => {
+        badge.style.display = t.payOrder.some(k => badge.classList.contains(k)) ? "" : "none";
+      });
       footStatusTitle.textContent = t.footStatus;
       footRights.textContent = `© ${new Date().getFullYear()} Hay Day Voucher Shop · ${t.footRights}`;
       footDisclaimer.textContent = t.footDisclaimer;
