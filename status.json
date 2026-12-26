@@ -1,6 +1,6 @@
 {
   "online": true,
-  "remainingVouchers": 15000,
+  "remainingVouchers": 5000,
   "selfHelpWaitMinutes": 0,
   "viaLoginWaitMinutes": 0,
   "selfHelpEndAt": 0,
@@ -62,5 +62,5 @@
       }
     ]
   },
-  "updatedAt": 1798265226699
+  "updatedAt": 1798284839193
 }
