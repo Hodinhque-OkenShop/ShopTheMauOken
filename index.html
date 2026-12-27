@@ -12,6 +12,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <!-- iPhone chỉ nhận thông báo khi web được thêm ra màn hình chính. Manifest cố ý không có start_url:
+       biểu tượng mở đúng địa chỉ lúc thêm (có kèm mã chuyển chat). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Shop Thẻ Màu">
 
   <!-- Khung xem trước khi dán link lên Facebook, Messenger, Zalo... (ảnh phải là link đầy đủ) -->
   <meta property="og:type" content="website">
@@ -1477,6 +1481,57 @@
       color: #fda4af;
     }
     .cust-email-status.verified { color: #86efac; }
+    /* Thanh mời bật thông báo khi shop trả lời */
+    .cust-push {
+      padding: 0.5rem 0.8rem;
+      background: rgba(168, 85, 247, 0.14);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+      color: #f3e8ff;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+    .cust-push[hidden], .cust-push [hidden] { display: none !important; }
+    .cust-push-row { display: flex; align-items: center; gap: 0.5rem; }
+    .cust-push-text { flex: 1; font-weight: 600; }
+    .cust-push[data-mode="denied"] .cust-push-text { color: #fde68a; }
+    .cust-push[data-mode="on"] .cust-push-text { color: #86efac; }
+    .cust-push-btn {
+      padding: 0.42rem 0.7rem;
+      border: none;
+      border-radius: 0.6rem;
+      background: var(--grad-main);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .cust-push-btn:disabled { opacity: 0.6; cursor: wait; }
+    .cust-push-x {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 0.2rem 0.3rem;
+    }
+    .cust-push-steps { margin: 0.45rem 0 0.1rem; padding-inline-start: 1.3rem; }
+    .cust-push-steps li + li { margin-top: 0.3rem; }
+    .cust-push-steps svg {
+      width: 1.15em;
+      height: 1.15em;
+      vertical-align: -0.2em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
     .cust-video-note {
       padding: 0.5rem 0.8rem;
       background: rgba(251, 191, 36, 0.08);
@@ -3225,6 +3280,17 @@
       <div class="cust-email-status" id="custEmailStatus">Vui lòng nhập email hợp lệ để mở khóa khung chat.</div>
     </div>
 
+    <!-- Mời bật thông báo; chữ và nút đổi theo máy của khách (renderPushBar) -->
+    <div class="cust-push" id="custPush" role="status" hidden>
+      <div class="cust-push-row">
+        <span class="cust-push-text" id="custPushText" dir="auto"></span>
+        <button type="button" class="cust-push-btn" id="custPushBtn"></button>
+        <a class="cust-push-btn" id="custPushLink" href="#"></a>
+        <button type="button" class="cust-push-x" id="custPushX">✕</button>
+      </div>
+      <ol class="cust-push-steps" id="custPushSteps" dir="auto"></ol>
+    </div>
+
 
     <div class="cust-chat-body-wrap">
       <div class="chat-voucher-bg" aria-hidden="true">
@@ -4292,6 +4358,145 @@
       seasonTet: "Manigong Bagong Taon!"
     });
 
+    // Chữ của thanh "Bật thông báo". {share} là chỗ vẽ biểu tượng nút Chia sẻ của iPhone.
+    // Bước 3 trên iPhone nhắc đúng chữ trên nút pushBtn.
+    const PUSH_I18N = {
+      vi: {
+        pushAsk: "🔔 Bật thông báo để biết ngay khi shop trả lời, kể cả khi bạn đã thoát web.",
+        pushBtn: "Bật thông báo",
+        pushOnTitle: "🔔 Đã bật thông báo",
+        pushOnBody: "Shop trả lời là máy bạn báo ngay, kể cả khi đã thoát web.",
+        pushDenied: "🔕 Trình duyệt đang chặn thông báo của trang này. Vào cài đặt trình duyệt, mục Thông báo, cho phép trang này để bật lại.",
+        pushFail: "Chưa bật được thông báo, bạn bấm thử lại nhé.",
+        pushIosAsk: "🔔 Muốn iPhone báo khi shop trả lời? Thêm web ra màn hình chính, chỉ mất 10 giây.",
+        pushHowBtn: "Xem cách làm",
+        pushIosSteps: [
+          "Bấm nút Chia sẻ {share}. Không thấy thì bấm nút ••• trước.",
+          "Chọn “Thêm vào MH chính” rồi bấm “Thêm”.",
+          "Mở biểu tượng Shop vừa thêm trên màn hình chính, rồi bấm “Bật thông báo”. Đoạn chat của bạn vẫn giữ nguyên."
+        ],
+        pushInAppAsk: "🔔 Muốn nhận thông báo khi shop trả lời? Hãy mở web bằng trình duyệt.",
+        pushChromeBtn: "Mở bằng Chrome",
+        pushInAppStep: "Bấm nút ••• ở góc màn hình, chọn “Mở bằng trình duyệt” hoặc “Mở trong Safari”. Đoạn chat của bạn vẫn giữ nguyên.",
+        pushLater: "Để sau"
+      },
+      en: {
+        pushAsk: "🔔 Turn on notifications to know as soon as the shop replies, even after you leave the site.",
+        pushBtn: "Turn on",
+        pushOnTitle: "🔔 Notifications are on",
+        pushOnBody: "You'll be notified as soon as the shop replies, even after you leave the site.",
+        pushDenied: "🔕 Your browser is blocking notifications for this site. Open your browser settings, go to Notifications and allow this site.",
+        pushFail: "Couldn't turn on notifications. Please try again.",
+        pushIosAsk: "🔔 Want your iPhone to alert you when the shop replies? Add this site to your Home Screen. It takes 10 seconds.",
+        pushHowBtn: "Show me how",
+        pushIosSteps: [
+          "Tap the Share button {share}. If you don't see it, tap ••• first.",
+          "Choose “Add to Home Screen”, then tap “Add”.",
+          "Open the new Shop icon on your Home Screen and tap “Turn on”. Your chat stays the same."
+        ],
+        pushInAppAsk: "🔔 Want notifications when the shop replies? Open this site in your browser.",
+        pushChromeBtn: "Open in Chrome",
+        pushInAppStep: "Tap ••• in the corner of the screen and choose “Open in browser” or “Open in Safari”. Your chat stays the same.",
+        pushLater: "Later"
+      },
+      th: {
+        pushAsk: "🔔 เปิดการแจ้งเตือนเพื่อรู้ทันทีเมื่อร้านตอบกลับ แม้ออกจากเว็บไปแล้ว",
+        pushBtn: "เปิดแจ้งเตือน",
+        pushOnTitle: "🔔 เปิดการแจ้งเตือนแล้ว",
+        pushOnBody: "เมื่อร้านตอบกลับ คุณจะได้รับแจ้งทันที แม้ออกจากเว็บไปแล้ว",
+        pushDenied: "🔕 เบราว์เซอร์กำลังบล็อกการแจ้งเตือนของเว็บนี้ ไปที่การตั้งค่าเบราว์เซอร์ > การแจ้งเตือน แล้วอนุญาตเว็บนี้",
+        pushFail: "ยังเปิดการแจ้งเตือนไม่ได้ ลองกดอีกครั้งนะ",
+        pushIosAsk: "🔔 อยากให้ iPhone แจ้งเตือนเมื่อร้านตอบกลับ? เพิ่มเว็บนี้ไปยังหน้าจอโฮม ใช้เวลาแค่ 10 วินาที",
+        pushHowBtn: "ดูวิธีทำ",
+        pushIosSteps: [
+          "แตะปุ่มแชร์ {share} ถ้าไม่เห็น ให้แตะ ••• ก่อน",
+          "เลือก “เพิ่มไปยังหน้าจอโฮม” แล้วแตะ “เพิ่ม”",
+          "เปิดไอคอนร้านบนหน้าจอโฮม แล้วแตะ “เปิดแจ้งเตือน” แชทของคุณยังอยู่ครบ"
+        ],
+        pushInAppAsk: "🔔 อยากรับการแจ้งเตือนเมื่อร้านตอบกลับ? เปิดเว็บนี้ในเบราว์เซอร์",
+        pushChromeBtn: "เปิดใน Chrome",
+        pushInAppStep: "แตะ ••• ที่มุมจอ แล้วเลือก “เปิดในเบราว์เซอร์” หรือ “เปิดใน Safari” แชทของคุณยังอยู่ครบ",
+        pushLater: "ไว้ทีหลัง"
+      },
+      ar: {
+        pushAsk: "🔔 فعّل الإشعارات لتعرف فور ردّ المتجر، حتى بعد مغادرة الموقع.",
+        pushBtn: "تفعيل الإشعارات",
+        pushOnTitle: "🔔 تم تفعيل الإشعارات",
+        pushOnBody: "سيصلك إشعار فور ردّ المتجر، حتى بعد مغادرة الموقع.",
+        pushDenied: "🔕 المتصفح يحظر إشعارات هذا الموقع. افتح إعدادات المتصفح، ثم الإشعارات، واسمح لهذا الموقع.",
+        pushFail: "تعذّر تفعيل الإشعارات، حاول مرة أخرى.",
+        pushIosAsk: "🔔 هل تريد أن ينبّهك iPhone عند ردّ المتجر؟ أضف الموقع إلى الشاشة الرئيسية، يستغرق ذلك 10 ثوانٍ.",
+        pushHowBtn: "اعرض الطريقة",
+        pushIosSteps: [
+          "اضغط زر المشاركة {share}. إن لم تجده فاضغط ••• أولاً.",
+          "اختر “إضافة إلى الشاشة الرئيسية” ثم اضغط “إضافة”.",
+          "افتح أيقونة المتجر الجديدة على الشاشة الرئيسية واضغط “تفعيل الإشعارات”. تبقى محادثتك كما هي."
+        ],
+        pushInAppAsk: "🔔 هل تريد إشعاراً عند ردّ المتجر؟ افتح الموقع في المتصفح.",
+        pushChromeBtn: "فتح في Chrome",
+        pushInAppStep: "اضغط ••• في زاوية الشاشة واختر “فتح في المتصفح” أو “فتح في Safari”. تبقى محادثتك كما هي.",
+        pushLater: "لاحقاً"
+      },
+      km: {
+        pushAsk: "🔔 បើកការជូនដំណឹង ដើម្បីដឹងភ្លាមៗពេលហាងឆ្លើយតប ទោះបីអ្នកចាកចេញពីគេហទំព័រហើយក៏ដោយ។",
+        pushBtn: "បើកការជូនដំណឹង",
+        pushOnTitle: "🔔 បានបើកការជូនដំណឹង",
+        pushOnBody: "ពេលហាងឆ្លើយតប អ្នកនឹងទទួលដំណឹងភ្លាមៗ ទោះបីចាកចេញពីគេហទំព័រហើយក៏ដោយ។",
+        pushDenied: "🔕 កម្មវិធីរុករកកំពុងរារាំងការជូនដំណឹងពីគេហទំព័រនេះ។ សូមបើកការកំណត់ > ការជូនដំណឹង ហើយអនុញ្ញាតគេហទំព័រនេះ។",
+        pushFail: "មិនទាន់បើកការជូនដំណឹងបានទេ សូមព្យាយាមម្តងទៀត។",
+        pushIosAsk: "🔔 ចង់ឱ្យ iPhone ជូនដំណឹងពេលហាងឆ្លើយតប? បន្ថែមគេហទំព័រទៅអេក្រង់ដើម ចំណាយពេលតែ 10 វិនាទី។",
+        pushHowBtn: "មើលរបៀប",
+        pushIosSteps: [
+          "ចុចប៊ូតុងចែករំលែក {share}។ បើមិនឃើញ សូមចុច ••• ជាមុនសិន។",
+          "ជ្រើស “Add to Home Screen” (បន្ថែមទៅអេក្រង់ដើម) រួចចុច “Add”។",
+          "បើករូបតំណាងហាងនៅលើអេក្រង់ដើម រួចចុច “បើកការជូនដំណឹង”។ ការឆាតរបស់អ្នកនៅដដែល។"
+        ],
+        pushInAppAsk: "🔔 ចង់ទទួលដំណឹងពេលហាងឆ្លើយតប? សូមបើកគេហទំព័រក្នុងកម្មវិធីរុករក។",
+        pushChromeBtn: "បើកក្នុង Chrome",
+        pushInAppStep: "ចុច ••• នៅជ្រុងអេក្រង់ ហើយជ្រើស “Open in browser” ឬ “Open in Safari”។ ការឆាតរបស់អ្នកនៅដដែល។",
+        pushLater: "ពេលក្រោយ"
+      },
+      id: {
+        pushAsk: "🔔 Aktifkan notifikasi agar langsung tahu saat toko membalas, bahkan setelah keluar dari situs.",
+        pushBtn: "Aktifkan notifikasi",
+        pushOnTitle: "🔔 Notifikasi aktif",
+        pushOnBody: "Kamu akan langsung diberi tahu saat toko membalas, bahkan setelah keluar dari situs.",
+        pushDenied: "🔕 Browser memblokir notifikasi situs ini. Buka pengaturan browser, bagian Notifikasi, lalu izinkan situs ini.",
+        pushFail: "Notifikasi belum bisa diaktifkan, coba lagi ya.",
+        pushIosAsk: "🔔 Mau iPhone memberi tahu saat toko membalas? Tambahkan situs ini ke Layar Utama, cuma 10 detik.",
+        pushHowBtn: "Lihat caranya",
+        pushIosSteps: [
+          "Ketuk tombol Bagikan {share}. Kalau tidak terlihat, ketuk ••• dulu.",
+          "Pilih “Tambah ke Layar Utama”, lalu ketuk “Tambah”.",
+          "Buka ikon toko yang baru di Layar Utama, lalu ketuk “Aktifkan notifikasi”. Chat kamu tetap sama."
+        ],
+        pushInAppAsk: "🔔 Mau notifikasi saat toko membalas? Buka situs ini di browser.",
+        pushChromeBtn: "Buka di Chrome",
+        pushInAppStep: "Ketuk ••• di pojok layar, lalu pilih “Buka di browser” atau “Buka di Safari”. Chat kamu tetap sama.",
+        pushLater: "Nanti"
+      },
+      fil: {
+        pushAsk: "🔔 I-on ang notifications para malaman agad kapag sumagot ang shop, kahit nakaalis ka na sa site.",
+        pushBtn: "I-on ang notifications",
+        pushOnTitle: "🔔 Naka-on na ang notifications",
+        pushOnBody: "Aabisuhan ka agad kapag sumagot ang shop, kahit nakaalis ka na sa site.",
+        pushDenied: "🔕 Bina-block ng browser ang notifications ng site na ito. Buksan ang settings ng browser, pumunta sa Notifications at payagan ang site na ito.",
+        pushFail: "Hindi ma-on ang notifications. Subukan ulit.",
+        pushIosAsk: "🔔 Gusto mo bang abisuhan ka ng iPhone kapag sumagot ang shop? Idagdag ang site sa Home Screen, 10 segundo lang.",
+        pushHowBtn: "Ipakita kung paano",
+        pushIosSteps: [
+          "I-tap ang Share button {share}. Kung wala, i-tap muna ang •••.",
+          "Piliin ang “Add to Home Screen”, tapos i-tap ang “Add”.",
+          "Buksan ang bagong Shop icon sa Home Screen at i-tap ang “I-on ang notifications”. Hindi mawawala ang chat mo."
+        ],
+        pushInAppAsk: "🔔 Gusto mo ng notification kapag sumagot ang shop? Buksan ang site sa browser.",
+        pushChromeBtn: "Buksan sa Chrome",
+        pushInAppStep: "I-tap ang ••• sa sulok ng screen at piliin ang “Open in browser” o “Open in Safari”. Hindi mawawala ang chat mo.",
+        pushLater: "Mamaya"
+      }
+    };
+    Object.keys(PUSH_I18N).forEach(lang => Object.assign(I18N[lang], PUSH_I18N[lang]));
+
     let selectedLang = "vi";
     let siteTheme = "default";
     let selectedCat = 1;
@@ -5059,6 +5264,7 @@
       return {
         get uid() { return session?.uid || ""; },
         get signedIn() { return Boolean(session?.uid && session?.refreshToken); },
+        get refreshToken() { return session?.refreshToken || ""; },
         async signInAnonymously() {
           return store(await callAuth(
             `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`,
@@ -5218,6 +5424,45 @@
       return { close: stop };
     }
 
+    // ---------- Máy của khách (để chọn cách bật thông báo phù hợp) ----------
+    const UA = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/.test(UA);
+    // Trình duyệt nằm trong Facebook, Messenger, Zalo...: không nhận được thông báo đẩy.
+    const isInAppBrowser = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|MicroMessenger|TikTok|musical_ly/i.test(UA);
+    const isStandaloneApp = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const iosVersion = parseFloat((UA.match(/OS (\d+)_(\d+)/) || []).slice(1).join(".")) || 0;
+    const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+    // Khách chuyển từ Facebook/Messenger sang Chrome/Safari (?x=), hoặc mở biểu tượng vừa thêm ra màn hình chính
+    // iPhone (?a= hoặc cookie): chỗ mới có bộ nhớ riêng, nên lấy lại đúng chat cũ bằng mã dùng 1 lần do Worker giữ.
+    // ?a= chỉ nhận khi mở từ màn hình chính: lỡ khách chia sẻ link lúc bấm nút Chia sẻ thì người khác không vào được chat.
+    (function importChatTransfer() {
+      const cookie = (document.cookie.match(/(?:^|;\s*)okenshop_a=([^;]+)/) || [])[1] || "";
+      if (!urlParams.has("x") && !urlParams.has("a") && !cookie) return;
+      const clean = new URL(location.href);
+      clean.searchParams.delete("x");
+      clean.searchParams.delete("a");
+      const code = urlParams.get("x") || (isStandaloneApp ? urlParams.get("a") || cookie : "");
+      if (isStandaloneApp && cookie) document.cookie = "okenshop_a=; max-age=0; path=/; secure; samesite=lax";
+      let hasSession = true;
+      try { hasSession = Boolean(localStorage.getItem(FB_CUST_SESSION_KEY)); } catch (_) {}
+      if (!code || hasSession || isAdminRoute) {
+        history.replaceState(null, "", clean);
+        return;
+      }
+      fetch(SHOP_NOTIFY_URL + "x", { method: "POST", body: JSON.stringify({ x: code }) })
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => {
+          if (!d || !d.uid || !d.rt) return;
+          localStorage.setItem(FB_CUST_SESSION_KEY, JSON.stringify({ uid: d.uid, refreshToken: d.rt, idToken: "", expiresAt: 0 }));
+          if (d.email) localStorage.setItem(CUST_EMAIL_KEY, d.email);
+          clean.searchParams.set("chat", "1");
+        })
+        .catch(() => {})
+        .finally(() => location.replace(clean.href));
+    })();
+
     const customerAuth = createFirebaseSession(FB_CUST_SESSION_KEY);
     const adminAuth = createFirebaseSession(FB_ADMIN_SESSION_KEY);
     let customerSignInPromise = null;
@@ -5231,6 +5476,7 @@
         });
       }
       await customerSignInPromise;
+      renderPushBar();
       return customerAuth.uid;
     }
 
@@ -5710,7 +5956,7 @@
           })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        notifyShop(uid, res);
+        notifyWorker("", customerAuth, uid, res);
 
         await patchCustomerMeta({
           email: emailName,
@@ -5921,16 +6167,198 @@
       } catch (_) {}
     }
 
-    // Báo shop qua Telegram. Lỗi thì bỏ qua: tin đã lưu trong Firebase, admin vẫn đọc được trên web.
-    function notifyShop(uid, res) {
-      Promise.all([res.json(), customerAuth.getIdToken()])
-        .then(([data, token]) => fetch(SHOP_NOTIFY_URL, {
+    // Báo cho Worker vừa có tin mới: tin của khách thì báo shop qua Telegram (route ""),
+    // tin của shop thì gửi thông báo về máy khách (route "push").
+    // Lỗi thì bỏ qua: tin đã lưu trong Firebase, hai bên vẫn đọc được trên web.
+    function notifyWorker(route, fbSession, uid, res) {
+      Promise.all([res.json(), fbSession.getIdToken()])
+        .then(([data, token]) => fetch(SHOP_NOTIFY_URL + route, {
           method: "POST",
           body: JSON.stringify({ uid, key: data.name, token }),
           keepalive: true
         }))
         .catch(() => {});
     }
+
+    // ==================== THÔNG BÁO KHI SHOP TRẢ LỜI ====================
+    // Shop trả lời (trên web hay Telegram) là Worker gửi thông báo về máy khách, kể cả khi khách đã thoát web.
+    // Android, máy tính: bấm "Bật thông báo". iPhone: chỉ nhận khi mở web từ màn hình chính, nên hướng dẫn thêm ra trước.
+    // Trong Facebook/Messenger/Zalo: hướng dẫn mở bằng trình duyệt. Chat đi theo nhờ mã chuyển (importChatTransfer).
+    const VAPID_PUBLIC_KEY = "BNqZ5SpZY2hV0BhrHaHKtFhJx_j9xo1c6uSH5W-3IeOId5FO5N_duEcS5V8P0KV23XfjmFI52m9vaZ5VfRs1EUc";
+    const PUSH_SYNC_KEY = "okenshop_push_sync_v1";
+    const PUSH_HIDE_KEY = "okenshop_push_hide_v1";
+    const SHARE_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>';
+    const custPush = document.getElementById("custPush");
+    const custPushText = document.getElementById("custPushText");
+    const custPushBtn = document.getElementById("custPushBtn");
+    const custPushLink = document.getElementById("custPushLink");
+    const custPushX = document.getElementById("custPushX");
+    const custPushSteps = document.getElementById("custPushSteps");
+    let pushStepsOpen = false;
+    let pushOnUntil = 0;
+    let pushError = false;
+    let swReady = null;
+    let chatTransfer = null;
+
+    function pushMode() {
+      if (isAdminRoute || !customerAuth.signedIn) return "";
+      if (pushOnUntil > Date.now()) return "on";
+      try { if (sessionStorage.getItem(PUSH_HIDE_KEY)) return ""; } catch (_) {}
+      if (isInAppBrowser) return isAndroid ? "inapp-android" : "inapp";
+      if (isIOS && !isStandaloneApp) return iosVersion === 0 || iosVersion >= 16.4 ? "ios" : "";
+      if (!pushSupported) return "";
+      if (Notification.permission === "denied") return "denied";
+      return Notification.permission === "granted" && !pushError ? "" : "ask";
+    }
+
+    function renderPushBar() {
+      const t = I18N[selectedLang];
+      const mode = pushMode();
+      custPush.hidden = !mode;
+      if (!mode) return;
+      const guide = mode === "ios" || mode === "inapp";
+      custPush.dataset.mode = mode;
+      custPushText.textContent = {
+        ask: t.pushAsk, on: t.pushOnTitle, denied: t.pushDenied, ios: t.pushIosAsk, inapp: t.pushInAppAsk, "inapp-android": t.pushInAppAsk
+      }[mode];
+      custPushBtn.hidden = !(mode === "ask" || (guide && !pushStepsOpen));
+      custPushBtn.textContent = mode === "ask" ? t.pushBtn : t.pushHowBtn;
+      custPushLink.hidden = mode !== "inapp-android";
+      custPushLink.textContent = t.pushChromeBtn;
+      custPushX.hidden = mode === "on";
+      custPushX.title = t.pushLater;
+      custPushX.setAttribute("aria-label", t.pushLater);
+      custPushSteps.hidden = !(guide && pushStepsOpen);
+      custPushSteps.replaceChildren(...(mode === "ios" ? t.pushIosSteps : [t.pushInAppStep]).map(step => {
+        const li = document.createElement("li");
+        step.split("{share}").forEach((part, i) => {
+          if (i) li.insertAdjacentHTML("beforeend", SHARE_ICON_SVG);
+          li.append(part);
+        });
+        return li;
+      }));
+      if (mode === "inapp-android") {
+        custPushLink.href = chromeIntentUrl(location.href);
+        prepareChatTransfer().then(code => {
+          if (!code) return;
+          const u = new URL(location.href);
+          u.searchParams.set("x", code);
+          custPushLink.href = chromeIntentUrl(u.href);
+        });
+      }
+    }
+
+    // Android: mở thẳng Chrome từ trình duyệt của Facebook/Messenger/Zalo (không có Chrome thì mở lại tại chỗ).
+    function chromeIntentUrl(href) {
+      const u = new URL(href);
+      return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(href)};end`;
+    }
+
+    // Mã chuyển chat sang chỗ có bộ nhớ riêng: dùng 1 lần, hết hạn sau 50 phút (Worker kiểm tra),
+    // nằm trong Firebase ở chỗ chỉ bot đọc được.
+    function prepareChatTransfer() {
+      if (!customerAuth.signedIn) return Promise.resolve("");
+      if (!chatTransfer || Date.now() - chatTransfer.at > 30 * 60000) {
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        const code = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => alphabet[b % 62]).join("");
+        const uid = customerAuth.uid;
+        chatTransfer = {
+          at: Date.now(),
+          promise: firebaseDbFetch(customerAuth, `xfer/${encodeURIComponent(uid)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, rt: customerAuth.refreshToken, email: verifiedCustomerEmail, exp: Date.now() + 50 * 60000 })
+          })
+            .then(res => (res.ok ? `${uid}.${code}` : Promise.reject(new Error(`HTTP ${res.status}`))))
+            .catch(() => { chatTransfer = null; return ""; })
+        };
+      }
+      return chatTransfer.promise;
+    }
+
+    function getServiceWorker() {
+      if (!swReady) {
+        swReady = navigator.serviceWorker.register("sw.js")
+          .then(() => navigator.serviceWorker.ready)
+          .catch(err => { swReady = null; throw err; });
+      }
+      return swReady;
+    }
+
+    // Đăng ký nhận thông báo và lưu "địa chỉ nhận" của máy này lên Firebase (chỉ bot đọc được).
+    async function syncPushSubscription() {
+      const reg = await getServiceWorker();
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: Uint8Array.from(atob(VAPID_PUBLIC_KEY.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+      });
+      const { endpoint, keys } = sub.toJSON();
+      const uid = customerAuth.uid;
+      const mark = [uid, endpoint, selectedLang].join("|");
+      let saved = "";
+      try { saved = localStorage.getItem(PUSH_SYNC_KEY) || ""; } catch (_) {}
+      if (saved === mark) return;
+      const res = await firebaseDbFetch(customerAuth, `push/${encodeURIComponent(uid)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint, p256dh: keys.p256dh, auth: keys.auth, lang: selectedLang, ts: Date.now() })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      try { localStorage.setItem(PUSH_SYNC_KEY, mark); } catch (_) {}
+    }
+
+    // Đã cho phép từ trước: tự cập nhật (địa chỉ nhận đổi, đổi ngôn ngữ). Hỏng thì hiện lại nút để khách bấm.
+    function syncPushQuietly() {
+      if (isAdminRoute || !pushSupported || !customerAuth.signedIn || Notification.permission !== "granted") return;
+      syncPushSubscription()
+        .then(() => { pushError = false; }, () => { pushError = true; })
+        .finally(renderPushBar);
+    }
+
+    async function enablePush() {
+      const t = I18N[selectedLang];
+      custPushBtn.disabled = true;
+      try {
+        // Hỏi quyền ngay khi bấm: iPhone chỉ cho hỏi lúc khách vừa bấm nút.
+        if (await Notification.requestPermission() !== "granted") return;
+        await syncPushSubscription();
+        pushError = false;
+        pushOnUntil = Date.now() + 5000;
+        setTimeout(renderPushBar, 5100);
+        const reg = await getServiceWorker();
+        reg.showNotification(t.pushOnTitle, { body: t.pushOnBody, icon: "assets/icon-192.png" }).catch(() => {});
+      } catch (_) {
+        pushError = true;
+      } finally {
+        custPushBtn.disabled = false;
+        renderPushBar();
+        if (pushError && pushMode() === "ask") custPushText.textContent = t.pushFail;
+      }
+    }
+
+    custPushBtn.addEventListener("click", () => {
+      const mode = pushMode();
+      if (mode === "ask") {
+        enablePush();
+        return;
+      }
+      if (mode !== "ios" && mode !== "inapp") return;
+      pushStepsOpen = true;
+      renderPushBar();
+      // Gắn mã chuyển vào địa chỉ trang (và cookie cho iPhone) để chỗ mới mở ra đúng chat này.
+      prepareChatTransfer().then(code => {
+        if (!code) return;
+        const u = new URL(location.href);
+        u.searchParams.set(mode === "ios" ? "a" : "x", code);
+        history.replaceState(null, "", u);
+        if (mode === "ios") document.cookie = `okenshop_a=${code}; max-age=3000; path=/; secure; samesite=lax`;
+      });
+    });
+
+    custPushX.addEventListener("click", () => {
+      try { sessionStorage.setItem(PUSH_HIDE_KEY, "1"); } catch (_) {}
+      renderPushBar();
+    });
 
     async function sendCustomerMessage(text) {
       if (!confirmCustomerEmailAndSyncMeta()) return;
@@ -5963,7 +6391,7 @@
           })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        notifyShop(uid, res);
+        notifyWorker("", customerAuth, uid, res);
 
         await patchCustomerMeta({
           email: emailName,
@@ -6453,7 +6881,8 @@
       const now = Date.now();
 
       try {
-        await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(activeAdminThreadId)}/messages.json`, {
+        const custId = activeAdminThreadId;
+        const res = await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(custId)}/messages.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -6462,6 +6891,8 @@
             ts: now
           })
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        notifyWorker("push", adminAuth, custId, res);
 
         await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(activeAdminThreadId)}/meta.json`, {
           method: "PATCH",
@@ -6755,6 +7186,8 @@
       renderChatPaymentUI();
       renderCustomerWelcomeIfIdle();
       if (isAdminMode) renderAdminChatUI();
+      renderPushBar();
+      syncPushQuietly();
     }
 
     langSelect.addEventListener("change", () => setLanguage(langSelect.value));
@@ -7795,6 +8228,20 @@
       }
     } else {
       renderCustomerMessages(null);
+      renderPushBar();
+      syncPushQuietly();
+      // Khách bấm vào thông báo "Shop đã trả lời": mở thẳng khung chat.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.addEventListener("message", (e) => {
+          if (e.data && e.data.type === "open-chat") openCustomerChatWindow();
+        });
+      }
+      if (urlParams.has("chat")) {
+        const u = new URL(location.href);
+        u.searchParams.delete("chat");
+        history.replaceState(null, "", u);
+        openCustomerChatWindow();
+      }
       if (canStreamFirebase) {
         syncCustomerChat();
         checkCustomerUnread();

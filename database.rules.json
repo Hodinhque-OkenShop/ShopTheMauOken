@@ -44,6 +44,31 @@
       "u": { "$uid": { ".validate": "newData.isNumber()" } },
       "t": { "$tid": { ".validate": "newData.isString() && newData.val().length <= 128" } },
       "$other": { ".validate": false }
+    },
+    "push": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2'",
+        ".write": "auth != null && (auth.uid === $uid || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')",
+        ".validate": "newData.hasChildren(['endpoint', 'p256dh', 'auth'])",
+        "endpoint": { ".validate": "newData.isString() && newData.val().length <= 1000 && newData.val().beginsWith('https://')" },
+        "p256dh": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "auth": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "lang": { ".validate": "newData.isString() && newData.val().length <= 8" },
+        "ts": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "xfer": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2'",
+        ".write": "auth != null && (auth.uid === $uid || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')",
+        ".validate": "newData.hasChildren(['code', 'rt', 'exp'])",
+        "code": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{24}$/)" },
+        "rt": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "exp": { ".validate": "newData.isNumber() && newData.val() <= now + 3600000" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }

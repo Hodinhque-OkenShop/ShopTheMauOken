@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Shop Thẻ Màu Hay Day",
+  "short_name": "Shop Thẻ Màu",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14062f",
+  "theme_color": "#14062f",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

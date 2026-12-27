@@ -5,6 +5,7 @@
 //   BOT_TOKEN (Secret):       mã bot nhận từ @BotFather
 //   CHAT_ID:                  số ID Telegram của chủ shop (lấy từ @userinfobot)
 //   BOT_FB_PASSWORD (Secret): mật khẩu tài khoản Firebase riêng của bot (BOT_EMAIL bên dưới)
+//   VAPID_PRIVATE (Secret):   khóa bí mật (JWK) để gửi thông báo về máy khách; khóa công khai nằm trong index.html
 // Deploy xong mở /setup một lần để bật chế độ chủ đề và nối webhook Telegram.
 const DB = "https://oken1-16fa2-default-rtdb.asia-southeast1.firebasedatabase.app";
 const API_KEY = "AIzaSyBMxaDcWQFRuFXJaYIa1ydyyb0vSBHglt4";
@@ -21,22 +22,32 @@ export default {
     }
     if (url.pathname === "/setup") return Response.json(await setup(url, env));
     if (request.method !== "POST") return new Response("OK", { headers: CORS });
-    return onCustomerMessage(request, env);
+    try {
+      if (url.pathname === "/push") return await onAdminReply(request, env);
+      if (url.pathname === "/x") return await onTransfer(request, env);
+      return await onCustomerMessage(request, env);
+    } catch (e) {
+      return new Response("error: " + e.message, { status: 500, headers: CORS });
+    }
   }
 };
 
-// ---------- Khách nhắn trên web -> chủ đề của khách trên Telegram ----------
-async function onCustomerMessage(request, env) {
+// Đọc lại tin bằng phiên của người gửi (khách hoặc admin): chỉ xử lý tin có thật trong Firebase, người ngoài không giả được.
+async function readMessage(request) {
   const { uid, key, token } = (await request.json().catch(() => null)) || {};
   const valid = typeof uid === "string" && /^[A-Za-z0-9]{1,128}$/.test(uid) &&
     typeof key === "string" && /^[-\w]{20}$/.test(key) &&
     typeof token === "string" && token.length < 4096;
-  if (!valid) return new Response("bad request", { status: 400, headers: CORS });
-
-  // Đọc lại tin bằng phiên của chính khách: chỉ báo tin có thật trong Firebase, người ngoài không giả được.
-  // shortcut: khách gọi lặp lại được cho tin của chính mình (spam thông báo); nếu bị lạm dụng thì chặn tin cũ theo thời gian trong key.
+  if (!valid) return { bad: new Response("bad request", { status: 400, headers: CORS }) };
   const res = await fetch(`${DB}/chats/${uid}/messages/${key}.json?auth=${encodeURIComponent(token)}`);
-  const msg = res.ok ? await res.json() : null;
+  return { uid, msg: res.ok ? await res.json() : null };
+}
+
+// ---------- Khách nhắn trên web -> chủ đề của khách trên Telegram ----------
+async function onCustomerMessage(request, env) {
+  const { bad, uid, msg } = await readMessage(request);
+  if (bad) return bad;
+  // shortcut: khách gọi lặp lại được cho tin của chính mình (spam thông báo); nếu bị lạm dụng thì chặn tin cũ theo thời gian trong key.
   if (!msg || msg.sender !== "customer") return new Response("forbidden", { status: 403, headers: CORS });
 
   const text = [`💬 ${msg.email || "Khách"}`, msg.text, msg.media && msg.media.url].filter(Boolean).join("\n");
@@ -123,7 +134,106 @@ async function onTelegram(request, env) {
   await fb(env, "PATCH", `chats/${uid}/meta`, { lastMessage: "Shop: " + text, adminReadTs: now, updatedAt: now }).catch(() => {});
   const r = await tg(env, "setMessageReaction", { chat_id: env.CHAT_ID, message_id: m.message_id, reaction: [{ type: "emoji", emoji: "👍" }] });
   if (!r.ok) await reply("✅ Đã gửi lên web");
+  await sendPush(env, uid, text).catch(() => {});
   return OK();
+}
+
+// ---------- Shop trả lời trên trang admin -> thông báo về máy khách ----------
+async function onAdminReply(request, env) {
+  const { bad, uid, msg } = await readMessage(request);
+  if (bad) return bad;
+  // Chỉ tin của shop, gửi trong 10 phút gần đây (đồng hồ máy admin có thể lệch vài phút).
+  // Khách tự gọi được cho tin shop gửi chính mình, nhưng chỉ làm máy của chính khách đó kêu.
+  if (!msg || msg.sender !== "admin" || !(Math.abs(Date.now() - msg.ts) < 10 * 60000)) {
+    return new Response("forbidden", { status: 403, headers: CORS });
+  }
+  return new Response(String(await sendPush(env, uid, msg.text)), { headers: CORS });
+}
+
+// ---------- Mã chuyển chat (dùng 1 lần) -> trả lại phiên chat cho chỗ mới mở ----------
+async function onTransfer(request, env) {
+  const { x } = (await request.json().catch(() => null)) || {};
+  const m = /^([A-Za-z0-9]{1,128})\.([A-Za-z0-9]{24})$/.exec(typeof x === "string" ? x : "");
+  if (!m) return new Response("bad request", { status: 400, headers: CORS });
+  const rec = await fb(env, "GET", `xfer/${m[1]}`);
+  if (!rec || rec.code !== m[2] || !(rec.exp > Date.now())) return new Response("not found", { status: 404, headers: CORS });
+  await fb(env, "DELETE", `xfer/${m[1]}`);
+  return Response.json({ uid: m[1], rt: rec.rt, email: rec.email || "" }, { headers: CORS });
+}
+
+// ---------- Gửi thông báo đẩy (Web Push: mã hóa RFC 8291, ký VAPID RFC 8292) ----------
+const SITE = "https://hodinhque-okenshop.github.io/ShopTheMauOken/";
+// Chỉ gửi tới máy chủ thông báo thật của Google, Mozilla, Apple, Microsoft.
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+const PUSH_TITLES = {
+  vi: "💬 Shop đã trả lời",
+  en: "💬 The shop replied",
+  th: "💬 ร้านตอบกลับแล้ว",
+  ar: "💬 ردّ المتجر",
+  km: "💬 ហាងបានឆ្លើយតប",
+  id: "💬 Toko membalas",
+  fil: "💬 Sumagot na ang shop"
+};
+
+async function sendPush(env, uid, text) {
+  const sub = await fb(env, "GET", `push/${uid}`);
+  if (!sub || !env.VAPID_PRIVATE) return "no-subscription";
+  const endpoint = new URL(sub.endpoint);
+  if (endpoint.protocol !== "https:" || !PUSH_HOSTS.test(endpoint.hostname)) return "bad-endpoint";
+  const payload = JSON.stringify({ title: PUSH_TITLES[sub.lang] || PUSH_TITLES.vi, body: [...text].slice(0, 500).join("") });
+  const r = await fetch(sub.endpoint, {
+    method: "POST",
+    headers: {
+      TTL: "86400",
+      Urgency: "high",
+      "Content-Type": "application/octet-stream",
+      "Content-Encoding": "aes128gcm",
+      Authorization: await vapidAuth(JSON.parse(env.VAPID_PRIVATE), endpoint.origin)
+    },
+    body: await encryptPush(sub, new TextEncoder().encode(payload))
+  });
+  // Khách đã tắt thông báo hoặc gỡ web: xóa địa chỉ nhận cũ.
+  if (r.status === 404 || r.status === 410) await fb(env, "DELETE", `push/${uid}`).catch(() => {});
+  return r.status;
+}
+
+// salt và local chỉ truyền vào khi chạy thử.
+async function encryptPush(sub, plaintext, salt = crypto.getRandomValues(new Uint8Array(16)), local) {
+  const uaPublic = b64d(sub.p256dh);
+  local = local || await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", local.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, local.privateKey, 256));
+  const ikm = await hmac(await hmac(b64d(sub.auth), secret), concat(enc("WebPush: info\0"), uaPublic, asPublic, [1]));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, concat(enc("Content-Encoding: aes128gcm\0"), [1]))).slice(0, 16);
+  const nonce = (await hmac(prk, concat(enc("Content-Encoding: nonce\0"), [1]))).slice(0, 12);
+  const aes = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aes, concat(plaintext, [2])));
+  // Đầu gói: salt | rs = 4096 | độ dài khóa = 65 | khóa công khai tạm
+  return concat(salt, [0, 0, 16, 0], [65], asPublic, cipher);
+}
+
+async function vapidAuth(jwk, aud) {
+  const key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, d: jwk.d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const head = b64e(enc(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const claims = b64e(enc(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: SITE })));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc(`${head}.${claims}`)));
+  return `vapid t=${head}.${claims}.${b64e(sig)}, k=${b64e(concat([4], b64d(jwk.x), b64d(jwk.y)))}`;
+}
+
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, data));
+}
+const enc = (s) => new TextEncoder().encode(s);
+const b64d = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const b64e = (u) => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function concat(...parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
 }
 
 // Bật chế độ chủ đề trong chat riêng và nối webhook. Gọi lại nhiều lần cũng không sao.
