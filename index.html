@@ -2883,6 +2883,140 @@
     body.is-admin-route .steps,
     body.is-admin-route .sticky-bar { display: none !important; }
 
+
+    /* ===== Trang quản trị: trái = Cài đặt & Chat (theo thẻ), phải = Góc nhìn của khách ===== */
+    .admin-app { display: none; }
+    body.is-admin-route .admin-app { display: block; padding: 1rem 0 2.5rem; }
+    body.is-admin-route main.container { max-width: 106rem; }
+    body.is-admin-route #order,
+    body.is-admin-route .site-footer,
+    body.is-admin-route .cust-chat-launcher,
+    body.is-admin-route .cust-chat-window,
+    body.is-admin-route .voucher-sky { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .admin-app .admin-login-box { max-width: 26rem; margin: 2rem auto; }
+    .admin-app .admin-panel { background: none; border: 0; padding: 0; margin: 0; }
+    .adm-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    .adm-left { min-width: 0; display: flex; flex-direction: column; gap: 0.8rem; }
+    .adm-tabs {
+      display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center;
+      position: sticky; top: 3.9rem; z-index: 6; padding: 0.5rem;
+      border: 1px solid var(--line); border-radius: 1rem;
+      background: rgba(14, 6, 36, 0.94); backdrop-filter: blur(10px);
+    }
+    .adm-tab {
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--text-soft);
+      font: inherit; font-weight: 800; font-size: 0.92rem; padding: 0.55rem 1rem; border-radius: 0.75rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .adm-tab:hover { border-color: var(--line-strong); }
+    .adm-tab.active { background: var(--grad-main); color: #ffffff; border-color: transparent; }
+    .adm-tab-badge {
+      min-width: 1.35rem; height: 1.35rem; padding: 0 0.35rem; border-radius: 999px; background: #ef4444;
+      color: #ffffff; font-size: 0.74rem; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .adm-tab-badge[hidden] { display: none; }
+    .adm-logout { margin-left: auto; }
+    .adm-page { display: none; flex-direction: column; gap: 0.8rem; min-width: 0; }
+    .adm-page.active { display: flex; }
+    .adm-guide { margin: 0; font-size: 0.9rem; color: var(--text-soft); }
+    .adm-guide b, .adm-hint b { color: #f5d0fe; }
+    .adm-card {
+      background: rgba(10, 4, 28, 0.84); border: 1px solid var(--line); border-radius: var(--radius-md);
+      padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0;
+    }
+    .adm-card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .adm-card-title { font-weight: 800; color: var(--violet-soft); font-size: 0.98rem; }
+    .adm-count { color: var(--text-muted); font-weight: 700; font-size: 0.85rem; }
+    .adm-hint { margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+    .adm-steps { margin: 0; padding-left: 1.25rem; font-size: 0.86rem; color: var(--text-soft); display: grid; gap: 0.25rem; }
+    .adm-btn {
+      padding: 0.5rem 0.85rem; border-radius: 0.55rem; font: inherit; font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; white-space: nowrap; border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.05); color: var(--text);
+    }
+    .adm-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+    .adm-btn.danger { border-color: rgba(248, 113, 113, 0.6); color: #fca5a5; }
+    .adm-btn:disabled, .save-token-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .adm-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+    .adm-toast {
+      padding: 0.55rem 0.8rem; border-radius: 0.7rem; font-size: 0.86rem; font-weight: 600;
+      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.45); color: #bbf7d0;
+    }
+    .adm-toast.warn { background: rgba(250, 204, 21, 0.1); border-color: rgba(250, 204, 21, 0.5); color: #fde68a; }
+    .adm-toast:empty { display: none; }
+    .adm-code-row { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+    .adm-code {
+      flex: 1 1 18rem; min-width: 0; padding: 0.55rem 0.7rem; border-radius: 0.55rem; background: var(--field-bg);
+      border: 1px dashed var(--line-strong); font-size: 0.78rem; word-break: break-all; color: #f5d0fe;
+    }
+    .admin-price-actions { display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; }
+    .admin-panel .admin-price-table select {
+      width: 100%; min-width: 8rem; padding: 0.4rem 0.45rem; border-radius: 0.5rem; font: inherit; font-size: 0.82rem;
+      background: var(--field-bg); color: var(--text); border: 1px solid var(--line-strong);
+    }
+    .adm-icon-btn {
+      width: 2rem; height: 2rem; border-radius: 0.5rem; border: 1px solid rgba(248, 113, 113, 0.5);
+      background: transparent; color: #fca5a5; font: inherit; font-weight: 800; cursor: pointer;
+    }
+    .cat-card[hidden] { display: none !important; }
+    /* Chế độ bot */
+    .bot-mode-list { display: grid; gap: 0.45rem; }
+    .bot-mode {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.6rem; text-align: left; width: 100%;
+      padding: 0.65rem 0.8rem; border-radius: 0.75rem; border: 1px solid var(--line); cursor: pointer;
+      background: rgba(255, 255, 255, 0.03); color: var(--text); font: inherit;
+    }
+    .bot-mode:hover { border-color: var(--line-strong); }
+    .bot-mode.active { border-color: #c084fc; background: rgba(168, 85, 247, 0.14); }
+    .bot-mode-name { font-weight: 800; }
+    .bot-mode-sum { grid-column: 1; font-size: 0.8rem; color: var(--text-muted); white-space: pre-line; }
+    .bot-mode-edit { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 0.82rem; font-weight: 700; color: var(--violet-soft); }
+    .bot-import, .bot-editor {
+      display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem; border-radius: 0.8rem;
+      border: 1px solid #c084fc; background: rgba(46, 18, 96, 0.4);
+    }
+    .bot-import[hidden], .bot-editor[hidden] { display: none; }
+    .admin-panel .bot-import-text { width: 100%; min-height: 5rem; resize: vertical; font-family: ui-monospace, monospace; font-size: 0.78rem; }
+    .bot-ed-title { font-weight: 800; font-size: 1rem; color: #f5d0fe; }
+    .bot-editor fieldset { border: 1px solid var(--line); border-radius: 0.7rem; padding: 0.6rem 0.75rem 0.7rem; margin: 0; display: grid; gap: 0.45rem; min-width: 0; }
+    .bot-editor legend { padding: 0 0.35rem; font-weight: 800; font-size: 0.88rem; color: var(--violet-soft); }
+    .bot-field { display: grid; gap: 0.25rem; font-size: 0.85rem; color: var(--text-soft); }
+    .bot-field[hidden] { display: none; }
+    .bot-editor input[type="text"], .bot-editor input[type="number"], .bot-editor select {
+      width: 100%; min-width: 0; padding: 0.45rem 0.6rem; border-radius: 0.5rem; font: inherit; font-size: 0.85rem;
+      background: var(--field-bg); color: var(--text); border: 1px solid var(--line-strong);
+    }
+    .bot-check { display: flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .bot-check input { width: 1.05rem; height: 1.05rem; accent-color: #a855f7; }
+    .bot-inline { display: grid; grid-template-columns: auto 5rem; gap: 0.6rem; align-items: center; justify-content: start; }
+    .bot-delays summary { cursor: pointer; font-weight: 700; font-size: 0.86rem; color: var(--text-soft); }
+    .bot-delays[open] summary { margin-bottom: 0.45rem; }
+    .bot-delay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.45rem 0.8rem; margin-bottom: 0.5rem; }
+    .bot-delay-grid label { display: grid; gap: 0.2rem; font-size: 0.78rem; color: var(--text-muted); }
+    /* Góc nhìn của khách */
+    .adm-right {
+      flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.8rem;
+      background: rgba(10, 4, 28, 0.84); border: 1px solid var(--line); border-radius: var(--radius-md);
+    }
+    .adm-preview-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .adm-preview-bar .adm-card-title { margin-right: auto; }
+    .adm-seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 0.6rem; overflow: hidden; }
+    .adm-seg-btn { border: 0; background: transparent; color: var(--text-soft); font: inherit; font-weight: 700; font-size: 0.82rem; padding: 0.42rem 0.7rem; cursor: pointer; }
+    .adm-seg-btn.active { background: var(--grad-main); color: #ffffff; }
+    .adm-preview-stage { position: relative; flex: 1 1 auto; min-height: 78vh; overflow: hidden; border-radius: 0.8rem; background: #05020c; }
+    .adm-preview-frame {
+      position: absolute; top: 0.5rem; left: 50%; border: 0; transform-origin: top center; background: #07030f;
+      border-radius: 1.2rem; box-shadow: 0 0 0 2px var(--line-strong), 0 18px 50px rgba(0, 0, 0, 0.6);
+    }
+    .adm-preview-stage.desktop .adm-preview-frame { top: 0; border-radius: 0.4rem; }
+    @media (min-width: 1100px) {
+      .adm-grid { grid-template-columns: minmax(0, 1.2fr) minmax(24rem, 1fr); }
+      .adm-tab-preview { display: none; }
+      .adm-right.adm-page { display: flex; position: sticky; top: 4.4rem; height: calc(100vh - 5.4rem); }
+      .adm-preview-stage { min-height: 0; }
+    }
+
     /* Pháo giấy khi đặt đơn */
     .confetti-canvas {
       position: fixed;
@@ -2920,7 +3054,7 @@
   </div>
   <script>
     try {
-      if (sessionStorage.getItem("okenshop_splash_seen") || /[?&]admin/.test(location.search)) {
+      if (sessionStorage.getItem("okenshop_splash_seen") || /[?&](admin|preview)/.test(location.search)) {
         document.getElementById("splash").remove();
       }
     } catch (e) {}
@@ -2996,6 +3130,204 @@
   </header>
 
   <main class="container">
+    <!-- Trang quản trị (?admin): bên trái Cài đặt & Chat (chia thẻ), bên phải Góc nhìn của khách -->
+    <section class="admin-app" id="adminApp">
+      <form class="admin-login-box" id="adminLoginBox">
+        <div class="admin-login-title">🔐 Đăng nhập quản trị</div>
+        <input type="email" class="admin-token-input" id="adminLoginEmail" placeholder="Email admin" autocomplete="username" required>
+        <input type="password" class="admin-token-input" id="adminLoginPassword" placeholder="Mật khẩu" autocomplete="current-password" required>
+        <button type="submit" class="save-token-btn" id="adminLoginBtn">Đăng nhập</button>
+        <div class="admin-login-status" id="adminLoginStatus" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="admin-panel" id="adminPanel">
+        <div class="adm-grid">
+          <div class="adm-left">
+            <nav class="adm-tabs" role="tablist" aria-label="Các mục quản trị">
+              <button type="button" class="adm-tab active" role="tab" aria-selected="true" data-tab="shop">🏪 Shop</button>
+              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="bot">🤖 Bot</button>
+              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="chat">💬 Chat <span class="adm-tab-badge" id="chatTabBadge" hidden></span></button>
+              <button type="button" class="adm-tab adm-tab-preview" role="tab" aria-selected="false" data-tab="preview">👀 Khách thấy</button>
+              <button type="button" class="adm-btn ghost adm-logout" id="adminLogoutBtn">Đăng xuất</button>
+            </nav>
+            <div class="adm-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+            <div class="adm-page active" data-page="shop">
+              <p class="adm-guide">Mọi thứ khách thấy trên trang bán hàng. Lưu xong, khung <b>Góc nhìn của khách</b> tự tải lại để bạn kiểm tra.</p>
+
+              <div class="adm-card">
+                <div class="adm-card-head">
+                  <div>
+                    <div class="adm-card-title">Trạng thái shop</div>
+                    <div class="adm-hint" id="adminStatusLabel">Đang tải trạng thái...</div>
+                  </div>
+                  <button type="button" class="toggle-status-btn" id="toggleStatusBtn">Đổi trạng thái</button>
+                </div>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">Số thẻ còn lại hôm nay</div>
+                <div class="admin-stock-box">
+                  <label for="adminStockInput" class="admin-stock-label" id="adminStockLabel">Số thẻ còn lại:</label>
+                  <input type="number" class="admin-stock-input" id="adminStockInput" min="0" step="1" value="0">
+                  <button type="button" class="save-stock-btn" id="saveStockBtn">Cập nhật số thẻ</button>
+                </div>
+                <p class="adm-hint">Khách chỉ thấy “Hôm nay shop còn N thẻ”. Từ 3000 thẻ trở xuống hiện thêm “Sắp hết”.</p>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">Gói hàng &amp; giá</div>
+                <p class="adm-hint">Mỗi dòng là một gói. Giá đ hiện cho khách tiếng Việt, giá $ cho khách các tiếng khác. <b>Để trống cả 2 giá</b> của một hạng mục thì hạng mục đó không bán gói này. <b>Chế độ bot</b>: chế độ sẽ chạy khi khách mua gói Tự help tự động.</p>
+                <div class="admin-price-scroll">
+                  <table class="admin-price-table">
+                    <thead>
+                      <tr><th>Số thẻ</th><th>Tự help (đ)</th><th>Tự help ($)</th><th>Giao acc (đ)</th><th>Giao acc ($)</th><th>Chế độ bot</th><th><span class="sr-only">Xóa</span></th></tr>
+                    </thead>
+                    <tbody id="adminPriceBody"></tbody>
+                  </table>
+                </div>
+                <div class="admin-price-actions">
+                  <button type="button" class="adm-btn ghost" id="addPackageBtn">+ Thêm gói</button>
+                  <button type="button" class="save-stock-btn" id="savePricesBtn">Lưu gói &amp; giá</button>
+                </div>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">Giao diện theo mùa</div>
+                <div class="season-btns">
+                  <button type="button" class="season-btn" data-theme="default">Mặc định</button>
+                  <button type="button" class="season-btn" data-theme="noel">🎄 Noel</button>
+                  <button type="button" class="season-btn" data-theme="tet">🧧 Tết</button>
+                </div>
+
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">Kết nối (chỉ lưu trên trình duyệt này)</div>
+                <p class="adm-hint">Token GitHub dùng để lưu trạng thái, số thẻ, gói và giá lên web.</p>
+                <div class="admin-token-box">
+                  <input type="password" class="admin-token-input" id="adminTokenInput" placeholder="Dán Token GitHub tại đây">
+                  <button type="button" class="save-token-btn" id="saveTokenBtn">Lưu token</button>
+                </div>
+                <!-- Dọn ảnh/video khách gửi: cần API Key + API Secret của Cloudinary, chỉ lưu trên trình duyệt này -->
+                <div class="admin-cloud-box">
+                  <div class="admin-cloud-title">☁️ Dọn ảnh/video trên Cloudinary</div>
+                  <div class="admin-cloud-row">
+                    <input type="text" class="admin-token-input" id="cloudKeyInput" placeholder="API Key Cloudinary" autocomplete="off">
+                    <input type="password" class="admin-token-input" id="cloudSecretInput" placeholder="API Secret Cloudinary (chỉ lưu trên trình duyệt này)" autocomplete="off">
+                    <button type="button" class="save-token-btn" id="saveCloudKeyBtn">Lưu key</button>
+                  </div>
+                  <div class="admin-cloud-row">
+                    <span>Xóa ảnh/video khách gửi cũ hơn</span>
+                    <input type="number" class="admin-token-input admin-cloud-days" id="cloudCleanDays" value="30" min="1" max="3650">
+                    <span>ngày</span>
+                    <button type="button" class="save-token-btn" id="cloudCleanBtn">🧹 Dọn ngay</button>
+                  </div>
+                  <div class="admin-cloud-status" id="cloudStatus" role="status" aria-live="polite"></div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="adm-page" data-page="bot">
+              <p class="adm-guide">Cài chế độ cho bot <b>VoucherBotElite</b> một lần ở đây, mọi máy có <b>mã đồng bộ</b> tự tải về.</p>
+              <div class="adm-toast warn" id="botMsg" role="status" aria-live="polite"></div>
+              <div class="adm-card">
+                <div class="adm-card-title">🔑 Mã đồng bộ cho các máy</div>
+                <ol class="adm-steps">
+                  <li>Bấm <b>Copy mã</b>.</li>
+                  <li>Trên mỗi máy: bấm nút nổi <b>VBE</b> → <b>Lấy chế độ từ web (nhập mã đồng bộ)</b> → dán mã → <b>Lưu</b>. Mỗi máy chỉ cần làm 1 lần.</li>
+                  <li>Từ đó máy tự tải chế độ mỗi khi mở bảng chế độ và trước mỗi lần chạy.</li>
+                </ol>
+                <div class="adm-code-row">
+                  <code class="adm-code" id="botSyncCode">Đang tải…</code>
+                  <button type="button" class="save-token-btn" id="botCopyCodeBtn" disabled>Copy mã</button>
+                  <button type="button" class="adm-btn ghost" id="botNewCodeBtn" disabled>Đổi mã</button>
+                </div>
+                <p class="adm-hint">Người có mã chỉ xem được cài đặt chế độ, không sửa được gì. Lỡ lộ mã thì bấm <b>Đổi mã</b>, rồi nhập mã mới trên các máy.</p>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-head">
+                  <div class="adm-card-title">⚙️ Chế độ bot <span class="adm-count" id="botModesCount"></span></div>
+                  <div class="adm-actions">
+                    <button type="button" class="adm-btn ghost" id="botImportBtn" disabled>Dán từ APK</button>
+                    <button type="button" class="save-token-btn" id="botAddModeBtn" disabled>+ Thêm chế độ</button>
+                  </div>
+                </div>
+                <p class="adm-hint">Mỗi chế độ là một bộ cài đặt, giống bảng “Sửa chế độ” trong APK. Bấm vào một chế độ để sửa.</p>
+                <div class="bot-import" id="botImportBox" hidden>
+                  <p class="adm-hint">Trên máy chưa có mã đồng bộ, mở APK và bấm <b>Xuất</b>. Trên LDPlayer nội dung tự chép sang máy tính: dán vào ô dưới rồi bấm <b>Nhập</b>. Chế độ trùng tên sẽ được thay.</p>
+                  <textarea class="admin-token-input bot-import-text" id="botImportText" rows="4" spellcheck="false" placeholder='{"app":"VoucherBotElite","modes":[…]}'></textarea>
+                  <div class="adm-actions">
+                    <button type="button" class="adm-btn ghost" id="botImportCancel">Hủy</button>
+                    <button type="button" class="save-token-btn" id="botImportGo">Nhập</button>
+                  </div>
+                </div>
+                <div class="bot-mode-list" id="botModeList"></div>
+                <form class="bot-editor" id="botEditor" hidden novalidate></form>
+              </div>
+            </div>
+
+            <div class="adm-page" data-page="chat">
+              <p class="adm-guide">Tin nhắn của khách. Khách nhắn lúc bạn đang ở mục khác thì nút <b>Chat</b> hiện số khách có tin mới.</p>
+              <!-- Hộp thư Chat trực tuyến trong Admin -->
+              <div class="admin-chat-box" id="adminChatBox">
+                <div class="admin-chat-header">
+                  <span class="admin-chat-title">💬 Chat trực tuyến với khách hàng</span>
+                  <div class="admin-chat-actions">
+                    <button type="button" class="sound-test-btn" id="soundTestBtn">🔊 Bật / Test chuông báo MAX</button>
+                    <button type="button" class="expand-chat-btn" id="adminExpandBtn">⛶ Toàn màn hình</button>
+                  </div>
+                </div>
+                <div class="admin-chat-layout">
+                  <div class="admin-thread-list" id="adminThreadList">
+                    <div class="admin-thread-empty">Chưa có khách nhắn tin...</div>
+                  </div>
+                  <div class="admin-chat-main">
+                    <div class="chat-voucher-bg" aria-hidden="true">
+                      <img class="cv-1" src="assets/voucher-purple.png" alt="">
+                      <img class="cv-2" src="assets/voucher-gold.png" alt="">
+                      <img class="cv-3" src="assets/voucher-blue.png" alt="">
+                      <img class="cv-4" src="assets/voucher-green.png" alt="">
+                    </div>
+                    <div class="admin-chat-topbar">
+                      <span id="adminActiveCustomerTitle">Chọn khách bên trái để chat</span>
+                      <div class="admin-thread-btns">
+                        <button type="button" class="copy-email-btn" id="adminCopyEmailBtn" style="display:none;">📋 Copy email</button>
+                        <button type="button" class="delete-thread-btn" id="deleteThreadBtn" style="display:none;">Xóa chat</button>
+                      </div>
+                    </div>
+                    <div class="admin-messages" id="adminMessages"></div>
+                    <form class="admin-reply-bar" id="adminReplyForm">
+                      <textarea class="admin-reply-input chat-textarea" id="adminReplyInput" dir="auto" rows="1" placeholder="Nhập tin nhắn trả lời khách... (Shift+Enter để xuống dòng)" maxlength="2000"></textarea>
+                      <button type="submit" class="admin-reply-btn">Gửi</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <aside class="adm-right adm-page" data-page="preview" aria-label="Góc nhìn của khách">
+            <div class="adm-preview-bar">
+              <div class="adm-card-title">👀 Góc nhìn của khách</div>
+              <div class="adm-seg" role="group" aria-label="Kiểu màn hình">
+                <button type="button" class="adm-seg-btn active" data-device="phone" aria-pressed="true">📱 Điện thoại</button>
+                <button type="button" class="adm-seg-btn" data-device="desktop" aria-pressed="false">🖥 Máy tính</button>
+              </div>
+              <button type="button" class="adm-btn ghost" id="previewReloadBtn">↻ Tải lại</button>
+            </div>
+            <p class="adm-hint">Trang bán hàng thật, đúng như khách thấy. Chỉ để xem: chat và gửi tin bị tắt. Đổi ngôn ngữ ngay trong khung để xem từng thứ tiếng.</p>
+            <div class="adm-preview-stage" id="previewStage">
+              <iframe class="adm-preview-frame" id="previewFrame" title="Góc nhìn của khách"></iframe>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- Khung mở đầu -->
     <section class="hero reveal" id="hero">
       <div class="hero-text">
@@ -3035,115 +3367,6 @@
     </section>
 
     <section class="card" id="order">
-      <form class="admin-login-box" id="adminLoginBox">
-        <div class="admin-login-title">🔐 Đăng nhập quản trị</div>
-        <input type="email" class="admin-token-input" id="adminLoginEmail" placeholder="Email admin" autocomplete="username" required>
-        <input type="password" class="admin-token-input" id="adminLoginPassword" placeholder="Mật khẩu" autocomplete="current-password" required>
-        <button type="submit" class="save-token-btn" id="adminLoginBtn">Đăng nhập</button>
-        <div class="admin-login-status" id="adminLoginStatus" role="status" aria-live="polite"></div>
-      </form>
-
-      <div class="admin-panel" id="adminPanel">
-        <div class="admin-row">
-          <div class="admin-info">
-            <strong>GitHub status.json</strong> — <span id="adminStatusLabel">Đang tải trạng thái...</span>
-          </div>
-          <button type="button" class="toggle-status-btn" id="toggleStatusBtn">Đổi trạng thái</button>
-        </div>
-        <div class="admin-row">
-          <div class="admin-stock-box">
-            <label for="adminStockInput" class="admin-stock-label" id="adminStockLabel">Số thẻ còn lại:</label>
-            <input type="number" class="admin-stock-input" id="adminStockInput" min="0" step="1" value="0">
-            <button type="button" class="save-stock-btn" id="saveStockBtn">Cập nhật số thẻ</button>
-          </div>
-        </div>
-        <div class="admin-row">
-          <div class="admin-price-box">
-            <span class="admin-wait-title">Bảng giá các gói</span>
-            <div class="admin-price-scroll">
-              <table class="admin-price-table">
-                <thead>
-                  <tr><th>Gói</th><th>Tự help (đ)</th><th>Tự help ($)</th><th>Giao acc (đ)</th><th>Giao acc ($)</th></tr>
-                </thead>
-                <tbody id="adminPriceBody"></tbody>
-              </table>
-            </div>
-            <div class="admin-price-actions">
-              <button type="button" class="save-stock-btn" id="savePricesBtn">Lưu bảng giá</button>
-              <span>Giá đ hiện cho khách tiếng Việt, giá $ hiện cho khách tiếng Anh và tiếng Thái.</span>
-            </div>
-          </div>
-        </div>
-        <div class="admin-row">
-          <div class="admin-season-box">
-            <span class="admin-wait-title">Giao diện theo mùa</span>
-            <div class="season-btns">
-              <button type="button" class="season-btn" data-theme="default">Mặc định</button>
-              <button type="button" class="season-btn" data-theme="noel">🎄 Noel</button>
-              <button type="button" class="season-btn" data-theme="tet">🧧 Tết</button>
-            </div>
-          </div>
-        </div>
-        <div class="admin-token-box">
-          <input type="password" class="admin-token-input" id="adminTokenInput" placeholder="Dán Token GitHub tại đây (chỉ lưu trên trình duyệt này)">
-          <button type="button" class="save-token-btn" id="saveTokenBtn">Lưu token</button>
-          <button type="button" class="expand-chat-btn" id="adminLogoutBtn">Đăng xuất</button>
-        </div>
-
-        <!-- Dọn ảnh/video khách gửi: cần API Key + API Secret của Cloudinary, chỉ lưu trên trình duyệt này -->
-        <div class="admin-cloud-box">
-          <div class="admin-cloud-title">☁️ Dọn ảnh/video trên Cloudinary</div>
-          <div class="admin-cloud-row">
-            <input type="text" class="admin-token-input" id="cloudKeyInput" placeholder="API Key Cloudinary" autocomplete="off">
-            <input type="password" class="admin-token-input" id="cloudSecretInput" placeholder="API Secret Cloudinary (chỉ lưu trên trình duyệt này)" autocomplete="off">
-            <button type="button" class="save-token-btn" id="saveCloudKeyBtn">Lưu key</button>
-          </div>
-          <div class="admin-cloud-row">
-            <span>Xóa ảnh/video khách gửi cũ hơn</span>
-            <input type="number" class="admin-token-input admin-cloud-days" id="cloudCleanDays" value="30" min="1" max="3650">
-            <span>ngày</span>
-            <button type="button" class="save-token-btn" id="cloudCleanBtn">🧹 Dọn ngay</button>
-          </div>
-          <div class="admin-cloud-status" id="cloudStatus" role="status" aria-live="polite"></div>
-        </div>
-
-        <!-- Hộp thư Chat trực tuyến trong Admin -->
-        <div class="admin-chat-box" id="adminChatBox">
-          <div class="admin-chat-header">
-            <span class="admin-chat-title">💬 Chat trực tuyến với khách hàng</span>
-            <div class="admin-chat-actions">
-              <button type="button" class="sound-test-btn" id="soundTestBtn">🔊 Bật / Test chuông báo MAX</button>
-              <button type="button" class="expand-chat-btn" id="adminExpandBtn">⛶ Toàn màn hình</button>
-            </div>
-          </div>
-          <div class="admin-chat-layout">
-            <div class="admin-thread-list" id="adminThreadList">
-              <div class="admin-thread-empty">Chưa có khách nhắn tin...</div>
-            </div>
-            <div class="admin-chat-main">
-              <div class="chat-voucher-bg" aria-hidden="true">
-                <img class="cv-1" src="assets/voucher-purple.png" alt="">
-                <img class="cv-2" src="assets/voucher-gold.png" alt="">
-                <img class="cv-3" src="assets/voucher-blue.png" alt="">
-                <img class="cv-4" src="assets/voucher-green.png" alt="">
-              </div>
-              <div class="admin-chat-topbar">
-                <span id="adminActiveCustomerTitle">Chọn khách bên trái để chat</span>
-                <div class="admin-thread-btns">
-                  <button type="button" class="copy-email-btn" id="adminCopyEmailBtn" style="display:none;">📋 Copy email</button>
-                  <button type="button" class="delete-thread-btn" id="deleteThreadBtn" style="display:none;">Xóa chat</button>
-                </div>
-              </div>
-              <div class="admin-messages" id="adminMessages"></div>
-              <form class="admin-reply-bar" id="adminReplyForm">
-                <textarea class="admin-reply-input chat-textarea" id="adminReplyInput" dir="auto" rows="1" placeholder="Nhập tin nhắn trả lời khách... (Shift+Enter để xuống dòng)" maxlength="2000"></textarea>
-                <button type="submit" class="admin-reply-btn">Gửi</button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <h2 class="order-heading" id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h2>
       <p class="lead" id="pageLead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.</p>
 
@@ -3389,9 +3612,10 @@
     const CUST_EMAIL_KEY = "hayday_chat_cust_email_v1";
     const GITHUB_TOKEN = "";
 
-    // Mỗi hạng mục có 5 gói. Giá do admin đặt trong trang admin (lưu ở status.json);
-    // chưa đặt thì lấy giá mặc định theo 1000 thẻ bên dưới.
+    // Gói hàng do admin thêm / sửa / xóa trong trang admin (lưu ở status.json, mỗi hạng mục một danh sách).
+    // Chưa có thì dùng 5 gói mặc định 1000-5000 thẻ với giá theo 1000 thẻ bên dưới.
     const PACKAGE_SIZES = [1000, 2000, 3000, 4000, 5000];
+    const MAX_PACKAGES = 12;
     const DEFAULT_PRICE_PER_1000 = {
       1: { vnd: 25000, usd: 1 },
       2: { vnd: 65000, usd: 2.6 }
@@ -3410,26 +3634,29 @@
       return out;
     }
 
-    // Đọc bảng giá từ status.json; ô nào thiếu hoặc sai thì giữ giá mặc định.
+    // Đọc gói và giá từ status.json: bỏ gói sai, trùng số thẻ thì giữ gói đầu, xếp theo số thẻ.
+    // Gói Tự help có thể gắn một chế độ bot (mode) để sau này bán tự động.
     function normalizePrices(raw) {
-      const base = defaultPrices();
-      if (!raw || typeof raw !== "object") return base;
+      if (!raw || typeof raw !== "object") return defaultPrices();
+      const out = {};
       [1, 2].forEach(cat => {
         const list = raw[cat] || raw[String(cat)];
-        if (!Array.isArray(list)) return;
-        base[cat] = base[cat].map(def => {
-          const found = list.find(x => x && Number(x.cards) === def.cards);
-          if (!found) return def;
-          const vnd = Number(found.vnd);
-          const usd = Number(found.usd);
-          return {
-            cards: def.cards,
-            vnd: Number.isFinite(vnd) && vnd >= 0 ? Math.round(vnd) : def.vnd,
-            usd: Number.isFinite(usd) && usd >= 0 ? Math.round(usd * 100) / 100 : def.usd
+        const seen = new Set();
+        out[cat] = (Array.isArray(list) ? list : []).map(x => {
+          const p = {
+            cards: Number(x && x.cards),
+            vnd: Math.round(Number(x && x.vnd)),
+            usd: Math.round(Number(x && x.usd) * 100) / 100
           };
-        });
+          if (cat === 1) p.mode = x && typeof x.mode === "string" ? x.mode.slice(0, 30) : "";
+          return p;
+        }).filter(p => Number.isInteger(p.cards) && p.cards > 0 && p.cards <= 1000000
+          && Number.isFinite(p.vnd) && p.vnd >= 0 && Number.isFinite(p.usd) && p.usd >= 0
+          && !seen.has(p.cards) && seen.add(p.cards))
+          .sort((a, b) => a.cards - b.cards)
+          .slice(0, MAX_PACKAGES);
       });
-      return base;
+      return out[1].length || out[2].length ? out : defaultPrices();
     }
 
     let sitePrices = defaultPrices();
@@ -4512,6 +4739,9 @@
     // ?admin chỉ hiện form đăng nhập; quyền admin thật do Firebase Rules kiểm tra.
     const isAdminRoute = urlParams.has("admin");
     let isAdminMode = false;
+    let admTab = "shop"; // the admin's open section: shop / bot / chat / preview (narrow screens only)
+    // ?preview=1: the "Góc nhìn của khách" frame of the admin page. The real page, but chat cannot start.
+    const isPreview = urlParams.has("preview") && !isAdminRoute;
 
     const adminPanel = document.getElementById("adminPanel");
     const adminStatusLabel = document.getElementById("adminStatusLabel");
@@ -4867,10 +5097,11 @@
       applyStateValues(statePayload, nowStamp);
       saveLocalState(statePayload);
       renderShopStatus();
+      reloadPreview(); // the preview reads the same browser storage, so it shows the change at once
 
       const activeToken = getActiveToken();
       if (!hasValidRepoConfig() || !activeToken) {
-        statusToast.textContent = "Đã bắt đầu đếm ngược ngay! Hãy dán Token GitHub và bấm Lưu token để đồng bộ lên GitHub.";
+        adminSay("Mới lưu trên trình duyệt này. Dán Token GitHub (Shop → Kết nối) rồi bấm Lưu token, lưu lại thì khách mới thấy.", true);
         return;
       }
 
@@ -4909,12 +5140,12 @@
         });
 
         if (putRes.ok) {
-          statusToast.textContent = "";
+          adminSay("Đã lưu lên web. Khách thấy sau khoảng 1 phút (khung bên phải đã hiện ngay).");
         } else {
-          statusToast.textContent = "Đã chạy bộ đếm tại trình duyệt, nhưng ghi GitHub thất bại — hãy kiểm tra Token.";
+          adminSay("Đã lưu trên trình duyệt này, nhưng ghi lên GitHub thất bại: hãy kiểm tra Token.", true);
         }
       } catch (_) {
-        statusToast.textContent = "Đã chạy bộ đếm tại trình duyệt, nhưng lỗi mạng khi ghi GitHub.";
+        adminSay("Đã lưu trên trình duyệt này, nhưng lỗi mạng khi ghi lên GitHub.", true);
       } finally {
         toggleStatusBtn.disabled = false;
         saveStockBtn.disabled = false;
@@ -4964,13 +5195,14 @@
       if (!list[selectedPkg]) selectedPkg = 0;
       pkgGrid.innerHTML = list.map((pkg, i) => `
         <button type="button" class="pkg-btn${i === selectedPkg ? " active" : ""}" role="radio" aria-checked="${i === selectedPkg}" data-i="${i}">
-          <img src="assets/voucher-${PACKAGE_ICONS[i]}.png" alt="">
+          <img src="assets/voucher-${PACKAGE_ICONS[i % PACKAGE_ICONS.length]}.png" alt="">
           <span class="pkg-cards">${escapeHtml(formatCards(pkg.cards))}</span>
           <span class="pkg-unit">${escapeHtml(t.cardUnit)}</span>
           <span class="pkg-price">${escapeHtml(formatPackagePrice(pkg, true))}</span>
         </button>`).join("");
       [1, 2].forEach(cat => {
         const first = sitePrices[cat][0];
+        if (!first) return;
         const badge = t.currency === "usd"
           ? `${packageLabel(first.cards)}/${formatPackagePrice(first)}`
           : `${packageLabel(first.cards)} ${formatPackagePrice(first, true)}`;
@@ -5097,7 +5329,15 @@
       renderShopStatus();
     }
 
+    // Hạng mục không còn gói nào thì ẩn đi và chọn hạng mục kia.
+    function ensureCatAvailable() {
+      btnCat1.hidden = !sitePrices[1].length;
+      btnCat2.hidden = !sitePrices[2].length;
+      if (!sitePrices[selectedCat].length) selectedCat = selectedCat === 1 ? 2 : 1;
+    }
+
     function refreshView() {
+      ensureCatAvailable();
       renderStaticText();
 
       const t = I18N[selectedLang];
@@ -5525,6 +5765,10 @@
     }
 
     function confirmCustomerEmailAndSyncMeta() {
+      if (isPreview) {
+        custEmailStatus.textContent = "Xem trước: khách nhập email ở đây để bắt đầu chat với shop.";
+        return false;
+      }
       const val = (custEmailInput.value || "").trim();
       if (!isValidEmail(val)) {
         updateCustomerEmailLockUI();
@@ -6599,6 +6843,7 @@
         });
         adminThreadList.appendChild(btn);
       });
+      updateChatTabBadge();
 
       const activeThread = allThreadsCache[activeAdminThreadId];
       const activeMeta = activeThread?.meta || {};
@@ -6772,7 +7017,7 @@
 
         if (hasNewCustomerMessage) {
           playLoudAdminAlert();
-          if (activeAdminThreadId && data[activeAdminThreadId]) {
+          if (admTab === "chat" && activeAdminThreadId && data[activeAdminThreadId]) {
             markThreadAsReadByAdmin(activeAdminThreadId);
           }
         }
@@ -6795,6 +7040,8 @@
       isAdminMode = true;
       adminLoginBox.classList.remove("visible");
       renderShopStatus();
+      startPreview();
+      loadBotData();
       if (canStreamFirebase) {
         startAdminStream();
       } else {
@@ -6819,6 +7066,7 @@
       adminMessages.innerHTML = "";
       adminChatBox.classList.remove("fullscreen");
       adminPanel.classList.remove("visible");
+      resetBotData();
       showAdminLogin(message);
     }
 
@@ -7142,13 +7390,13 @@
       try {
         if (val) {
           localStorage.setItem(TOKEN_STORAGE_KEY, val);
-          statusToast.textContent = "Đã lưu Token trên trình duyệt này. Bạn có thể bấm nút đổi trạng thái hoặc cập nhật số thẻ.";
+          adminSay("Đã lưu Token trên trình duyệt này.");
         } else {
           localStorage.removeItem(TOKEN_STORAGE_KEY);
-          statusToast.textContent = "Đã xóa Token đã lưu trên trình duyệt.";
+          adminSay("Đã xóa Token đã lưu trên trình duyệt.");
         }
       } catch (_) {
-        statusToast.textContent = "Không lưu được vào bộ nhớ trình duyệt.";
+        adminSay("Không lưu được vào bộ nhớ trình duyệt.", true);
       }
     });
 
@@ -7888,7 +8136,7 @@
         : (theme === "tet" ? t.seasonTet : t.heroKicker);
       setIconText(heroKicker, kickerIcon, kickerText);
       heroTitle.textContent = t.heroTitle;
-      const cheapest = [sitePrices[1][0], sitePrices[2][0]]
+      const cheapest = [sitePrices[1][0], sitePrices[2][0]].filter(Boolean)
         .sort((x, y) => (t.currency === "usd" ? x.usd - y.usd : x.vnd - y.vnd))[0];
       heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true));
       heroOrderBtn.innerHTML = `<span>${escapeHtml(t.heroOrderBtn)}</span>${ico("arrowDown")}`;
@@ -8043,33 +8291,177 @@
 
     // ==================== ADMIN: BẢNG GIÁ CÁC GÓI ====================
 
+    // ==================== ADMIN: THÔNG BÁO, CÁC THẺ, GÓC NHÌN CỦA KHÁCH ====================
+    const adminToast = document.getElementById("adminToast");
+    let adminToastTimer = 0;
+    // Dòng thông báo của trang admin; tin tốt tự ẩn sau vài giây, cảnh báo thì giữ lại.
+    function adminSay(text, warn) {
+      adminToast.textContent = text || "";
+      adminToast.classList.toggle("warn", Boolean(warn));
+      clearTimeout(adminToastTimer);
+      if (text && !warn) adminToastTimer = setTimeout(() => { adminToast.textContent = ""; }, 7000);
+    }
+
+    const admTabs = Array.from(document.querySelectorAll(".adm-tab"));
+    const admPages = Array.from(document.querySelectorAll(".adm-page"));
+    function showAdminTab(name) {
+      admTab = name;
+      admTabs.forEach(b => {
+        const on = b.dataset.tab === name;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      admPages.forEach(p => p.classList.toggle("active", p.dataset.page === name));
+      if (name === "chat" && activeAdminThreadId) markThreadAsReadByAdmin(activeAdminThreadId);
+      if (name === "preview") fitPreview();
+      updateChatTabBadge();
+    }
+    admTabs.forEach(b => b.addEventListener("click", () => showAdminTab(b.dataset.tab)));
+
+    // Số khách có tin chưa đọc, hiện trên nút Chat khi bạn đang ở mục khác.
+    function updateChatTabBadge() {
+      const badge = document.getElementById("chatTabBadge");
+      const n = Object.keys(allThreadsCache).filter(id => {
+        const m = allThreadsCache[id]?.meta || {};
+        return (Number(m.lastCustomerTs) || 0) > (Number(m.adminReadTs) || 0)
+          && !(admTab === "chat" && id === activeAdminThreadId);
+      }).length;
+      badge.hidden = n === 0;
+      badge.textContent = String(n);
+    }
+
+    const previewFrame = document.getElementById("previewFrame");
+    const previewStage = document.getElementById("previewStage");
+    const PREVIEW_SIZES = { phone: [390, 844], desktop: [1280, 800] };
+    let previewDevice = "phone";
+    // Thu nhỏ trang khách cho vừa khung: điện thoại vừa chiều cao, máy tính vừa chiều ngang.
+    function fitPreview() {
+      const w = previewStage.clientWidth;
+      const h = previewStage.clientHeight;
+      if (!w || !h) return;
+      const [fw, fh] = PREVIEW_SIZES[previewDevice];
+      const phone = previewDevice === "phone";
+      const scale = phone ? Math.min(1, (h - 16) / fh, (w - 16) / fw) : Math.min(1, w / fw);
+      previewFrame.style.width = `${fw}px`;
+      previewFrame.style.height = `${phone ? fh : Math.ceil(h / scale)}px`;
+      previewFrame.style.transform = `translateX(-50%) scale(${scale})`;
+      previewStage.classList.toggle("desktop", !phone);
+    }
+    function startPreview() {
+      if (!previewFrame.getAttribute("src")) previewFrame.src = "./?preview=1";
+      fitPreview();
+    }
+    function reloadPreview() {
+      if (!isAdminRoute || !previewFrame.getAttribute("src")) return;
+      try { previewFrame.contentWindow.location.reload(); } catch (_) { previewFrame.src = "./?preview=1"; }
+    }
+    document.querySelectorAll(".adm-seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        previewDevice = btn.dataset.device;
+        document.querySelectorAll(".adm-seg-btn").forEach(b => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        fitPreview();
+      });
+    });
+    document.getElementById("previewReloadBtn").addEventListener("click", reloadPreview);
+    if (window.ResizeObserver) new ResizeObserver(fitPreview).observe(previewStage);
+    else window.addEventListener("resize", fitPreview);
+
+    // ==================== ADMIN: GÓI HÀNG & GIÁ ====================
+    const addPackageBtn = document.getElementById("addPackageBtn");
+
+    // Mỗi dòng của bảng là một số thẻ; một gói có thể bán ở 1 hoặc cả 2 hạng mục.
+    function packageRows() {
+      const byCards = new Map();
+      [1, 2].forEach(cat => sitePrices[cat].forEach(p => {
+        const r = byCards.get(p.cards) || { cards: p.cards, v1: "", u1: "", v2: "", u2: "", mode: "" };
+        r[`v${cat}`] = p.vnd;
+        r[`u${cat}`] = p.usd;
+        if (cat === 1) r.mode = p.mode || "";
+        byCards.set(p.cards, r);
+      }));
+      return Array.from(byCards.values()).sort((a, b) => a.cards - b.cards);
+    }
+
+    function packageRowHtml(r) {
+      const names = botState.modes.map(m => m.name);
+      const all = Array.from(new Set(names.concat(r.mode ? [r.mode] : [])));
+      const options = `<option value="">— chưa gắn —</option>` + all.map(n =>
+        `<option value="${escapeHtml(n)}"${n === r.mode ? " selected" : ""}>${escapeHtml(n)}${names.includes(n) ? "" : " (đã xóa)"}</option>`).join("");
+      const num = (f, step, label) =>
+        `<td><input type="number" min="0" step="${step}" inputmode="decimal" data-f="${f}" value="${r[f]}" aria-label="${label}"></td>`;
+      return `<tr>
+          ${num("cards", 100, "Số thẻ")}
+          ${num("v1", 1000, "Tự help, giá đ")}${num("u1", 0.1, "Tự help, giá $")}
+          ${num("v2", 1000, "Giao acc, giá đ")}${num("u2", 0.1, "Giao acc, giá $")}
+          <td><select data-f="mode" aria-label="Chế độ bot khi bán tự động">${options}</select></td>
+          <td><button type="button" class="adm-icon-btn" data-del title="Xóa gói này" aria-label="Xóa gói này">✕</button></td>
+        </tr>`;
+    }
+
     function renderAdminPriceInputs(force) {
       if (priceInputsDirty && !force) return;
-      adminPriceBody.innerHTML = PACKAGE_SIZES.map((cards, i) => `
-        <tr>
-          <th>${cards} thẻ</th>
-          ${[1, 2].map(cat => `
-          <td><input type="number" min="0" step="1000" inputmode="numeric" data-cat="${cat}" data-i="${i}" data-f="vnd" value="${sitePrices[cat][i].vnd}"></td>
-          <td><input type="number" min="0" step="0.1" inputmode="decimal" data-cat="${cat}" data-i="${i}" data-f="usd" value="${sitePrices[cat][i].usd}"></td>`).join("")}
-        </tr>`).join("");
+      adminPriceBody.innerHTML = packageRows().map(packageRowHtml).join("");
+    }
+
+    // Đọc bảng: trả về { prices } hoặc { error } nói rõ dòng nào sai.
+    function readPackageTable() {
+      const out = { 1: [], 2: [] };
+      const seen = new Set();
+      const rows = Array.from(adminPriceBody.rows);
+      for (let i = 0; i < rows.length; i++) {
+        const get = f => rows[i].querySelector(`[data-f="${f}"]`).value.trim();
+        const cards = Number(get("cards"));
+        if (!Number.isInteger(cards) || cards < 1 || cards > 1000000) return { error: `Dòng ${i + 1}: số thẻ phải là số nguyên lớn hơn 0.` };
+        if (seen.has(cards)) return { error: `Có 2 gói cùng ${cards} thẻ: mỗi số thẻ chỉ một dòng.` };
+        seen.add(cards);
+        let sold = false;
+        for (const cat of [1, 2]) {
+          const v = get(`v${cat}`);
+          const u = get(`u${cat}`);
+          if (v === "" && u === "") continue;
+          const name = cat === 1 ? "Tự help" : "Giao acc";
+          if (v === "" || u === "") return { error: `Gói ${cards} thẻ, ${name}: điền đủ cả giá đ và giá $, hoặc để trống cả hai.` };
+          const vnd = Number(v);
+          const usd = Number(u);
+          if (!Number.isFinite(vnd) || vnd < 0 || !Number.isFinite(usd) || usd < 0) return { error: `Gói ${cards} thẻ, ${name}: giá không hợp lệ.` };
+          const p = { cards, vnd: Math.round(vnd), usd: Math.round(usd * 100) / 100 };
+          if (cat === 1) p.mode = get("mode");
+          out[cat].push(p);
+          sold = true;
+        }
+        if (!sold) return { error: `Gói ${cards} thẻ chưa có giá ở hạng mục nào.` };
+      }
+      if (!out[1].length && !out[2].length) return { error: "Cần ít nhất 1 gói." };
+      [1, 2].forEach(c => out[c].sort((a, b) => a.cards - b.cards));
+      return { prices: out };
     }
 
     adminPriceBody.addEventListener("input", () => { priceInputsDirty = true; });
+    adminPriceBody.addEventListener("change", () => { priceInputsDirty = true; });
+    adminPriceBody.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-del]");
+      if (!del) return;
+      del.closest("tr").remove();
+      priceInputsDirty = true;
+      adminSay("Đã bỏ gói khỏi bảng. Bấm Lưu gói & giá để khách thấy.", true);
+    });
+    addPackageBtn.addEventListener("click", () => {
+      if (adminPriceBody.rows.length >= MAX_PACKAGES) {
+        adminSay(`Tối đa ${MAX_PACKAGES} gói.`, true);
+        return;
+      }
+      adminPriceBody.insertAdjacentHTML("beforeend", packageRowHtml({ cards: "", v1: "", u1: "", v2: "", u2: "", mode: "" }));
+      priceInputsDirty = true;
+      adminPriceBody.rows[adminPriceBody.rows.length - 1].querySelector("input").focus();
+    });
 
     savePricesBtn.addEventListener("click", () => {
-      const next = JSON.parse(JSON.stringify(sitePrices));
-      let bad = false;
-      adminPriceBody.querySelectorAll("input").forEach(input => {
-        const v = Number(input.value);
-        if (input.value.trim() === "" || !Number.isFinite(v) || v < 0) {
-          bad = true;
-          return;
-        }
-        const item = next[input.dataset.cat][Number(input.dataset.i)];
-        item[input.dataset.f] = input.dataset.f === "vnd" ? Math.round(v) : Math.round(v * 100) / 100;
-      });
-      if (bad) {
-        statusToast.textContent = "Bảng giá có ô trống hoặc số âm, bạn kiểm tra lại nhé.";
+      const r = readPackageTable();
+      if (r.error) {
+        adminSay(r.error, true);
         return;
       }
       priceInputsDirty = false;
@@ -8080,12 +8472,475 @@
         viaLoginWaitMinutes,
         selfHelpEndAt,
         viaLoginEndAt,
-        "Update prices",
+        "Update packages and prices",
         siteTheme,
-        next
+        r.prices
       );
       refreshView();
       renderAdminPriceInputs(true);
+    });
+
+    // ==================== ADMIN: CHẾ ĐỘ BOT (APK tải về bằng mã đồng bộ) ====================
+    // Phải khớp với Settings.java của VoucherBotElite: tên trường, thứ tự lựa chọn, mặc định và giới hạn.
+    const BOT_BASE = "/data/data/android/OKBOTTECH/VOUCHERBOT/_BOT_SAVED";
+    const BOT_OPT = {
+      gameApp: ["Playstore App"],
+      botMode: ["Prepare Farms", "Help Farms (sắp có)", "Save Farms (sắp có)"],
+      target: ["1", "2", "3"],
+      whatOrders: ["Vouchers"],
+      flag: ["Never Flag", "Always Flag", "When Target Reached"],
+      send: ["Không gửi (Never Send)", "Luôn gửi (Always Send)", "Có đơn xanh dương (Any Orders Ready)", "Đủ Target (Target Orders Ready)"],
+      deleteFarm: ["Không bao giờ (Never)", "Luôn luôn, sau 1 lượt (Always)", "Có đơn xanh dương (Any Orders Ready)", "Đủ Target (Target Orders Ready)"],
+      done: ["Di chuyển acc sang thư mục khác", "Xóa acc"],
+      speed: ["Rất nhanh (x0.5)", "Nhanh (x0.75)", "Bình thường (x1)", "Chậm (x1.5)", "Rất chậm (x2)"]
+    };
+    const BOT_DELAYS = [
+      ["poll", "Nhịp kiểm tra màn hình khi đang chờ", 50],
+      ["loadPoll", "Nhịp kiểm tra farm đã tải xong", 300],
+      ["popupStep", "Giữa 2 lần bấm khi đóng popup", 300],
+      ["popupAfter", "Sau khi đóng popup", 700],
+      ["tapGap", "Giữa 2 lần bấm của double tap", 100],
+      ["boardRetry", "Trước khi mở lại bảng đơn", 300],
+      ["boardSettle", "Chờ bảng đơn đứng yên (mỗi lần so)", 100],
+      ["selectDelay", "Chọn đơn → bấm thùng rác / cắm help", 200],
+      ["orderDelay", "Process Orders Delay: sau mỗi lần xóa / cắm help", 250],
+      ["friendsLoad", "Remove Friends/Requests: chờ danh sách hiện ra", 1000],
+      ["removeWait", "Remove Friends/Requests: chờ xóa xong 1 dòng", 2000],
+      ["fieldDelay", "Sau khi bấm ô nhập tag", 200],
+      ["pasteDelay", "Sau khi dán tag, trước khi Search", 200],
+      ["addRetry", "Chờ trước khi gửi kết bạn lại (khi lỗi)", 3000],
+      ["saveWait", "Bấm Home xong, chờ game lưu rồi mới đổi farm", 1500],
+      ["lostWait", "Mất mạng / game tự tải lại: chờ rồi mới mở lại farm", 10000],
+      ["farmDelay", "Delay between farms (cho máy nghỉ)", 1000]
+    ];
+    const BOT_TIMEOUTS = [
+      ["loadTimeout", "Tối đa chờ farm tải (giây)", 40],
+      ["uiTimeout", "Tối đa chờ một màn hình/nút hiện ra (giây)", 3]
+    ];
+
+    const botState = { key: "", modes: [], loaded: false, editing: null };
+    const botSyncCode = document.getElementById("botSyncCode");
+    const botCopyCodeBtn = document.getElementById("botCopyCodeBtn");
+    const botNewCodeBtn = document.getElementById("botNewCodeBtn");
+    const botMsg = document.getElementById("botMsg");
+    const botModesCount = document.getElementById("botModesCount");
+    const botModeList = document.getElementById("botModeList");
+    const botEditor = document.getElementById("botEditor");
+    const botAddModeBtn = document.getElementById("botAddModeBtn");
+    const botImportBtn = document.getElementById("botImportBtn");
+    const botImportBox = document.getElementById("botImportBox");
+    const botImportText = document.getElementById("botImportText");
+
+    function botSay(text, warn = true) {
+      botMsg.textContent = text || "";
+      botMsg.classList.toggle("warn", warn);
+    }
+
+    function newBotMode() {
+      return {
+        name: "Chế độ mới", gameApp: 0, colorSim: 90, botMode: 0,
+        from: `${BOT_BASE}/PROFILES`, done: 0, to: `${BOT_BASE}/DELETED`,
+        trashOn: true, deleteAll: false, target: 2, whatOrders: 0, flag: 0, send: 0, deleteFarm: 3,
+        checkSent: true, removeFriends: false, removeRequests: false, speed: 2,
+        delays: Object.fromEntries(BOT_DELAYS.map(([k, , d]) => [k, d])),
+        timeouts: Object.fromEntries(BOT_TIMEOUTS.map(([k, , d]) => [k, d]))
+      };
+    }
+
+    // Đường dẫn thư mục dùng trong lệnh của máy: bắt đầu bằng /, không có dấu ' hay xuống dòng.
+    function botPath(p) {
+      p = String(p ?? "").trim().replace(/\/+$/, "");
+      return p.startsWith("/") && p.length > 1 && !/['\n\r\\]/.test(p) ? p : null;
+    }
+
+    function botFolderProblem(from, to) {
+      if (from === to) return "Thư mục di chuyển tới phải khác thư mục lấy acc.";
+      if (to.startsWith(`${from}/`) || from.startsWith(`${to}/`)) return "Thư mục di chuyển tới không được nằm trong thư mục lấy acc (và ngược lại).";
+      return null;
+    }
+
+    // Một chế độ từ JSON: thiếu hoặc sai thì lấy mặc định (giống Settings.of trong APK).
+    function normalizeBotMode(o) {
+      const m = newBotMode();
+      o = o && typeof o === "object" ? o : {};
+      const idx = (v, opts, def) => (Number.isInteger(v) && v >= 0 && v < opts.length ? v : def);
+      const clamp = (v, lo, hi, def) => (Number.isFinite(Number(v)) && v !== "" && v !== null ? Math.max(lo, Math.min(hi, Math.round(Number(v)))) : def);
+      const bool = (v, def) => (typeof v === "boolean" ? v : def);
+      const name = String(o.name ?? "").trim().replace(/\s+/g, " ");
+      if (name) m.name = name.slice(0, 30);
+      ["gameApp", "botMode", "whatOrders", "flag", "send", "done"].forEach(f => { m[f] = idx(o[f], BOT_OPT[f], 0); });
+      m.target = idx(o.target, BOT_OPT.target, m.target);
+      m.deleteFarm = idx(o.deleteFarm, BOT_OPT.deleteFarm, m.deleteFarm);
+      m.speed = idx(o.speed, BOT_OPT.speed, m.speed);
+      m.colorSim = clamp(o.colorSim, 50, 100, m.colorSim);
+      const from = botPath(o.from);
+      const to = botPath(o.to);
+      if (from) m.from = from;
+      if (to) m.to = to;
+      if (m.done === 0 && botFolderProblem(m.from, m.to)) {
+        m.from = `${BOT_BASE}/PROFILES`;
+        m.to = `${BOT_BASE}/DELETED`;
+      }
+      ["trashOn", "deleteAll", "checkSent", "removeFriends", "removeRequests"].forEach(f => { m[f] = bool(o[f], m[f]); });
+      BOT_DELAYS.forEach(([k]) => { m.delays[k] = clamp(o.delays?.[k], 0, 60000, m.delays[k]); });
+      BOT_TIMEOUTS.forEach(([k]) => { m.timeouts[k] = clamp(o.timeouts?.[k], 1, 300, m.timeouts[k]); });
+      return m;
+    }
+
+    // Văn bản APK xuất ra ({"modes":[…]} hoặc […]); null nếu không có chế độ nào.
+    function parseBotModes(text) {
+      try {
+        const v = typeof text === "string" ? JSON.parse(text) : text;
+        const list = Array.isArray(v) ? v : v?.modes;
+        if (!Array.isArray(list) || !list.length) return null;
+        return list.map(normalizeBotMode);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function botLast(p) { return p.slice(p.lastIndexOf("/") + 1); }
+
+    // Giống dòng mô tả dưới tên chế độ trong APK.
+    function botModeSummary(m) {
+      const when = ["", "luôn luôn", "có đơn xanh dương", "đủ Target"];
+      const clean = !m.removeFriends && !m.removeRequests ? ""
+        : ` (xóa ${[m.removeFriends ? "bạn cũ" : "", m.removeRequests ? "lời mời" : ""].filter(Boolean).join(", ")} trước)`;
+      return (m.send === 0 ? "Không gửi kết bạn" : `Gửi kết bạn khi ${when[m.send]}${clean}`)
+        + (m.deleteAll ? " · Xóa hết đơn" : ` · Target ${m.target + 1}`)
+        + `\nLấy acc ở ${botLast(m.from)}`
+        + (m.done === 0 ? `, xong thì chuyển sang ${botLast(m.to)}` : ", xong thì xóa acc");
+    }
+
+    function botSyncCodeText() { return botState.key ? `${FIREBASE_DB_URL}/bot/${botState.key}` : ""; }
+
+    function newBotKey() {
+      const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      return Array.from(bytes, b => abc[b % abc.length]).join("");
+    }
+
+    function botExportText(modes) {
+      return JSON.stringify({ app: "VoucherBotElite", modes }, null, 1);
+    }
+
+    async function botFetch(path, options) {
+      const res = await firebaseDbFetch(adminAuth, path, options);
+      if (res.status === 401) throw new Error("rules");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res;
+    }
+
+    function botErrorText(err) {
+      return err?.message === "rules"
+        ? "Firebase chưa cho phép mục Bot: cần cập nhật luật Firebase (database.rules.json) một lần."
+        : `Không kết nối được Firebase (${err?.message || "lỗi mạng"}). Thử tải lại trang.`;
+    }
+
+    // Lấy mã đồng bộ (tạo mới ở lần đầu) và các chế độ đã lưu.
+    async function loadBotData() {
+      botSay("");
+      try {
+        let key = await (await botFetch("botcfg/key.json")).json();
+        if (!key) {
+          key = newBotKey();
+          await botFetch("botcfg/key.json", { method: "PUT", body: JSON.stringify(key) });
+        }
+        botState.key = key;
+        const text = await (await botFetch(`bot/${key}/modes.json`)).json();
+        botState.modes = (text && parseBotModes(text)) || [];
+        botState.loaded = true;
+      } catch (err) {
+        botState.loaded = false;
+        botSay(botErrorText(err));
+      }
+      renderBotTab();
+      if (!priceInputsDirty) renderAdminPriceInputs(true); // the package table lists the modes
+    }
+
+    function resetBotData() {
+      botState.key = "";
+      botState.modes = [];
+      botState.loaded = false;
+      botState.editing = null;
+      botEditor.hidden = true;
+      botImportBox.hidden = true;
+    }
+
+    async function saveBotModes(modes) {
+      await botFetch(`bot/${botState.key}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ modes: botExportText(modes), modesAt: Date.now() })
+      });
+      botState.modes = modes;
+      if (!priceInputsDirty) renderAdminPriceInputs(true);
+    }
+
+    function renderBotTab() {
+      const ready = botState.loaded;
+      botSyncCode.textContent = ready ? botSyncCodeText() : (botMsg.textContent ? "Chưa tải được" : "Đang tải…");
+      [botCopyCodeBtn, botNewCodeBtn, botAddModeBtn, botImportBtn].forEach(b => { b.disabled = !ready; });
+      botModesCount.textContent = ready ? `(${botState.modes.length})` : "";
+      if (!ready) {
+        botModeList.innerHTML = "";
+        return;
+      }
+      botModeList.innerHTML = botState.modes.length
+        ? botState.modes.map((m, i) => `
+          <button type="button" class="bot-mode${botState.editing === i ? " active" : ""}" data-i="${i}">
+            <span class="bot-mode-name">${escapeHtml(m.name)}</span>
+            <span class="bot-mode-sum">${escapeHtml(botModeSummary(m))}</span>
+            <span class="bot-mode-edit">Sửa ›</span>
+          </button>`).join("")
+        : `<p class="adm-hint">Chưa có chế độ nào. Bấm <b>+ Thêm chế độ</b>, <b>Dán từ APK</b>, hoặc
+            <button type="button" class="adm-btn ghost" data-act="defaults">Tạo 2 chế độ mặc định</button></p>`;
+    }
+
+    function botEditorHtml(m, isNew) {
+      const sel = (f, opts) => `<select data-f="${f}">${opts.map((o, i) =>
+        `<option value="${i}"${i === m[f] ? " selected" : ""}>${escapeHtml(o)}</option>`).join("")}</select>`;
+      const chk = (f, label) => `<label class="bot-check"><input type="checkbox" data-f="${f}"${m[f] ? " checked" : ""}> ${escapeHtml(label)}</label>`;
+      const txt = (f, placeholder = "") => `<input type="text" data-f="${f}" value="${escapeHtml(m[f])}" placeholder="${escapeHtml(placeholder)}" spellcheck="false" autocomplete="off">`;
+      return `
+        <div class="bot-ed-title">${isNew ? "Thêm chế độ" : `Sửa chế độ “${escapeHtml(m.name)}”`}</div>
+        <fieldset><legend>Tên chế độ</legend>
+          ${txt("name", "Ví dụ: Chuẩn bị thẻ máy 2")}
+          <p class="adm-hint">Tối đa 30 ký tự, không trùng tên chế độ khác. Trên máy, bạn chọn chế độ theo tên này.</p>
+        </fieldset>
+        <fieldset><legend>Acc farm</legend>
+          <label class="bot-field">Lấy acc từ thư mục ${txt("from")}</label>
+          <p class="adm-hint">Mỗi farm là một thư mục con (ví dụ #9JGVL2L0Q) chứa file đăng nhập.</p>
+          <label class="bot-field">Farm xong khi (Delete Farm) ${sel("deleteFarm", BOT_OPT.deleteFarm)}</label>
+          <label class="bot-field">Khi farm xong ${sel("done", BOT_OPT.done)}</label>
+          <label class="bot-field" data-move>Di chuyển tới thư mục ${txt("to")}</label>
+          <p class="adm-hint" data-done-hint></p>
+        </fieldset>
+        <fieldset><legend>Đơn hàng</legend>
+          <div class="bot-inline">${chk("trashOn", "Trash orders - Target :")}${sel("target", BOT_OPT.target)}</div>
+          <p class="adm-hint">Chỉ giữ đơn xanh dương (thẻ màu). Phong bì xanh lá (đã được help) luôn bị xóa.</p>
+          ${chk("deleteAll", "Delete all board Orders")}
+          <p class="adm-hint">Xóa hết mọi đơn trên bảng, kể cả thẻ màu.</p>
+          <label class="bot-field">What orders ${sel("whatOrders", BOT_OPT.whatOrders)}</label>
+          <label class="bot-field">Flag orders ${sel("flag", BOT_OPT.flag)}</label>
+        </fieldset>
+        <fieldset><legend>Kết bạn (add thẻ)</legend>
+          <label class="bot-field">Send Tags ${sel("send", BOT_OPT.send)}</label>
+          ${chk("checkSent", "Check if tag was sent")}
+          <p class="adm-hint">Mã tag nhận thẻ và số thẻ cần add được hỏi trên máy khi bấm Chạy.</p>
+          ${chk("removeFriends", "Remove Friends")}
+          <p class="adm-hint">Trước khi gửi kết bạn: xóa hết bạn trong tab In-game friends của farm.</p>
+          ${chk("removeRequests", "Remove Requests")}
+          <p class="adm-hint">Trước khi gửi kết bạn: từ chối hết lời mời kết bạn đang gửi tới farm.</p>
+        </fieldset>
+        <fieldset><legend>Game</legend>
+          <label class="bot-field">Select Game app ${sel("gameApp", BOT_OPT.gameApp)}</label>
+          <label class="bot-field">Color similarity (50–100) <input type="number" data-f="colorSim" min="50" max="100" value="${m.colorSim}"></label>
+          <label class="bot-field">Bot Mode ${sel("botMode", BOT_OPT.botMode)}</label>
+        </fieldset>
+        <fieldset><legend>Tốc độ &amp; thời gian chờ</legend>
+          <label class="bot-field">Bot speed ${sel("speed", BOT_OPT.speed)}</label>
+          <details class="bot-delays"><summary>Từng khoảng chờ</summary>
+            <p class="adm-hint">Mọi khoảng chờ (ms) được nhân với hệ số tốc độ. Thời gian tối đa (giây) thì không.</p>
+            <div class="bot-delay-grid">
+              ${BOT_DELAYS.map(([k, label]) => `<label>${escapeHtml(label)} (ms)<input type="number" data-d="${k}" min="0" max="60000" value="${m.delays[k]}"></label>`).join("")}
+              ${BOT_TIMEOUTS.map(([k, label]) => `<label>${escapeHtml(label)}<input type="number" data-t="${k}" min="1" max="300" value="${m.timeouts[k]}"></label>`).join("")}
+            </div>
+            <button type="button" class="adm-btn ghost" data-act="reset">Khôi phục thời gian chờ mặc định</button>
+          </details>
+        </fieldset>
+        <div class="adm-toast warn" data-err role="alert"></div>
+        <div class="adm-actions">
+          <button type="button" class="adm-btn ghost" data-act="cancel">Hủy</button>
+          ${isNew ? "" : '<button type="button" class="adm-btn danger" data-act="delete">Xóa chế độ</button>'}
+          <button type="submit" class="save-token-btn">Lưu chế độ</button>
+        </div>`;
+    }
+
+    function syncDoneField() {
+      const move = botEditor.querySelector('[data-f="done"]').value === "0";
+      botEditor.querySelector("[data-move]").hidden = !move;
+      const hint = botEditor.querySelector("[data-done-hint]");
+      hint.textContent = move
+        ? "Farm xong được chuyển sang thư mục này. Farm nào đã có sẵn trong đó thì bot bỏ qua và xóa bản ở thư mục lấy acc."
+        : "Xóa hẳn acc khỏi máy, không lấy lại được.";
+      hint.style.color = move ? "" : "#fca5a5";
+    }
+
+    function openBotEditor(index) {
+      botState.editing = index;
+      const isNew = index === -1;
+      const base = isNew ? normalizeBotMode(botState.modes[0] || newBotMode()) : botState.modes[index];
+      if (isNew) base.name = "";
+      botEditor.innerHTML = botEditorHtml(base, isNew);
+      botEditor.hidden = false;
+      botImportBox.hidden = true;
+      syncDoneField();
+      renderBotTab();
+      botEditor.scrollIntoView({ behavior: "smooth", block: "start" });
+      botEditor.querySelector('[data-f="name"]').focus({ preventScroll: true });
+    }
+
+    function closeBotEditor() {
+      botState.editing = null;
+      botEditor.hidden = true;
+      botEditor.innerHTML = "";
+      renderBotTab();
+    }
+
+    // Giá trị trong form thành một chế độ, hoặc { error } (kiểm tra giống APK).
+    function readBotEditor() {
+      const f = name => botEditor.querySelector(`[data-f="${name}"]`);
+      const int = el => (/^\s*-?\d+\s*$/.test(el.value) ? Number(el.value) : NaN);
+      const m = newBotMode();
+      m.name = f("name").value.trim().replace(/\s+/g, " ");
+      if (!m.name) return { error: "Đặt tên cho chế độ." };
+      if (m.name.length > 30) return { error: "Tên chế độ tối đa 30 ký tự." };
+      const clash = botState.modes.find((o, i) => i !== botState.editing && o.name.toLowerCase() === m.name.toLowerCase());
+      if (clash) return { error: `Đã có chế độ tên “${clash.name}”.` };
+      const sim = int(f("colorSim"));
+      if (!(sim >= 50 && sim <= 100)) return { error: "Color similarity phải từ 50 đến 100." };
+      const from = botPath(f("from").value);
+      const to = botPath(f("to").value);
+      if (!from) return { error: "Thư mục lấy acc không hợp lệ: phải bắt đầu bằng / và không có dấu '." };
+      m.done = Number(f("done").value);
+      if (m.done === 0) {
+        if (!to) return { error: "Thư mục di chuyển tới không hợp lệ: phải bắt đầu bằng / và không có dấu '." };
+        const problem = botFolderProblem(from, to);
+        if (problem) return { error: problem };
+      }
+      m.from = from;
+      if (to) m.to = to; // kept even when erasing, for switching back later
+      for (const [k, label] of BOT_DELAYS) {
+        const v = int(botEditor.querySelector(`[data-d="${k}"]`));
+        if (!(v >= 0 && v <= 60000)) return { error: `Khoảng chờ “${label}” phải từ 0 đến 60000 ms.` };
+        m.delays[k] = v;
+      }
+      for (const [k, label] of BOT_TIMEOUTS) {
+        const v = int(botEditor.querySelector(`[data-t="${k}"]`));
+        if (!(v >= 1 && v <= 300)) return { error: `“${label}” phải từ 1 đến 300 giây.` };
+        m.timeouts[k] = v;
+      }
+      ["gameApp", "botMode", "target", "whatOrders", "flag", "send", "deleteFarm", "speed"].forEach(k => { m[k] = Number(f(k).value); });
+      m.colorSim = sim;
+      ["trashOn", "deleteAll", "checkSent", "removeFriends", "removeRequests"].forEach(k => { m[k] = f(k).checked; });
+      return { mode: m };
+    }
+
+    async function botSaveList(next, okText) {
+      try {
+        await saveBotModes(next);
+        botSay(okText, false);
+        return true;
+      } catch (err) {
+        botSay(botErrorText(err));
+        return false;
+      }
+    }
+
+    botEditor.addEventListener("change", (e) => {
+      if (e.target.matches('[data-f="done"]')) syncDoneField();
+    });
+
+    botEditor.addEventListener("click", async (e) => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "cancel") closeBotEditor();
+      if (act === "reset") {
+        botEditor.querySelector('[data-f="speed"]').value = "2";
+        BOT_DELAYS.forEach(([k, , d]) => { botEditor.querySelector(`[data-d="${k}"]`).value = d; });
+        BOT_TIMEOUTS.forEach(([k, , d]) => { botEditor.querySelector(`[data-t="${k}"]`).value = d; });
+      }
+      if (act === "delete") {
+        const m = botState.modes[botState.editing];
+        if (!confirm(`Xóa chế độ “${m.name}”? Chỉ xóa bộ cài đặt, không đụng tới acc trên máy.`)) return;
+        const next = botState.modes.filter((_, i) => i !== botState.editing);
+        if (await botSaveList(next, `Đã xóa chế độ “${m.name}”. Các máy bỏ chế độ này ở lần tải tới.`)) closeBotEditor();
+      }
+    });
+
+    botEditor.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = botEditor.querySelector("[data-err]");
+      const r = readBotEditor();
+      err.textContent = r.error || "";
+      if (r.error) return;
+      const next = botState.modes.slice();
+      if (botState.editing === -1) next.push(r.mode);
+      else next[botState.editing] = r.mode;
+      const btn = botEditor.querySelector('[type="submit"]');
+      btn.disabled = true;
+      const ok = await botSaveList(next, `Đã lưu “${r.mode.name}”. Các máy nhận khi mở bảng chế độ hoặc trước lần chạy tới.`);
+      btn.disabled = false;
+      if (ok) closeBotEditor();
+    });
+
+    botModeList.addEventListener("click", async (e) => {
+      if (e.target.closest('[data-act="defaults"]')) {
+        const prep = newBotMode();
+        prep.name = "Chuẩn bị thẻ";
+        const add = normalizeBotMode(prep);
+        add.name = "Add thẻ";
+        add.send = 3;
+        add.from = `${BOT_BASE}/DELETED`;
+        add.to = `${BOT_BASE}/COMPLETED`;
+        await botSaveList([prep, add], "Đã tạo 2 chế độ mặc định: Chuẩn bị thẻ (PROFILES → DELETED) và Add thẻ (DELETED → COMPLETED).");
+        renderBotTab();
+        return;
+      }
+      const card = e.target.closest(".bot-mode");
+      if (card) openBotEditor(Number(card.dataset.i));
+    });
+
+    botAddModeBtn.addEventListener("click", () => openBotEditor(-1));
+
+    botImportBtn.addEventListener("click", () => {
+      closeBotEditor();
+      botImportBox.hidden = false;
+      botImportText.value = "";
+      botImportText.focus();
+    });
+    document.getElementById("botImportCancel").addEventListener("click", () => { botImportBox.hidden = true; });
+    document.getElementById("botImportGo").addEventListener("click", async () => {
+      const got = parseBotModes(botImportText.value.trim());
+      if (!got) {
+        botSay("Không đọc được chế độ nào: dán đúng nội dung nút Xuất của APK (bắt đầu bằng {\"app\":\"VoucherBotElite\").");
+        return;
+      }
+      // Giống nút Nhập của APK: chế độ mới được thêm, trùng tên thì thay.
+      const next = botState.modes.slice();
+      let added = 0;
+      let replaced = 0;
+      got.forEach(g => {
+        const at = next.findIndex(o => o.name.toLowerCase() === g.name.toLowerCase());
+        if (at < 0) { next.push(g); added++; } else { next[at] = g; replaced++; }
+      });
+      if (await botSaveList(next, `Đã nhập: ${added} chế độ mới, ${replaced} chế độ trùng tên được thay.`)) {
+        botImportBox.hidden = true;
+        renderBotTab();
+      }
+    });
+
+    botCopyCodeBtn.addEventListener("click", async () => {
+      const ok = await copyTextToClipboard(botSyncCodeText());
+      botSay(ok ? "Đã copy mã. Dán vào ô mã đồng bộ trên từng máy." : "Không copy được: hãy bôi đen mã và copy tay.", !ok);
+    });
+
+    // Đổi mã: chuyển chế độ sang chỗ mới rồi xóa chỗ cũ, mã cũ trên các máy hết dùng được.
+    botNewCodeBtn.addEventListener("click", async () => {
+      if (!confirm("Đổi mã đồng bộ? Mã cũ sẽ hết dùng được: bạn phải nhập mã mới trên TẤT CẢ các máy.")) return;
+      const oldKey = botState.key;
+      const key = newBotKey();
+      botNewCodeBtn.disabled = true;
+      try {
+        await botFetch(`bot/${key}.json`, { method: "PUT", body: JSON.stringify({ modes: botExportText(botState.modes), modesAt: Date.now() }) });
+        await botFetch("botcfg/key.json", { method: "PUT", body: JSON.stringify(key) });
+        botState.key = key;
+        await botFetch(`bot/${oldKey}.json`, { method: "DELETE" }).catch(() => {});
+        botSay("Đã đổi mã. Bấm Copy mã rồi nhập mã mới trên từng máy.", false);
+      } catch (err) {
+        botSay(botErrorText(err));
+      }
+      botNewCodeBtn.disabled = false;
+      renderBotTab();
     });
 
     // ==================== GIAO DIỆN THEO MÙA (admin bật/tắt, lưu trong status.json) ====================
@@ -8226,6 +9081,8 @@
       } else {
         showAdminLogin("");
       }
+    } else if (isPreview) {
+      renderCustomerMessages(null);
     } else {
       renderCustomerMessages(null);
       renderPushBar();

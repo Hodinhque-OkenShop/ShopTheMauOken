@@ -58,6 +58,21 @@
         "$other": { ".validate": false }
       }
     },
+    "botcfg": {
+      ".read": "auth != null && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2'",
+      ".write": "auth != null && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2'",
+      "key": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{32}$/)" },
+      "$other": { ".validate": false }
+    },
+    "bot": {
+      "$key": {
+        ".read": "$key.matches(/^[A-Za-z0-9]{32}$/)",
+        ".write": "auth != null && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' && $key.matches(/^[A-Za-z0-9]{32}$/)",
+        "modes": { ".validate": "newData.isString() && newData.val().length <= 200000" },
+        "modesAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
     "xfer": {
       "$uid": {
         ".read": "auth != null && auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2'",
