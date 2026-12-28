@@ -70,6 +70,10 @@
         ".write": "auth != null && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' && $key.matches(/^[A-Za-z0-9]{32}$/)",
         "modes": { ".validate": "newData.isString() && newData.val().length <= 200000" },
         "modesAt": { ".validate": "newData.isNumber()" },
+        "apk": { ".validate": "newData.isString() && newData.val().length <= 1400000" },
+        "apkSha": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{64}$/)" },
+        "apkAt": { ".validate": "newData.isNumber()" },
+        "apkSize": { ".validate": "newData.isNumber() && newData.val() <= 1000000" },
         "$other": { ".validate": false }
       }
     },

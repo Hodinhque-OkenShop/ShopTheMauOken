@@ -3248,6 +3248,16 @@
               </div>
 
               <div class="adm-card">
+                <div class="adm-card-title">📲 Cập nhật APK cho các máy</div>
+                <p class="adm-hint" id="botApkInfo">Đang tải…</p>
+                <div class="adm-actions">
+                  <input type="file" id="botApkFile" accept=".apk,application/vnd.android.package-archive" hidden>
+                  <button type="button" class="save-token-btn" id="botApkPickBtn" disabled>Chọn file APK để tải lên…</button>
+                </div>
+                <p class="adm-hint">Chọn file <b>VoucherBotElite.apk</b> bản mới. Máy có mã đồng bộ tự cài khi bạn bấm nút nổi <b>VBE</b> mở bảng chế độ (lúc bot không chạy), hoặc khi bấm <b>Kiểm tra cập nhật</b> trên máy. Máy chỉ nhận bản cùng chữ ký với bản đang cài.</p>
+              </div>
+
+              <div class="adm-card">
                 <div class="adm-card-head">
                   <div class="adm-card-title">⚙️ Chế độ bot <span class="adm-count" id="botModesCount"></span></div>
                   <div class="adm-actions">
@@ -8518,7 +8528,7 @@
       ["uiTimeout", "Tối đa chờ một màn hình/nút hiện ra (giây)", 3]
     ];
 
-    const botState = { key: "", modes: [], loaded: false, editing: null };
+    const botState = { key: "", modes: [], loaded: false, editing: null, apk: null }; // apk: {at, size} on the web
     const botSyncCode = document.getElementById("botSyncCode");
     const botCopyCodeBtn = document.getElementById("botCopyCodeBtn");
     const botNewCodeBtn = document.getElementById("botNewCodeBtn");
@@ -8530,6 +8540,9 @@
     const botImportBtn = document.getElementById("botImportBtn");
     const botImportBox = document.getElementById("botImportBox");
     const botImportText = document.getElementById("botImportText");
+    const botApkInfo = document.getElementById("botApkInfo");
+    const botApkFile = document.getElementById("botApkFile");
+    const botApkPickBtn = document.getElementById("botApkPickBtn");
 
     function botSay(text, warn = true) {
       botMsg.textContent = text || "";
@@ -8605,8 +8618,8 @@
     function botModeSummary(m) {
       const when = ["", "luôn luôn", "có đơn xanh dương", "đủ Target"];
       const clean = !m.removeFriends && !m.removeRequests ? ""
-        : ` (xóa ${[m.removeFriends ? "bạn cũ" : "", m.removeRequests ? "lời mời" : ""].filter(Boolean).join(", ")} trước)`;
-      return (m.send === 0 ? "Không gửi kết bạn" : `Gửi kết bạn khi ${when[m.send]}${clean}`)
+        : ` · Xóa ${[m.removeFriends ? "bạn cũ" : "", m.removeRequests ? "lời mời" : ""].filter(Boolean).join(", ")}`;
+      return (m.send === 0 ? "Không gửi kết bạn" : `Gửi kết bạn khi ${when[m.send]}`) + clean
         + (m.deleteAll ? " · Xóa hết đơn" : ` · Target ${m.target + 1}`)
         + `\nLấy acc ở ${botLast(m.from)}`
         + (m.done === 0 ? `, xong thì chuyển sang ${botLast(m.to)}` : ", xong thì xóa acc");
@@ -8649,6 +8662,8 @@
         botState.key = key;
         const text = await (await botFetch(`bot/${key}/modes.json`)).json();
         botState.modes = (text && parseBotModes(text)) || [];
+        const [apkAt, apkSize] = await Promise.all(["apkAt", "apkSize"].map(async f => (await botFetch(`bot/${key}/${f}.json`)).json()));
+        botState.apk = apkAt ? { at: apkAt, size: apkSize || 0 } : null;
         botState.loaded = true;
       } catch (err) {
         botState.loaded = false;
@@ -8663,6 +8678,7 @@
       botState.modes = [];
       botState.loaded = false;
       botState.editing = null;
+      botState.apk = null;
       botEditor.hidden = true;
       botImportBox.hidden = true;
     }
@@ -8679,7 +8695,11 @@
     function renderBotTab() {
       const ready = botState.loaded;
       botSyncCode.textContent = ready ? botSyncCodeText() : (botMsg.textContent ? "Chưa tải được" : "Đang tải…");
-      [botCopyCodeBtn, botNewCodeBtn, botAddModeBtn, botImportBtn].forEach(b => { b.disabled = !ready; });
+      [botCopyCodeBtn, botNewCodeBtn, botAddModeBtn, botImportBtn, botApkPickBtn].forEach(b => { b.disabled = !ready; });
+      const apk = botState.apk;
+      botApkInfo.textContent = !ready ? "" : apk
+        ? `Bản đang có trên web: tải lên lúc ${new Date(apk.at).toLocaleString("vi-VN")} (${Math.round(apk.size / 1024)} KB).`
+        : "Chưa có bản APK nào trên web.";
       botModesCount.textContent = ready ? `(${botState.modes.length})` : "";
       if (!ready) {
         botModeList.innerHTML = "";
@@ -8728,9 +8748,9 @@
           ${chk("checkSent", "Check if tag was sent")}
           <p class="adm-hint">Mã tag nhận thẻ và số thẻ cần add được hỏi trên máy khi bấm Chạy.</p>
           ${chk("removeFriends", "Remove Friends")}
-          <p class="adm-hint">Trước khi gửi kết bạn: xóa hết bạn trong tab In-game friends của farm.</p>
+          <p class="adm-hint">Mỗi farm: xóa hết bạn trong tab In-game friends (có gửi kết bạn thì xóa trước khi gửi).</p>
           ${chk("removeRequests", "Remove Requests")}
-          <p class="adm-hint">Trước khi gửi kết bạn: từ chối hết lời mời kết bạn đang gửi tới farm.</p>
+          <p class="adm-hint">Mỗi farm: từ chối hết lời mời kết bạn đang gửi tới farm (có gửi kết bạn thì làm trước khi gửi).</p>
         </fieldset>
         <fieldset><legend>Game</legend>
           <label class="bot-field">Select Game app ${sel("gameApp", BOT_OPT.gameApp)}</label>
@@ -8931,7 +8951,8 @@
       const key = newBotKey();
       botNewCodeBtn.disabled = true;
       try {
-        await botFetch(`bot/${key}.json`, { method: "PUT", body: JSON.stringify({ modes: botExportText(botState.modes), modesAt: Date.now() }) });
+        const old = (await (await botFetch(`bot/${oldKey}.json`)).json()) || {}; // the APK moves to the new code too
+        await botFetch(`bot/${key}.json`, { method: "PUT", body: JSON.stringify({ ...old, modes: botExportText(botState.modes), modesAt: Date.now() }) });
         await botFetch("botcfg/key.json", { method: "PUT", body: JSON.stringify(key) });
         botState.key = key;
         await botFetch(`bot/${oldKey}.json`, { method: "DELETE" }).catch(() => {});
@@ -8940,6 +8961,36 @@
         botSay(botErrorText(err));
       }
       botNewCodeBtn.disabled = false;
+      renderBotTab();
+    });
+
+    // Tải APK lên: lưu cạnh chế độ (base64 + SHA-256), các máy so với file của mình rồi tự cài.
+    botApkPickBtn.addEventListener("click", () => botApkFile.click());
+    botApkFile.addEventListener("change", async () => {
+      const file = botApkFile.files[0];
+      botApkFile.value = "";
+      if (!file) return;
+      let buf;
+      try { buf = new Uint8Array(await file.arrayBuffer()); } catch { botSay("Không đọc được file này, chọn lại file APK."); return; }
+      if (buf.length < 1000 || buf.length > 1000000 || buf[0] !== 0x50 || buf[1] !== 0x4B) {
+        botSay("File này không phải APK (cần file .apk, dưới 1 MB).");
+        return;
+      }
+      if (!confirm(`Tải "${file.name}" (${Math.round(buf.length / 1024)} KB) lên? Mọi máy có mã đồng bộ sẽ tự cài bản này.`)) return;
+      botApkPickBtn.disabled = true;
+      botSay("Đang tải APK lên…", false);
+      try {
+        const sha = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)), b => b.toString(16).padStart(2, "0")).join("");
+        let bin = "";
+        for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+        const at = Date.now();
+        // One PATCH: the phones never see a new apkSha without its file.
+        await botFetch(`bot/${botState.key}.json`, { method: "PATCH", body: JSON.stringify({ apk: btoa(bin), apkSha: sha, apkAt: at, apkSize: buf.length }) });
+        botState.apk = { at, size: buf.length };
+        botSay("Đã tải APK lên. Mỗi máy tự cài khi bạn bấm nút nổi VBE mở bảng chế độ (lúc bot không chạy), hoặc khi bấm Kiểm tra cập nhật trên máy.", false);
+      } catch (err) {
+        botSay(botErrorText(err));
+      }
       renderBotTab();
     });
 
