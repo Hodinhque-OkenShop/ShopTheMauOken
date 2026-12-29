@@ -5576,9 +5576,10 @@
           )), email: "" });
         },
         // Gắn email + mật khẩu vào tài khoản đang dùng: giữ nguyên uid nên giữ lịch sử chat.
+        // Dùng signUp kèm idToken: dự án bật chống dò email nên accounts:update bị chặn (OPERATION_NOT_ALLOWED).
         async linkPassword(email, password) {
           return store(await callAuth(
-            `https://identitytoolkit.googleapis.com/v1/accounts:update?key=${FIREBASE_API_KEY}`,
+            `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`,
             { idToken: await this.getIdToken(), email, password, returnSecureToken: true }
           ));
         },
@@ -8005,6 +8006,7 @@
       const btn = (a, text, cls = "auto-buy-btn") => `<button type="button" class="${cls}" data-a="${a}"${auto.busy ? " disabled" : ""}>${e(text)}</button>`;
       const pinInput = (id, label, ac) => `<label>${e(label)}<input type="password" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${ac}" dir="ltr"></label>`;
       const back = btn("list", t.back, "auto-ghost"), chat = btn("chat", t.chat, "auto-ghost");
+      const who = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>`;
       let html;
       if (auto.view === "reset") {
         html = pinInput("autoPin", t.resetPinL, "new-password") + pinInput("autoPin2", t.pin2L, "new-password")
@@ -8019,7 +8021,7 @@
         const ids = autoIds();
         const push = typeof pushMode === "function" && pushMode() === "ask"
           ? `<div class="auto-push"><span>${e(t.pushAsk)}</span>${btn("push", t.pushBtn, "auto-ghost small")}</div>` : "";
-        html = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>${push}
+        html = `${who}${push}
           <div class="auto-orders">${ids.length ? ids.map(id => {
             const o = auto.orders[id], running = ["paid", "run", "pause"].includes(o.st) && autoStarted(o);
             return `<button type="button" class="auto-ord${o.open ? " open" : ""}" data-a="open" data-v="${e(id)}">
@@ -8029,12 +8031,13 @@
           ${err}<div class="auto-actions">${btn("new", t.add)}${chat}</div>`;
       } else if (auto.view === "new") {
         const list = autoPkgs(), p = list[auto.pick];
-        html = !list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
+        // Tài khoản mới chưa có đơn vào thẳng đây: vẫn cần nút Đăng xuất cho máy dùng chung.
+        html = (Object.keys(auto.orders).length ? "" : who) + (!list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
           <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em>${e(formatUsd(x.usd))}</em></button>`).join("")}</div>`
           + (p ? `<label class="auto-step" for="autoTag">${e(t.step2)}</label>
             <input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O">
             <p class="auto-small">${e(t.amountNote)}</p>${err}
-            <div class="auto-actions">${btn("create", auto.busy ? t.creating : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err)
+            <div class="auto-actions">${btn("create", auto.busy ? t.creating : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err))
           + (Object.keys(auto.orders).length ? `<div class="auto-actions">${back}</div>` : "");
       } else {
         const o = auto.orders[auto.oid];
