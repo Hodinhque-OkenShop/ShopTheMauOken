@@ -2994,6 +2994,37 @@
     .bot-delays[open] summary { margin-bottom: 0.45rem; }
     .bot-delay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.45rem 0.8rem; margin-bottom: 0.5rem; }
     .bot-delay-grid label { display: grid; gap: 0.2rem; font-size: 0.78rem; color: var(--text-muted); }
+    /* Mục Máy: các cloud phone */
+    .fleet-sum { margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.86rem; color: var(--text-soft); }
+    .fleet-sum b { color: #f5d0fe; }
+    .fleet-list { display: grid; gap: 0.5rem; }
+    .fleet-dev { border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.6rem 0.75rem; display: grid; gap: 0.3rem; background: rgba(255, 255, 255, 0.03); min-width: 0; }
+    .fleet-dev.on { border-color: rgba(74, 222, 128, 0.55); }
+    .fleet-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .fleet-dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: #f87171; flex: none; }
+    .fleet-dot.up { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18); }
+    .fleet-name { font-weight: 800; font-size: 1rem; }
+    .fleet-id { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .fleet-switch {
+      margin-left: auto; min-width: 4.6rem; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.38rem 0.8rem;
+      background: rgba(255, 255, 255, 0.06); color: var(--text-soft); font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer;
+    }
+    .fleet-switch[aria-checked="true"] { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+    .fleet-switch:disabled { opacity: 0.5; cursor: wait; }
+    .fleet-act { font-size: 0.84rem; color: var(--text-soft); overflow-wrap: anywhere; }
+    .fleet-stock, .fleet-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .fleet-err { font-size: 0.8rem; color: #fca5a5; overflow-wrap: anywhere; }
+    .fleet-job { font-size: 0.82rem; color: #fde68a; }
+    .fleet-tools { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+    .fleet-tools .fleet-meta { margin-right: auto; }
+    .fleet-tools .adm-btn { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+    .fleet-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.55rem 0.8rem; align-items: end; }
+    .fleet-form input, .fleet-form select {
+      width: 100%; border: 1px solid var(--line-strong); border-radius: 0.55rem; padding: 0.45rem 0.55rem;
+      background: rgba(255, 255, 255, 0.06); color: var(--text); font: inherit; font-size: 0.9rem;
+    }
+    .fleet-form select option { color: #111827; }
+    .fleet-flow { white-space: pre-line; }
     /* Góc nhìn của khách */
     .adm-right {
       flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.8rem;
@@ -3146,6 +3177,7 @@
             <nav class="adm-tabs" role="tablist" aria-label="Các mục quản trị">
               <button type="button" class="adm-tab active" role="tab" aria-selected="true" data-tab="shop">🏪 Shop</button>
               <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="bot">🤖 Bot</button>
+              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="fleet">📱 Máy</button>
               <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="chat">💬 Chat <span class="adm-tab-badge" id="chatTabBadge" hidden></span></button>
               <button type="button" class="adm-tab adm-tab-preview" role="tab" aria-selected="false" data-tab="preview">👀 Khách thấy</button>
               <button type="button" class="adm-btn ghost adm-logout" id="adminLogoutBtn">Đăng xuất</button>
@@ -3254,7 +3286,7 @@
                   <input type="file" id="botApkFile" accept=".apk,application/vnd.android.package-archive" hidden>
                   <button type="button" class="save-token-btn" id="botApkPickBtn" disabled>Chọn file APK để tải lên…</button>
                 </div>
-                <p class="adm-hint">Chọn file <b>VoucherBotElite.apk</b> bản mới. Máy có mã đồng bộ tự cài khi bạn bấm nút nổi <b>VBE</b> mở bảng chế độ (lúc bot không chạy), hoặc khi bấm <b>Kiểm tra cập nhật</b> trên máy. Máy chỉ nhận bản cùng chữ ký với bản đang cài.</p>
+                <p class="adm-hint">Chọn file <b>VoucherBotElite.apk</b> bản mới. Máy có mã đồng bộ tự cài lúc rảnh (máy tự xem khoảng 10 phút một lần), khi bạn bấm nút nổi <b>VBE</b> mở bảng chế độ, hoặc khi bấm <b>Kiểm tra cập nhật</b> trên máy. Bot đang chạy thì máy chờ xong farm đang làm (và xong lệnh add) rồi mới cài. Máy chỉ nhận bản cùng chữ ký với bản đang cài.</p>
               </div>
 
               <div class="adm-card">
@@ -3276,6 +3308,46 @@
                 </div>
                 <div class="bot-mode-list" id="botModeList"></div>
                 <form class="bot-editor" id="botEditor" hidden novalidate></form>
+              </div>
+            </div>
+
+            <div class="adm-page" data-page="fleet">
+              <p class="adm-guide">Quản lý các cloud phone chạy <b>VoucherBotElite</b>. Máy nào <b>Bật</b> thì chạy liên tục: chuẩn bị farm và nhận lệnh add khách. Bấm <b>Tắt</b> thì máy làm xong farm đang dở rồi dừng.</p>
+              <div class="adm-toast warn" id="fleetMsg" role="status" aria-live="polite"></div>
+              <div class="adm-card">
+                <div class="adm-card-head">
+                  <div class="adm-card-title">📱 Cloud phone <span class="adm-count" id="fleetCount"></span></div>
+                  <div class="adm-actions">
+                    <button type="button" class="adm-btn ghost" id="fleetAllOff" disabled>Tắt hết</button>
+                    <button type="button" class="save-token-btn" id="fleetAllOn" disabled>Bật hết</button>
+                  </div>
+                </div>
+                <p class="fleet-sum" id="fleetSum"></p>
+                <div class="fleet-list" id="fleetList"><p class="adm-hint">Đang tải…</p></div>
+                <p class="adm-hint">Máy mới: nhập <b>mã đồng bộ</b> (mục 🤖 Bot) là máy tự hiện ở đây sau khoảng 15 giây. Chấm xanh: máy đang kết nối. Bấm <b>Đổi tên</b> để đặt tên giống Redfinger (01, 02…). Số thẻ tính 3 thẻ mỗi farm.</p>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">🔁 Cài đặt chạy liên tục (dùng chung cho mọi máy)</div>
+                <form class="fleet-form" id="fleetContForm" novalidate>
+                  <label class="bot-field">Chế độ chuẩn bị farm<select id="fleetPrep"></select></label>
+                  <label class="bot-field">Chế độ add khách<select id="fleetAdd"></select></label>
+                  <label class="bot-field">Farm đã add nghỉ bao lâu rồi mới chuẩn bị lại (giờ)<input type="number" id="fleetCool" min="0.1" max="48" step="any" value="4.5"></label>
+                  <label class="bot-field">Giờ reset mỗi ngày (giờ Việt Nam)<input type="number" id="fleetReset" min="0" max="23" step="1" value="7"></label>
+                  <button type="submit" class="save-token-btn" id="fleetContSave" disabled>Lưu cài đặt</button>
+                </form>
+                <p class="adm-hint fleet-flow" id="fleetFlow"></p>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">🧪 Add thử</div>
+                <p class="adm-hint">Gửi một lệnh add cho 1 máy để thử phần add khách. Máy phải đang <b>Bật</b>. Mỗi farm add 3 thẻ nên có thể dư tối đa 2 thẻ. Tiến độ hiện ở ô của máy đó.</p>
+                <form class="fleet-form" id="fleetJobForm" novalidate>
+                  <label class="bot-field">Máy<select id="fleetJobDev"></select></label>
+                  <label class="bot-field">Mã tag nhận thẻ<input type="text" id="fleetJobTag" placeholder="#9RRU0ULC0" autocomplete="off" spellcheck="false" maxlength="16"></label>
+                  <label class="bot-field">Số thẻ<input type="number" id="fleetJobCount" min="1" max="30000" step="1" value="3"></label>
+                  <button type="submit" class="save-token-btn" id="fleetJobGo" disabled>Gửi lệnh add</button>
+                </form>
               </div>
             </div>
 
@@ -4749,7 +4821,7 @@
     // ?admin chỉ hiện form đăng nhập; quyền admin thật do Firebase Rules kiểm tra.
     const isAdminRoute = urlParams.has("admin");
     let isAdminMode = false;
-    let admTab = "shop"; // the admin's open section: shop / bot / chat / preview (narrow screens only)
+    let admTab = "shop"; // the admin's open section: shop / bot / fleet / chat / preview (narrow screens only)
     // ?preview=1: the "Góc nhìn của khách" frame of the admin page. The real page, but chat cannot start.
     const isPreview = urlParams.has("preview") && !isAdminRoute;
 
@@ -8324,6 +8396,7 @@
       admPages.forEach(p => p.classList.toggle("active", p.dataset.page === name));
       if (name === "chat" && activeAdminThreadId) markThreadAsReadByAdmin(activeAdminThreadId);
       if (name === "preview") fitPreview();
+      fleetPoll(name === "fleet");
       updateChatTabBadge();
     }
     admTabs.forEach(b => b.addEventListener("click", () => showAdminTab(b.dataset.tab)));
@@ -8671,9 +8744,12 @@
       }
       renderBotTab();
       if (!priceInputsDirty) renderAdminPriceInputs(true); // the package table lists the modes
+      if (admTab === "fleet") loadFleet();
     }
 
     function resetBotData() {
+      fleetPoll(false);
+      Object.assign(fleetState, { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, formDirty: false });
       botState.key = "";
       botState.modes = [];
       botState.loaded = false;
@@ -8746,6 +8822,7 @@
         <fieldset><legend>Kết bạn (add thẻ)</legend>
           <label class="bot-field">Send Tags ${sel("send", BOT_OPT.send)}</label>
           ${chk("checkSent", "Check if tag was sent")}
+          <p class="adm-hint">Máy luôn bấm Add friend xong mới qua farm khác. Bật ô này: chờ game trả lời; khách để đầy 100 lời mời thì ghi lại để báo cáo rồi qua farm tiếp.</p>
           <p class="adm-hint">Mã tag nhận thẻ và số thẻ cần add được hỏi trên máy khi bấm Chạy.</p>
           ${chk("removeFriends", "Remove Friends")}
           <p class="adm-hint">Mỗi farm: xóa hết bạn trong tab In-game friends (có gửi kết bạn thì xóa trước khi gửi).</p>
@@ -8951,7 +9028,8 @@
       const key = newBotKey();
       botNewCodeBtn.disabled = true;
       try {
-        const old = (await (await botFetch(`bot/${oldKey}.json`)).json()) || {}; // the APK moves to the new code too
+        // The APK, phone names, switches and continuous settings move to the new code; phones report their status again there.
+        const { dev, ...old } = (await (await botFetch(`bot/${oldKey}.json`)).json()) || {};
         await botFetch(`bot/${key}.json`, { method: "PUT", body: JSON.stringify({ ...old, modes: botExportText(botState.modes), modesAt: Date.now() }) });
         await botFetch("botcfg/key.json", { method: "PUT", body: JSON.stringify(key) });
         botState.key = key;
@@ -8987,11 +9065,299 @@
         // One PATCH: the phones never see a new apkSha without its file.
         await botFetch(`bot/${botState.key}.json`, { method: "PATCH", body: JSON.stringify({ apk: btoa(bin), apkSha: sha, apkAt: at, apkSize: buf.length }) });
         botState.apk = { at, size: buf.length };
-        botSay("Đã tải APK lên. Mỗi máy tự cài khi bạn bấm nút nổi VBE mở bảng chế độ (lúc bot không chạy), hoặc khi bấm Kiểm tra cập nhật trên máy.", false);
+        botSay("Đã tải APK lên. Các máy tự cài lúc rảnh trong khoảng 10 phút (xem cột APK ở mục 📱 Máy), hoặc khi bấm nút nổi VBE mở bảng chế độ.", false);
       } catch (err) {
         botSay(botErrorText(err));
       }
       renderBotTab();
+    });
+
+    // ==================== MỤC MÁY: các cloud phone chạy liên tục ====================
+    // Mỗi máy ghi trạng thái vào bot/<key>/dev/<id> khoảng 15 giây một lần; web ghi công tắc, tên, lệnh add vào
+    // bot/<key>/ctl/<id> và cài đặt chung vào bot/<key>/cont. Giờ add của từng farm chỉ nằm trên máy.
+    const FLEET_WAIT_DIR = "READY TO ADD BUT NOT RESET";
+    const fleetState = { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, timer: 0, formDirty: false };
+    const fleetMsg = document.getElementById("fleetMsg");
+    const fleetCount = document.getElementById("fleetCount");
+    const fleetSum = document.getElementById("fleetSum");
+    const fleetList = document.getElementById("fleetList");
+    const fleetAllOn = document.getElementById("fleetAllOn");
+    const fleetAllOff = document.getElementById("fleetAllOff");
+    const fleetContForm = document.getElementById("fleetContForm");
+    const fleetPrep = document.getElementById("fleetPrep");
+    const fleetAdd = document.getElementById("fleetAdd");
+    const fleetCool = document.getElementById("fleetCool");
+    const fleetReset = document.getElementById("fleetReset");
+    const fleetContSave = document.getElementById("fleetContSave");
+    const fleetFlow = document.getElementById("fleetFlow");
+    const fleetJobForm = document.getElementById("fleetJobForm");
+    const fleetJobDev = document.getElementById("fleetJobDev");
+    const fleetJobTag = document.getElementById("fleetJobTag");
+    const fleetJobCount = document.getElementById("fleetJobCount");
+    const fleetJobGo = document.getElementById("fleetJobGo");
+
+    function fleetSay(text, warn = true) {
+      fleetMsg.textContent = text || "";
+      fleetMsg.classList.toggle("warn", warn);
+    }
+
+    function fleetCont() {
+      const c = fleetState.cont || {};
+      return { prep: c.prep || "Chuẩn bị thẻ", add: c.add || "Add thẻ", coolH: Number(c.coolH) || 4.5, resetH: Number.isInteger(c.resetH) ? c.resetH : 7 };
+    }
+
+    const fleetMode = name => botState.modes.find(m => m.name === name);
+
+    // Giống Fleet.problem trong APK: 2 chế độ có nối được thành một vòng không.
+    function fleetProblem(prep, add, names) {
+      if (!prep) return `không có chế độ chuẩn bị "${names.prep}"`;
+      if (!add) return `không có chế độ add "${names.add}"`;
+      if (prep.send !== 0) return `chế độ chuẩn bị "${prep.name}" không được gửi kết bạn`;
+      if (add.send === 0) return `chế độ add "${add.name}" phải gửi kết bạn`;
+      if (prep.done !== 0 || add.done !== 0) return "chạy liên tục không xóa farm: 2 chế độ phải chọn Di chuyển acc";
+      if (prep.deleteFarm === 0 || add.deleteFarm === 0) return "2 chế độ phải chuyển farm khi xong (Delete Farm khác Không bao giờ)";
+      if (add.from !== prep.to) return `chế độ add phải lấy acc ở ${botLast(prep.to)} (nơi chế độ chuẩn bị chuyển farm tới)`;
+      if (add.to === prep.from) return `chế độ add phải chuyển farm sang thư mục khác ${botLast(prep.from)} (farm cần nghỉ)`;
+      return null;
+    }
+
+    // shortcut: "đang kết nối" = máy ghi trong 60 giây qua theo đồng hồ máy tính này; sai nếu đồng hồ máy tính lệch quá 1 phút.
+    const fleetOnline = d => Number(d?.at) > 0 && Math.abs(Date.now() - d.at) < 60000;
+    const fleetName = id => fleetState.ctl[id]?.name || `Máy mới ${id.slice(0, 4)}`;
+    const fleetTime = ms => new Date(ms).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+
+    // Máy có tên xếp theo tên (01, 02, … 10), máy chưa đặt tên xếp cuối.
+    function fleetIds() {
+      const name = id => fleetState.ctl[id]?.name || "";
+      return [...new Set([...Object.keys(fleetState.dev), ...Object.keys(fleetState.ctl)])]
+        .sort((a, b) => (name(a) === "") - (name(b) === "") || name(a).localeCompare(name(b), "vi", { numeric: true }) || a.localeCompare(b));
+    }
+
+    async function loadFleet() {
+      const key = botState.key;
+      if (!key) return renderFleet();
+      try {
+        const [dev, ctl, cont, apkSha] = await Promise.all(["dev", "ctl", "cont", "apkSha"]
+          .map(async f => (await botFetch(`bot/${key}/${f}.json`)).json()));
+        if (key !== botState.key) return;
+        Object.assign(fleetState, { dev: dev || {}, ctl: ctl || {}, cont, apkSha: apkSha || "", loaded: true });
+      } catch (err) {
+        fleetSay(botErrorText(err));
+      }
+      renderFleet();
+    }
+
+    // Tải lại mỗi 10 giây khi đang mở mục Máy.
+    function fleetPoll(on) {
+      clearInterval(fleetState.timer);
+      fleetState.timer = on ? setInterval(() => { if (!document.hidden) loadFleet(); }, 10000) : 0;
+      if (on) loadFleet();
+    }
+
+    function fleetJobText(c, d) {
+      const j = c.job;
+      if (!j) return "";
+      const r = d.job && d.job.id === j.id ? d.job : null;
+      const head = `Lệnh add ${j.tag} · ${j.count} thẻ: `;
+      if (!r) return head + (c.on ? "chờ máy nhận" : "máy đang Tắt, bấm Bật để chạy");
+      // The customer's inbox was full (100 requests): those accs count to the order, kept here as evidence.
+      const full = Number(r.full) || 0, fullText = full ? ` · ${full} acc không add được vì khách để đầy 100 lời mời hoặc tắt nhận lời mời (đã tính vào đơn)` : "";
+      if (r.done) return head + `xong ${r.sent}/${j.count} thẻ` + fullText + (r.note ? ` · dừng vì ${r.note}` : "");
+      return head + `đang add, được ${r.sent}/${j.count} thẻ` + fullText;
+    }
+
+    function fleetRow(id) {
+      const d = fleetState.dev[id] || {};
+      const c = fleetState.ctl[id] || {};
+      const online = fleetOnline(d);
+      const on = c.on === true;
+      const st = d.st && Object.fromEntries(["p", "d", "c", "w"].map(k => [k, Number(d.st[k]) || 0])); // phones write this: numbers only
+      const apk = !d.v || !fleetState.apkSha ? "" : d.v === fleetState.apkSha ? "APK mới nhất" : "APK cũ, máy tự cập nhật lúc rảnh";
+      const act = online ? d.act || "" : d.at ? `Mất kết nối từ ${fleetTime(d.at)}` : "Chưa kết nối lần nào";
+      const err = d.err && Date.now() - (d.errAt || 0) < 3 * 3600e3 ? `⚠ ${d.err} (${fleetTime(d.errAt)})` : "";
+      const job = fleetJobText(c, d);
+      const e = escapeHtml;
+      return `
+        <div class="fleet-dev${on ? " on" : ""}">
+          <div class="fleet-head">
+            <span class="fleet-dot${online ? " up" : ""}" title="${online ? "Đang kết nối" : "Mất kết nối"}"></span>
+            <span class="fleet-name">${e(fleetName(id))}</span>
+            <span class="fleet-id">mã máy ${e(id.slice(0, 4))}</span>
+            <button type="button" class="fleet-switch" role="switch" aria-checked="${on}" data-act="toggle" data-id="${e(id)}"
+              aria-label="Chạy liên tục trên ${e(fleetName(id))}">${on ? "Bật" : "Tắt"}</button>
+          </div>
+          <div class="fleet-act">${e(act)}</div>
+          ${d.at ? `<div class="fleet-stock">${st
+            ? `Chờ chuẩn bị ${st.p} farm · <b>Sẵn sàng ${st.d} farm (${3 * st.d} thẻ)</b> · Đang nghỉ ${st.c} · Chờ reset ${st.w}`
+            : "Chưa có số farm: cài đặt chạy liên tục chưa đúng, hoặc máy chưa có quyền root."}
+            · Hôm nay: chuẩn bị ${Number(d.today) || 0} farm, add ${Number(d.addT) || 0} thẻ</div>` : ""}
+          ${err ? `<div class="fleet-err">${e(err)}</div>` : ""}
+          ${job ? `<div class="fleet-job">${e(job)}</div>` : ""}
+          <div class="fleet-tools">
+            <span class="fleet-meta">${e(apk)}</span>
+            ${c.job ? `<button type="button" class="adm-btn ghost" data-act="unjob" data-id="${e(id)}">Bỏ lệnh add</button>` : ""}
+            <button type="button" class="adm-btn ghost" data-act="rename" data-id="${e(id)}">Đổi tên</button>
+            ${online ? "" : `<button type="button" class="adm-btn ghost danger" data-act="remove" data-id="${e(id)}">Xóa</button>`}
+          </div>
+        </div>`;
+    }
+
+    function fleetFill(sel, html) {
+      if (sel.dataset.html === html) return false; // rebuilding would close a dropdown the admin has open
+      sel.dataset.html = html;
+      sel.innerHTML = html;
+      return true;
+    }
+
+    function renderFleet() {
+      const ready = fleetState.loaded && botState.loaded;
+      [fleetAllOn, fleetAllOff, fleetContSave, fleetJobGo].forEach(b => { b.disabled = !ready; });
+      if (!ready) {
+        fleetList.innerHTML = `<p class="adm-hint">${fleetMsg.textContent ? "Chưa tải được." : "Đang tải…"}</p>`;
+        fleetSum.textContent = "";
+        fleetCount.textContent = "";
+        return;
+      }
+      const ids = fleetIds();
+      let up = 0, on = 0, sell = 0, wait = 0;
+      ids.forEach(id => {
+        const d = fleetState.dev[id];
+        const isOn = fleetState.ctl[id]?.on === true;
+        if (fleetOnline(d)) up++;
+        if (isOn) on++;
+        if (isOn && fleetOnline(d) && d.st) { sell += 3 * (Number(d.st.d) || 0); wait += 3 * (Number(d.st.w) || 0); }
+      });
+      fleetCount.textContent = `(${ids.length})`;
+      fleetSum.innerHTML = ids.length ? `<span><b>${up}</b>/${ids.length} máy đang kết nối</span><span><b>${on}</b> máy đang bật</span>`
+        + `<span title="Chỉ tính máy đang bật và đang kết nối">Sẵn sàng bán: <b>${sell}</b> thẻ</span>`
+        + (wait ? `<span>Chờ reset: <b>${wait}</b> thẻ</span>` : "") : "";
+      fleetList.innerHTML = ids.length ? ids.map(fleetRow).join("")
+        : `<p class="adm-hint">Chưa có máy nào. Trên mỗi cloud phone: bấm nút nổi <b>VBE</b> → <b>Lấy chế độ từ web</b> → dán mã đồng bộ ở mục 🤖 Bot.</p>`;
+
+      const names = botState.modes.map(m => m.name);
+      const c = fleetCont();
+      const opts = cur => (names.includes(cur) ? names : [cur, ...names])
+        .map(n => `<option value="${escapeHtml(n)}"${n === cur ? " selected" : ""}>${escapeHtml(n)}${names.includes(n) ? "" : " (không còn)"}</option>`).join("");
+      if (!fleetState.formDirty) {
+        fleetFill(fleetPrep, opts(c.prep));
+        fleetFill(fleetAdd, opts(c.add));
+        fleetPrep.value = c.prep;
+        fleetAdd.value = c.add;
+        fleetCool.value = c.coolH;
+        fleetReset.value = c.resetH;
+      }
+      renderFleetFlow();
+      const keep = fleetJobDev.value;
+      fleetFill(fleetJobDev, ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(fleetName(id))}${fleetState.ctl[id]?.on ? "" : " (đang Tắt)"}</option>`).join(""));
+      if (ids.includes(keep)) fleetJobDev.value = keep;
+    }
+
+    function renderFleetFlow() {
+      const names = { prep: fleetPrep.value, add: fleetAdd.value };
+      const prep = fleetMode(names.prep);
+      const add = fleetMode(names.add);
+      const why = fleetProblem(prep, add, names);
+      fleetFlow.textContent = why ? `⚠ Chưa chạy được: ${why}.`
+        : `Vòng chạy của mỗi máy: ${botLast(prep.from)} → chuẩn bị (${prep.name}) → ${botLast(prep.to)} → add khách (${add.name}) → `
+          + `${botLast(add.to)} → nghỉ ${String(fleetCool.value).replace(".", ",")} giờ → ${botLast(prep.from)}.\n`
+          + `Farm đã add từ lần reset trước mà đủ thẻ lại thì vào ${FLEET_WAIT_DIR}, tới ${fleetReset.value}:00 giờ Việt Nam thì về ${botLast(prep.to)}.\n`
+          + "Thư mục của từng bước sửa trong chế độ ở mục 🤖 Bot.";
+    }
+
+    // Ghi vào bot/<key>/ctl nhiều chỗ một lần, ví dụ { "<id>/on": true }.
+    async function fleetSet(patch) {
+      try {
+        await botFetch(`bot/${botState.key}/ctl.json`, { method: "PATCH", body: JSON.stringify(patch) });
+        Object.entries(patch).forEach(([path, v]) => {
+          const [id, f] = path.split("/");
+          const c = fleetState.ctl[id] = { ...(fleetState.ctl[id] || {}) };
+          if (v === null) delete c[f]; else c[f] = v;
+        });
+        fleetSay("");
+        renderFleet();
+        return true;
+      } catch (err) {
+        fleetSay(botErrorText(err));
+        renderFleet();
+        return false;
+      }
+    }
+
+    fleetList.addEventListener("click", async e => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      const id = b.dataset.id;
+      const act = b.dataset.act;
+      if (act === "toggle") {
+        b.disabled = true;
+        await fleetSet({ [`${id}/on`]: fleetState.ctl[id]?.on !== true });
+      } else if (act === "rename") {
+        const v = prompt("Tên máy (giống tên trên Redfinger, ví dụ 01):", fleetState.ctl[id]?.name || "");
+        if (v === null) return;
+        await fleetSet({ [`${id}/name`]: v.trim().replace(/\s+/g, " ").slice(0, 20) || null });
+      } else if (act === "unjob") {
+        if (confirm(`Bỏ lệnh add trên ${fleetName(id)}? Máy dừng add sau farm đang làm.`)) await fleetSet({ [`${id}/job`]: null });
+      } else if (act === "remove") {
+        if (!confirm(`Xóa ${fleetName(id)} khỏi danh sách? Nếu máy đó chạy lại, nó tự hiện lại ở đây (tên phải đặt lại).`)) return;
+        try {
+          await botFetch(`bot/${botState.key}.json`, { method: "PATCH", body: JSON.stringify({ [`dev/${id}`]: null, [`ctl/${id}`]: null }) });
+          delete fleetState.dev[id];
+          delete fleetState.ctl[id];
+          fleetSay("");
+        } catch (err) {
+          fleetSay(botErrorText(err));
+        }
+        renderFleet();
+      }
+    });
+
+    fleetAllOn.addEventListener("click", () => {
+      const ids = fleetIds();
+      if (ids.length) fleetSet(Object.fromEntries(ids.map(id => [`${id}/on`, true])));
+    });
+    fleetAllOff.addEventListener("click", () => {
+      const ids = fleetIds();
+      if (ids.length) fleetSet(Object.fromEntries(ids.map(id => [`${id}/on`, false])));
+    });
+
+    fleetContForm.addEventListener("input", () => { fleetState.formDirty = true; renderFleetFlow(); });
+    fleetContForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const coolH = Math.round(Number(fleetCool.value) * 100) / 100;
+      const resetH = Number(fleetReset.value);
+      if (!(coolH >= 0.1 && coolH <= 48)) return fleetSay("Số giờ nghỉ phải từ 0,1 đến 48.");
+      if (!Number.isInteger(resetH) || resetH < 0 || resetH > 23) return fleetSay("Giờ reset phải là số nguyên từ 0 đến 23.");
+      const names = { prep: fleetPrep.value, add: fleetAdd.value };
+      const why = fleetProblem(fleetMode(names.prep), fleetMode(names.add), names);
+      if (why) return fleetSay(`Chưa lưu: ${why}.`);
+      const cont = { prep: names.prep, add: names.add, coolH, resetH };
+      fleetContSave.disabled = true;
+      try {
+        await botFetch(`bot/${botState.key}/cont.json`, { method: "PUT", body: JSON.stringify(cont) });
+        fleetState.cont = cont;
+        fleetState.formDirty = false;
+        fleetSay("Đã lưu. Các máy nhận cài đặt mới trong khoảng 15 giây.", false);
+      } catch (err) {
+        fleetSay(botErrorText(err));
+      }
+      renderFleet();
+    });
+
+    fleetJobForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const id = fleetJobDev.value;
+      const tag = `#${fleetJobTag.value.trim().toUpperCase().replace(/^#+/, "")}`;
+      const count = Number(fleetJobCount.value);
+      if (!id) return fleetSay("Chưa có máy nào.");
+      if (!/^#[0-9A-Z]{3,15}$/.test(tag)) return fleetSay("Mã tag không đúng (ví dụ #9RRU0ULC0).");
+      if (!Number.isInteger(count) || count < 1 || count > 30000) return fleetSay("Số thẻ phải là số nguyên từ 1 đến 30000.");
+      const c = fleetState.ctl[id] || {};
+      const r = fleetState.dev[id]?.job;
+      const busy = c.job && !(r && r.id === c.job.id && r.done);
+      if (busy && !confirm(`${fleetName(id)} đang có lệnh add ${c.job.tag} chưa xong. Thay bằng lệnh mới?`)) return;
+      if (!(await fleetSet({ [`${id}/job`]: { id: Date.now(), tag, count } }))) return;
+      fleetSay(c.on ? `Đã gửi lệnh add cho ${fleetName(id)}. Máy nhận trong khoảng 15 giây.`
+        : `Đã gửi lệnh. ${fleetName(id)} đang Tắt: bấm Bật để máy chạy lệnh này.`, !c.on);
     });
 
     // ==================== GIAO DIỆN THEO MÙA (admin bật/tắt, lưu trong status.json) ====================

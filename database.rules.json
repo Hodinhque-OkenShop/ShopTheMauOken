@@ -74,6 +74,57 @@
         "apkSha": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{64}$/)" },
         "apkAt": { ".validate": "newData.isNumber()" },
         "apkSize": { ".validate": "newData.isNumber() && newData.val() <= 1000000" },
+        "dev": {
+          "$id": {
+            ".write": "$id.matches(/^[A-Za-z0-9]{12}$/) && root.child('botcfg').child('key').val() === $key",
+            ".validate": "newData.hasChildren(['at', 'on', 'run', 'act'])",
+            "at": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+            "v": { ".validate": "newData.isString() && newData.val().length <= 64" },
+            "on": { ".validate": "newData.isBoolean()" },
+            "run": { ".validate": "newData.isBoolean()" },
+            "act": { ".validate": "newData.isString() && newData.val().length <= 300" },
+            "err": { ".validate": "newData.isString() && newData.val().length <= 300" },
+            "errAt": { ".validate": "newData.isNumber()" },
+            "st": {
+              "$f": { ".validate": "$f.matches(/^[pdcw]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" }
+            },
+            "today": { ".validate": "newData.isNumber()" },
+            "addT": { ".validate": "newData.isNumber()" },
+            "job": {
+              ".validate": "newData.hasChildren(['id', 'sent', 'done'])",
+              "id": { ".validate": "newData.isNumber()" },
+              "sent": { ".validate": "newData.isNumber()" },
+              "done": { ".validate": "newData.isBoolean()" },
+              "full": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+              "note": { ".validate": "newData.isString() && newData.val().length <= 300" },
+              "$other": { ".validate": false }
+            },
+            "$other": { ".validate": false }
+          }
+        },
+        "ctl": {
+          "$id": {
+            ".validate": "$id.matches(/^[A-Za-z0-9]{12}$/)",
+            "on": { ".validate": "newData.isBoolean()" },
+            "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "job": {
+              ".validate": "newData.hasChildren(['id', 'tag', 'count'])",
+              "id": { ".validate": "newData.isNumber()" },
+              "tag": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-Z]{3,15}$/)" },
+              "count": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30000" },
+              "$other": { ".validate": false }
+            },
+            "$other": { ".validate": false }
+          }
+        },
+        "cont": {
+          ".validate": "newData.hasChildren(['prep', 'add', 'coolH', 'resetH'])",
+          "prep": { ".validate": "newData.isString() && newData.val().length <= 30" },
+          "add": { ".validate": "newData.isString() && newData.val().length <= 30" },
+          "coolH": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 48" },
+          "resetH": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23" },
+          "$other": { ".validate": false }
+        },
         "$other": { ".validate": false }
       }
     },
