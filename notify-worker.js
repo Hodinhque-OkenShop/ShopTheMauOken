@@ -179,6 +179,7 @@ async function onTelegram(request, env) {
 // một tin tiến độ cho mỗi đơn. Mọi tin của kênh chép sang chat ảo "tgorders" trên web (chỉ để xem).
 const ORD_CH = "tgorders", ORD_NAME = "🛒 Tạo đơn";
 const DRAFT_MS = 10 * 60000;          // nút ✅ còn bấm được 10 phút
+const DRAFTS = "salestat/tgp";        // nháp chờ bấm ✅; không để trong tg/ vì luật Firebase chỉ cho bot ghi tg/u, tg/t
 const TAG_ABC = "0289PYLQGRJCUV";     // chữ có trong mã người chơi Supercell (không có chữ O, chỉ có số 0)
 const ORD_GUIDE = [
   "🛒 Kênh tạo đơn: nhắn mã tag và số thẻ, ví dụ",
@@ -380,9 +381,9 @@ async function onOrderText(env, m, thread, text, inCh) {
   if (list.length === 1 && list[0].how) lines.push("Muốn chia khác: gõ lại kèm \"3 máy\" hoặc \"300/máy\".");
   const did = now.toString(36) + Math.random().toString(36).slice(2, 6);
   // Nháp chờ bấm ✅; nháp cũ hơn 1 ngày thì dọn luôn.
-  const old = (await fb(env, "GET", "tg/p").catch(() => null)) || {};
-  const draftUpd = { [`tg/p/${did}`]: { o: list.map(({ tag, cards, m: mm, per }) => ({ tag, cards, m: mm, per })), at: now, th: thread || 0 } };
-  for (const [k, d] of Object.entries(old)) if (!(d && d.at > now - 86400000)) draftUpd[`tg/p/${k}`] = null;
+  const old = (await fb(env, "GET", DRAFTS).catch(() => null)) || {};
+  const draftUpd = { [`${DRAFTS}/${did}`]: { o: list.map(({ tag, cards, m: mm, per }) => ({ tag, cards, m: mm, per })), at: now, th: thread || 0 } };
+  for (const [k, d] of Object.entries(old)) if (!(d && d.at > now - 86400000)) draftUpd[`${DRAFTS}/${k}`] = null;
   await fb(env, "PATCH", "", draftUpd);
   await say(lines.join("\n"), { reply_markup: { inline_keyboard: [[
     { text: list.length > 1 ? `✅ Tạo cả ${list.length} đơn` : "✅ Tạo đơn", callback_data: "ok:" + did },
@@ -406,9 +407,9 @@ async function onCallback(env, q) {
   const edit = (text, kb) => tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: msg.message_id, text, ...(kb ? { reply_markup: kb } : {}) });
   const now = Date.now();
   if (act === "ok" || act === "no") {
-    const d = /^[a-z0-9]{6,20}$/.test(id || "") ? await fb(env, "GET", `tg/p/${id}`) : null;
+    const d = /^[a-z0-9]{6,20}$/.test(id || "") ? await fb(env, "GET", `${DRAFTS}/${id}`) : null;
     if (act === "no") {
-      if (d) await fb(env, "DELETE", `tg/p/${id}`);
+      if (d) await fb(env, "DELETE", `${DRAFTS}/${id}`);
       await edit(msg.text + "\n\n❌ Đã bỏ, không tạo đơn.");
       await mirror(env, "customer", "❌ Đã bỏ, không tạo đơn.");
       return answer("Đã bỏ");
@@ -418,7 +419,7 @@ async function onCallback(env, q) {
       return answer(d && d.done ? "Đơn đã tạo rồi" : "Hết hạn, gõ lại nhé");
     }
     // Bấm 2 lần (hay Telegram gửi lại) chỉ tạo 1 lần: lần đầu ghi được done mới tạo.
-    if (!(await fbClaim(env, `tg/p/${id}/done`, now))) return answer("Đơn đã tạo rồi");
+    if (!(await fbClaim(env, `${DRAFTS}/${id}/done`, now))) return answer("Đơn đã tạo rồi");
     const made = [];
     const upd = {};
     d.o.forEach((x, i) => {
@@ -427,7 +428,7 @@ async function onCallback(env, q) {
       upd[`orders/${oid}`] = order;
       made.push({ ...order, id: oid });
     });
-    upd[`tg/p/${id}`] = null;
+    upd[`${DRAFTS}/${id}`] = null;
     await fb(env, "PATCH", "", upd);
     const done = `✅ Đã tạo ${made.length > 1 ? made.length + " đơn" : "đơn " + made[0].id} lúc ${vnTime(now)}. Trong khoảng 1 phút web giao lệnh cho các máy đang Bật.`;
     await edit(msg.text + "\n\n" + done);
