@@ -9564,7 +9564,7 @@
       [botShowCodeBtn, botCopyCodeBtn, botNewCodeBtn, botAddModeBtn, botImportBtn, botApkPickBtn].forEach(b => { b.disabled = !ready; });
       const apk = botState.apk;
       botApkInfo.textContent = !ready ? "" : apk
-        ? `Bản đang có trên web: tải lên lúc ${new Date(apk.at).toLocaleString("vi-VN")} (${Math.round(apk.size / 1024)} KB).`
+        ? `Bản đang có trên web: ${webApkName() ? webApkName() + ", " : ""}tải lên lúc ${new Date(apk.at).toLocaleString("vi-VN")} (${Math.round(apk.size / 1024)} KB).`
         : "Chưa có bản APK nào trên web.";
       botModesCount.textContent = ready ? `(${botState.modes.length})` : "";
       if (!ready) {
@@ -9854,8 +9854,10 @@
         const at = Date.now();
         // One PATCH: the phones never see a new apkSha without its file.
         await botFetch(`bot/${botState.key}.json`, { method: "PATCH", body: JSON.stringify({ apk: btoa(bin), apkSha: sha, apkAt: at, apkSize: buf.length }) });
-        botState.apk = { at, size: buf.length };
-        botSay("Đã tải APK lên. Các máy tự cài lúc rảnh trong khoảng 10 phút (xem cột APK ở mục 📱 Máy), hoặc khi bấm nút nổi VBE mở bảng chế độ.", false);
+        const name = (/v\d+/i.exec(file.name) || [""])[0].toLowerCase(); // VoucherBotElite-v2.apk -> v2
+        botState.apk = { at, size: buf.length, name };
+        fleetState.apkSha = sha; // tên lấy từ máy đã cài phải là của bản mới này, không phải bản trước
+        botSay(`Đã tải ${name || "APK"} lên. Các máy tự cài lúc rảnh trong khoảng 10 phút (xem dòng APK của từng máy ở tab 📱 Máy), hoặc khi bấm nút nổi VBE mở bảng chế độ.`, false);
       } catch (err) {
         botSay(botErrorText(err));
       }
@@ -9973,13 +9975,25 @@
       return head + `đang add, được ${r.sent}/${j.count} thẻ` + fullText;
     }
 
+    // Máy gửi "v1:<mã APK>" (bản trước v1 chỉ gửi mã): tên để bạn đọc, mã để so với bản trên web.
+    function apkVer(v) {
+      const s = String(v || ""), i = s.indexOf(":");
+      return i < 0 ? { name: "", sha: s } : { name: s.slice(0, i), sha: s.slice(i + 1) };
+    }
+    const apkLatest = (d) => { const s = apkVer(d && d.v).sha; return !!s && !!fleetState.apkSha && fleetState.apkSha.startsWith(s); };
+    // Tên bản trên web: do máy đã cài nó báo (tên nằm trong APK), chưa máy nào cài thì lấy từ tên file lúc vừa tải lên.
+    const webApkName = () => Object.values(fleetState.dev).filter(apkLatest).map(d => apkVer(d.v).name).find(Boolean)
+      || (botState.apk && botState.apk.name) || "";
+
     function fleetRow(id) {
       const d = fleetState.dev[id] || {};
       const c = fleetState.ctl[id] || {};
       const online = fleetOnline(d);
       const on = c.on === true;
       const st = d.st && Object.fromEntries(["p", "d", "c", "w"].map(k => [k, Number(d.st[k]) || 0])); // phones write this: numbers only
-      const apk = !d.v || !fleetState.apkSha ? "" : d.v === fleetState.apkSha ? "APK mới nhất" : "APK cũ, máy tự cập nhật lúc rảnh";
+      const v = apkVer(d.v);
+      const apk = !v.sha ? "" : `APK ${v.name || "không tên (trước v1)"}`
+        + (!fleetState.apkSha ? "" : apkLatest(d) ? " · mới nhất" : " · máy tự cập nhật lúc rảnh");
       const act = online ? d.act || "" : d.at ? `Mất kết nối từ ${fleetTime(d.at)}` : "Chưa kết nối lần nào";
       const err = d.err && realNow() - (d.errAt || 0) < 3 * 3600e3 ? `⚠ ${d.err} (${fleetTime(d.errAt)})` : "";
       const job = fleetJobText(c, d);
@@ -10028,18 +10042,20 @@
         return;
       }
       const ids = fleetIds();
-      let up = 0, on = 0, sell = 0, wait = 0;
+      let up = 0, on = 0, sell = 0, wait = 0, cur = 0;
       ids.forEach(id => {
         const d = fleetState.dev[id];
         const isOn = fleetState.ctl[id]?.on === true;
         if (fleetOnline(d)) up++;
+        if (apkLatest(d)) cur++;
         if (isOn) on++;
         if (isOn && fleetOnline(d) && d.st) { sell += 3 * (Number(d.st.d) || 0); wait += 3 * (Number(d.st.w) || 0); }
       });
       fleetCount.textContent = `(${ids.length})`;
       fleetSum.innerHTML = ids.length ? `<span><b>${up}</b>/${ids.length} máy đang kết nối</span><span><b>${on}</b> máy đang bật</span>`
         + `<span title="Chỉ tính máy đang bật và đang kết nối">Sẵn sàng bán: <b>${sell}</b> thẻ</span>`
-        + (wait ? `<span>Chờ reset: <b>${wait}</b> thẻ</span>` : "") : "";
+        + (wait ? `<span>Chờ reset: <b>${wait}</b> thẻ</span>` : "")
+        + (fleetState.apkSha ? `<span>APK trên web: <b>${escapeHtml(webApkName() || "không tên")}</b> · ${cur}/${ids.length} máy đã cài</span>` : "") : "";
       fleetList.innerHTML = ids.length ? ids.map(fleetRow).join("")
         : `<p class="adm-hint">Chưa có máy nào. Trên mỗi cloud phone: bấm nút nổi <b>VBE</b> → <b>Lấy chế độ từ web</b> → dán mã đồng bộ ở mục 🤖 Bot.</p>`;
 
