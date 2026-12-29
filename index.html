@@ -751,6 +751,9 @@
       border-color: var(--violet-soft);
       background: rgba(168, 85, 247, 0.22);
     }
+    .admin-thread-item.ord-ch { border-style: dashed; border-color: rgba(251, 191, 36, 0.55); }
+    .admin-thread-item.ord-ch.active { background: rgba(251, 191, 36, 0.16); }
+    .ord-ch-hint { margin: 0.4rem 0.6rem; position: relative; }
     .admin-thread-item.unread {
       border-color: #f43f5e;
       animation: pulseAlert 1.2s infinite;
@@ -3412,6 +3415,7 @@
                       </div>
                     </div>
                     <div class="admin-messages" id="adminMessages"></div>
+                    <p class="adm-hint ord-ch-hint" id="adminOrdChHint" hidden>Kênh này chỉ để xem. Tạo đơn bằng cách nhắn cho bot Telegram trong chủ đề <b>🛒 Tạo đơn</b>, ví dụ <b>#9RRU0ULC0 1000</b> (gõ <b>help</b> để xem cách gõ), hoặc dùng ô <b>➕ Tạo đơn</b> bên dưới.</p>
                     <form class="admin-reply-bar" id="adminReplyForm">
                       <textarea class="admin-reply-input chat-textarea" id="adminReplyInput" dir="auto" rows="1" placeholder="Nhập tin nhắn trả lời khách... (Shift+Enter để xuống dòng)" maxlength="2000"></textarea>
                       <button type="submit" class="admin-reply-btn">Gửi</button>
@@ -3422,7 +3426,7 @@
 
               <div class="adm-card">
                 <div class="adm-card-title">➕ Tạo đơn (web chia máy)</div>
-                <p class="adm-hint">Dùng khi khách trả qua chat hay ngân hàng. Mỗi máy add đúng số Thẻ mỗi máy, giống đơn tự động. Gõ số thẻ của một gói bán tự động thì 2 ô sau tự điền theo gói. Tiến độ xem ở ô <b>📋 Lệnh đang chạy</b> ngay dưới.</p>
+                <p class="adm-hint">Dùng khi khách trả qua chat hay ngân hàng. Mỗi máy add đúng số Thẻ mỗi máy, giống đơn tự động. Gõ số thẻ của một gói bán tự động thì 2 ô sau tự điền theo gói. Tiến độ xem ở ô <b>📋 Lệnh đang chạy</b> ngay dưới. Đang ở ngoài: nhắn <b>#TAG 1000</b> cho bot Telegram trong chủ đề <b>🛒 Tạo đơn</b> cũng tạo được đơn.</p>
                 <form class="fleet-form" id="ordForm" novalidate>
                   <label class="bot-field">Mã tag nhận thẻ<input type="text" id="ordTag" placeholder="#9RRU0ULC0" autocomplete="off" spellcheck="false" maxlength="16"></label>
                   <label class="bot-field">Số thẻ<input type="number" id="ordCards" min="3" max="100000" step="1" value="1000"></label>
@@ -4945,6 +4949,7 @@
     const deleteThreadBtn = document.getElementById("deleteThreadBtn");
     const adminMessages = document.getElementById("adminMessages");
     const adminReplyForm = document.getElementById("adminReplyForm");
+    const adminOrdChHint = document.getElementById("adminOrdChHint");
     const adminReplyInput = document.getElementById("adminReplyInput");
     const adminLoginBox = document.getElementById("adminLoginBox");
     const adminLoginEmail = document.getElementById("adminLoginEmail");
@@ -6889,12 +6894,14 @@
       return meta?.name || fallbackId || "";
     }
 
+    // Kênh ảo "🛒 Tạo đơn" (Worker chép tin tạo đơn qua Telegram vào đây): luôn ở đầu, chỉ để xem.
+    const ORD_CH = "tgorders";
     function renderAdminChatUI() {
       if (!isAdminMode) return;
       const threadIds = Object.keys(allThreadsCache).sort((a, b) => {
         const ta = allThreadsCache[a]?.meta?.updatedAt || 0;
         const tb = allThreadsCache[b]?.meta?.updatedAt || 0;
-        return tb - ta;
+        return (b === ORD_CH) - (a === ORD_CH) || tb - ta;
       });
 
       if (threadIds.length === 0) {
@@ -6907,7 +6914,7 @@
       }
 
       if (!activeAdminThreadId || !allThreadsCache[activeAdminThreadId]) {
-        activeAdminThreadId = threadIds[0];
+        activeAdminThreadId = threadIds.find(id => id !== ORD_CH) || threadIds[0];
       }
 
       adminThreadList.innerHTML = "";
@@ -6921,7 +6928,7 @@
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `admin-thread-item${id === activeAdminThreadId ? " active" : ""}${isUnread ? " unread" : ""}`;
+        btn.className = `admin-thread-item${id === activeAdminThreadId ? " active" : ""}${isUnread ? " unread" : ""}${id === ORD_CH ? " ord-ch" : ""}`;
         btn.innerHTML = `
           <div class="thread-name">
             <span>${escapeHtml(labelText)}</span>
@@ -6942,8 +6949,11 @@
       const activeMeta = activeThread?.meta || {};
       const activeEmailLabel = getThreadEmail(activeMeta, activeAdminThreadId);
 
-      adminActiveCustomerTitle.textContent = `Đang chat: ${activeEmailLabel}`;
-      adminCopyEmailBtn.style.display = "inline-block";
+      const isOrdCh = activeAdminThreadId === ORD_CH;
+      adminActiveCustomerTitle.textContent = isOrdCh ? activeEmailLabel : `Đang chat: ${activeEmailLabel}`;
+      adminReplyForm.style.display = isOrdCh ? "none" : "";
+      adminOrdChHint.hidden = !isOrdCh;
+      adminCopyEmailBtn.style.display = isOrdCh ? "none" : "inline-block";
       adminCopyEmailBtn.textContent = "📋 Copy email";
       deleteThreadBtn.style.display = "inline-block";
 
@@ -10227,7 +10237,7 @@
 
     function ordRow([oid, o]) {
       const e = escapeHtml;
-      const who = o.src === "admin" ? "Đơn bạn tạo" : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "")
+      const who = o.src === "admin" ? (o.via === "tg" ? "Đơn bạn tạo qua Telegram" : "Đơn bạn tạo") : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "")
         + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
       const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
         const end = j.end ? ORD_END[j.end] || j.end : "đang add";

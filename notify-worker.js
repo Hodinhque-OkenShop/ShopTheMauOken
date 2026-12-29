@@ -121,7 +121,9 @@ async function onTelegram(request, env) {
   if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== await hookSecret(env)) {
     return new Response("forbidden", { status: 403 });
   }
-  const m = (await request.json().catch(() => null))?.message;
+  const u = await request.json().catch(() => null);
+  if (u?.callback_query) { await onCallback(env, u.callback_query); return OK(); }
+  const m = u?.message;
   // Chỉ nhận tin chủ shop tự gõ trong chat riêng với bot; người lạ nhắn bot thì bỏ qua.
   if (!m || String(m.chat?.id) !== String(env.CHAT_ID) || String(m.from?.id) !== String(env.CHAT_ID)) return OK();
 
@@ -131,8 +133,15 @@ async function onTelegram(request, env) {
 
   const thread = m.is_topic_message ? m.message_thread_id : null;
   const reply = (text) => tg(env, "sendMessage", { chat_id: env.CHAT_ID, text, ...(thread ? { message_thread_id: thread } : {}) });
+  // Kênh 🛒 Tạo đơn (và chat chính): tin là lệnh tạo đơn, không gửi cho khách nào.
+  const ch = thread ? await fb(env, "GET", `tg/t/${thread}`).catch(() => null) : null;
+  if (ch === ORD_CH && !text) { await reply("Kênh 🛒 Tạo đơn chỉ đọc chữ: nhắn mã tag và số thẻ, ví dụ #9RRU0ULC0 1000."); return OK(); }
+  if ((ch === ORD_CH || !thread) && text) {
+    try { if (await onOrderText(env, m, thread, text, ch === ORD_CH)) return OK(); }
+    catch (e) { await reply(`❌ Chưa làm được (${e.message}). Bạn gửi lại sau ít phút, hoặc tạo đơn ở ô ➕ Tạo đơn trên web.`); return OK(); }
+  }
   if (!thread) {
-    await reply("Muốn trả lời khách nào, bạn mở chủ đề mang email của khách đó rồi nhắn trong đó.");
+    await reply("Muốn trả lời khách nào, bạn mở chủ đề mang email của khách đó rồi nhắn trong đó. Muốn tạo đơn: nhắn mã tag và số thẻ (ví dụ #9RRU0ULC0 1000) ở đây hoặc trong chủ đề 🛒 Tạo đơn.");
     return OK();
   }
   if (!text) {
@@ -146,7 +155,7 @@ async function onTelegram(request, env) {
   const now = Date.now();
   let uid;
   try {
-    uid = await fb(env, "GET", `tg/t/${thread}`);
+    uid = typeof ch === "string" ? ch : await fb(env, "GET", `tg/t/${thread}`);
     if (typeof uid !== "string") {
       await reply("Chủ đề này không gắn với khách nào trên web, nên tin chưa được gửi.");
       return OK();
@@ -162,6 +171,285 @@ async function onTelegram(request, env) {
   if (!r.ok) await reply("✅ Đã gửi lên web");
   await sendPush(env, uid, text).catch(() => {});
   return OK();
+}
+
+// ==================== TẠO ĐƠN QUA TELEGRAM (kênh ảo "🛒 Tạo đơn") ====================
+// Chủ đề "🛒 Tạo đơn" trong chat với bot không gắn khách nào. Chủ shop nhắn "#TAG 1000" ở đó (hoặc ở chat chính):
+// bot đọc mã tag + số thẻ, hỏi lại bằng nút ✅, tạo đơn y như ô ➕ Tạo đơn trên web (src "admin", via "tg"), rồi tự sửa
+// một tin tiến độ cho mỗi đơn. Mọi tin của kênh chép sang chat ảo "tgorders" trên web (chỉ để xem).
+const ORD_CH = "tgorders", ORD_NAME = "🛒 Tạo đơn";
+const DRAFT_MS = 10 * 60000;          // nút ✅ còn bấm được 10 phút
+const TAG_ABC = "0289PYLQGRJCUV";     // chữ có trong mã người chơi Supercell (không có chữ O, chỉ có số 0)
+const ORD_GUIDE = [
+  "🛒 Kênh tạo đơn: nhắn mã tag và số thẻ, ví dụ",
+  "#9RRU0ULC0 1000",
+  "9rru0ulc0 1k 3 máy",
+  "#9RRU0ULC0 2000 300/máy",
+  "Nhiều đơn một lần: mỗi dòng một đơn. Dán nguyên tin của khách cũng được.",
+  "Bot hỏi lại, bấm ✅ Tạo đơn là các máy đang Bật bắt đầu add.",
+  "Lệnh khác: \"đơn\" xem đơn chưa xong · \"kho\" xem thẻ sẵn sàng · trả lời \"hủy\" vào tin tiến độ của một đơn để hủy."
+].join("\n");
+const fmtN = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const vnTime = (ms) => new Date(Number(ms) + 7 * 3600000).toISOString().slice(11, 16);
+const NUM = String.raw`(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)`;
+
+// "1.000" "10,000" "1000" -> số; "1.5" + k -> 1500; "0.25" (tiền) -> NaN.
+function numVal(a, k) {
+  if (k) return Math.round(parseFloat(a.replace(",", ".")) * 1000);
+  if (/^\d{1,3}([.,]\d{3})+$/.test(a)) return Number(a.replace(/[.,]/g, ""));
+  return /^\d+$/.test(a) ? Number(a) : NaN;
+}
+
+// Mã tag trong một đoạn chữ: "#abc..." (3-15 ký tự, đổi O thành 0) hoặc chữ trần 7-12 ký tự toàn chữ của mã Supercell, có cả số lẫn chữ.
+function findTags(s) {
+  const out = [];
+  for (const x of s.matchAll(/#([0-9A-Za-z]{3,15})(?![0-9A-Za-z])/g)) {
+    const up = x[1].toUpperCase(), tag = up.replace(/O/g, "0");
+    out.push({ raw: x[0], tag: "#" + tag, fixedO: tag !== up, bad: [...new Set([...tag].filter(c => !TAG_ABC.includes(c)))].join("") });
+  }
+  for (const x of s.matchAll(/(?<![#0-9A-Za-z])([0-9A-Za-z]{7,12})(?![0-9A-Za-z])/g)) {
+    const up = x[1].toUpperCase(), tag = up.replace(/O/g, "0");
+    if ([...tag].every(c => TAG_ABC.includes(c)) && /\d/.test(tag) && /[A-Z]/.test(tag)) out.push({ raw: x[0], tag: "#" + tag, fixedO: tag !== up, bad: "" });
+  }
+  return out;
+}
+
+// Một đơn trong một đoạn chữ: { tag, cards, m?, per?, fixedO, bad } hoặc { err }.
+function parseOne(s, pkgCards) {
+  const tags = findTags(s), uniq = [...new Set(tags.map(t => t.tag))];
+  if (uniq.length !== 1) return { err: `có ${uniq.length} mã tag (${uniq.join(", ")}): mỗi dòng một đơn` };
+  let rest = s, m, per;
+  for (const t of tags) rest = rest.split(t.raw).join(" ");
+  rest = rest.replace(new RegExp(String.raw`(?:mỗi|moi)\s*(?:máy|may)\s*:?\s*${NUM}\s*(k(?![a-z]))?`, "i"), (_, a, k) => { per = numVal(a, k); return " "; });
+  rest = rest.replace(new RegExp(String.raw`${NUM}\s*(k(?![a-z]))?\s*(?:thẻ|the)?\s*\/\s*(?:máy|may)`, "i"), (_, a, k) => { per = per ?? numVal(a, k); return " "; });
+  // "3 máy" = số máy; "1000 máy 02" thì 1000 là số thẻ, "máy 02" là tên máy (bỏ qua).
+  rest = rest.replace(new RegExp(String.raw`${NUM}\s*(?:máy|may)(?![a-zà-ỹ])`, "i"), (x, a) => { const v = numVal(a); if (!(v < 1000)) return x; m = v; return " "; });
+  rest = rest.replace(/(?:máy|may)\s+\d{1,2}(?!\d)/gi, " ");
+  const cand = [];
+  for (const x of rest.matchAll(new RegExp(String.raw`(\$\s*)?${NUM}\s*(k(?![a-z]))?\s*(thẻ|the(?![a-z])|vouchers?|vc|cards?)?\s*(?:(đ|vnđ|vnd|usdt|usd|\$|đô)(?![a-zà-ỹ]))?`, "gi"))) {
+    if (x[1] || (x[5] && !x[4])) continue; // tiền ($, đ, usdt), không phải số thẻ
+    const v = numVal(x[2], x[3]);
+    if (Number.isInteger(v) && v > 0) cand.push({ v, unit: Boolean(x[4]) });
+  }
+  const unit = cand.filter(c => c.unit), pick = unit.length === 1 ? unit
+    : cand.length === 1 ? cand : cand.filter(c => pkgCards.includes(c.v)).slice(0, 2);
+  if (!cand.length) return { err: "chưa thấy số thẻ (ví dụ 1000 hoặc 1k)" };
+  if (pick.length !== 1) return { err: `có nhiều số (${[...new Set(cand.map(c => fmtN(c.v)))].join(", ")}), chưa biết số nào là số thẻ: ghi kiểu "#TAG 1000 thẻ"` };
+  const cards = pick[0].v;
+  if (cards < 3 || cards > 100000) return { err: `số thẻ ${fmtN(cards)} phải từ 3 đến 100.000` };
+  if (m !== undefined && !(Number.isInteger(m) && m >= 1 && m <= 50)) return { err: "số máy phải từ 1 đến 50" };
+  if (per !== undefined && !(Number.isInteger(per) && per >= 3 && per <= 30000)) return { err: "số thẻ mỗi máy phải từ 3 đến 30.000" };
+  const t = tags.find(x => x.tag === uniq[0]);
+  return { tag: t.tag, cards, m, per, fixedO: tags.some(x => x.fixedO), bad: t.bad };
+}
+
+// Cả tin: 1 mã tag thì cả tin là 1 đơn (tin khách dán vào, nhiều dòng); nhiều mã tag thì mỗi dòng có tag là 1 đơn.
+function parseOrderText(text, pkgCards) {
+  const tags = new Set(findTags(text).map(t => t.tag));
+  if (!tags.size) return { none: true };
+  const parts = tags.size === 1 ? [text] : text.split(/\n+/).filter(l => findTags(l).length);
+  if (parts.length > 10) return { err: "Tối đa 10 đơn một lần." };
+  const orders = [];
+  for (const p of parts) {
+    const o = parseOne(p, pkgCards);
+    if (o.err) return { err: `Chưa hiểu ${parts.length > 1 ? `dòng "${p.trim().slice(0, 60)}"` : "tin này"}: ${o.err}.` };
+    orders.push(o);
+  }
+  return { orders };
+}
+
+// Cách chia máy: số thẻ trùng gói bán tự động thì theo gói; không thì chia đều cho các máy đang Bật (hoặc theo số bạn gõ).
+function orderSplit(o, pkgs, nOn) {
+  const pkg = o.m === undefined && o.per === undefined && pkgs.find(p => p.cards === o.cards);
+  if (pkg) return { m: pkg.m, per: pkg.per, how: `theo gói ${fmtN(o.cards)} thẻ` };
+  if (o.m && o.per) return { m: o.m, per: o.per, how: "" };
+  if (o.per) return { m: Math.min(50, Math.ceil(o.cards / per3(o.per))), per: o.per, how: "" };
+  const m = o.m || Math.max(1, Math.min(50, nOn));
+  return { m, per: Math.max(3, per3(Math.ceil(o.cards / m))), how: o.m ? "" : `chia đều cho ${m} máy đang Bật` };
+}
+
+const phonesOn = (snap, now) => snap ? Object.keys(snap.ctl).filter(id => snap.ctl[id].on === true && seen(snap.dev[id], now, ONLINE_MS)) : [];
+const phoneName = (snap, id) => (snap && snap.ctl[id] && snap.ctl[id].name) || id.slice(0, 4);
+
+async function stockLine(env, snap, open, now) {
+  const on = phonesOn(snap, now);
+  if (!snap) return "⚠ Chưa đọc được máy (chưa có mã đồng bộ?).";
+  return `Kho: sẵn ${fmtN(Math.max(0, sellable(snap, open, now)))} thẻ trên ${on.length} máy đang Bật và kết nối.`;
+}
+
+// Gửi vào chỗ chủ shop đang nhắn (chủ đề hoặc chat chính), chép sang kênh trên web. Chủ đề bị xóa thì gửi vào chat chính.
+async function orderSay(env, thread, text, extra = {}) {
+  const send = (th) => tg(env, "sendMessage", { chat_id: env.CHAT_ID, text, ...(th ? { message_thread_id: th } : {}), ...extra });
+  let r = await send(thread);
+  if (!r.ok && thread) r = await send(null);
+  await mirror(env, "customer", text);
+  return r;
+}
+
+async function mirror(env, sender, text) {
+  const ts = Date.now(), t = [...String(text)].slice(0, 2000).join("");
+  try {
+    await fb(env, "POST", `chats/${ORD_CH}/messages`, { sender, text: t, ts });
+    await fb(env, "PATCH", `chats/${ORD_CH}/meta`, { name: ORD_NAME + " (Telegram)", lastMessage: t.slice(0, 2100), updatedAt: ts, adminReadTs: ts });
+  } catch (_) {}
+}
+
+const cancelKb = (oid) => ({ inline_keyboard: [[{ text: "❌ Hủy đơn", callback_data: "cx:" + oid }]] });
+
+// Tin tiến độ của một đơn (bot sửa lại tin này mỗi phút khi có gì đổi).
+function tgOrderText(o, snap) {
+  const goal = goalOf(o), sent = Number(o.sent) || 0, g = `${fmtN(sent)}/${fmtN(goal)} thẻ`;
+  const st = o.st === "wait" ? "⏳ Chờ khách chuyển tiền"
+    : o.st === "held" ? "🧊 Bị ngâm: chờ bạn xem trên web"
+    : o.st === "paid" ? "⏳ Chờ máy rảnh nhận đơn (web chia máy mỗi phút)"
+    : o.st === "run" ? `▶ Đang add ${g}`
+    : o.st === "pause" ? `⏸ Tạm dừng tới ${vnTime(o.pause)}: khách để đầy 100 lời mời · ${g}`
+    : o.st === "done" ? `✅ Xong ${g} lúc ${vnTime(o.doneAt || Date.now())}` + (o.full ? ` · ${o.full} acc khách đầy lời mời (đã tính vào đơn)` : "")
+    : o.st === "cancel" ? (o.open ? "❌ Đang hủy: máy dừng sau farm đang làm" : `❌ Đã hủy · đã add ${fmtN(sent)} thẻ`)
+    : String(o.st);
+  const jobs = Object.entries(o.jobs || {}).filter(([, j]) => !j.end || j.end === "done")
+    .map(([k, j]) => `• ${phoneName(snap, k.split("_")[0])}: ${fmtN(j.sent || 0)}/${fmtN(j.n)}${j.end ? " ✓" : ""}`);
+  return [`🛒 ${fmtN(o.cards)} thẻ → ${o.tag} · đơn ${o.id}`, `${o.m} máy × ${fmtN(per3(o.per))} thẻ = ${fmtN(goal)} thẻ`, st, ...(o.open === false || o.st === "done" ? [] : jobs)].join("\n");
+}
+const hashText = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+
+// Mỗi phút (trong saleTick): sửa tin tiến độ của các đơn tạo qua Telegram khi chữ đổi. Tối đa 5 tin mỗi phút.
+async function tgOrderTick(env, orders, snap, upd) {
+  let budget = 5;
+  for (const o of orders) {
+    if (!o.tgm || o.via !== "tg" || budget <= 0) continue;
+    const P = `orders/${o.id}/`;
+    const view = { ...o, open: upd[P + "open"] === null ? false : o.open, doneAt: upd[P + "doneAt"] || o.doneAt };
+    const text = tgOrderText(view, snap), h = hashText(text);
+    if (h === o.tgs) continue;
+    budget--;
+    const r = await tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: o.tgm, text, ...(view.open ? { reply_markup: cancelKb(o.id) } : {}) });
+    if (r.ok || /not modified/i.test(r.description || "")) upd[P + "tgs"] = h;
+    else if (/not found|MESSAGE_ID_INVALID/i.test(r.description || "")) upd[P + "tgm"] = null; // chủ shop đã xóa tin
+  }
+}
+
+// Chủ shop nhắn trong kênh 🛒 (inCh) hoặc chat chính. Trả về false khi tin ở chat chính không phải lệnh tạo đơn.
+async function onOrderText(env, m, thread, text, inCh) {
+  const say = (t, extra) => orderSay(env, thread, t, extra);
+  const low = text.trim().toLowerCase().replace(/^\//, "").replace(/@\w+$/, "");
+  const cmd = /^(start|help|hd|hướng dẫn|huong dan|\?)$/.test(low) ? "help" : /^(đơn|don|orders?)$/.test(low) ? "list"
+    : /^(kho|stock)$/.test(low) ? "stock" : /^(hủy|huỷ|huy|cancel)(\s|$)/.test(low) ? "cancel" : "";
+  const parsed = cmd ? null : parseOrderText(text, (await salePackages().catch(() => [])).map(p => p.cards));
+  if (!inCh && !cmd && parsed.none) return false;
+  if (cmd === "help" && !inCh) {
+    await tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: "Muốn trả lời khách nào, bạn mở chủ đề mang email của khách đó rồi nhắn trong đó.\n\n" + ORD_GUIDE });
+    return true;
+  }
+  await mirror(env, "admin", text);
+  if (cmd === "help") { await say(ORD_GUIDE); return true; }
+  const now = Date.now();
+  const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
+  if (cmd === "stock") { await say(await stockLine(env, snap, open, now)); return true; }
+  if (cmd === "list") {
+    const lines = open.slice(-15).map(o => `• ${o.id}: ${fmtN(o.cards)} thẻ → ${o.tag} · ${o.src === "admin" ? "đơn bạn tạo" : o.email || "khách"} · ${tgOrderText(o, snap).split("\n")[2]}`);
+    await say(lines.length ? `Đơn chưa xong (${open.length}):\n${lines.join("\n")}` : "Không có đơn nào chưa xong.");
+    return true;
+  }
+  if (cmd === "cancel") {
+    const to = m.reply_to_message && m.reply_to_message.message_id, o = to && open.find(x => x.tgm === to);
+    if (!o) { await say("Muốn hủy đơn nào thì trả lời \"hủy\" vào tin tiến độ của đơn đó (hoặc bấm nút ❌ Hủy đơn dưới tin)."); return true; }
+    await cancelOrder(env, o, snap);
+    await say(`❌ Đang hủy đơn ${o.id} (${fmtN(o.cards)} thẻ → ${o.tag}): máy dừng sau farm đang làm.`);
+    return true;
+  }
+  if (parsed.none) { await say("Chưa thấy mã tag trong tin này.\n\n" + ORD_GUIDE); return true; }
+  if (parsed.err) { await say("🤔 " + parsed.err); return true; }
+
+  const pkgs = await salePackages().catch(() => []), on = phonesOn(snap, now);
+  const list = parsed.orders.map(o => ({ ...o, ...orderSplit(o, pkgs, on.length) }));
+  const lines = [list.length > 1 ? `🛒 ${list.length} đơn mới: kiểm tra rồi bấm ✅` : "🛒 Đơn mới: kiểm tra rồi bấm ✅"];
+  list.forEach((o, i) => {
+    const goal = goalOf(o), each = per3(o.per), same = open.find(x => x.tag === o.tag);
+    lines.push(`${list.length > 1 ? `${i + 1}) ` : ""}${fmtN(o.cards)} thẻ → ${o.tag}`);
+    lines.push(`   ${o.m} máy × ${fmtN(each)} thẻ = ${fmtN(goal)} thẻ${o.how ? ` (${o.how})` : ""}`);
+    if (o.per % 3) lines.push(`   ℹ Mỗi acc add 3 thẻ nên mỗi máy add ${fmtN(each)} thẻ.`);
+    if (o.fixedO) lines.push("   ℹ Đã đổi chữ O thành số 0 (mã Hay Day không có chữ O).");
+    if (o.bad) lines.push(`   ⚠ Mã tag có chữ ${o.bad} không có trong mã Hay Day: kiểm tra lại.`);
+    if (same) lines.push(`   ⚠ ${o.tag} đang có đơn chưa xong (${same.id}: ${fmtN(same.sent || 0)}/${fmtN(goalOf(same))} thẻ).`);
+  });
+  const need = list.reduce((s, o) => s + goalOf(o), 0), have = snap ? sellable(snap, open, now) : 0;
+  lines.push("", await stockLine(env, snap, open, now));
+  if (!on.length) lines.push("⚠ Không máy nào đang Bật và kết nối: đơn tạo xong sẽ chờ máy.");
+  else if (have < need) lines.push(`⚠ Kho sẵn ${fmtN(Math.max(0, have))} thẻ, ít hơn ${fmtN(need)} thẻ cần add: máy add hết farm sẵn sàng thì chờ farm mới.`);
+  if (list.length === 1 && list[0].how) lines.push("Muốn chia khác: gõ lại kèm \"3 máy\" hoặc \"300/máy\".");
+  const did = now.toString(36) + Math.random().toString(36).slice(2, 6);
+  // Nháp chờ bấm ✅; nháp cũ hơn 1 ngày thì dọn luôn.
+  const old = (await fb(env, "GET", "tg/p").catch(() => null)) || {};
+  const draftUpd = { [`tg/p/${did}`]: { o: list.map(({ tag, cards, m: mm, per }) => ({ tag, cards, m: mm, per })), at: now, th: thread || 0 } };
+  for (const [k, d] of Object.entries(old)) if (!(d && d.at > now - 86400000)) draftUpd[`tg/p/${k}`] = null;
+  await fb(env, "PATCH", "", draftUpd);
+  await say(lines.join("\n"), { reply_markup: { inline_keyboard: [[
+    { text: list.length > 1 ? `✅ Tạo cả ${list.length} đơn` : "✅ Tạo đơn", callback_data: "ok:" + did },
+    { text: "❌ Thôi", callback_data: "no:" + did }
+  ]] } });
+  return true;
+}
+
+// Giữ open để saleTick còn thấy đơn và gỡ lệnh khỏi các máy, giống nút Hủy đơn trên web.
+async function cancelOrder(env, o, snap) {
+  await fb(env, "PUT", `orders/${o.id}/st`, "cancel");
+  if (o.tgm) await tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: o.tgm, text: tgOrderText({ ...o, st: "cancel", open: true }, snap) });
+}
+
+// Bấm nút dưới tin của bot.
+async function onCallback(env, q) {
+  if (!q || String(q.from && q.from.id) !== String(env.CHAT_ID) || String(q.message && q.message.chat && q.message.chat.id) !== String(env.CHAT_ID)) return;
+  const answer = (text) => tg(env, "answerCallbackQuery", { callback_query_id: q.id, ...(text ? { text } : {}) });
+  const msg = q.message, thread = msg.is_topic_message ? msg.message_thread_id : null;
+  const [act, id] = String(q.data || "").split(":");
+  const edit = (text, kb) => tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: msg.message_id, text, ...(kb ? { reply_markup: kb } : {}) });
+  const now = Date.now();
+  if (act === "ok" || act === "no") {
+    const d = /^[a-z0-9]{6,20}$/.test(id || "") ? await fb(env, "GET", `tg/p/${id}`) : null;
+    if (act === "no") {
+      if (d) await fb(env, "DELETE", `tg/p/${id}`);
+      await edit(msg.text + "\n\n❌ Đã bỏ, không tạo đơn.");
+      await mirror(env, "customer", "❌ Đã bỏ, không tạo đơn.");
+      return answer("Đã bỏ");
+    }
+    if (!d || d.done || !(d.at > now - DRAFT_MS)) {
+      await edit(msg.text + (d && d.done ? "\n\n✅ Đơn đã tạo rồi." : "\n\n⌛ Hết hạn 10 phút: gõ lại để tạo đơn."));
+      return answer(d && d.done ? "Đơn đã tạo rồi" : "Hết hạn, gõ lại nhé");
+    }
+    // Bấm 2 lần (hay Telegram gửi lại) chỉ tạo 1 lần: lần đầu ghi được done mới tạo.
+    if (!(await fbClaim(env, `tg/p/${id}/done`, now))) return answer("Đơn đã tạo rồi");
+    const made = [];
+    const upd = {};
+    d.o.forEach((x, i) => {
+      const oid = "o" + (now + i).toString(36) + Math.random().toString(36).slice(2, 6);
+      const order = { tag: x.tag, cards: x.cards, st: "paid", open: true, src: "admin", via: "tg", at: now, paidAt: now, m: x.m, per: x.per, tgt: thread || 0 };
+      upd[`orders/${oid}`] = order;
+      made.push({ ...order, id: oid });
+    });
+    upd[`tg/p/${id}`] = null;
+    await fb(env, "PATCH", "", upd);
+    const done = `✅ Đã tạo ${made.length > 1 ? made.length + " đơn" : "đơn " + made[0].id} lúc ${vnTime(now)}. Trong khoảng 1 phút web giao lệnh cho các máy đang Bật.`;
+    await edit(msg.text + "\n\n" + done);
+    await mirror(env, "customer", done + "\n" + made.map(o => `• ${o.id}: ${fmtN(o.cards)} thẻ → ${o.tag}`).join("\n"));
+    const snap = await fleetSnap(env).catch(() => null);
+    for (const o of made) {
+      const text = tgOrderText(o, snap);
+      const r = await tg(env, "sendMessage", { chat_id: env.CHAT_ID, text, reply_markup: cancelKb(o.id), ...(thread ? { message_thread_id: thread } : {}) });
+      if (r.ok) await fb(env, "PATCH", `orders/${o.id}`, { tgm: r.result.message_id, tgs: hashText(text) }).catch(() => {});
+    }
+    return answer("Đã tạo đơn");
+  }
+  if (act === "cx" || act === "cy" || act === "cn") {
+    const o = /^o[a-z0-9]{6,20}$/.test(id || "") ? await fb(env, "GET", `orders/${id}`) : null;
+    if (!o || !o.open || o.st === "cancel") return answer(o && o.st === "cancel" ? "Đơn đang hủy" : "Đơn đã xong, không hủy được nữa");
+    if (act === "cx") { await tg(env, "editMessageReplyMarkup", { chat_id: env.CHAT_ID, message_id: msg.message_id, reply_markup: { inline_keyboard: [[{ text: "⚠ Bấm để hủy hẳn", callback_data: "cy:" + id }, { text: "Không hủy", callback_data: "cn:" + id }]] } }); return answer(); }
+    if (act === "cn") { await tg(env, "editMessageReplyMarkup", { chat_id: env.CHAT_ID, message_id: msg.message_id, reply_markup: cancelKb(id) }); return answer(); }
+    await cancelOrder(env, { ...o, id, tgm: msg.message_id }, await fleetSnap(env).catch(() => null));
+    await mirror(env, "customer", `❌ Đang hủy đơn ${id} (${fmtN(o.cards)} thẻ → ${o.tag}).`);
+    return answer("Đang hủy đơn");
+  }
+  return answer();
 }
 
 // ---------- Shop trả lời trên trang admin -> thông báo về máy khách ----------
@@ -264,12 +552,13 @@ function concat(...parts) {
 
 // Bật chế độ chủ đề trong chat riêng và nối webhook. Gọi lại nhiều lần cũng không sao.
 async function setup(url, env) {
-  return {
-    settings: await tg(env, "setMySettings", { has_topics_enabled: true, has_topic_sidebar: true }),
-    webhook: await tg(env, "setWebhook", { url: `${url.origin}/tg`, secret_token: await hookSecret(env), allowed_updates: ["message"] }),
-    me: await tg(env, "getMe", {}),
-    hook: await tg(env, "getWebhookInfo", {})
-  };
+  const settings = await tg(env, "setMySettings", { has_topics_enabled: true, has_topic_sidebar: true });
+  const webhook = await tg(env, "setWebhook", { url: `${url.origin}/tg`, secret_token: await hookSecret(env), allowed_updates: ["message", "callback_query"] });
+  // Chủ đề 🛒 Tạo đơn: mở một lần, kèm hướng dẫn.
+  const had = await fb(env, "GET", `tg/u/${ORD_CH}`).catch(() => null);
+  const orderTopic = await topicFor(env, ORD_CH, ORD_NAME, false).catch(e => "lỗi: " + e.message);
+  if (typeof had !== "number" && typeof orderTopic === "number") await tg(env, "sendMessage", { chat_id: env.CHAT_ID, message_thread_id: orderTopic, text: ORD_GUIDE });
+  return { settings, webhook, orderTopic, me: await tg(env, "getMe", {}), hook: await tg(env, "getWebhookInfo", {}) };
 }
 
 // ==================== BÁN TỰ ĐỘNG (thẻ màu tự help, trả bằng Binance) ====================
@@ -621,13 +910,15 @@ async function saleTick(env) {
     }
   }
   const work = orders.filter(o => ["paid", "run", "pause", "cancel"].includes(o.st) && (o.st !== "paid" || started(o, now)));
+  let snap = null;
   if (work.length) {
-    const snap = await fleetSnap(env);
+    snap = await fleetSnap(env);
     if (snap) {
       const busy = new Set();
       for (const o of work) runOrder(o, snap, now, busy, upd);
     }
   }
+  await tgOrderTick(env, orders, snap, upd).catch(() => {});
   if (Object.keys(upd).length) await fb(env, "PATCH", "", upd);
   await saleNotify(env, orders, now);
 }
@@ -637,7 +928,7 @@ const started = (o, now) => o.src === "admin" || Boolean(o.go) || o.paidAt < now
 
 // Một đơn đã trả tiền: cập nhật tiến độ từ các máy, giao phần chưa ai làm cho máy rảnh, kết thúc khi đủ.
 function runOrder(o, snap, now, busy, upd) {
-  const jobs = o.jobs || {}, goal = goalOf(o);
+  const jobs = (o.jobs = o.jobs || {}), goal = goalOf(o);
   const P = `orders/${o.id}/`;
   let sent = 0, out = 0, full = 0, pause = 0;
   for (const [d, j] of Object.entries(jobs)) {
@@ -726,7 +1017,15 @@ async function saleNotify(env, orders, now) {
         await say(m.paid(o));
         if (o.src !== "admin" && !o.nRead) await paidAlert();
       }
-      if (o.st === "pause" && o.pause > now && o.nPause !== o.pause) { mark.nPause = o.pause; await say(m.pause(o)); }
+      if (o.via === "tg" && ["run", "pause", "done"].includes(o.st) && !o.nStart && Object.keys(o.jobs || {}).length) {
+        mark.nStart = now;
+        await shopAlert(env, o, `▶ Bắt đầu add đơn ${o.id}: ${fmtN(o.cards)} thẻ → ${o.tag} trên ${Object.values(o.jobs).filter(j => !j.end).length || 1} máy.`);
+      }
+      if (o.st === "pause" && o.pause > now && o.nPause !== o.pause) {
+        mark.nPause = o.pause;
+        await say(m.pause(o));
+        if (o.via === "tg") await shopAlert(env, o, `⏸ Đơn ${o.id} (${o.tag}): khách để đầy 100 lời mời, máy tạm dừng tới ${vnTime(o.pause)}.`);
+      }
       if (o.st === "done" && !o.nDone) {
         mark.nDone = now;
         await say(m.done(o));
@@ -752,9 +1051,11 @@ async function sayToCustomer(env, o, text) {
   await sendPush(env, o.uid, text).catch(() => {});
 }
 
-// Báo chủ shop: vào chủ đề Telegram của khách nếu có (đơn của khách), không thì vào chat chính.
+// Báo chủ shop: vào chủ đề Telegram của khách nếu có (đơn của khách), đơn tạo qua Telegram thì vào chỗ đã tạo, còn lại vào chat chính.
 async function shopAlert(env, o, text) {
   if (o.uid) return sendToTopic(env, o.uid, o.email, text).catch(() => {});
+  // Đơn tạo qua Telegram: trả lời ngay dưới tin tiến độ của đơn, trong chỗ đã tạo đơn.
+  if (o.via === "tg") return orderSay(env, o.tgt || null, text, o.tgm ? { reply_parameters: { message_id: o.tgm, allow_sending_without_reply: true } } : {}).catch(() => {});
   return tg(env, "sendMessage", { chat_id: env.CHAT_ID, text }).catch(() => {});
 }
 
