@@ -22,6 +22,13 @@ export default {
       // Telegram gửi lại update nếu không nhận được 200, nên lỗi gì cũng trả 200 (lỗi đã báo cho chủ shop).
       try { return await onTelegram(request, env); } catch (_) { return OK(); }
     }
+    if (url.pathname === "/tick") {
+      // Việc mỗi phút chạy ở đây: cron chạy ở máy Cloudflare bất kỳ (có lúc ở nước Binance chặn, lỗi 451), còn fetch thì
+      // chạy ở vùng đặt sẵn (placement Tokyo trong wrangler.jsonc). Chỉ chính Worker gọi được, qua service binding SELF.
+      if (request.method !== "POST" || request.headers.get("x-tick") !== await hookSecret(env, "tick")) return new Response("forbidden", { status: 403 });
+      await runTick(env);
+      return OK();
+    }
     if (url.pathname === "/setup") return Response.json(await setup(url, env));
     if (url.pathname === "/stock") return await onStock(env).catch(() => jres({ err: "stock" }, 503));
     if (request.method !== "POST") return new Response("OK", { headers: CORS });
@@ -39,9 +46,17 @@ export default {
   },
   // Mỗi phút (cron "* * * * *"): khớp tiền Binance, chia đơn cho các máy, theo dõi tiến độ, nhắn khách.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(saleTick(env).catch(e => fb(env, "PATCH", "salestat", { tick: String(e.message).slice(0, 300), tickAt: Date.now() }).catch(() => {})));
+    if (!env.SELF) return ctx.waitUntil(runTick(env));
+    // Không chạy lại tại chỗ khi gọi lỗi: tại chỗ có thể đúng nước bị Binance chặn, và lỡ bên kia đã chạy thì thành chạy 2 lần.
+    ctx.waitUntil(hookSecret(env, "tick")
+      .then(k => env.SELF.fetch("https://hayday-notify/tick", { method: "POST", headers: { "x-tick": k } }))
+      .then(r => { if (!r.ok) throw new Error(`gọi /tick lỗi ${r.status}`); })
+      .catch(e => tickError(env, e)));
   }
 };
+
+const tickError = (env, e) => fb(env, "PATCH", "salestat", { tick: String(e.message).slice(0, 300), tickAt: Date.now() }).catch(() => {});
+const runTick = env => saleTick(env).catch(e => tickError(env, e));
 
 // Đọc lại tin bằng phiên của người gửi (khách hoặc admin): chỉ xử lý tin có thật trong Firebase, người ngoài không giả được.
 async function readMessage(request) {
@@ -741,9 +756,9 @@ async function tg(env, method, body) {
   return r.json().catch(() => ({ ok: false, description: `HTTP ${r.status}` }));
 }
 
-// Mã bí mật Telegram gửi kèm mỗi update, suy ra từ BOT_TOKEN nên không cần thêm Secret.
-async function hookSecret(env) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tg-webhook:" + env.BOT_TOKEN));
+// Mã bí mật Telegram gửi kèm mỗi update (và mã cho /tick), suy ra từ BOT_TOKEN nên không cần thêm Secret.
+async function hookSecret(env, kind = "tg-webhook") {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(kind + ":" + env.BOT_TOKEN));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
