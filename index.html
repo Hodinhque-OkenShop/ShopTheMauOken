@@ -3356,12 +3356,6 @@
                 <p class="fleet-warn" id="fleetJobWarn" role="status"></p>
               </div>
 
-              <div class="adm-card">
-                <div class="adm-card-title">📋 Lệnh đang chạy <span class="adm-count" id="ordCount"></span></div>
-                <p class="adm-hint">Đơn khách mua tự động (trả Binance) và đơn bạn tạo ở tab <b>💬 Chat và tạo đơn</b>. Web tự chia đơn cho các máy đang <b>Bật</b>, mỗi phút xem lại một lần. Hiện đơn chưa xong và đơn trong 2 ngày qua.</p>
-                <p class="fleet-sum" id="ordSum"></p>
-                <div class="ord-list" id="ordList"><p class="adm-hint">Đang tải…</p></div>
-              </div>
             </div>
 
             <div class="adm-page" data-page="chat">
@@ -3409,7 +3403,7 @@
 
               <div class="adm-card">
                 <div class="adm-card-title">➕ Tạo đơn (web chia máy)</div>
-                <p class="adm-hint">Dùng khi khách trả qua chat hay ngân hàng. Mỗi máy add đúng số Thẻ mỗi máy, giống đơn tự động. Gõ số thẻ của một gói bán tự động thì 2 ô sau tự điền theo gói. Tiến độ xem ở tab <b>📱 Máy</b> → <b>📋 Lệnh đang chạy</b>.</p>
+                <p class="adm-hint">Dùng khi khách trả qua chat hay ngân hàng. Mỗi máy add đúng số Thẻ mỗi máy, giống đơn tự động. Gõ số thẻ của một gói bán tự động thì 2 ô sau tự điền theo gói. Tiến độ xem ở ô <b>📋 Lệnh đang chạy</b> ngay dưới.</p>
                 <form class="fleet-form" id="ordForm" novalidate>
                   <label class="bot-field">Mã tag nhận thẻ<input type="text" id="ordTag" placeholder="#9RRU0ULC0" autocomplete="off" spellcheck="false" maxlength="16"></label>
                   <label class="bot-field">Số thẻ<input type="number" id="ordCards" min="3" max="100000" step="1" value="1000"></label>
@@ -3419,6 +3413,13 @@
                 </form>
                 <p class="adm-hint auto-plan" id="ordPlan"></p>
                 <p class="fleet-warn" id="ordMsg" role="status"></p>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">📋 Lệnh đang chạy <span class="adm-count" id="ordCount"></span></div>
+                <p class="adm-hint">Đơn khách mua tự động (trả Binance) và đơn bạn tạo ở ô <b>➕ Tạo đơn</b> phía trên. Web tự chia đơn cho các máy đang <b>Bật</b>, mỗi phút xem lại một lần. Hiện đơn chưa xong và đơn trong 2 ngày qua.</p>
+                <p class="fleet-sum" id="ordSum"></p>
+                <div class="ord-list" id="ordList"><p class="adm-hint">Đang tải…</p></div>
               </div>
             </div>
           </div>
@@ -9088,7 +9089,7 @@
       if (name === "chat" && activeAdminThreadId) markThreadAsReadByAdmin(activeAdminThreadId);
       if (name === "chat" && !ordTag.value) ordFromPackage(); // ô Tạo đơn chưa gõ gì: điền theo gói
       if (name === "preview") fitPreview();
-      fleetPoll(name === "fleet");
+      fleetPoll(name === "fleet" ? 10000 : name === "chat" ? 30000 : 0);
       updateChatTabBadge();
     }
     admTabs.forEach(b => b.addEventListener("click", () => showAdminTab(b.dataset.tab)));
@@ -9883,11 +9884,11 @@
       renderFleet();
     }
 
-    // Tải lại mỗi 10 giây khi đang mở mục Máy.
-    function fleetPoll(on) {
+    // Tải lại máy + lệnh: mục Máy mỗi 10 giây; mục Chat và tạo đơn (có ô Lệnh đang chạy) mỗi 30 giây cho đỡ tốn dung lượng Firebase.
+    function fleetPoll(ms) {
       clearInterval(fleetState.timer);
-      fleetState.timer = on ? setInterval(() => { if (!document.hidden) { loadFleet(); loadOrders(); } }, 10000) : 0;
-      if (on) { loadFleet(); loadOrders(); }
+      fleetState.timer = ms ? setInterval(() => { if (!document.hidden) { loadFleet(); loadOrders(); } }, ms) : 0;
+      if (ms) { loadFleet(); loadOrders(); }
     }
 
     function fleetJobText(c, d) {
@@ -10143,7 +10144,7 @@
         case "wait": return `Chờ khách chuyển ${ordUsdt(o.amt)} USDT, hết hạn lúc ${t(o.exp)}`;
         case "paid": return autoStarted(o) ? `Đã trả tiền, chờ máy rảnh · ${sent}/${ordGoal(o)} thẻ`
           : `Đã trả tiền, chờ khách bấm “Tôi đã đọc, bắt đầu” (không bấm thì bot tự chạy lúc ${t((o.paidAt || 0) + 10 * 60000)})`;
-        case "held": return `🧊 Bị ngâm: khách bấm đã thanh toán nhưng chưa thấy đúng ${ordUsdt(o.amt)} USDT. Xử lý ở tab Chat và tạo đơn → Đơn bị ngâm`;
+        case "held": return `🧊 Bị ngâm: khách bấm đã thanh toán nhưng chưa thấy đúng ${ordUsdt(o.amt)} USDT. Xử lý ở ô 🧊 Đơn bị ngâm phía trên`;
         case "handled": return "Đơn bị ngâm, bạn đã xử lý xong";
         case "run": return `Đang add · ${sent}/${ordGoal(o)} thẻ`;
         case "pause": return `Tạm dừng tới ${t(o.pause)}: khách để đầy 100 lời mời (đã nhắn khách) · ${sent}/${ordGoal(o)} thẻ`;
@@ -10184,7 +10185,7 @@
       const upOn = fleetIds().filter(id => fleetState.ctl[id]?.on === true && fleetOnline(fleetState.dev[id]));
       const warn = [];
       if (ordState.err) warn.push(`⚠ ${ordState.err}`);
-      if (offJob.length) warn.push(`⚠ ${offJob.map(fleetName).join(", ")} có lệnh nhưng đang Tắt: bấm Bật ở thẻ 📱 Cloud phone thì máy mới chạy.`);
+      if (offJob.length) warn.push(`⚠ ${offJob.map(fleetName).join(", ")} có lệnh nhưng đang Tắt: bấm Bật ở tab 📱 Máy thì máy mới chạy.`);
       if (open.some(([, o]) => ["paid", "run"].includes(o.st)) && fleetState.loaded && !upOn.length) warn.push("⚠ Có đơn chờ add mà không máy nào đang Bật và kết nối.");
       if (st.tick && now - (st.tickAt || 0) < 15 * 60000) warn.push(`⚠ Worker báo lỗi lúc ${t(st.tickAt)}: ${st.tick}`);
       const bin = !st.binAt ? "Binance: chưa kiểm tra lần nào (Worker chỉ đọc Binance khi có đơn chờ tiền)."
@@ -10193,7 +10194,7 @@
       const soloHtml = solo.map(id => `<div class="ord"><div class="ord-head"><span>🧪 Add thử · ${escapeHtml(fleetName(id))}</span></div>`
         + `<div class="ord-st">${escapeHtml(fleetJobText(fleetState.ctl[id], fleetState.dev[id] || {}))}</div></div>`).join("");
       ordList.innerHTML = list.length || solo.length ? soloHtml + list.map(ordRow).join("")
-        : `<p class="adm-hint">Chưa có lệnh nào. Khách mua gói bán tự động, hoặc bạn tạo đơn ở thẻ dưới, thì lệnh hiện ở đây.</p>`;
+        : `<p class="adm-hint">Chưa có lệnh nào. Khách mua gói bán tự động, hoặc bạn tạo đơn ở ô ➕ Tạo đơn phía trên, thì lệnh hiện ở đây.</p>`;
     }
 
     ordList.addEventListener("click", async e => {
@@ -10244,7 +10245,7 @@
         await botFetch(`orders/${oid}.json`, { method: "PUT", body: JSON.stringify(order) });
         ordState.list[oid] = order;
         ordTag.value = "";
-        say("Đã tạo đơn. Trong khoảng 1 phút web giao lệnh cho các máy đang Bật; tiến độ xem ở tab 📱 Máy → 📋 Lệnh đang chạy.");
+        say("Đã tạo đơn. Trong khoảng 1 phút web giao lệnh cho các máy đang Bật; tiến độ xem ở ô 📋 Lệnh đang chạy ngay dưới.");
       } catch (err) {
         say(err?.message === "rules" ? "Firebase chưa cho tạo đơn: cần dán luật Firebase mới (database.rules.json) một lần." : botErrorText(err));
       }
