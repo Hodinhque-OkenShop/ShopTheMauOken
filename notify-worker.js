@@ -23,6 +23,7 @@ export default {
       try { return await onTelegram(request, env); } catch (_) { return OK(); }
     }
     if (url.pathname === "/setup") return Response.json(await setup(url, env));
+    if (url.pathname === "/stock") return await onStock(env).catch(() => jres({ err: "stock" }, 503));
     if (request.method !== "POST") return new Response("OK", { headers: CORS });
     try {
       if (url.pathname === "/push") return await onAdminReply(request, env);
@@ -30,6 +31,7 @@ export default {
       if (url.pathname === "/order") return await onOrder(request, env);
       if (url.pathname === "/order/check") return await onOrderCheck(request, env);
       if (url.pathname === "/order/cancel") return await onOrderCancel(request, env);
+      if (url.pathname === "/order/go") return await onOrderGo(request, env);
       return await onCustomerMessage(request, env);
     } catch (e) {
       return new Response("error: " + e.message, { status: 500, headers: CORS });
@@ -267,6 +269,8 @@ const ONLINE_MS = 2 * 60000;   // máy ghi mỗi 15 giây; quá 2 phút không g
 const OFFLINE_MS = 5 * 60000;  // máy đang làm mà mất kết nối quá 5 phút thì giao phần còn lại cho máy khác
 const STUCK_MS = 10 * 60000;   // đã trả tiền 10 phút mà chưa có máy nào nhận: báo chủ shop
 const STALL_MS = 20 * 60000;   // máy giữ lệnh 20 phút mà không add thêm thẻ nào (bị bấm Dừng, kẹt): giao phần còn lại máy khác
+const HOLD_MS = 5 * 60000;     // khách bấm "Tôi đã thanh toán" 5 phút mà chưa thấy đúng số tiền: ngâm đơn, chuyển shop xem
+const GO_MS = 10 * 60000;      // trả tiền xong, khách chưa bấm "Tôi đã đọc, bắt đầu" thì 10 phút sau bot tự bắt đầu
 const LANGS = ["vi", "en", "th", "ar", "km", "id", "fil"];
 const jres = (v, status = 200) => Response.json(v, { status, headers: CORS });
 const usdText = (milli) => (milli / 1000).toFixed(3);
@@ -276,51 +280,66 @@ const SALE_MSG = {
   vi: {
     paid: (o) => `✅ Đã nhận ${usdText(o.amt)} USDT. Bot bắt đầu add ${o.cards} thẻ cho ${o.tag}. Trong lúc add, bạn vào Hay Day chấp nhận lời mời kết bạn liên tục (để quá 100 lời mời chưa nhận thì bot không add được).`,
     pause: () => "⏸ Bạn đang có 100 lời mời kết bạn chưa chấp nhận nên bot tạm dừng 5 phút. Vào Hay Day chấp nhận lời mời ngay. Sau 5 phút nếu vẫn đầy, các acc không add được vẫn tính vào đơn.",
+    read: (o) => `✅ Đã nhận ${usdText(o.amt)} USDT cho đơn ${o.cards} thẻ → ${o.tag}. Mở web, đọc lưu ý rồi bấm "Tôi đã đọc, bắt đầu" để bot add. Sau 10 phút bot tự bắt đầu.`,
+    held: (o) => `🧊 Chưa thấy khoản ${usdText(o.amt)} USDT đúng số lẻ cho đơn ${o.cards} thẻ → ${o.tag}. Đơn đã chuyển cho shop kiểm tra, shop sẽ trả lời bạn ngay trong khung chat này. Nếu bạn chuyển sai số tiền, gửi ảnh chụp giao dịch ở đây nhé.`,
     done: (o) => `🎉 Xong! Đã add ${o.sent} thẻ cho ${o.tag}. Bạn chấp nhận hết lời mời kết bạn rồi help đơn nhé.` + (o.full ? ` (${o.full} acc không add được vì bạn để đầy 100 lời mời, đã tính vào đơn.)` : "")
   },
   en: {
     paid: (o) => `✅ Received ${usdText(o.amt)} USDT. The bot is now adding ${o.cards} vouchers to ${o.tag}. While it adds, keep accepting friend requests in Hay Day (with more than 100 pending requests the bot cannot add you).`,
     pause: () => "⏸ You have 100 pending friend requests, so the bot pauses for 5 minutes. Accept the requests in Hay Day now. If your list is still full after 5 minutes, the accounts that cannot add you still count toward your order.",
+    read: (o) => `✅ Received ${usdText(o.amt)} USDT for ${o.cards} vouchers → ${o.tag}. Open the website, read the notes and tap "I've read it, start" so the bot starts adding. After 10 minutes the bot starts by itself.`,
+    held: (o) => `🧊 We haven't found a payment of exactly ${usdText(o.amt)} USDT for ${o.cards} vouchers → ${o.tag}. Your order has been passed to the shop to check; the shop will reply right here in this chat. If you sent a different amount, please send a screenshot of the transaction here.`,
     done: (o) => `🎉 Done! ${o.sent} vouchers added to ${o.tag}. Accept all friend requests, then help the orders.` + (o.full ? ` (${o.full} accounts could not add you because your request list was full; they count toward the order.)` : "")
   },
   th: {
     paid: (o) => `✅ ได้รับ ${usdText(o.amt)} USDT แล้ว บอทเริ่มแอด ${o.cards} vouchers ให้ ${o.tag} ระหว่างนี้กรุณากดยอมรับคำขอเป็นเพื่อนใน Hay Day อย่างต่อเนื่อง (ถ้ามีคำขอค้างเกิน 100 บอทจะแอดไม่ได้)`,
     pause: () => "⏸ คุณมีคำขอเป็นเพื่อนค้างอยู่ 100 รายการ บอทจึงหยุด 5 นาที กรุณาเข้า Hay Day กดยอมรับคำขอตอนนี้ ถ้าครบ 5 นาทีแล้วยังเต็ม บัญชีที่แอดไม่ได้จะยังนับรวมในออเดอร์",
+    read: (o) => `✅ ได้รับ ${usdText(o.amt)} USDT สำหรับ ${o.cards} vouchers → ${o.tag} แล้ว เปิดเว็บ อ่านหมายเหตุ แล้วกด "อ่านแล้ว เริ่มเลย" เพื่อให้บอทเริ่มแอด ถ้าไม่กด บอทจะเริ่มเองหลัง 10 นาที`,
+    held: (o) => `🧊 ยังไม่พบยอด ${usdText(o.amt)} USDT ที่ตรงทุกหลักสำหรับ ${o.cards} vouchers → ${o.tag} ออเดอร์ของคุณถูกส่งให้ร้านตรวจสอบแล้ว ร้านจะตอบในแชทนี้ ถ้าคุณโอนยอดไม่ตรง กรุณาส่งภาพหน้าจอการโอนที่นี่`,
     done: (o) => `🎉 เสร็จแล้ว! แอด ${o.sent} vouchers ให้ ${o.tag} แล้ว กรุณายอมรับคำขอเป็นเพื่อนทั้งหมดแล้วช่วยออเดอร์ได้เลย` + (o.full ? ` (${o.full} บัญชีแอดไม่ได้เพราะคำขอของคุณเต็ม และนับรวมในออเดอร์แล้ว)` : "")
   },
   ar: {
     paid: (o) => `✅ تم استلام ${usdText(o.amt)} USDT. بدأ البوت إضافة ${o.cards} vouchers إلى ${o.tag}. أثناء الإضافة استمر في قبول طلبات الصداقة في Hay Day (إذا تجاوزت الطلبات المعلقة 100 طلب لا يستطيع البوت إضافتك).`,
     pause: () => "⏸ لديك 100 طلب صداقة معلّق، لذلك توقف البوت 5 دقائق. ادخل Hay Day واقبل الطلبات الآن. إذا بقيت القائمة ممتلئة بعد 5 دقائق تُحسب الحسابات التي لم تستطع إضافتك ضمن طلبك.",
+    read: (o) => `✅ تم استلام ${usdText(o.amt)} USDT مقابل ${o.cards} vouchers → ${o.tag}. افتح الموقع واقرأ الملاحظات ثم اضغط "قرأتها، ابدأ" ليبدأ البوت الإضافة. بعد 10 دقائق يبدأ البوت تلقائيًا.`,
+    held: (o) => `🧊 لم نجد دفعة بمبلغ ${usdText(o.amt)} USDT بالضبط مقابل ${o.cards} vouchers → ${o.tag}. حُوِّل طلبك إلى المتجر للتحقق، وسيرد عليك المتجر هنا في هذه الدردشة. إذا أرسلت مبلغًا مختلفًا فأرسل لقطة شاشة للمعاملة هنا.`,
     done: (o) => `🎉 تم! أُضيف ${o.sent} vouchers إلى ${o.tag}. اقبل كل طلبات الصداقة ثم ساعد في الطلبات.` + (o.full ? ` (${o.full} حسابًا لم يستطع إضافتك لأن قائمة طلباتك كانت ممتلئة، وقد حُسبت ضمن الطلب.)` : "")
   },
   km: {
     paid: (o) => `✅ បានទទួល ${usdText(o.amt)} USDT ហើយ។ បូតចាប់ផ្តើមបន្ថែម ${o.cards} vouchers ទៅ ${o.tag}។ ពេលកំពុងបន្ថែម សូមចូល Hay Day ទទួលយកសំណើមិត្តជាបន្តបន្ទាប់ (បើមានសំណើរង់ចាំលើស 100 បូតមិនអាចបន្ថែមបានទេ)។`,
     pause: () => "⏸ អ្នកមានសំណើមិត្ត 100 មិនទាន់ទទួលយក ដូច្នេះបូតឈប់ 5 នាទី។ សូមចូល Hay Day ទទួលយកសំណើឥឡូវនេះ។ បើក្រោយ 5 នាទីនៅតែពេញ គណនីដែលមិនអាចបន្ថែមបាននឹងនៅតែរាប់ក្នុងការបញ្ជាទិញ។",
+    read: (o) => `✅ បានទទួល ${usdText(o.amt)} USDT សម្រាប់ ${o.cards} vouchers → ${o.tag}។ សូមបើកគេហទំព័រ អានការណែនាំ រួចចុច "បានអានហើយ ចាប់ផ្តើម" ដើម្បីឱ្យបូតចាប់ផ្តើមបន្ថែម។ ក្រោយ 10 នាទី បូតនឹងចាប់ផ្តើមដោយខ្លួនឯង។`,
+    held: (o) => `🧊 មិនទាន់ឃើញការបង់ប្រាក់ ${usdText(o.amt)} USDT ត្រូវគ្រប់ខ្ទង់សម្រាប់ ${o.cards} vouchers → ${o.tag} ទេ។ ការបញ្ជាទិញរបស់អ្នកត្រូវបានបញ្ជូនទៅហាងពិនិត្យ ហាងនឹងឆ្លើយអ្នកនៅក្នុងឆាតនេះ។ ប្រសិនបើអ្នកផ្ញើចំនួនខុស សូមផ្ញើរូបថតប្រតិបត្តិការនៅទីនេះ។`,
     done: (o) => `🎉 រួចរាល់! បានបន្ថែម ${o.sent} vouchers ទៅ ${o.tag}។ សូមទទួលយកសំណើមិត្តទាំងអស់ រួចជួយការបញ្ជាទិញ។` + (o.full ? ` (${o.full} គណនីមិនអាចបន្ថែមបាន ព្រោះសំណើរបស់អ្នកពេញ ហើយត្រូវបានរាប់ក្នុងការបញ្ជាទិញ។)` : "")
   },
   id: {
     paid: (o) => `✅ ${usdText(o.amt)} USDT sudah diterima. Bot mulai menambahkan ${o.cards} vouchers ke ${o.tag}. Selama proses, terus terima permintaan pertemanan di Hay Day (jika lebih dari 100 permintaan tertunda, bot tidak bisa menambahkanmu).`,
     pause: () => "⏸ Kamu punya 100 permintaan pertemanan tertunda, jadi bot berhenti 5 menit. Masuk ke Hay Day dan terima permintaannya sekarang. Jika setelah 5 menit masih penuh, akun yang tidak bisa menambahkanmu tetap dihitung dalam pesanan.",
+    read: (o) => `✅ ${usdText(o.amt)} USDT untuk ${o.cards} vouchers → ${o.tag} sudah diterima. Buka website, baca catatannya, lalu ketuk "Sudah saya baca, mulai" agar bot mulai menambahkan. Setelah 10 menit bot mulai sendiri.`,
+    held: (o) => `🧊 Pembayaran tepat ${usdText(o.amt)} USDT untuk ${o.cards} vouchers → ${o.tag} belum ditemukan. Pesananmu diteruskan ke toko untuk dicek; toko akan membalas di chat ini. Jika kamu mengirim nominal berbeda, kirim tangkapan layar transaksinya di sini.`,
     done: (o) => `🎉 Selesai! ${o.sent} vouchers sudah ditambahkan ke ${o.tag}. Terima semua permintaan pertemanan lalu bantu pesanannya.` + (o.full ? ` (${o.full} akun tidak bisa menambahkanmu karena daftar permintaanmu penuh, dan sudah dihitung dalam pesanan.)` : "")
   },
   fil: {
     paid: (o) => `✅ Natanggap na ang ${usdText(o.amt)} USDT. Sinimulan na ng bot ang pag-add ng ${o.cards} vouchers sa ${o.tag}. Habang nag-a-add, patuloy na tanggapin ang mga friend request sa Hay Day (kapag lumampas sa 100 ang nakabinbing request, hindi ka ma-a-add ng bot).`,
     pause: () => "⏸ May 100 kang nakabinbing friend request kaya huminto ang bot nang 5 minuto. Pumasok sa Hay Day at tanggapin ang mga request ngayon. Kung puno pa rin pagkalipas ng 5 minuto, bibilangin pa rin sa order ang mga account na hindi ka ma-add.",
+    read: (o) => `✅ Natanggap ang ${usdText(o.amt)} USDT para sa ${o.cards} vouchers → ${o.tag}. Buksan ang website, basahin ang mga paalala, at i-tap ang "Nabasa ko na, simulan" para magsimula ang bot. Pagkalipas ng 10 minuto, kusang magsisimula ang bot.`,
+    held: (o) => `🧊 Wala pang nakitang bayad na eksaktong ${usdText(o.amt)} USDT para sa ${o.cards} vouchers → ${o.tag}. Ipinasa ang order mo sa shop para suriin; sasagot ang shop dito mismo sa chat. Kung iba ang halagang naipadala mo, magpadala ng screenshot ng transaksyon dito.`,
     done: (o) => `🎉 Tapos na! Na-add ang ${o.sent} vouchers sa ${o.tag}. Tanggapin lahat ng friend request at saka i-help ang mga order.` + (o.full ? ` (${o.full} account ang hindi ka na-add dahil puno ang request list mo; kasama na ito sa order.)` : "")
   }
 };
 
-// Khách xác minh bằng phiên ẩn danh của chính họ (idToken Firebase).
-async function tokenUid(token) {
-  if (typeof token !== "string" || !token || token.length > 4096) return "";
+// Khách xác minh bằng phiên Firebase của chính họ (idToken). Có email khi khách đã đăng nhập bằng email + mã PIN.
+async function tokenUser(token) {
+  if (typeof token !== "string" || !token || token.length > 4096) return { uid: "" };
   const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${API_KEY}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ idToken: token })
   });
   const d = await r.json().catch(() => ({}));
-  const uid = r.ok && d.users && d.users[0] && d.users[0].localId;
-  return typeof uid === "string" && /^[A-Za-z0-9]{1,128}$/.test(uid) ? uid : "";
+  const u = (r.ok && d.users && d.users[0]) || {};
+  if (typeof u.localId !== "string" || !/^[A-Za-z0-9]{1,128}$/.test(u.localId)) return { uid: "" };
+  return { uid: u.localId, email: typeof u.email === "string" ? u.email : "" };
 }
 
 // Gói Tự help có cài "Bán tự động" (status.json do admin lưu): giá $ và cách chia máy.
@@ -355,7 +374,25 @@ function phoneFree(snap, id, now, busy) {
   return !c.job || Boolean(d.job && d.job.id === c.job.id && d.job.done);
 }
 
-// Đơn chưa xong (đang chờ tiền, chờ máy, đang add, tạm dừng), cũ trước mới sau.
+// Thẻ còn bán được: thẻ sẵn sàng trên các máy đang Bật và kết nối, trừ phần các đơn chưa xong còn phải add.
+function sellable(snap, open, now) {
+  let have = 0;
+  for (const id of Object.keys(snap.ctl)) if (snap.ctl[id].on === true && seen(snap.dev[id], now, ONLINE_MS)) have += stockOf(snap, id);
+  for (const o of open) have -= Math.max(0, goalOf(o) - (o.sent || 0));
+  return have;
+}
+
+// Số "Hôm nay shop còn N thẻ" ở đầu trang khách. Mỗi bản Worker nhớ 30 giây cho đỡ đọc Firebase.
+let stockCache = null;
+async function onStock(env) {
+  if (!stockCache || Date.now() - stockCache.at > 30000) {
+    const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
+    stockCache = { at: Date.now(), have: snap ? Math.max(0, sellable(snap, open, Date.now())) : 0 };
+  }
+  return jres({ have: stockCache.have });
+}
+
+// Đơn chưa xong (đang chờ tiền, bị ngâm, chờ máy, đang add, tạm dừng), cũ trước mới sau.
 async function openOrders(env) {
   const r = await fetch(`${DB}/orders.json?orderBy=%22open%22&equalTo=true&auth=${encodeURIComponent(await botToken(env))}`);
   if (!r.ok) throw new Error(`firebase orders ${r.status}`);
@@ -379,29 +416,25 @@ async function fbClaim(env, path, value, stale) {
 // ---------- Khách tạo đơn ----------
 async function onOrder(request, env) {
   const b = (await request.json().catch(() => null)) || {};
-  const uid = await tokenUid(b.token);
+  const { uid, email } = await tokenUser(b.token);
   if (!uid) return jres({ err: "auth" }, 401);
+  if (!email) return jres({ err: "login" }, 401); // mua tự động phải đăng nhập email + mã PIN để xem lại đơn ở máy nào cũng được
   const tag = "#" + String(b.tag || "").trim().toUpperCase().replace(/^#+/, "");
   if (!/^#[0-9A-Z]{3,15}$/.test(tag)) return jres({ err: "tag" }, 400);
-  const email = String(b.email || "").trim();
-  if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{1,20}$/.test(email)) return jres({ err: "email" }, 400);
   const lang = LANGS.includes(b.lang) ? b.lang : "vi";
   const pkg = (await salePackages()).find(p => p.cards === Number(b.cards));
   if (!pkg) return jres({ err: "pkg" }, 400);
 
   const now = Date.now();
+  // Khách có nhiều đơn được, nhưng mỗi lúc chỉ 1 đơn chờ chuyển tiền: còn đơn đó thì trả lại đơn đó.
   const mine = await fb(env, "GET", `ordu/${uid}`);
-  if (typeof mine === "string") {
-    const o = await fb(env, "GET", `orders/${mine}`);
-    if (o && o.open) return jres({ oid: mine, order: o, existing: true }); // một khách một đơn chưa xong
+  for (const id of (typeof mine === "string" ? [mine] : Object.keys(mine || {})).sort().slice(-3)) {
+    const o = await fb(env, "GET", `orders/${id}`);
+    if (o && o.open && o.st === "wait") return jres({ oid: id, order: o, existing: true });
   }
   // Còn đủ thẻ không: thẻ sẵn sàng trên các máy đang Bật trừ phần các đơn khác còn đang chờ.
   const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
-  if (!snap) return jres({ err: "stock" }, 409);
-  let have = 0;
-  for (const id of Object.keys(snap.ctl)) if (snap.ctl[id].on === true && seen(snap.dev[id], now, ONLINE_MS)) have += stockOf(snap, id);
-  for (const o of open) have -= Math.max(0, goalOf(o) - (o.sent || 0));
-  if (have < goalOf(pkg)) return jres({ err: "stock" }, 409);
+  if (!snap || sellable(snap, open, now) < goalOf(pkg)) return jres({ err: "stock" }, 409);
 
   // Số tiền lẻ: giá - 0,001, - 0,002 ... chỗ nào chưa có đơn chờ tiền thì lấy.
   const oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6);
@@ -416,26 +449,43 @@ async function onOrder(request, env) {
   }
   if (!amt) return jres({ err: "busy" }, 503);
   const order = { uid, email, tag, cards: pkg.cards, usd: pkg.usd, amt, lang, at: now, exp: now + PAY_MS, st: "wait", open: true, src: "binance", m: pkg.m, per: pkg.per };
-  await fb(env, "PATCH", "", { [`orders/${oid}`]: order, [`ordu/${uid}`]: oid });
+  await fb(env, "PATCH", "", { [`orders/${oid}`]: order });
+  // Danh sách đơn của khách (Đơn của tôi). Luật Firebase cũ chỉ cho 1 mã đơn: khi đó ghi kiểu cũ.
+  await fb(env, "PATCH", `ordu/${uid}`, { [oid]: now }).catch(() => fb(env, "PUT", `ordu/${uid}`, oid));
   return jres({ oid, order });
 }
 
 async function ownOrder(request) {
   const b = (await request.json().catch(() => null)) || {};
-  const uid = await tokenUid(b.token);
+  const { uid } = await tokenUser(b.token);
   const oid = typeof b.oid === "string" && /^o[a-z0-9]{6,20}$/.test(b.oid) ? b.oid : "";
   return { uid, oid };
 }
 
-// ---------- Khách bấm "Tôi đã chuyển tiền": xem Binance ngay (mỗi đơn tối đa 1 lần / 15 giây) ----------
+// ---------- Khách đọc lưu ý xong, bấm "Tôi đã đọc, bắt đầu": phút sau bot chia máy ----------
+async function onOrderGo(request, env) {
+  const { uid, oid } = await ownOrder(request);
+  if (!uid || !oid) return jres({ err: "auth" }, 401);
+  const o = await fb(env, "GET", `orders/${oid}`);
+  if (!o || o.uid !== uid) return jres({ err: "notfound" }, 404);
+  if (o.st === "paid" && !o.go) {
+    o.go = Date.now();
+    await fb(env, "PATCH", `orders/${oid}`, { go: o.go });
+  }
+  return jres({ oid, order: o });
+}
+
+// ---------- Khách bấm "Tôi đã thanh toán": xem Binance ngay (mỗi đơn tối đa 1 lần / 15 giây) ----------
+// Lần bấm đầu ghi lại lúc bấm (cl): 5 phút sau vẫn chưa thấy đúng số tiền thì đơn bị ngâm (saleTick).
 async function onOrderCheck(request, env) {
   const { uid, oid } = await ownOrder(request);
   if (!uid || !oid) return jres({ err: "auth" }, 401);
   let o = await fb(env, "GET", `orders/${oid}`);
   if (!o || o.uid !== uid) return jres({ err: "notfound" }, 404);
   const now = Date.now();
-  if (o.st === "wait" && !(o.chk > now - 15000)) {
-    await fb(env, "PATCH", `orders/${oid}`, { chk: now });
+  if ((o.st === "wait" || o.st === "held") && !(o.chk > now - 15000)) {
+    await fb(env, "PATCH", `orders/${oid}`, { chk: now, cl: o.cl || now });
+    o.cl = o.cl || now;
     const upd = {};
     const r = await payCheck(env, [{ ...o, id: oid }], upd, now);
     if (Object.keys(upd).length) await fb(env, "PATCH", "", upd);
@@ -493,8 +543,9 @@ async function payCheck(env, waits, upd, now) {
     return upd["salestat/bin"];
   }
   upd["salestat/binAt"] = now;
-  for (const t of txs) {
-    if (t.currency !== "USDT" || /REFUND/i.test(String(t.orderType || ""))) continue;
+  const usdt = txs.filter(t => t.currency === "USDT" && !/REFUND/i.test(String(t.orderType || "")));
+  const used = new Set();
+  for (const t of usdt) {
     const a = Number(t.amount), milli = Math.round(a * 1000);
     if (!(a > 0) || Math.abs(a * 1000 - milli) > 1e-6) continue;
     const o = waits.find(w => !w.paid && w.amt === milli && t.transactionTime >= w.at - 120000 && t.transactionTime <= w.exp + 120000);
@@ -502,10 +553,18 @@ async function payCheck(env, waits, upd, now) {
     const tx = String(t.transactionId || "").replace(/[.#$\[\]\/]/g, "_").slice(0, 100);
     if (!tx || !(await fbClaim(env, `paytx/${tx}`, o.id))) continue;
     o.paid = true;
+    used.add(t);
     Object.assign(upd, {
       [`orders/${o.id}/st`]: "paid", [`orders/${o.id}/paidAt`]: now, [`orders/${o.id}/tx`]: tx,
       [`orders/${o.id}/payer`]: String((t.payerInfo && t.payerInfo.name) || "").slice(0, 60), [`pay/m${o.amt}`]: null
     });
+  }
+  // Khách đã bấm "Tôi đã thanh toán" mà chưa khớp: lưu các khoản USDT nhận quanh lúc đó để shop dò khoản chuyển sai số tiền.
+  for (const w of waits) {
+    if (!w.cl || w.paid) continue;
+    const near = usdt.filter(t => !used.has(t) && t.transactionTime >= w.at - 120000 && t.transactionTime <= w.cl + 10 * 60000).slice(0, 8)
+      .map(t => ({ a: String(t.amount).slice(0, 20), t: Number(t.transactionTime) || 0, n: String((t.payerInfo && t.payerInfo.name) || "").slice(0, 60) }));
+    if (JSON.stringify(near) !== JSON.stringify(w.near || [])) upd[`orders/${w.id}/near`] = near.length ? near : null;
   }
   return "";
 }
@@ -515,7 +574,8 @@ async function saleTick(env) {
   const now = Date.now();
   const orders = await openOrders(env);
   const upd = {};
-  const waits = orders.filter(o => o.st === "wait");
+  // Đơn bị ngâm vẫn khớp tiền tiếp tới hết hạn (khách chuyển trễ đúng số tiền thì tự chạy); sau đó chờ shop xử lý.
+  const waits = orders.filter(o => o.st === "wait" || (o.st === "held" && o.exp + 120000 > now));
   // Nobody is paying: still read Binance every 10 minutes, so the admin sees at once if the key or the region is refused.
   if (!waits.length && new Date(now).getUTCMinutes() % 10 === 0) await payCheck(env, [{ at: now, exp: now }], upd, now);
   if (!orders.length) {
@@ -525,13 +585,17 @@ async function saleTick(env) {
   await payCheck(env, waits, upd, now);
   for (const o of waits) {
     if (o.paid) { o.st = "paid"; o.paidAt = now; continue; }
-    if (o.exp < now) {
+    if (o.st !== "wait") continue;
+    if (o.cl && o.cl < now - HOLD_MS) {
+      Object.assign(upd, { [`orders/${o.id}/st`]: "held", [`orders/${o.id}/heldAt`]: now });
+      o.st = "held";
+    } else if (!o.cl && o.exp < now) {
       Object.assign(upd, { [`orders/${o.id}/st`]: "expired", [`orders/${o.id}/open`]: null });
       const p = await fb(env, "GET", `pay/m${o.amt}`);
       if (p && p.o === o.id) upd[`pay/m${o.amt}`] = null;
     }
   }
-  const work = orders.filter(o => ["paid", "run", "pause", "cancel"].includes(o.st));
+  const work = orders.filter(o => ["paid", "run", "pause", "cancel"].includes(o.st) && (o.st !== "paid" || started(o, now)));
   if (work.length) {
     const snap = await fleetSnap(env);
     if (snap) {
@@ -542,6 +606,9 @@ async function saleTick(env) {
   if (Object.keys(upd).length) await fb(env, "PATCH", "", upd);
   await saleNotify(env, orders, now);
 }
+
+// Đơn đã trả tiền được chia máy chưa: đơn shop tạo thì ngay; đơn khách thì sau khi khách bấm "Tôi đã đọc, bắt đầu" hoặc sau 10 phút.
+const started = (o, now) => o.src === "admin" || Boolean(o.go) || o.paidAt < now - GO_MS || Object.keys(o.jobs || {}).length > 0;
 
 // Một đơn đã trả tiền: cập nhật tiến độ từ các máy, giao phần chưa ai làm cho máy rảnh, kết thúc khi đủ.
 function runOrder(o, snap, now, busy, upd) {
@@ -616,11 +683,23 @@ async function saleNotify(env, orders, now) {
     if (budget <= 0) break;
     const P = `orders/${o.id}/`, mark = {}, m = SALE_MSG[o.lang] || SALE_MSG.vi;
     const say = async (text) => { if (o.uid) await sayToCustomer(env, o, text); };
+    const paidAlert = () => shopAlert(env, o, `💰 Đơn tự động ${o.id}: ${o.cards} thẻ cho ${o.tag} (${o.email}). Đã nhận ${usdText(o.amt)} USDT${o.payer ? " từ " + o.payer : ""}.`);
     try {
-      if (["paid", "run", "pause", "done"].includes(o.st) && !o.nPaid) {
+      if (o.st === "held" && !o.nHeld) {
+        mark.nHeld = now;
+        await say(m.held(o));
+        await shopAlert(env, o, `🧊 Đơn bị ngâm ${o.id}: khách ${o.email} bấm "Tôi đã thanh toán" đơn ${o.cards} thẻ cho ${o.tag} nhưng 5 phút chưa thấy đúng ${usdText(o.amt)} USDT. Xem ở web: tab Chat và tạo đơn → 🧊 Đơn bị ngâm.`);
+      }
+      // Trả tiền xong: nhắn khách vào web đọc lưu ý rồi bấm bắt đầu (chưa bấm thì 10 phút sau bot tự chạy).
+      if (o.st === "paid" && !started(o, now) && !o.nRead) {
+        mark.nRead = now;
+        await say(m.read(o));
+        await paidAlert();
+      }
+      if (["paid", "run", "pause", "done"].includes(o.st) && started(o, now) && !o.nPaid) {
         mark.nPaid = now;
         await say(m.paid(o));
-        if (o.src !== "admin") await shopAlert(env, o, `💰 Đơn tự động ${o.id}: ${o.cards} thẻ cho ${o.tag} (${o.email}). Đã nhận ${usdText(o.amt)} USDT${o.payer ? " từ " + o.payer : ""}.`);
+        if (o.src !== "admin" && !o.nRead) await paidAlert();
       }
       if (o.st === "pause" && o.pause > now && o.nPause !== o.pause) { mark.nPause = o.pause; await say(m.pause(o)); }
       if (o.st === "done" && !o.nDone) {
@@ -628,7 +707,7 @@ async function saleNotify(env, orders, now) {
         await say(m.done(o));
         await shopAlert(env, o, `✅ Xong đơn ${o.id}: add ${o.sent}/${goalOf(o)} thẻ cho ${o.tag} (gói ${o.cards} thẻ)` + (o.full ? `, ${o.full} acc không add được vì khách để đầy 100 lời mời (đã tính vào đơn)` : "") + ".");
       }
-      if (o.st === "paid" && o.paidAt < now - STUCK_MS && !o.nStuck && !Object.keys(o.jobs || {}).length) {
+      if (o.st === "paid" && started(o, now) && (o.go || o.paidAt) < now - STUCK_MS && !o.nStuck && !Object.keys(o.jobs || {}).length) {
         mark.nStuck = now;
         await shopAlert(env, o, `⚠ Đơn ${o.id} (${o.cards} thẻ cho ${o.tag}) đã trả tiền hơn 10 phút mà chưa có máy rảnh để add. Bật thêm máy ở mục 📱 Máy.`);
       }

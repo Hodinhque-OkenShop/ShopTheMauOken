@@ -1229,17 +1229,6 @@
       margin-inline-end: 0.25rem;
     }
 
-    .msg-preview {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px dashed rgba(196, 160, 255, 0.45);
-      border-radius: var(--radius-md);
-      padding: 0.85rem 1rem;
-      font-size: 0.86rem;
-      white-space: pre-line;
-      color: var(--text-soft);
-      margin-bottom: 1.25rem;
-    }
-
     .action-btn-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1319,7 +1308,6 @@
     }
 
     /* Mua tự động bằng Binance */
-    .auto-box { display: grid; gap: 0.45rem; margin-bottom: 1.1rem; }
     .auto-buy-btn {
       width: 100%; padding: 1rem 1.1rem; border: none; border-radius: 1rem; cursor: pointer; line-height: 1.35;
       font: inherit; font-size: 1rem; font-weight: 800; color: #1f1600;
@@ -1327,11 +1315,64 @@
       transition: transform 0.15s ease, filter 0.2s ease;
     }
     .auto-buy-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
-    .auto-note { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--text-soft); text-align: center; }
+    /* Thanh nhỏ dưới đáy: tiến độ đơn mua tự động */
     .auto-resume {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;
-      padding: 0.6rem 0.8rem; border: 1px solid rgba(240, 185, 11, 0.6); border-radius: 0.8rem; font-size: 0.88rem; font-weight: 600;
+      position: fixed; left: 12px; bottom: 18px; z-index: 58; max-width: min(26rem, calc(100vw - 230px));
+      display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.55rem 0.5rem 0.9rem;
+      border: 1px solid rgba(240, 185, 11, 0.7); border-radius: 999px; background: rgba(20, 8, 48, 0.94);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); font-size: 0.85rem; font-weight: 700;
     }
+    .auto-resume[hidden] { display: none; }
+    .auto-resume span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .auto-resume button { flex: none; }
+    @media (max-width: 720px) { .auto-resume { left: 10px; right: 10px; max-width: none; bottom: 84px; } }
+    /* 2 cách mua */
+    .way-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1.2rem; }
+    @media (max-width: 600px) { .way-grid { grid-template-columns: 1fr; } }
+    .way-card {
+      display: grid; gap: 0.35rem; text-align: start; padding: 1.05rem 1.15rem; border-radius: var(--radius-md);
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--text); font: inherit; cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .way-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+    .way-card[hidden] { display: none; }
+    .way-auto { border-color: transparent; color: #1f1600; background: linear-gradient(135deg, #fde047, #f0b90b); box-shadow: 0 10px 28px rgba(240, 185, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+    .way-card.active { border-color: #d8b4fe; background: linear-gradient(150deg, rgba(168, 85, 247, 0.3), rgba(217, 70, 239, 0.12)); box-shadow: var(--glow-violet); }
+    .way-title { font-size: 1.05rem; font-weight: 800; }
+    .way-sub { font-size: 0.85rem; line-height: 1.45; opacity: 0.85; }
+    .part2[hidden], #part2After[hidden] { display: none; }
+    /* Cửa sổ mua tự động: Đơn của tôi, chọn gói */
+    .auto-who { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.7rem; font-size: 0.85rem; color: var(--text-soft); }
+    .auto-who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .auto-push { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.7rem; padding: 0.5rem 0.65rem; border-radius: 0.7rem; background: rgba(255, 255, 255, 0.06); font-size: 0.82rem; }
+    .auto-orders { display: grid; gap: 0.5rem; }
+    .auto-ord {
+      display: grid; gap: 0.3rem; width: 100%; text-align: start; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 0.8rem;
+      background: rgba(255, 255, 255, 0.04); color: var(--text); font: inherit; cursor: pointer;
+    }
+    .auto-ord.open { border-color: rgba(240, 185, 11, 0.6); }
+    .auto-ord-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; }
+    .auto-ord-head span { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+    .auto-ord-st { font-size: 0.82rem; color: var(--text-soft); }
+    .auto-ord .auto-bar { margin: 0.1rem 0 0; }
+    .auto-step { display: block; margin: 0.2rem 0 0.45rem; font-weight: 800; font-size: 0.9rem; color: var(--text); }
+    .auto-pkgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-bottom: 0.8rem; }
+    .auto-pkg {
+      display: grid; justify-items: center; gap: 0.1rem; padding: 0.55rem 0.3rem; border: 1px solid var(--line); border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.05); color: var(--text); font: inherit; cursor: pointer;
+    }
+    .auto-pkg b { font-size: 1rem; }
+    .auto-pkg span { font-size: 0.72rem; color: var(--text-muted); }
+    .auto-pkg em { font-style: normal; font-weight: 800; color: #fde047; font-size: 0.9rem; }
+    .auto-pkg.on { border-color: #fde047; background: rgba(240, 185, 11, 0.18); box-shadow: inset 0 0 0 1px #fde047; }
+    .auto-rules { margin: 0 0 0.6rem; padding-inline-start: 1.1rem; font-size: 0.85rem; line-height: 1.5; }
+    .auto-rules li { margin-bottom: 0.3rem; }
+    /* Admin: số thẻ khách thấy, đơn bị ngâm */
+    .admin-live-stock { margin: 0.2rem 0 0.4rem; font-size: 1.4rem; font-weight: 800; }
+    .held-card { border-color: rgba(96, 165, 250, 0.7); }
+    .held-card[hidden] { display: none; }
+    .held-tools { flex-wrap: wrap; gap: 0.5rem; }
+    .held-done { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; cursor: pointer; }
     .auto-modal {
       width: min(27rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto; padding: 1.1rem 1.1rem 1.2rem;
       border: 1px solid var(--line-strong); border-radius: 1.1rem; background: #170b35; color: var(--text);
@@ -1355,7 +1396,7 @@
     .auto-qr { width: 9.5rem; height: auto; border-radius: 0.6rem; background: #ffffff; }
     .auto-small { font-size: 0.8rem !important; color: var(--text-soft); }
     .auto-err { color: #fca5a5; font-weight: 700; }
-    .auto-bar { height: 0.55rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 0.6rem; }
+    .auto-bar { display: block; height: 0.55rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 0.6rem; }
     .auto-bar i { display: block; height: 100%; background: #4ade80; }
     .auto-actions { display: grid; gap: 0.5rem; margin-top: 0.8rem; }
     .auto-ghost {
@@ -2388,93 +2429,6 @@
       background-clip: text;
       color: transparent;
     }
-    .steps { margin-bottom: 1.8rem; }
-    .steps-grid {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.9rem;
-    }
-    .steps-grid::before {
-      content: "";
-      position: absolute;
-      left: 16%;
-      right: 16%;
-      top: 2.1rem;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--violet-soft), var(--fuchsia), transparent);
-      opacity: 0.6;
-    }
-    .step {
-      position: relative;
-      padding: 1.1rem 1rem 1.2rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--line);
-      background: linear-gradient(160deg, rgba(46, 18, 96, 0.6), rgba(16, 6, 40, 0.75));
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      text-align: center;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .step:hover { transform: translateY(-4px); border-color: var(--line-strong); }
-    .step-icon {
-      position: relative;
-      width: 2.6rem;
-      height: 2.6rem;
-      margin: 0 auto 0.6rem;
-      display: grid;
-      place-items: center;
-      border-radius: 0.9rem;
-      background: var(--grad-main);
-      color: #ffffff;
-      box-shadow: 0 8px 22px rgba(217, 70, 239, 0.4);
-    }
-    .step-icon .ico { width: 1.35rem; height: 1.35rem; }
-    .step-num {
-      position: absolute;
-      top: -0.45rem;
-      inset-inline-end: -0.45rem;
-      width: 1.25rem;
-      height: 1.25rem;
-      border-radius: 999px;
-      background: var(--gold);
-      color: #3b0764;
-      font-size: 0.72rem;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-    }
-    .step-title {
-      font-weight: 800;
-      font-size: 1rem;
-      color: #ffffff;
-      margin-bottom: 0.25rem;
-    }
-    .step-desc {
-      font-size: 0.84rem;
-      line-height: 1.5;
-      color: var(--text-muted);
-    }
-    @media (max-width: 640px) {
-      .steps-grid { grid-template-columns: 1fr; }
-      .steps-grid::before {
-        inset-inline-start: 2.3rem;
-        inset-inline-end: auto;
-        top: 12%;
-        bottom: 12%;
-        width: 2px;
-        height: auto;
-        background: linear-gradient(180deg, transparent, var(--violet-soft), var(--fuchsia), transparent);
-      }
-      .step {
-        display: grid;
-        grid-template-columns: 2.6rem 1fr;
-        column-gap: 0.85rem;
-        text-align: start;
-        align-items: center;
-      }
-      .step-icon { margin: 0; grid-row: span 2; }
-    }
 
     /* ==================== KHO THẺ ==================== */
     .stock-meter {
@@ -2883,8 +2837,7 @@
     .theme-tet .bg-scene svg { filter: hue-rotate(100deg) saturate(1.2); }
     .theme-tet .bg-glow { filter: hue-rotate(100deg); }
     .theme-tet header { background: rgba(40, 6, 6, 0.6); }
-    .theme-tet .card,
-    .theme-tet .step {
+    .theme-tet .card {
       background: linear-gradient(160deg, rgba(110, 20, 20, 0.7) 0%, rgba(40, 8, 8, 0.85) 100%);
     }
     .theme-tet .cust-chat-head { background: linear-gradient(135deg, #b91c1c, #c2410c); }
@@ -2926,7 +2879,7 @@
 
     /* Trang admin: ẩn các khối giới thiệu cho gọn */
     body.is-admin-route .hero,
-    body.is-admin-route .steps,
+    body.is-admin-route .auto-resume,
     body.is-admin-route .sticky-bar { display: none !important; }
 
 
@@ -3253,13 +3206,9 @@
               </div>
 
               <div class="adm-card">
-                <div class="adm-card-title">Số thẻ còn lại hôm nay</div>
-                <div class="admin-stock-box">
-                  <label for="adminStockInput" class="admin-stock-label" id="adminStockLabel">Số thẻ còn lại:</label>
-                  <input type="number" class="admin-stock-input" id="adminStockInput" min="0" step="1" value="0">
-                  <button type="button" class="save-stock-btn" id="saveStockBtn">Cập nhật số thẻ</button>
-                </div>
-                <p class="adm-hint">Khách chỉ thấy “Hôm nay shop còn N thẻ”. Từ 3000 thẻ trở xuống hiện thêm “Sắp hết”.</p>
+                <div class="adm-card-title">Số thẻ khách thấy</div>
+                <p class="admin-live-stock" id="adminLiveStock">Đang lấy số thẻ từ các máy…</p>
+                <p class="adm-hint">Tự động, không cần nhập: thẻ sẵn sàng trên các máy đang <b>Bật</b> và kết nối (tab <b>📱 Máy</b>), trừ số thẻ các đơn chưa xong còn phải add. Cập nhật mỗi phút. Khách thấy “Hôm nay shop còn N thẻ”; từ 3000 thẻ trở xuống hiện thêm “Sắp hết”.</p>
               </div>
 
               <div class="adm-card">
@@ -3417,6 +3366,11 @@
 
             <div class="adm-page" data-page="chat">
               <p class="adm-guide">Tin nhắn của khách. Khách nhắn lúc bạn đang ở mục khác thì nút <b>Chat và tạo đơn</b> hiện số khách có tin mới. Khách trả tiền qua chat thì tạo đơn ở ô <b>➕ Tạo đơn</b> dưới khung chat.</p>
+              <div class="adm-card held-card" id="heldCard" hidden>
+                <div class="adm-card-title">🧊 Đơn bị ngâm <span class="adm-count" id="heldCount"></span></div>
+                <p class="adm-hint">Khách bấm “Tôi đã thanh toán” mà 5 phút chưa thấy đúng số tiền (hay chuyển sai số lẻ). Dưới mỗi đơn là các khoản USDT shop nhận quanh lúc đó để dò. Nhận đủ tiền thì bấm <b>▶ Đã nhận tiền, cho máy add</b>; xử lý cách khác xong (hoàn tiền, tạo đơn tay…) thì tick <b>Đã xử lý xong</b> để xóa khỏi đây.</p>
+                <div class="ord-list" id="heldList"></div>
+              </div>
               <!-- Hộp thư Chat trực tuyến trong Admin -->
               <div class="admin-chat-box" id="adminChatBox">
                 <div class="admin-chat-header">
@@ -3519,16 +3473,23 @@
       </div>
     </section>
 
-    <!-- Cách đặt hàng 3 bước -->
-    <section class="steps" id="howto">
-      <h2 class="section-title reveal" id="stepsTitle">Cách đặt hàng</h2>
-      <div class="steps-grid" id="stepsGrid"></div>
-    </section>
-
     <section class="card" id="order">
       <h2 class="order-heading" id="pageHeading">Đặt Mua Thẻ Màu Hay Day</h2>
-      <p class="lead" id="pageLead">Chọn hạng mục và số lượng muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.</p>
+      <p class="lead" id="pageLead"></p>
 
+      <!-- 2 cách mua: tự động bằng Binance (cửa sổ riêng) hoặc chọn gói rồi chat với shop (mở phần bên dưới) -->
+      <div class="way-grid">
+        <button type="button" class="way-card way-auto" id="wayAuto">
+          <span class="way-title" id="wayAutoTitle"></span>
+          <span class="way-sub" id="wayAutoSub"></span>
+        </button>
+        <button type="button" class="way-card" id="wayChat" aria-expanded="false" aria-controls="part2">
+          <span class="way-title" id="wayChatTitle"></span>
+          <span class="way-sub" id="wayChatSub"></span>
+        </button>
+      </div>
+
+      <div class="part2" id="part2" hidden>
       <span class="section-label" id="labelChooseSection">1. Chọn hạng mục:</span>
       <div class="cat-grid">
         <button type="button" class="cat-card active" id="btnCat1" data-cat="1">
@@ -3559,6 +3520,8 @@
         <div id="cat2RulesBody"></div>
       </div>
 
+      <!-- Chọn gói xong mới hiện ô mã tag / mail và nút nhắn shop -->
+      <div id="part2After" hidden>
       <div class="dynamic-field" id="tagFieldWrap">
         <label for="tagInput" class="section-label" id="labelTag">4. Mã tag nông trại của bạn (không bắt buộc):</label>
         <input dir="auto" type="text" id="tagInput" placeholder="Ví dụ: #9Y8U7I6O">
@@ -3576,22 +3539,6 @@
         <div class="total-price" id="totalPriceText"></div>
       </div>
 
-      <div class="auto-resume" id="autoResume" hidden>
-        <span id="autoResumeText"></span>
-        <button type="button" class="auto-ghost small" id="autoResumeBtn"></button>
-      </div>
-      <div class="auto-box" id="autoBox" hidden>
-        <button type="button" class="auto-buy-btn" id="autoBuyBtn">
-          <span class="btn-main" id="autoBuyText"></span>
-          <span class="btn-note" id="autoBuyNote"></span>
-        </button>
-        <p class="auto-note" id="autoNote"></p>
-      </div>
-      <p class="auto-note" id="autoCat2Note" hidden></p>
-
-      <span class="section-label" id="labelPreview">Nội dung đơn sẽ tự động copy:</span>
-      <div class="msg-preview" id="msgPreview" dir="ltr"></div>
-
       <div class="action-btn-group">
         <button type="button" class="submit-fb-btn shine" id="sendFbBtn">
           <span class="btn-main" id="sendFbText">Gửi đơn qua Facebook để shop tiến hành đơn hàng</span>
@@ -3601,6 +3548,8 @@
           <span class="btn-main" id="directChatBuyText">Chat và mua trực tiếp với shop</span>
           <span class="btn-note" id="directChatBuyNote">📋 Nhấn vào sẽ tự động copy đơn hàng</span>
         </button>
+      </div>
+      </div>
       </div>
 
       <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
@@ -3641,6 +3590,12 @@
       <span id="footDisclaimer"></span>
     </div>
   </footer>
+
+  <!-- Thanh nhỏ dưới đáy: tiến độ đơn mua tự động của khách, bấm để xem -->
+  <div class="auto-resume" id="autoResume" hidden>
+    <span id="autoResumeText"></span>
+    <button type="button" class="auto-ghost small" id="autoResumeBtn"></button>
+  </div>
 
   <!-- Thanh dính dưới đáy trên điện thoại: tổng tiền + nút Chat ngay -->
   <div class="sticky-bar" id="stickyBar" aria-hidden="true">
@@ -3839,6 +3794,7 @@
 
     let sitePrices = defaultPrices();
     let selectedPkg = 0;
+    let pkgPicked = false; // phần 2: khách bấm chọn gói rồi mới hiện ô mã tag và nút nhắn shop
     let lastRenderedPrices = "";
     let pricesReady = false; // bật sau khi trang khởi động xong, tránh vẽ lại khi chưa sẵn sàng
 
@@ -3882,11 +3838,8 @@
         adminCurrentOffline: "Hiện tại: OFFLINE",
         adminSwitchToOffline: "Chuyển sang OFFLINE",
         adminSwitchToOnline: "Chuyển sang ONLINE",
-        adminStockLabel: "Số thẻ còn lại:",
-        adminSaveStock: "Cập nhật số thẻ",
         adminSaving: "Đang cập nhật status.json...",
         heading: "Đặt Mua Thẻ Màu Hay Day",
-        lead: "Chọn hạng mục và gói muốn mua. Khi bấm gửi, hệ thống tự động copy thông tin đơn và mở trang Facebook cá nhân của shop.",
         chooseSection: "1. Chọn hạng mục:",
         cat1Tag: "Hạng mục 1",
         cat1Name: "Thẻ màu tự help tự lo thỏi",
@@ -3917,7 +3870,6 @@
         totalCardsPrefix: "Tổng thẻ:",
         cardUnit: "thẻ",
         totalPriceLabel: "Tổng tiền:",
-        previewLabel: "Nội dung đơn sẽ tự động copy:",
         notProvided: "(Chưa nhập)",
         submitBtn: "Gửi đơn qua Facebook để shop tiến hành đơn hàng",
         submitNote: "Nhấn vào sẽ tự động copy đơn hàng",
@@ -3991,11 +3943,8 @@
         adminCurrentOffline: "Current: OFFLINE",
         adminSwitchToOffline: "Switch to OFFLINE",
         adminSwitchToOnline: "Switch to ONLINE",
-        adminStockLabel: "Vouchers left:",
-        adminSaveStock: "Update vouchers",
         adminSaving: "Updating status.json...",
         heading: "Place vouchers order",
-        lead: "Choose a section and a package. When you click send, the system will automatically copy your order and open the shop's Facebook page.",
         chooseSection: "Choose section",
         cat1Tag: "Section 1",
         cat1Name: "Self service vouchers",
@@ -4026,7 +3975,6 @@
         totalCardsPrefix: "Total:",
         cardUnit: "vouchers",
         totalPriceLabel: "Total price:",
-        previewLabel: "The order details will be copied automatically:",
         notProvided: "(Not provided)",
         submitBtn: "Submit an order via Facebook for the shop to process the order",
         submitNote: "Tap to auto-copy your order, then paste it in our chat",
@@ -4102,12 +4050,6 @@
       stockBarLabel: "Hôm nay shop còn",
       stockLow: "Sắp hết thẻ, bạn đặt sớm nhé!",
       stockOut: "Tạm hết thẻ, bạn nhắn shop để hỏi đợt tiếp theo nhé.",
-      stepsTitle: "Cách đặt hàng",
-      steps: [
-        ["Chọn gói", "Chọn gói và liên hệ shop xác nhận, không tự ý chuyển khoản cho shop."],
-        ["Thanh toán", "Chuyển khoản MoMo, Vietinbank hoặc Binance ngay trong khung chat, có sẵn mã QR."],
-        ["Nhận thẻ", "Shop làm ngay khi tới lượt: thẻ tự help tối đa 5 tiếng, giao acc khoảng 90 phút cho 1000 thẻ."]
-      ],
       footAbout: "Shop bán thẻ màu Hay Day: đặt đơn trên web, chat trực tiếp với shop, thanh toán nhanh gọn.",
       footContact: "Liên hệ",
       footFacebook: "Facebook của shop",
@@ -4138,12 +4080,6 @@
       stockBarLabel: "Vouchers left today",
       stockLow: "Almost sold out, order soon!",
       stockOut: "Out of stock for now. Message us to ask about the next batch.",
-      stepsTitle: "How to order",
-      steps: [
-        ["Pick a package", "Pick a package and contact us to confirm. Please don't transfer any money before we confirm."],
-        ["Pay", "Pay with Binance, MoMo or Vietinbank right in the chat, QR codes included."],
-        ["Get your vouchers", "We start as soon as it's your turn: self service takes up to 5 hours, via login about 90 minutes per 1000 vouchers."]
-      ],
       footAbout: "Hay Day voucher shop: order on the web, chat with us directly, pay quickly.",
       footContact: "Contact",
       footFacebook: "Our Facebook",
@@ -4184,11 +4120,8 @@
       adminCurrentOffline: "สถานะ: ออฟไลน์",
       adminSwitchToOffline: "เปลี่ยนเป็นออฟไลน์",
       adminSwitchToOnline: "เปลี่ยนเป็นออนไลน์",
-      adminStockLabel: "Vouchers คงเหลือ:",
-      adminSaveStock: "อัปเดตจำนวน",
       adminSaving: "กำลังอัปเดต status.json...",
       heading: "สั่งซื้อ vouchers Hay Day",
-      lead: "เลือกประเภทและแพ็กเกจที่ต้องการ เมื่อกดส่ง ระบบจะคัดลอกรายละเอียดคำสั่งซื้อให้อัตโนมัติและเปิดหน้า Facebook ของร้าน",
       chooseSection: "1. เลือกประเภท:",
       cat1Tag: "ประเภท 1",
       cat1Name: "Vouchers แบบช่วยเหลือตัวเอง",
@@ -4219,7 +4152,6 @@
       totalCardsPrefix: "รวม:",
       cardUnit: "vouchers",
       totalPriceLabel: "ราคารวม:",
-      previewLabel: "รายละเอียดคำสั่งซื้อที่จะคัดลอกให้อัตโนมัติ (เป็นภาษาอังกฤษเพื่อให้ร้านอ่านได้):",
       notProvided: "(Not provided)",
       submitBtn: "ส่งคำสั่งซื้อทาง Facebook ให้ร้านดำเนินการ",
       submitNote: "กดแล้วระบบจะคัดลอกคำสั่งซื้อให้อัตโนมัติ",
@@ -4284,12 +4216,6 @@
       stockBarLabel: "Vouchers คงเหลือวันนี้",
       stockLow: "ใกล้หมดแล้ว รีบสั่งเลย!",
       stockOut: "หมดชั่วคราว ทักแชทถามรอบถัดไปได้เลย",
-      stepsTitle: "วิธีสั่งซื้อ",
-      steps: [
-        ["เลือกแพ็กเกจ", "เลือกแพ็กเกจแล้วติดต่อร้านเพื่อยืนยัน กรุณาอย่าโอนเงินก่อนร้านยืนยัน"],
-        ["ชำระเงิน", "ชำระผ่าน Binance, MoMo หรือ Vietinbank ได้ในแชท มี QR ให้พร้อม"],
-        ["รับ vouchers", "ร้านเริ่มทำทันทีเมื่อถึงคิว: แบบช่วยเหลือตัวเองไม่เกิน 5 ชั่วโมง แบบล็อกอินประมาณ 90 นาทีต่อ 1000 vouchers"]
-      ],
       footAbout: "ร้านขาย vouchers Hay Day: สั่งซื้อบนเว็บ แชทกับร้านโดยตรง ชำระเงินรวดเร็ว",
       footContact: "ติดต่อ",
       footFacebook: "Facebook ของร้าน",
@@ -4327,7 +4253,6 @@
       statusOnline: "المتجر متصل الآن — جاهز لاستقبال الطلبات",
       statusOffline: "المتجر غير متصل — لا يزال بإمكانك إرسال طلبك، وسنرد عليك قريبًا",
       heading: "اطلب Hay Day vouchers",
-      lead: "اختر الفئة والباقة. عند الضغط على إرسال، سينسخ النظام تفاصيل طلبك تلقائيًا ويفتح صفحة المتجر على فيسبوك.",
       chooseSection: "1. اختر الفئة:",
       cat1Tag: "الفئة 1",
       cat1Name: "Vouchers بالخدمة الذاتية",
@@ -4355,7 +4280,6 @@
       hintMail: "يمكنك تركه فارغًا وإرساله إلى المتجر بعد المراسلة.",
       totalCardsPrefix: "المجموع:",
       totalPriceLabel: "السعر الإجمالي:",
-      previewLabel: "تفاصيل الطلب التي ستُنسخ تلقائيًا (بالإنجليزية ليتمكن المتجر من قراءتها):",
       submitBtn: "أرسل الطلب عبر فيسبوك ليقوم المتجر بتنفيذه",
       submitNote: "اضغط لنسخ طلبك تلقائيًا",
       directChatBuyBtn: "تحدّث واشترِ مباشرةً من المتجر",
@@ -4408,12 +4332,6 @@
       stockBarLabel: "المتبقي اليوم",
       stockLow: "أوشكت على النفاد، اطلب الآن!",
       stockOut: "نفدت الكمية حاليًا. راسلنا لتسأل عن الدفعة القادمة.",
-      stepsTitle: "طريقة الطلب",
-      steps: [
-        ["اختر الباقة", "اختر الباقة وتواصل مع المتجر للتأكيد. يُرجى عدم تحويل أي مبلغ قبل أن نؤكد."],
-        ["ادفع", "ادفع بالدولار عبر Binance مباشرةً من نافذة الدردشة، ورمز QR جاهز."],
-        ["استلم vouchers", "نبدأ فور وصول دورك: الخدمة الذاتية حتى 5 ساعات، وعبر تسجيل الدخول حوالي 90 دقيقة لكل 1000 vouchers."]
-      ],
       footAbout: "متجر Hay Day vouchers: اطلب عبر الموقع، وتحدّث مع المتجر مباشرةً، وادفع بسرعة.",
       footContact: "تواصل",
       footFacebook: "فيسبوك المتجر",
@@ -4439,7 +4357,6 @@
       statusOnline: "ហាងកំពុងអនឡាញ — រួចរាល់ទទួលការបញ្ជាទិញ",
       statusOffline: "ហាងកំពុងអហ្វឡាញ — អ្នកនៅតែអាចផ្ញើការបញ្ជាទិញបាន ហាងនឹងឆ្លើយតបឆាប់ៗ",
       heading: "បញ្ជាទិញ vouchers Hay Day",
-      lead: "ជ្រើសរើសប្រភេទ និងកញ្ចប់ដែលអ្នកចង់ទិញ។ ពេលចុចផ្ញើ ប្រព័ន្ធនឹងចម្លងព័ត៌មានការបញ្ជាទិញដោយស្វ័យប្រវត្តិ ហើយបើកទំព័រ Facebook របស់ហាង។",
       chooseSection: "1. ជ្រើសរើសប្រភេទ៖",
       cat1Tag: "ប្រភេទ 1",
       cat1Name: "Vouchers ជួយខ្លួនឯង",
@@ -4467,7 +4384,6 @@
       hintMail: "អាចទុកទទេបាន អ្នកអាចផ្ញើអ៊ីមែលទៅហាងក្រោយពេលឆាតក៏បាន។",
       totalCardsPrefix: "សរុប៖",
       totalPriceLabel: "តម្លៃសរុប៖",
-      previewLabel: "ព័ត៌មានការបញ្ជាទិញដែលនឹងចម្លងដោយស្វ័យប្រវត្តិ (ជាភាសាអង់គ្លេស ដើម្បីឱ្យហាងអានបាន)៖",
       submitBtn: "ផ្ញើការបញ្ជាទិញតាម Facebook ដើម្បីឱ្យហាងដំណើរការ",
       submitNote: "ចុចដើម្បីចម្លងការបញ្ជាទិញដោយស្វ័យប្រវត្តិ",
       directChatBuyBtn: "ឆាត និងទិញផ្ទាល់ជាមួយហាង",
@@ -4519,12 +4435,6 @@
       stockBarLabel: "Vouchers នៅសល់ថ្ងៃនេះ",
       stockLow: "ជិតអស់ហើយ ប្រញាប់បញ្ជាទិញ!",
       stockOut: "អស់ស្តុកបណ្តោះអាសន្ន។ សូមផ្ញើសារសួរហាងអំពីជុំបន្ទាប់។",
-      stepsTitle: "របៀបបញ្ជាទិញ",
-      steps: [
-        ["ជ្រើសរើសកញ្ចប់", "ជ្រើសរើសកញ្ចប់ ហើយទាក់ទងហាងដើម្បីបញ្ជាក់។ សូមកុំផ្ទេរប្រាក់មុនពេលហាងបញ្ជាក់។"],
-        ["ទូទាត់", "ទូទាត់ជាដុល្លារតាម Binance ក្នុងប្រអប់ឆាតផ្ទាល់ មានកូដ QR ស្រាប់។"],
-        ["ទទួល vouchers", "ហាងចាប់ផ្តើមធ្វើភ្លាមពេលដល់វេនអ្នក៖ ជួយខ្លួនឯងយូរបំផុត 5 ម៉ោង ចូលគណនីប្រហែល 90 នាទីក្នុង 1000 vouchers។"]
-      ],
       footAbout: "ហាងលក់ vouchers Hay Day៖ បញ្ជាទិញលើគេហទំព័រ ឆាតផ្ទាល់ជាមួយហាង ទូទាត់រហ័ស។",
       footContact: "ទំនាក់ទំនង",
       footFacebook: "Facebook របស់ហាង",
@@ -4550,7 +4460,6 @@
       statusOnline: "Toko sedang Online — Siap menerima pesanan",
       statusOffline: "Toko sedang Offline — Kamu tetap bisa mengirim pesanan, kami akan segera membalas",
       heading: "Pesan vouchers Hay Day",
-      lead: "Pilih kategori dan paket. Saat kamu menekan kirim, sistem otomatis menyalin detail pesanan dan membuka halaman Facebook toko.",
       chooseSection: "1. Pilih kategori:",
       cat1Tag: "Kategori 1",
       cat1Name: "Vouchers layanan mandiri",
@@ -4578,7 +4487,6 @@
       hintMail: "Boleh dikosongkan, kamu bisa mengirim email ke toko setelah mengirim pesan.",
       totalCardsPrefix: "Total:",
       totalPriceLabel: "Total harga:",
-      previewLabel: "Detail pesanan yang akan disalin otomatis (dalam bahasa Inggris agar toko bisa membacanya):",
       submitBtn: "Kirim pesanan lewat Facebook agar toko memprosesnya",
       submitNote: "Tekan untuk menyalin pesanan secara otomatis",
       directChatBuyBtn: "Chat dan beli langsung dengan toko",
@@ -4630,12 +4538,6 @@
       stockBarLabel: "Vouchers tersisa hari ini",
       stockLow: "Hampir habis, segera pesan!",
       stockOut: "Sedang habis. Kirim pesan ke toko untuk menanyakan stok berikutnya.",
-      stepsTitle: "Cara memesan",
-      steps: [
-        ["Pilih paket", "Pilih paket dan hubungi toko untuk konfirmasi. Jangan transfer uang sebelum toko mengonfirmasi."],
-        ["Bayar", "Bayar dalam $ lewat Binance langsung di jendela chat, kode QR sudah tersedia."],
-        ["Terima vouchers", "Toko langsung mengerjakan saat giliranmu tiba: layanan mandiri maksimal 5 jam, via login sekitar 90 menit per 1000 vouchers."]
-      ],
       footAbout: "Toko vouchers Hay Day: pesan di web, chat langsung dengan toko, bayar cepat.",
       footContact: "Kontak",
       footFacebook: "Facebook toko",
@@ -4661,7 +4563,6 @@
       statusOnline: "Online ang shop — Handang tumanggap ng order",
       statusOffline: "Offline ang shop — Puwede ka pa ring mag-order, sasagot kami agad",
       heading: "Mag-order ng Hay Day vouchers",
-      lead: "Pumili ng kategorya at package. Kapag pinindot mo ang send, awtomatikong makokopya ang detalye ng order at bubuksan ang Facebook page ng shop.",
       chooseSection: "1. Pumili ng kategorya:",
       cat1Tag: "Kategorya 1",
       cat1Name: "Self-service vouchers",
@@ -4689,7 +4590,6 @@
       hintMail: "Puwedeng iwanang blangko, maipapadala mo ang email sa shop pagkatapos mag-message.",
       totalCardsPrefix: "Kabuuan:",
       totalPriceLabel: "Kabuuang presyo:",
-      previewLabel: "Ang detalye ng order na awtomatikong makokopya (sa English para mabasa ng shop):",
       submitBtn: "Ipadala ang order sa Facebook para maproseso ng shop",
       submitNote: "Pindutin para awtomatikong makopya ang order",
       directChatBuyBtn: "Mag-chat at bumili nang direkta sa shop",
@@ -4741,12 +4641,6 @@
       stockBarLabel: "Natitirang vouchers ngayon",
       stockLow: "Malapit nang maubos, mag-order na!",
       stockOut: "Ubos muna ngayon. Mag-message sa amin para sa susunod na batch.",
-      stepsTitle: "Paano mag-order",
-      steps: [
-        ["Pumili ng package", "Pumili ng package at kontakin ang shop para kumpirmahin. Huwag munang magbayad hangga't hindi pa kami nagkukumpirma."],
-        ["Magbayad", "Magbayad sa $ gamit ang Binance mismo sa chat, may QR code na."],
-        ["Tanggapin ang vouchers", "Sisimulan namin agad pagdating ng turn mo: self-service hanggang 5 oras, via login mga 90 minuto bawat 1000 vouchers."]
-      ],
       footAbout: "Hay Day voucher shop: mag-order sa web, makipag-chat nang direkta sa shop, mabilis na bayaran.",
       footContact: "Kontak",
       footFacebook: "Facebook ng shop",
@@ -4924,9 +4818,6 @@
     const adminPanel = document.getElementById("adminPanel");
     const adminStatusLabel = document.getElementById("adminStatusLabel");
     const toggleStatusBtn = document.getElementById("toggleStatusBtn");
-    const adminStockLabel = document.getElementById("adminStockLabel");
-    const adminStockInput = document.getElementById("adminStockInput");
-    const saveStockBtn = document.getElementById("saveStockBtn");
     const adminTokenInput = document.getElementById("adminTokenInput");
     const saveTokenBtn = document.getElementById("saveTokenBtn");
     const selfHelpAvailText = document.getElementById("selfHelpAvailText");
@@ -4977,8 +4868,6 @@
 
     const totalCardsText = document.getElementById("totalCardsText");
     const totalPriceText = document.getElementById("totalPriceText");
-    const labelPreview = document.getElementById("labelPreview");
-    const msgPreview = document.getElementById("msgPreview");
     const sendFbBtn = document.getElementById("sendFbBtn");
     const directChatBuyBtn = document.getElementById("directChatBuyBtn");
     const sendFbText = document.getElementById("sendFbText");
@@ -5201,11 +5090,6 @@
         adminStatusLabel.textContent = isShopOnline ? t.adminCurrentOnline : t.adminCurrentOffline;
         toggleStatusBtn.textContent = isShopOnline ? t.adminSwitchToOffline : t.adminSwitchToOnline;
         toggleStatusBtn.classList.toggle("is-offline", isShopOnline);
-        adminStockLabel.textContent = t.adminStockLabel;
-        saveStockBtn.textContent = t.adminSaveStock;
-        if (document.activeElement !== adminStockInput) {
-          adminStockInput.value = String(remainingVouchers);
-        }
       }
     }
 
@@ -5285,7 +5169,6 @@
       }
 
       toggleStatusBtn.disabled = true;
-      saveStockBtn.disabled = true;
       seasonBtns.forEach(b => { b.disabled = true; });
       savePricesBtn.disabled = true;
       toggleStatusBtn.textContent = t.adminSaving;
@@ -5327,7 +5210,6 @@
         adminSay("Đã lưu trên trình duyệt này, nhưng lỗi mạng khi ghi lên GitHub.", true);
       } finally {
         toggleStatusBtn.disabled = false;
-        saveStockBtn.disabled = false;
         seasonBtns.forEach(b => { b.disabled = false; });
         savePricesBtn.disabled = false;
         renderShopStatus();
@@ -5373,7 +5255,7 @@
       const list = sitePrices[selectedCat];
       if (!list[selectedPkg]) selectedPkg = 0;
       pkgGrid.innerHTML = list.map((pkg, i) => `
-        <button type="button" class="pkg-btn${i === selectedPkg ? " active" : ""}" role="radio" aria-checked="${i === selectedPkg}" data-i="${i}">
+        <button type="button" class="pkg-btn${pkgPicked && i === selectedPkg ? " active" : ""}" role="radio" aria-checked="${pkgPicked && i === selectedPkg}" data-i="${i}">
           <img src="assets/voucher-${PACKAGE_ICONS[i % PACKAGE_ICONS.length]}.png" alt="">
           <span class="pkg-cards">${escapeHtml(formatCards(pkg.cards))}</span>
           <span class="pkg-unit">${escapeHtml(t.cardUnit)}</span>
@@ -5393,8 +5275,10 @@
       const btn = e.target.closest(".pkg-btn");
       if (!btn) return;
       selectedPkg = Number(btn.dataset.i) || 0;
+      pkgPicked = true;
       statusToast.textContent = "";
       refreshView();
+      part2After.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
     function buildOrderText() {
@@ -5452,7 +5336,6 @@
 
       brandTitle.textContent = t.brand;
       pageHeading.innerHTML = textWithVouchers(t.heading);
-      pageLead.textContent = t.lead;
       labelChooseSection.textContent = t.chooseSection;
 
       cat1Tag.textContent = t.cat1Tag;
@@ -5489,7 +5372,6 @@
       mailInput.placeholder = t.placeholderMail;
       hintMail.textContent = t.hintMail;
 
-      labelPreview.textContent = t.previewLabel;
       setIconText(custLauncherText, "chat", t.chatLauncher);
       custLauncherText.classList.add("with-ico");
       setIconText(custChatTitle, "chat", t.chatTitle);
@@ -5536,14 +5418,13 @@
       totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
       totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span><bdi>${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}</bdi>`;
 
-      msgPreview.textContent = buildOrderText();
-
       // Mục 4 không bắt buộc: khách luôn có thể qua Facebook hoặc mở chat.
       sendFbText.textContent = t.submitBtn;
       setIconText(sendFbNote, "copy", t.submitNote);
       directChatBuyText.innerHTML = textWithVouchers(t.directChatBuyBtn);
       setIconText(directChatBuyNote, "copy", t.directChatNote);
-      renderAutoBox();
+      part2After.hidden = !pkgPicked;
+      renderWays();
       renderStickyTotal();
     }
 
@@ -5653,6 +5534,8 @@
       function store(data) {
         session = {
           uid: data.localId || data.user_id,
+          // Lấy token mới không trả email: giữ email của phiên đang dùng.
+          email: data.email ?? session?.email ?? "",
           idToken: data.idToken || data.id_token,
           refreshToken: data.refreshToken || data.refresh_token,
           expiresAt: Date.now() + (Number(data.expiresIn || data.expires_in) || 3600) * 1000
@@ -5685,10 +5568,18 @@
         get uid() { return session?.uid || ""; },
         get signedIn() { return Boolean(session?.uid && session?.refreshToken); },
         get refreshToken() { return session?.refreshToken || ""; },
+        get email() { return session?.email || ""; },
         async signInAnonymously() {
-          return store(await callAuth(
+          return store({ ...(await callAuth(
             `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`,
             { returnSecureToken: true }
+          )), email: "" });
+        },
+        // Gắn email + mật khẩu vào tài khoản đang dùng: giữ nguyên uid nên giữ lịch sử chat.
+        async linkPassword(email, password) {
+          return store(await callAuth(
+            `https://identitytoolkit.googleapis.com/v1/accounts:update?key=${FIREBASE_API_KEY}`,
+            { idToken: await this.getIdToken(), email, password, returnSecureToken: true }
           ));
         },
         async signInWithPassword(email, password) {
@@ -7222,6 +7113,7 @@
       renderShopStatus();
       startPreview();
       loadBotData();
+      heldPoll(true);
       if (canStreamFirebase) {
         startAdminStream();
       } else {
@@ -7236,6 +7128,7 @@
       isAdminMode = false;
       adminAuth.signOut();
       stopAdminStream();
+      heldPoll(false);
       if (adminPollTimer) {
         clearInterval(adminPollTimer);
         adminPollTimer = null;
@@ -7592,20 +7485,6 @@
       );
     });
 
-    saveStockBtn.addEventListener("click", () => {
-      const nextNum = Math.max(0, parseInt(adminStockInput.value, 10) || 0);
-      adminStockInput.value = String(nextNum);
-      saveStatusJsonToGitHub(
-        isShopOnline,
-        nextNum,
-        selfHelpWaitMinutes,
-        viaLoginWaitMinutes,
-        selfHelpEndAt,
-        viaLoginEndAt,
-        `Update remaining vouchers: ${nextNum}`
-      );
-    });
-
     function setLanguage(lang) {
       selectedLang = lang;
       statusToast.textContent = "";
@@ -7622,12 +7501,14 @@
 
     btnCat1.addEventListener("click", () => {
       selectedCat = 1;
+      pkgPicked = false;
       statusToast.textContent = "";
       refreshView();
     });
 
     btnCat2.addEventListener("click", () => {
       selectedCat = 2;
+      pkgPicked = false;
       statusToast.textContent = "";
       refreshView();
     });
@@ -7659,12 +7540,11 @@
     });
 
     // ==================== MUA TỰ ĐỘNG BẰNG BINANCE (chỉ thẻ màu tự help) ====================
-    // Worker tạo đơn với số tiền lẻ riêng, đọc Binance mỗi phút, rồi chia lệnh add cho các cloud phone.
+    // Khách đăng nhập email + mã PIN 4 số, chọn gói, nhập tag, trả đúng số USDT lẻ. Worker đọc Binance mỗi phút,
+    // khách đọc lưu ý rồi bấm bắt đầu, Worker chia lệnh add cho các cloud phone. Bấm "đã thanh toán" 5 phút chưa thấy tiền thì ngâm đơn.
     const AUTO_I18N = {
       vi: {
         buy: "⚡ Mua tự động bằng Binance", buyNote: "Trả USDT, máy tự add thẻ ngay, không cần chờ shop",
-        noBinance: "Không có Binance? Hãy chat thẳng với shop (nút bên dưới) để thanh toán, shop sẽ tạo đơn cho bạn. Nhược điểm: phải đợi shop trả lời.",
-        cat2: "Thẻ màu giao acc không bán tự động: hãy chat thẳng với shop (nút bên dưới) để mua.",
         title: "Mua tự động bằng Binance", pkg: "{cards} thẻ màu tự help · giá {price}",
         tagLabel: "Mã tag nông trại nhận thẻ", emailLabel: "Email của bạn (shop báo tiến độ đơn vào khung chat)",
         create: "Tạo đơn", creating: "Đang tạo đơn…",
@@ -7691,8 +7571,6 @@
       },
       en: {
         buy: "⚡ Buy instantly with Binance", buyNote: "Pay in USDT and our bot adds the vouchers right away, no waiting for the shop",
-        noBinance: "No Binance? Chat with the shop directly (button below) to pay, and the shop will create the order for you. Downside: you have to wait for the shop to reply.",
-        cat2: "Via Login vouchers are not sold automatically: chat with the shop directly (button below) to buy.",
         title: "Buy instantly with Binance", pkg: "{cards} self service vouchers · price {price}",
         tagLabel: "Farm tag to receive the vouchers", emailLabel: "Your email (the shop posts order updates in the chat)",
         create: "Create order", creating: "Creating order…",
@@ -7719,8 +7597,6 @@
       },
       th: {
         buy: "⚡ ซื้ออัตโนมัติด้วย Binance", buyNote: "จ่ายด้วย USDT บอทแอด vouchers ให้ทันที ไม่ต้องรอร้าน",
-        noBinance: "ไม่มี Binance? แชทกับร้านโดยตรง (ปุ่มด้านล่าง) เพื่อชำระเงิน แล้วร้านจะสร้างออเดอร์ให้ ข้อเสียคือต้องรอร้านตอบ",
-        cat2: "vouchers แบบส่งบัญชีไม่ขายอัตโนมัติ กรุณาแชทกับร้านโดยตรง (ปุ่มด้านล่าง) เพื่อซื้อ",
         title: "ซื้ออัตโนมัติด้วย Binance", pkg: "{cards} vouchers ช่วยเอง · ราคา {price}",
         tagLabel: "แท็กฟาร์มที่จะรับ vouchers", emailLabel: "อีเมลของคุณ (ร้านจะแจ้งความคืบหน้าในแชท)",
         create: "สร้างออเดอร์", creating: "กำลังสร้างออเดอร์…",
@@ -7747,8 +7623,6 @@
       },
       ar: {
         buy: "⚡ اشترِ فورًا عبر Binance", buyNote: "ادفع بـ USDT ويضيف البوت الـ vouchers فورًا دون انتظار المتجر",
-        noBinance: "ليس لديك Binance؟ تحدّث مع المتجر مباشرةً (الزر بالأسفل) للدفع، وسينشئ المتجر الطلب لك. العيب: عليك انتظار رد المتجر.",
-        cat2: "vouchers عبر تسجيل الدخول لا تُباع تلقائيًا: تحدّث مع المتجر مباشرةً (الزر بالأسفل) للشراء.",
         title: "اشترِ فورًا عبر Binance", pkg: "{cards} vouchers خدمة ذاتية · السعر {price}",
         tagLabel: "وسم المزرعة التي تستلم الـ vouchers", emailLabel: "بريدك الإلكتروني (يرسل المتجر تحديثات الطلب في الدردشة)",
         create: "إنشاء الطلب", creating: "جارٍ إنشاء الطلب…",
@@ -7775,8 +7649,6 @@
       },
       km: {
         buy: "⚡ ទិញស្វ័យប្រវត្តិតាម Binance", buyNote: "បង់ជា USDT បូតបន្ថែម vouchers ភ្លាមៗ មិនបាច់រង់ចាំហាង",
-        noBinance: "គ្មាន Binance? សូមឆាតផ្ទាល់ជាមួយហាង (ប៊ូតុងខាងក្រោម) ដើម្បីបង់ប្រាក់ ហាងនឹងបង្កើតការបញ្ជាទិញឱ្យអ្នក។ គុណវិបត្តិ៖ ត្រូវរង់ចាំហាងឆ្លើយ។",
-        cat2: "vouchers ប្រគល់គណនីមិនលក់ស្វ័យប្រវត្តិទេ៖ សូមឆាតផ្ទាល់ជាមួយហាង (ប៊ូតុងខាងក្រោម) ដើម្បីទិញ។",
         title: "ទិញស្វ័យប្រវត្តិតាម Binance", pkg: "{cards} vouchers ជួយខ្លួនឯង · តម្លៃ {price}",
         tagLabel: "ស្លាកកសិដ្ឋានដែលទទួល vouchers", emailLabel: "អ៊ីមែលរបស់អ្នក (ហាងជូនដំណឹងវឌ្ឍនភាពក្នុងឆាត)",
         create: "បង្កើតការបញ្ជាទិញ", creating: "កំពុងបង្កើត…",
@@ -7803,8 +7675,6 @@
       },
       id: {
         buy: "⚡ Beli otomatis dengan Binance", buyNote: "Bayar dengan USDT, bot langsung menambahkan vouchers tanpa menunggu toko",
-        noBinance: "Tidak punya Binance? Chat langsung dengan toko (tombol di bawah) untuk membayar, toko akan membuatkan pesanan untukmu. Kekurangannya: harus menunggu balasan toko.",
-        cat2: "Vouchers via login tidak dijual otomatis: chat langsung dengan toko (tombol di bawah) untuk membeli.",
         title: "Beli otomatis dengan Binance", pkg: "{cards} vouchers bantu sendiri · harga {price}",
         tagLabel: "Tag farm penerima vouchers", emailLabel: "Emailmu (toko mengirim kabar pesanan di chat)",
         create: "Buat pesanan", creating: "Membuat pesanan…",
@@ -7831,8 +7701,6 @@
       },
       fil: {
         buy: "⚡ Bumili agad gamit ang Binance", buyNote: "Magbayad ng USDT at agad idadagdag ng bot ang vouchers, hindi na hihintayin ang shop",
-        noBinance: "Walang Binance? Mag-chat nang direkta sa shop (button sa ibaba) para magbayad, at gagawan ka ng shop ng order. Downside: kailangan mong hintayin ang sagot ng shop.",
-        cat2: "Hindi awtomatikong binebenta ang Via Login vouchers: mag-chat nang direkta sa shop (button sa ibaba) para bumili.",
         title: "Bumili agad gamit ang Binance", pkg: "{cards} self service vouchers · presyo {price}",
         tagLabel: "Farm tag na tatanggap ng vouchers", emailLabel: "Email mo (ipapaalam ng shop ang progreso sa chat)",
         create: "Gumawa ng order", creating: "Ginagawa ang order…",
@@ -7858,182 +7726,514 @@
         view: "Tingnan ang order", close: "Isara"
       }
     };
-    const AUTO_KEY = "okenshop_auto_oid";
-    const autoBox = document.getElementById("autoBox");
-    const autoBuyBtn = document.getElementById("autoBuyBtn");
-    const autoNote = document.getElementById("autoNote");
-    const autoCat2Note = document.getElementById("autoCat2Note");
+    // Chữ mới cho phần mua tự động (đăng nhập email + mã PIN, Đơn của tôi, ngâm đơn, đọc lưu ý rồi bắt đầu).
+    const AUTO_MORE = {
+      vi: {
+        ways: "Chọn cách mua:", p1Sub: "Trả USDT, bot tự add thẻ ngay. Xem tiến độ từng đơn, đặt thêm đơn dễ dàng.",
+        p2: "💬 Chọn gói và chat với shop", p2Sub: "Thẻ tự help hoặc giao acc. Trả MoMo, ngân hàng hoặc Binance, shop làm cho bạn.",
+        loginNote: "Đăng nhập bằng email và mã PIN 4 số để xem lại đơn ở bất kỳ máy nào.", emailL: "Email", pinL: "Mã PIN 4 số", pin2L: "Nhập lại mã PIN",
+        newAcc: "Email này chưa có tài khoản? Nhập lại mã PIN để tạo tài khoản. Nếu bạn đã tạo tài khoản rồi thì mã PIN vừa nhập bị sai.",
+        next: "Tiếp tục", signing: "Đang đăng nhập…", forgot: "Quên mã PIN?",
+        errPin: "Mã PIN phải là 4 chữ số.", errPin2: "Hai mã PIN không giống nhau.", errWrong: "Sai mã PIN. Bấm “Quên mã PIN?” để đặt lại qua email.",
+        errMany: "Nhập sai nhiều lần. Đợi vài phút rồi thử lại.",
+        resetSent: "Đã gửi thư đặt lại mã PIN tới {email}. Mở thư (xem cả mục Spam) và bấm vào link trong thư.",
+        resetTitle: "Đặt mã PIN mới", resetPinL: "Mã PIN mới (4 số)", resetBtn: "Lưu mã PIN mới", resetOk: "Đã đổi mã PIN. Đăng nhập bằng mã PIN mới nhé.",
+        resetBad: "Link đặt lại đã hết hạn hoặc đã dùng rồi. Bấm “Quên mã PIN?” để gửi lại.", logout: "Đăng xuất",
+        mine: "Đơn của tôi", empty: "Bạn chưa có đơn nào. Bấm “Đặt đơn mới” để mua.", add: "➕ Đặt đơn mới", back: "← Đơn của tôi",
+        step1: "1. Chọn gói", step2: "2. Mã tag nông trại nhận thẻ", noPkg: "Hiện chưa có gói bán tự động. Bạn chat với shop để mua nhé.",
+        paidBtn: "Tôi đã thanh toán", recheck: "Kiểm tra lại",
+        claimed: "Đang chờ Binance báo tiền về. Còn {t}: nếu vẫn chưa thấy đúng số tiền, đơn chuyển cho shop kiểm tra.",
+        held: "🧊 Chưa thấy khoản {amt} USDT đúng số lẻ. Đơn đã chuyển cho shop kiểm tra, shop trả lời bạn trong khung chat.",
+        readTitle: "✅ Đã nhận tiền! Đọc kỹ lưu ý trước khi bot add:", readBtn: "Tôi đã đọc, bắt đầu",
+        autoStart: "Không bấm thì bot tự bắt đầu lúc {time}.", starting: "Bot bắt đầu add trong khoảng 1 phút.",
+        rHeld: "shop đang kiểm tra tiền", rRead: "chờ bạn bấm bắt đầu", rExp: "hết hạn", rCancel: "đã hủy", rHandled: "shop đã xử lý",
+        pushAsk: "🔔 Bật thông báo để biết khi đơn xong hoặc tạm dừng", pushBtn: "Bật thông báo"
+      },
+      en: {
+        ways: "Choose how to buy:", p1Sub: "Pay in USDT and the bot adds vouchers right away. Track every order and reorder easily.",
+        p2: "💬 Pick a package and chat with the shop", p2Sub: "Self service or Via Login vouchers. Pay with MoMo, bank or Binance and the shop does it for you.",
+        loginNote: "Sign in with your email and a 4-digit PIN to see your orders on any device.", emailL: "Email", pinL: "4-digit PIN", pin2L: "Enter the PIN again",
+        newAcc: "No account for this email yet? Enter the PIN again to create one. If you already have an account, the PIN you entered is wrong.",
+        next: "Continue", signing: "Signing in…", forgot: "Forgot PIN?",
+        errPin: "The PIN must be 4 digits.", errPin2: "The two PINs don't match.", errWrong: "Wrong PIN. Tap “Forgot PIN?” to reset it by email.",
+        errMany: "Too many wrong tries. Wait a few minutes and try again.",
+        resetSent: "We sent a PIN reset email to {email}. Open it (check Spam too) and tap the link.",
+        resetTitle: "Set a new PIN", resetPinL: "New PIN (4 digits)", resetBtn: "Save new PIN", resetOk: "PIN changed. Sign in with your new PIN.",
+        resetBad: "This reset link has expired or was already used. Tap “Forgot PIN?” to get a new one.", logout: "Sign out",
+        mine: "My orders", empty: "You have no orders yet. Tap “New order” to buy.", add: "➕ New order", back: "← My orders",
+        step1: "1. Choose a package", step2: "2. Farm tag to receive the vouchers", noPkg: "No packages are sold automatically right now. Please chat with the shop to buy.",
+        paidBtn: "I've paid", recheck: "Check again",
+        claimed: "Waiting for Binance to confirm the payment. {t} left: if the exact amount still isn't found, the order goes to the shop to check.",
+        held: "🧊 No payment of exactly {amt} USDT found yet. The order was passed to the shop to check; the shop will reply in the chat.",
+        readTitle: "✅ Payment received! Read these notes before the bot starts:", readBtn: "I've read it, start",
+        autoStart: "If you don't tap, the bot starts by itself at {time}.", starting: "The bot starts adding within about 1 minute.",
+        rHeld: "shop is checking the payment", rRead: "waiting for you to tap start", rExp: "expired", rCancel: "cancelled", rHandled: "handled by the shop",
+        pushAsk: "🔔 Turn on notifications to know when an order finishes or pauses", pushBtn: "Turn on"
+      },
+      th: {
+        ways: "เลือกวิธีซื้อ:", p1Sub: "จ่ายด้วย USDT บอทแอด vouchers ให้ทันที ดูความคืบหน้าทุกออเดอร์และสั่งเพิ่มได้ง่าย",
+        p2: "💬 เลือกแพ็กแล้วแชทกับร้าน", p2Sub: "vouchers ช่วยเอง หรือแบบส่งบัญชี จ่ายผ่าน MoMo ธนาคาร หรือ Binance ร้านจัดการให้",
+        loginNote: "เข้าสู่ระบบด้วยอีเมลและ PIN 4 หลัก เพื่อดูออเดอร์ได้จากทุกเครื่อง", emailL: "อีเมล", pinL: "PIN 4 หลัก", pin2L: "ใส่ PIN อีกครั้ง",
+        newAcc: "อีเมลนี้ยังไม่มีบัญชี? ใส่ PIN อีกครั้งเพื่อสร้างบัญชี ถ้าคุณมีบัญชีแล้ว แปลว่า PIN ที่ใส่ไม่ถูกต้อง",
+        next: "ดำเนินการต่อ", signing: "กำลังเข้าสู่ระบบ…", forgot: "ลืม PIN?",
+        errPin: "PIN ต้องเป็นตัวเลข 4 หลัก", errPin2: "PIN ทั้งสองไม่ตรงกัน", errWrong: "PIN ไม่ถูกต้อง กด “ลืม PIN?” เพื่อตั้งใหม่ทางอีเมล",
+        errMany: "ใส่ผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
+        resetSent: "ส่งอีเมลตั้ง PIN ใหม่ไปที่ {email} แล้ว เปิดอีเมล (ดูในสแปมด้วย) แล้วกดลิงก์",
+        resetTitle: "ตั้ง PIN ใหม่", resetPinL: "PIN ใหม่ (4 หลัก)", resetBtn: "บันทึก PIN ใหม่", resetOk: "เปลี่ยน PIN แล้ว เข้าสู่ระบบด้วย PIN ใหม่ได้เลย",
+        resetBad: "ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว กด “ลืม PIN?” เพื่อขอลิงก์ใหม่", logout: "ออกจากระบบ",
+        mine: "ออเดอร์ของฉัน", empty: "คุณยังไม่มีออเดอร์ กด “สั่งออเดอร์ใหม่” เพื่อซื้อ", add: "➕ สั่งออเดอร์ใหม่", back: "← ออเดอร์ของฉัน",
+        step1: "1. เลือกแพ็ก", step2: "2. แท็กฟาร์มที่จะรับ vouchers", noPkg: "ตอนนี้ยังไม่มีแพ็กที่ขายอัตโนมัติ กรุณาแชทกับร้านเพื่อซื้อ",
+        paidBtn: "ฉันชำระเงินแล้ว", recheck: "ตรวจอีกครั้ง",
+        claimed: "กำลังรอ Binance ยืนยันการชำระเงิน เหลือ {t}: ถ้ายังไม่พบยอดที่ตรง ออเดอร์จะส่งให้ร้านตรวจสอบ",
+        held: "🧊 ยังไม่พบยอด {amt} USDT ที่ตรงทุกหลัก ออเดอร์ถูกส่งให้ร้านตรวจสอบแล้ว ร้านจะตอบในแชท",
+        readTitle: "✅ ได้รับเงินแล้ว! อ่านหมายเหตุก่อนบอทเริ่มแอด:", readBtn: "อ่านแล้ว เริ่มเลย",
+        autoStart: "ถ้าไม่กด บอทจะเริ่มเองเวลา {time}", starting: "บอทจะเริ่มแอดภายในประมาณ 1 นาที",
+        rHeld: "ร้านกำลังตรวจสอบการชำระเงิน", rRead: "รอคุณกดเริ่ม", rExp: "หมดอายุ", rCancel: "ยกเลิกแล้ว", rHandled: "ร้านจัดการแล้ว",
+        pushAsk: "🔔 เปิดการแจ้งเตือนเพื่อรู้เมื่อออเดอร์เสร็จหรือหยุดชั่วคราว", pushBtn: "เปิด"
+      },
+      ar: {
+        ways: "اختر طريقة الشراء:", p1Sub: "ادفع بـ USDT ويضيف البوت الـ vouchers فورًا. تابع كل طلب واطلب من جديد بسهولة.",
+        p2: "💬 اختر باقة وتحدّث مع المتجر", p2Sub: "vouchers خدمة ذاتية أو عبر تسجيل الدخول. ادفع عبر MoMo أو البنك أو Binance والمتجر ينجزها لك.",
+        loginNote: "سجّل الدخول ببريدك الإلكتروني ورمز PIN من 4 أرقام لترى طلباتك على أي جهاز.", emailL: "البريد الإلكتروني", pinL: "رمز PIN من 4 أرقام", pin2L: "أدخل رمز PIN مرة أخرى",
+        newAcc: "لا يوجد حساب لهذا البريد بعد؟ أدخل رمز PIN مرة أخرى لإنشاء حساب. إن كان لديك حساب فالرمز الذي أدخلته خاطئ.",
+        next: "متابعة", signing: "جارٍ تسجيل الدخول…", forgot: "نسيت رمز PIN؟",
+        errPin: "يجب أن يتكون رمز PIN من 4 أرقام.", errPin2: "الرمزان غير متطابقين.", errWrong: "رمز PIN خاطئ. اضغط “نسيت رمز PIN؟” لإعادة تعيينه عبر البريد.",
+        errMany: "محاولات خاطئة كثيرة. انتظر بضع دقائق ثم حاول مجددًا.",
+        resetSent: "أرسلنا رسالة لإعادة تعيين رمز PIN إلى {email}. افتحها (تحقق من البريد المزعج أيضًا) واضغط الرابط.",
+        resetTitle: "تعيين رمز PIN جديد", resetPinL: "رمز PIN جديد (4 أرقام)", resetBtn: "حفظ الرمز الجديد", resetOk: "تم تغيير رمز PIN. سجّل الدخول بالرمز الجديد.",
+        resetBad: "انتهت صلاحية رابط إعادة التعيين أو استُخدم من قبل. اضغط “نسيت رمز PIN؟” لطلب رابط جديد.", logout: "تسجيل الخروج",
+        mine: "طلباتي", empty: "ليس لديك طلبات بعد. اضغط “طلب جديد” للشراء.", add: "➕ طلب جديد", back: "← طلباتي",
+        step1: "1. اختر باقة", step2: "2. وسم المزرعة التي تستلم الـ vouchers", noPkg: "لا توجد باقات تُباع تلقائيًا الآن. تحدّث مع المتجر للشراء.",
+        paidBtn: "لقد دفعت", recheck: "تحقق مرة أخرى",
+        claimed: "بانتظار تأكيد Binance للدفعة. متبقٍ {t}: إن لم نجد المبلغ المطابق فسيُحوَّل الطلب إلى المتجر للتحقق.",
+        held: "🧊 لم نجد دفعة بمبلغ {amt} USDT بالضبط بعد. حُوِّل الطلب إلى المتجر للتحقق، وسيرد عليك في الدردشة.",
+        readTitle: "✅ تم استلام الدفعة! اقرأ هذه الملاحظات قبل أن يبدأ البوت:", readBtn: "قرأتها، ابدأ",
+        autoStart: "إن لم تضغط، يبدأ البوت تلقائيًا عند {time}.", starting: "يبدأ البوت الإضافة خلال دقيقة تقريبًا.",
+        rHeld: "المتجر يتحقق من الدفعة", rRead: "بانتظار ضغطك على ابدأ", rExp: "منتهي الصلاحية", rCancel: "ملغى", rHandled: "عالجه المتجر",
+        pushAsk: "🔔 فعّل الإشعارات لتعرف متى ينتهي الطلب أو يتوقف", pushBtn: "تفعيل"
+      },
+      km: {
+        ways: "ជ្រើសរបៀបទិញ៖", p1Sub: "បង់ជា USDT បូតបន្ថែម vouchers ភ្លាមៗ។ តាមដានរាល់ការបញ្ជាទិញ និងបញ្ជាទិញថែមបានងាយ។",
+        p2: "💬 ជ្រើសកញ្ចប់ ហើយឆាតជាមួយហាង", p2Sub: "vouchers ជួយខ្លួនឯង ឬប្រគល់គណនី។ បង់តាម MoMo ធនាគារ ឬ Binance ហាងធ្វើឱ្យអ្នក។",
+        loginNote: "ចូលដោយអ៊ីមែល និង PIN 4 ខ្ទង់ ដើម្បីមើលការបញ្ជាទិញលើឧបករណ៍ណាក៏បាន។", emailL: "អ៊ីមែល", pinL: "PIN 4 ខ្ទង់", pin2L: "បញ្ចូល PIN ម្ដងទៀត",
+        newAcc: "អ៊ីមែលនេះមិនទាន់មានគណនី? បញ្ចូល PIN ម្ដងទៀតដើម្បីបង្កើតគណនី។ បើអ្នកមានគណនីរួចហើយ PIN ដែលបានបញ្ចូលខុស។",
+        next: "បន្ត", signing: "កំពុងចូល…", forgot: "ភ្លេច PIN?",
+        errPin: "PIN ត្រូវតែជាលេខ 4 ខ្ទង់។", errPin2: "PIN ទាំងពីរមិនដូចគ្នា។", errWrong: "PIN ខុស។ ចុច “ភ្លេច PIN?” ដើម្បីកំណត់ថ្មីតាមអ៊ីមែល។",
+        errMany: "បញ្ចូលខុសច្រើនដងពេក។ រង់ចាំប៉ុន្មាននាទី រួចសាកម្ដងទៀត។",
+        resetSent: "បានផ្ញើអ៊ីមែលកំណត់ PIN ថ្មីទៅ {email}។ បើកអ៊ីមែល (មើលក្នុង Spam ផង) ហើយចុចតំណ។",
+        resetTitle: "កំណត់ PIN ថ្មី", resetPinL: "PIN ថ្មី (4 ខ្ទង់)", resetBtn: "រក្សាទុក PIN ថ្មី", resetOk: "បានប្ដូរ PIN ហើយ។ សូមចូលដោយ PIN ថ្មី។",
+        resetBad: "តំណនេះផុតកំណត់ ឬត្រូវបានប្រើរួច។ ចុច “ភ្លេច PIN?” ដើម្បីផ្ញើម្ដងទៀត។", logout: "ចាកចេញ",
+        mine: "ការបញ្ជាទិញរបស់ខ្ញុំ", empty: "អ្នកមិនទាន់មានការបញ្ជាទិញទេ។ ចុច “បញ្ជាទិញថ្មី” ដើម្បីទិញ។", add: "➕ បញ្ជាទិញថ្មី", back: "← ការបញ្ជាទិញរបស់ខ្ញុំ",
+        step1: "1. ជ្រើសកញ្ចប់", step2: "2. ស្លាកកសិដ្ឋានដែលទទួល vouchers", noPkg: "ឥឡូវមិនមានកញ្ចប់លក់ស្វ័យប្រវត្តិទេ។ សូមឆាតជាមួយហាងដើម្បីទិញ។",
+        paidBtn: "ខ្ញុំបានបង់ហើយ", recheck: "ពិនិត្យម្ដងទៀត",
+        claimed: "កំពុងរង់ចាំ Binance បញ្ជាក់ការបង់ប្រាក់។ នៅសល់ {t}៖ បើនៅតែមិនឃើញចំនួនត្រូវ ការបញ្ជាទិញនឹងបញ្ជូនទៅហាងពិនិត្យ។",
+        held: "🧊 មិនទាន់ឃើញការបង់ប្រាក់ {amt} USDT ត្រូវគ្រប់ខ្ទង់ទេ។ ការបញ្ជាទិញបានបញ្ជូនទៅហាងពិនិត្យ ហាងនឹងឆ្លើយក្នុងឆាត។",
+        readTitle: "✅ បានទទួលប្រាក់! សូមអានការណែនាំមុនពេលបូតចាប់ផ្តើម៖", readBtn: "បានអានហើយ ចាប់ផ្តើម",
+        autoStart: "បើមិនចុច បូតនឹងចាប់ផ្តើមដោយខ្លួនឯងនៅម៉ោង {time}។", starting: "បូតចាប់ផ្តើមបន្ថែមក្នុងរយៈពេលប្រហែល 1 នាទី។",
+        rHeld: "ហាងកំពុងពិនិត្យការបង់ប្រាក់", rRead: "រង់ចាំអ្នកចុចចាប់ផ្តើម", rExp: "ផុតកំណត់", rCancel: "បានបោះបង់", rHandled: "ហាងបានដោះស្រាយ",
+        pushAsk: "🔔 បើកការជូនដំណឹង ដើម្បីដឹងពេលការបញ្ជាទិញរួច ឬផ្អាក", pushBtn: "បើក"
+      },
+      id: {
+        ways: "Pilih cara membeli:", p1Sub: "Bayar dengan USDT, bot langsung menambahkan vouchers. Pantau setiap pesanan dan pesan lagi dengan mudah.",
+        p2: "💬 Pilih paket dan chat dengan toko", p2Sub: "Vouchers bantu sendiri atau via login. Bayar lewat MoMo, bank, atau Binance, toko yang mengerjakan.",
+        loginNote: "Masuk dengan email dan PIN 4 angka agar pesananmu bisa dilihat di perangkat mana pun.", emailL: "Email", pinL: "PIN 4 angka", pin2L: "Masukkan PIN lagi",
+        newAcc: "Email ini belum punya akun? Masukkan PIN lagi untuk membuat akun. Jika kamu sudah punya akun, PIN yang dimasukkan salah.",
+        next: "Lanjut", signing: "Sedang masuk…", forgot: "Lupa PIN?",
+        errPin: "PIN harus 4 angka.", errPin2: "Kedua PIN tidak sama.", errWrong: "PIN salah. Ketuk “Lupa PIN?” untuk mengatur ulang lewat email.",
+        errMany: "Terlalu banyak percobaan salah. Tunggu beberapa menit lalu coba lagi.",
+        resetSent: "Email untuk mengatur ulang PIN sudah dikirim ke {email}. Buka emailnya (cek juga folder Spam) lalu ketuk tautannya.",
+        resetTitle: "Atur PIN baru", resetPinL: "PIN baru (4 angka)", resetBtn: "Simpan PIN baru", resetOk: "PIN sudah diganti. Masuk dengan PIN baru ya.",
+        resetBad: "Tautan ini sudah kedaluwarsa atau sudah dipakai. Ketuk “Lupa PIN?” untuk mengirim ulang.", logout: "Keluar",
+        mine: "Pesanan saya", empty: "Kamu belum punya pesanan. Ketuk “Pesanan baru” untuk membeli.", add: "➕ Pesanan baru", back: "← Pesanan saya",
+        step1: "1. Pilih paket", step2: "2. Tag farm penerima vouchers", noPkg: "Saat ini belum ada paket yang dijual otomatis. Chat dengan toko untuk membeli ya.",
+        paidBtn: "Saya sudah bayar", recheck: "Periksa lagi",
+        claimed: "Menunggu Binance mengonfirmasi pembayaran. Sisa {t}: jika nominal yang tepat belum terlihat, pesanan diteruskan ke toko untuk dicek.",
+        held: "🧊 Pembayaran tepat {amt} USDT belum ditemukan. Pesanan diteruskan ke toko untuk dicek; toko akan membalas di chat.",
+        readTitle: "✅ Pembayaran diterima! Baca catatan ini sebelum bot mulai:", readBtn: "Sudah saya baca, mulai",
+        autoStart: "Jika tidak diketuk, bot mulai sendiri pukul {time}.", starting: "Bot mulai menambahkan dalam sekitar 1 menit.",
+        rHeld: "toko sedang mengecek pembayaran", rRead: "menunggu kamu mengetuk mulai", rExp: "kedaluwarsa", rCancel: "dibatalkan", rHandled: "sudah ditangani toko",
+        pushAsk: "🔔 Nyalakan notifikasi agar tahu saat pesanan selesai atau dijeda", pushBtn: "Nyalakan"
+      },
+      fil: {
+        ways: "Piliin kung paano bibili:", p1Sub: "Magbayad ng USDT at agad idadagdag ng bot ang vouchers. Subaybayan ang bawat order at umorder ulit nang madali.",
+        p2: "💬 Pumili ng package at mag-chat sa shop", p2Sub: "Self service o Via Login vouchers. Magbayad gamit ang MoMo, bangko o Binance at ang shop na ang bahala.",
+        loginNote: "Mag-sign in gamit ang email at 4-digit PIN para makita ang mga order mo sa kahit anong device.", emailL: "Email", pinL: "4-digit PIN", pin2L: "Ilagay ulit ang PIN",
+        newAcc: "Wala pang account ang email na ito? Ilagay ulit ang PIN para gumawa ng account. Kung may account ka na, mali ang PIN na inilagay mo.",
+        next: "Magpatuloy", signing: "Nagsa-sign in…", forgot: "Nakalimutan ang PIN?",
+        errPin: "Dapat 4 na digit ang PIN.", errPin2: "Hindi magkapareho ang dalawang PIN.", errWrong: "Mali ang PIN. I-tap ang “Nakalimutan ang PIN?” para i-reset sa email.",
+        errMany: "Masyadong maraming maling subok. Maghintay ng ilang minuto at subukan ulit.",
+        resetSent: "Nagpadala kami ng email para i-reset ang PIN sa {email}. Buksan ito (tingnan din ang Spam) at i-tap ang link.",
+        resetTitle: "Magtakda ng bagong PIN", resetPinL: "Bagong PIN (4 na digit)", resetBtn: "I-save ang bagong PIN", resetOk: "Napalitan na ang PIN. Mag-sign in gamit ang bagong PIN.",
+        resetBad: "Expired na o nagamit na ang link na ito. I-tap ang “Nakalimutan ang PIN?” para magpadala ulit.", logout: "Mag-sign out",
+        mine: "Mga order ko", empty: "Wala ka pang order. I-tap ang “Bagong order” para bumili.", add: "➕ Bagong order", back: "← Mga order ko",
+        step1: "1. Pumili ng package", step2: "2. Farm tag na tatanggap ng vouchers", noPkg: "Wala pang package na awtomatikong binebenta ngayon. Mag-chat sa shop para bumili.",
+        paidBtn: "Nakapagbayad na ako", recheck: "Suriin ulit",
+        claimed: "Hinihintay ang kumpirmasyon ng Binance. {t} na lang: kung wala pa ring eksaktong halaga, ipapasa ang order sa shop para suriin.",
+        held: "🧊 Wala pang nakitang bayad na eksaktong {amt} USDT. Ipinasa ang order sa shop para suriin; sasagot ang shop sa chat.",
+        readTitle: "✅ Natanggap ang bayad! Basahin ang mga paalala bago magsimula ang bot:", readBtn: "Nabasa ko na, simulan",
+        autoStart: "Kung hindi mo i-tap, kusang magsisimula ang bot ng {time}.", starting: "Magsisimulang mag-add ang bot sa loob ng mga 1 minuto.",
+        rHeld: "sinusuri ng shop ang bayad", rRead: "hinihintay kang mag-tap ng simulan", rExp: "expired", rCancel: "kinansela", rHandled: "naasikaso na ng shop",
+        pushAsk: "🔔 I-on ang notifications para malaman kapag tapos o naka-pause ang order", pushBtn: "I-on"
+      }
+    };
+    Object.keys(AUTO_MORE).forEach(l => Object.assign(AUTO_I18N[l], AUTO_MORE[l]));
+
     const autoResume = document.getElementById("autoResume");
     const autoModal = document.getElementById("autoModal");
     const autoBody = document.getElementById("autoBody");
-    const auto = { oid: "", o: null, err: "", note: "", busy: false, poll: 0, clock: 0 };
-    try { auto.oid = localStorage.getItem(AUTO_KEY) || ""; } catch (_) {}
+    const wayAuto = document.getElementById("wayAuto");
+    const wayChat = document.getElementById("wayChat");
+    const part2 = document.getElementById("part2");
+    const part2After = document.getElementById("part2After");
+    // Firebase cần mật khẩu từ 6 ký tự: mã PIN 4 số ghép thêm chữ cố định.
+    // shortcut: PIN 4 số dò được nếu kẻ xấu thử từ nhiều máy (Firebase chỉ chặn theo máy); cần chặt hơn thì cho khách đặt mật khẩu dài.
+    const PIN_PASS = pin => "okhd-" + pin;
+    const auto = {
+      view: "", oid: "", orders: {}, loaded: false, pick: -1, tag: "", email: "", pin2: false, keepPin: "",
+      err: "", note: "", busy: false, timer: 0, clock: 0,
+      reset: urlParams.get("mode") === "resetPassword" ? String(urlParams.get("oobCode") || "") : ""
+    };
 
     const autoT = () => AUTO_I18N[selectedLang] || AUTO_I18N.en;
     const autoFill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
-    const autoPkg = () => (selectedCat === 1 ? (sitePrices[1][selectedPkg] || sitePrices[1][0]) : null);
     const autoClock = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const autoWhen = ms => new Date(ms).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const autoMMSS = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     const autoAmount = o => (Number(o.amt) / 1000).toFixed(3);
+    const autoUser = () => (customerAuth.signedIn && customerAuth.email) || "";
+    const autoPkgs = () => (sitePrices[1] || []).filter(p => p.auto);
+    // Số thẻ bot add cho đơn. Giống Worker (goalOf): mỗi máy add đúng "Thẻ mỗi máy" làm tròn lên bội số của 3.
+    const ordEach = per => Math.ceil(per / 3) * 3;
+    const ordGoal = o => (o.m && o.per ? Math.max(Number(o.cards) || 0, o.m * ordEach(o.per)) : Number(o.cards) || 0);
+    // Giống Worker (started): bot chia máy khi khách bấm "Tôi đã đọc, bắt đầu" hoặc 10 phút sau khi nhận tiền.
+    const autoStarted = o => o.src === "admin" || Boolean(o.go) || Date.now() > (Number(o.paidAt) || 0) + 10 * 60000 || Object.keys(o.jobs || {}).length > 0;
+    const autoIds = () => Object.keys(auto.orders).sort().reverse();
+    const autoPct = o => Math.min(100, Math.round(100 * (Number(o.sent) || 0) / (ordGoal(o) || 1)));
+    const autoBarHtml = o => `<span class="auto-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${autoPct(o)}"><i style="width:${autoPct(o)}%"></i></span>`;
 
-    function renderAutoBox() {
-      const t = autoT(), pkg = autoPkg();
-      autoBox.hidden = !(pkg && pkg.auto);
-      autoCat2Note.hidden = selectedCat !== 2;
-      document.getElementById("autoBuyText").textContent = t.buy;
-      document.getElementById("autoBuyNote").textContent = t.buyNote;
-      autoNote.textContent = t.noBinance;
-      autoCat2Note.textContent = t.cat2;
-      const o = auto.o;
-      // Bar nhắc đơn: đơn chưa xong, hoặc xong trong 24 giờ qua.
-      const show = o && (o.open || (o.st === "done" && Date.now() - (o.doneAt || 0) < 86400e3));
-      autoResume.hidden = !show;
-      if (!show) return;
-      const v = { sent: Number(o.sent) || 0, cards: o.cards, time: autoClock(o.pause || 0) };
-      const st = o.st === "wait" ? t.rWait : o.st === "pause" ? t.rPause : o.st === "done" ? t.rDone : t.rRun;
-      document.getElementById("autoResumeText").textContent = `${t.resume} ${formatCards(o.cards)} → ${o.tag} · ${autoFill(st, v)}`;
-      document.getElementById("autoResumeBtn").textContent = t.view;
+    function autoState(o) {
+      const t = autoT(), v = { sent: formatCards(Number(o.sent) || 0), cards: formatCards(ordGoal(o)), time: autoClock(o.pause || 0) };
+      const k = o.st === "wait" ? "rWait" : o.st === "held" ? "rHeld" : o.st === "pause" ? "rPause" : o.st === "done" ? "rDone"
+        : o.st === "expired" ? "rExp" : o.st === "cancel" ? "rCancel" : o.st === "handled" ? "rHandled"
+        : o.st === "paid" && !autoStarted(o) ? "rRead" : "rRun";
+      return autoFill(t[k], v);
+    }
+
+    // Thanh nhỏ dưới đáy: đơn chưa xong mới nhất (hoặc đơn vừa xong trong 1 giờ), bấm để xem.
+    function renderAutoBar() {
+      const ids = autoIds();
+      const id = ids.find(i => auto.orders[i].open) || ids.find(i => auto.orders[i].st === "done" && Date.now() - (auto.orders[i].doneAt || 0) < 3600e3);
+      autoResume.hidden = !id || isAdminRoute || !autoUser();
+      if (autoResume.hidden) return;
+      const o = auto.orders[id];
+      autoResume.dataset.oid = id;
+      document.getElementById("autoResumeText").textContent = `⚡ ${o.tag} · ${autoState(o)}`;
+      document.getElementById("autoResumeBtn").textContent = autoT().view;
+    }
+
+    // Hai cách mua trên trang chính: 1. Mua tự động bằng Binance, 2. Chọn gói và chat với shop.
+    function renderWays() {
+      const t = autoT();
+      pageLead.textContent = t.ways;
+      document.getElementById("wayAutoTitle").textContent = t.buy;
+      document.getElementById("wayAutoSub").textContent = t.p1Sub;
+      document.getElementById("wayChatTitle").textContent = t.p2;
+      document.getElementById("wayChatSub").textContent = t.p2Sub;
+      wayAuto.hidden = !autoPkgs().length;
+      renderAutoBar();
+      if (autoModal.open && !["login", "reset", "new"].includes(auto.view)) autoRender();
     }
 
     async function autoApi(route, body) {
-      await ensureCustomerSession();
       const token = await customerAuth.getIdToken();
       const res = await fetch(SHOP_NOTIFY_URL + route, { method: "POST", body: JSON.stringify({ token, ...body }) });
       return { status: res.status, data: await res.json().catch(() => ({})) };
     }
 
-    // Đọc lại đơn của chính khách (luật Firebase chỉ cho đọc đơn có uid của mình).
-    async function autoLoad() {
-      if (!auto.oid || !customerAuth.signedIn) return;
-      try {
-        const res = await firebaseDbFetch(customerAuth, `orders/${auto.oid}.json`);
-        if (!res.ok) return;
-        const o = await res.json();
-        if (!o) { auto.oid = ""; auto.o = null; try { localStorage.removeItem(AUTO_KEY); } catch (_) {} }
-        else auto.o = o;
-      } catch (_) { return; }
-      renderAutoBox();
-      if (autoModal.open) autoRender();
+    // Quên / đặt lại mã PIN (Firebase gửi thư; link trong thư mở lại trang này với ?mode=resetPassword).
+    async function authCall(method, body) {
+      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${method}?key=${FIREBASE_API_KEY}`, {
+        method: "POST", headers: { "Content-Type": "application/json", "X-Firebase-Locale": selectedLang }, body: JSON.stringify(body)
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d?.error?.message || `HTTP ${res.status}`);
+      return d;
     }
 
-    function autoErrText(code) {
-      const t = autoT();
-      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail }[code] || t.errNet;
+    // Đơn của khách: mã đơn ở ordu/<uid> (luật Firebase chỉ cho khách đọc của mình). Đơn đã xong thì không đọc lại.
+    async function autoLoad() {
+      try {
+        if (!autoUser()) return;
+        const res = await firebaseDbFetch(customerAuth, `ordu/${encodeURIComponent(customerAuth.uid)}.json`);
+        if (!res.ok) return;
+        const idx = await res.json();
+        const ids = (typeof idx === "string" ? [idx] : Object.keys(idx || {})).sort().slice(-20);
+        await Promise.all(ids.filter(id => !auto.orders[id] || auto.orders[id].open).map(async id => {
+          const r = await firebaseDbFetch(customerAuth, `orders/${id}.json`);
+          const o = r.ok ? await r.json() : null;
+          if (o) auto.orders[id] = o;
+        }));
+        auto.loaded = true;
+        renderAutoBar();
+        if (autoModal.open && !["login", "reset", "new"].includes(auto.view)) autoRender();
+      } catch (_) {
+      } finally {
+        autoPoll();
+      }
+    }
+
+    // Có đơn chưa xong: xem lại mỗi 10 giây khi đang mở cửa sổ, mỗi 30 giây khi không mở.
+    function autoPoll() {
+      clearTimeout(auto.timer);
+      const open = Object.values(auto.orders).some(o => o.open);
+      if (!autoUser() || (!open && !autoModal.open)) return;
+      auto.timer = setTimeout(() => (document.hidden ? autoPoll() : autoLoad()), autoModal.open ? 10000 : 30000);
+    }
+
+    function autoErrText(x) {
+      const t = autoT(), c = String(x?.message || x || "");
+      if (/TOO_MANY/.test(c)) return t.errMany;
+      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail, login: t.loginNote }[c] || t.errNet;
     }
 
     function autoRender() {
-      const t = autoT(), o = auto.o, e = escapeHtml, pkg = autoPkg();
-      document.getElementById("autoTitle").textContent = t.title;
+      const t = autoT(), e = escapeHtml, unit = I18N[selectedLang].cardUnit;
+      document.getElementById("autoTitle").textContent = { reset: t.resetTitle, list: t.mine, new: t.add.replace(/^➕\s*/, "") }[auto.view] || t.title;
       autoModal.querySelector(".auto-x").setAttribute("aria-label", t.close);
       const err = auto.err ? `<p class="auto-err" role="alert">${e(auto.err)}</p>` : "";
-      const note = auto.note ? `<p class="auto-small">${e(auto.note)}</p>` : "";
-      const chatBtn = `<button type="button" class="auto-ghost" data-a="chat">${e(t.chat)}</button>`;
-      const v = o ? { tag: o.tag, sent: formatCards(Number(o.sent) || 0), cards: formatCards(o.cards), time: autoClock(o.pause || 0), n: o.full || 0 } : {};
+      const note = auto.note ? `<p class="auto-small" role="status">${e(auto.note)}</p>` : "";
+      const btn = (a, text, cls = "auto-buy-btn") => `<button type="button" class="${cls}" data-a="${a}"${auto.busy ? " disabled" : ""}>${e(text)}</button>`;
+      const pinInput = (id, label, ac) => `<label>${e(label)}<input type="password" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${ac}" dir="ltr"></label>`;
+      const back = btn("list", t.back, "auto-ghost"), chat = btn("chat", t.chat, "auto-ghost");
       let html;
-      if (!o || o.st === "expired" || o.st === "cancel" || (o.st === "done" && auto.fresh)) {
-        // Chưa có đơn (hoặc đơn cũ đã hết hạn / hủy): form tạo đơn cho gói đang chọn. Đơn vừa hết hạn / hủy trong 1 giờ thì nhắc.
-        const recent = o && Date.now() - (o.exp || 0) < 3600e3;
-        const old = recent && o.st === "expired" ? `<p>${e(t.expired)}</p>` : recent && o.st === "cancel" ? `<p>${e(t.canceled)}</p>` : "";
-        html = old + (pkg && pkg.auto ? `
-          <p><b>${e(autoFill(t.pkg, { cards: formatCards(pkg.cards), price: formatUsd(pkg.usd) }))}</b></p>
-          <label>${e(t.tagLabel)}<input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O" value="${e(tagInput.value.trim())}"></label>
-          <label>${e(t.emailLabel)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(verifiedCustomerEmail || "")}"></label>
-          <p class="auto-small">${e(t.amountNote)}</p>${err}
-          <div class="auto-actions"><button type="button" class="auto-buy-btn" data-a="create"${auto.busy ? " disabled" : ""}>${e(auto.busy ? t.creating : t.create)}</button></div>`
-          : `${err}<div class="auto-actions">${chatBtn}</div>`);
-      } else if (o.st === "wait") {
-        const left = Math.max(0, (o.exp || 0) - Date.now());
-        const mmss = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
-        html = `
-          <p>${e(t.payTitle)}</p>
-          <div class="auto-pay">
-            <div class="auto-row"><span class="auto-amt" dir="ltr">${autoAmount(o)}</span> USDT <button type="button" class="auto-ghost small" data-a="copy" data-v="${autoAmount(o)}">${e(t.copy)}</button></div>
-            <div class="auto-row">${e(t.payTo)}: <span dir="ltr">${e(BINANCE_ID)}</span> <button type="button" class="auto-ghost small" data-a="copy" data-v="${e(BINANCE_ID)}">${e(t.copy)}</button></div>
-            <img class="auto-qr" src="assets/qr-binance.jpg" alt="Binance Pay QR" width="152" height="152">
-            <b id="autoLeft">${e(autoFill(t.left, { t: mmss }))}</b>
-          </div>
-          <p class="auto-small">${e(t.exact)} ${e(autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }))} → ${e(o.tag)}</p>${err}${note}
-          <div class="auto-actions">
-            <button type="button" class="auto-buy-btn" data-a="paid"${auto.busy ? " disabled" : ""}>${e(auto.busy ? t.checking : t.paidBtn)}</button>
-            <button type="button" class="auto-ghost" data-a="cancel"${auto.busy ? " disabled" : ""}>${e(t.cancelBtn)}</button>
-          </div>`;
+      if (auto.view === "reset") {
+        html = pinInput("autoPin", t.resetPinL, "new-password") + pinInput("autoPin2", t.pin2L, "new-password")
+          + `${err}<div class="auto-actions">${btn("reset", auto.busy ? t.signing : t.resetBtn)}</div>`;
+      } else if (auto.view === "login") {
+        html = `<p class="auto-small">${e(t.loginNote)}</p>
+          <label>${e(t.emailL)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(auto.email)}"></label>`
+          + pinInput("autoPin", t.pinL, auto.pin2 ? "new-password" : "current-password")
+          + (auto.pin2 ? `<p class="auto-small">${e(t.newAcc)}</p>` + pinInput("autoPin2", t.pin2L, "new-password") : "")
+          + `${err}${note}<div class="auto-actions">${btn("login", auto.busy ? t.signing : t.next)}${btn("forgot", t.forgot, "auto-ghost")}</div>`;
+      } else if (auto.view === "list") {
+        const ids = autoIds();
+        const push = typeof pushMode === "function" && pushMode() === "ask"
+          ? `<div class="auto-push"><span>${e(t.pushAsk)}</span>${btn("push", t.pushBtn, "auto-ghost small")}</div>` : "";
+        html = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>${push}
+          <div class="auto-orders">${ids.length ? ids.map(id => {
+            const o = auto.orders[id], running = ["paid", "run", "pause"].includes(o.st) && autoStarted(o);
+            return `<button type="button" class="auto-ord${o.open ? " open" : ""}" data-a="open" data-v="${e(id)}">
+              <span class="auto-ord-head"><b>${e(formatCards(o.cards))} ${e(unit)} → ${e(o.tag)}</b><span>${e(autoWhen(o.at || 0))}</span></span>
+              <span class="auto-ord-st">${e(autoState(o))}</span>${running ? autoBarHtml(o) : ""}</button>`;
+          }).join("") : `<p>${e(t.empty)}</p>`}</div>
+          ${err}<div class="auto-actions">${btn("new", t.add)}${chat}</div>`;
+      } else if (auto.view === "new") {
+        const list = autoPkgs(), p = list[auto.pick];
+        html = !list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
+          <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em>${e(formatUsd(x.usd))}</em></button>`).join("")}</div>`
+          + (p ? `<label class="auto-step" for="autoTag">${e(t.step2)}</label>
+            <input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O">
+            <p class="auto-small">${e(t.amountNote)}</p>${err}
+            <div class="auto-actions">${btn("create", auto.busy ? t.creating : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err)
+          + (Object.keys(auto.orders).length ? `<div class="auto-actions">${back}</div>` : "");
       } else {
-        const pct = Math.min(100, Math.round(100 * (Number(o.sent) || 0) / (o.cards || 1)));
-        const head = o.st === "done" ? t.done : o.st === "pause" ? t.pause : o.st === "paid" && !(Number(o.sent) > 0) ? t.waitPhone : t.running;
-        html = `<p>${e(autoFill(head, v))}</p><div class="auto-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`
-          + (o.full ? `<p class="auto-small">${e(autoFill(t.fullNote, v))}</p>` : "")
-          + (o.st === "done" ? `<div class="auto-actions"><button type="button" class="auto-ghost" data-a="new">${e(t.newOrder)}</button></div>` : `<p class="auto-small">${e(t.acceptTip)}</p><div class="auto-actions">${chatBtn}</div>`);
+        const o = auto.orders[auto.oid];
+        if (!o) { auto.view = "list"; return autoRender(); }
+        const v = { tag: o.tag, sent: formatCards(Number(o.sent) || 0), cards: formatCards(ordGoal(o)), time: autoClock(o.pause || 0), n: o.full || 0, amt: autoAmount(o) };
+        const head = `<p class="auto-small"><b>${e(autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd || 0) }))}</b> → ${e(o.tag)}</p>`;
+        if (o.st === "wait") {
+          html = head + `<p>${e(t.payTitle)}</p>
+            <div class="auto-pay">
+              <div class="auto-row"><span class="auto-amt" dir="ltr">${autoAmount(o)}</span> USDT <button type="button" class="auto-ghost small" data-a="copy" data-v="${autoAmount(o)}">${e(t.copy)}</button></div>
+              <div class="auto-row">${e(t.payTo)}: <span dir="ltr">${e(BINANCE_ID)}</span> <button type="button" class="auto-ghost small" data-a="copy" data-v="${e(BINANCE_ID)}">${e(t.copy)}</button></div>
+              <img class="auto-qr" src="assets/qr-binance.jpg" alt="Binance Pay QR" width="152" height="152">
+              ${o.cl ? "" : `<b id="autoLeft">${e(autoFill(t.left, { t: autoMMSS((o.exp || 0) - Date.now()) }))}</b>`}
+            </div>
+            <p class="auto-small">${e(t.exact)}</p>`
+            + (o.cl ? `<p class="auto-small" id="autoHold">${e(autoFill(t.claimed, { t: autoMMSS(o.cl + 5 * 60000 - Date.now()) }))}</p>` : "")
+            + `${err}${note}<div class="auto-actions">${btn("paid", auto.busy ? t.checking : o.cl ? t.recheck : t.paidBtn)}${o.cl ? "" : btn("cancel", t.cancelBtn, "auto-ghost")}${back}</div>`;
+        } else if (o.st === "held") {
+          html = head + `<p>${e(autoFill(t.held, v))}</p>${err}<div class="auto-actions">${btn("chat", t.chat)}${back}</div>`;
+        } else if (o.st === "paid" && !autoStarted(o)) {
+          html = head + `<p><b>${e(t.readTitle)}</b></p><ul class="auto-rules">${I18N[selectedLang].cat1Rules.map(r => `<li>${r}</li>`).join("")}</ul>
+            <p class="auto-small">${e(autoFill(t.autoStart, { time: autoClock((o.paidAt || 0) + 10 * 60000) }))}</p>${err}
+            <div class="auto-actions">${btn("go", t.readBtn)}${back}</div>`;
+        } else if (["expired", "cancel", "handled"].includes(o.st)) {
+          html = head + `<p>${e(o.st === "expired" ? t.expired : o.st === "cancel" ? t.canceled : t.rHandled)}</p><div class="auto-actions">${btn("new", t.add)}${chat}${back}</div>`;
+        } else {
+          const top = o.st === "done" ? t.done : o.st === "pause" ? t.pause
+            : Number(o.sent) > 0 ? t.running : o.go && Date.now() - o.go < 120000 ? t.starting : t.waitPhone;
+          html = head + `<p>${e(autoFill(top, v))}</p>${autoBarHtml(o)}`
+            + (o.full ? `<p class="auto-small">${e(autoFill(t.fullNote, v))}</p>` : "")
+            + (o.st === "done" ? "" : `<p class="auto-small">${e(t.acceptTip)}</p>`)
+            + `${err}<div class="auto-actions">${o.st === "done" ? btn("new", t.add) : ""}${chat}${back}</div>`;
+        }
       }
       autoBody.innerHTML = html;
+      const tagEl = document.getElementById("autoTag");
+      if (tagEl) tagEl.value = auto.tag;
+      // Vừa hiện ô "Nhập lại mã PIN": giữ mã đã gõ, con trỏ sang ô mới.
+      if (auto.keepPin && document.getElementById("autoPin2")) {
+        document.getElementById("autoPin").value = auto.keepPin;
+        auto.keepPin = "";
+        document.getElementById("autoPin2").focus();
+      }
     }
 
-    function autoOpen() {
+    function autoTick() {
+      const o = auto.orders[auto.oid], t = autoT();
+      if (auto.view !== "order" || !o) return;
+      const left = document.getElementById("autoLeft"), hold = document.getElementById("autoHold");
+      if (left) left.textContent = autoFill(t.left, { t: autoMMSS((o.exp || 0) - Date.now()) });
+      if (hold) hold.textContent = autoFill(t.claimed, { t: autoMMSS((o.cl || 0) + 5 * 60000 - Date.now()) });
+    }
+
+    async function autoOpen(oid) {
       auto.err = ""; auto.note = "";
+      if (autoUser() && !auto.loaded) await autoLoad();
+      if (auto.reset) auto.view = "reset";
+      else if (!autoUser()) auto.view = "login";
+      else if (oid && auto.orders[oid]) { auto.view = "order"; auto.oid = oid; }
+      else { auto.view = Object.keys(auto.orders).length ? "list" : "new"; auto.pick = -1; auto.tag = ""; }
       autoRender();
       if (!autoModal.open) autoModal.showModal();
-      clearInterval(auto.poll); clearInterval(auto.clock);
-      auto.poll = setInterval(() => { if (!document.hidden) autoLoad(); }, 10000);
-      auto.clock = setInterval(() => {
-        const el = document.getElementById("autoLeft");
-        if (!el || !auto.o) return;
-        const left = Math.max(0, (auto.o.exp || 0) - Date.now());
-        el.textContent = autoFill(autoT().left, { t: `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}` });
-      }, 1000);
-      autoLoad();
+      clearInterval(auto.clock);
+      auto.clock = setInterval(autoTick, 1000);
+      autoPoll();
     }
 
-    autoModal.addEventListener("close", () => { clearInterval(auto.poll); clearInterval(auto.clock); auto.fresh = false; });
+    // Đăng nhập xong: chat của khách mang email này, thông báo gửi về đúng tài khoản, tải đơn của tài khoản.
+    async function autoAfterLogin() {
+      custEmailInput.value = customerAuth.email;
+      confirmCustomerEmailAndSyncMeta();
+      syncCustomerChat();
+      syncPushQuietly();
+      auto.orders = {}; auto.loaded = false; auto.pin2 = false; auto.pick = -1; auto.tag = "";
+      await autoLoad();
+      auto.view = Object.keys(auto.orders).length ? "list" : "new";
+    }
+
+    async function autoAction(a, f) {
+      const t = autoT();
+      if (a === "login") {
+        auto.email = f.email;
+        if (!isValidEmail(f.email)) { auto.err = t.errEmail; return; }
+        if (!/^\d{4}$/.test(f.pin)) { auto.err = t.errPin; return; }
+        if (auto.pin2 && f.pin2 !== f.pin) { auto.err = t.errPin2; auto.keepPin = f.pin; return; }
+        try {
+          // Lần đầu: gắn email + PIN vào phiên đang dùng trên máy này (giữ nguyên lịch sử chat).
+          if (auto.pin2) { await ensureCustomerSession(); await customerAuth.linkPassword(f.email, PIN_PASS(f.pin)); }
+          else await customerAuth.signInWithPassword(f.email, PIN_PASS(f.pin));
+        } catch (err) {
+          const code = String(err?.message || "");
+          // Firebase không nói email có tài khoản chưa: sai mã thì hỏi nhập lại để tạo; email đã có thì báo sai mã PIN.
+          if (!auto.pin2 && /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(code)) { auto.pin2 = true; auto.keepPin = f.pin; return; }
+          auto.pin2 = false;
+          auto.err = /EMAIL_EXISTS/.test(code) ? t.errWrong : /INVALID_EMAIL/.test(code) ? t.errEmail : autoErrText(err);
+          return;
+        }
+        await autoAfterLogin();
+      } else if (a === "forgot") {
+        auto.email = f.email;
+        auto.pin2 = false;
+        if (!isValidEmail(f.email)) { auto.err = t.errEmail; return; }
+        await authCall("sendOobCode", { requestType: "PASSWORD_RESET", email: f.email });
+        auto.note = autoFill(t.resetSent, { email: f.email });
+      } else if (a === "reset") {
+        if (!/^\d{4}$/.test(f.pin)) { auto.err = t.errPin; return; }
+        if (f.pin2 !== f.pin) { auto.err = t.errPin2; return; }
+        try {
+          const d = await authCall("resetPassword", { oobCode: auto.reset, newPassword: PIN_PASS(f.pin) });
+          auto.email = d.email || auto.email;
+          auto.note = t.resetOk;
+        } catch (err) {
+          if (!/OOB_CODE/.test(String(err?.message))) throw err;
+          auto.err = t.resetBad;
+        }
+        auto.reset = "";
+        history.replaceState(null, "", location.pathname);
+        auto.view = "login";
+      } else if (a === "create") {
+        const tag = "#" + f.tag.trim().toUpperCase().replace(/^#+/, "");
+        if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return; }
+        const r = await autoApi("order", { cards: autoPkgs()[auto.pick].cards, tag, lang: selectedLang });
+        if (!r.data.order) {
+          auto.err = autoErrText(r.data.err);
+          if (r.data.err === "login") { customerAuth.signOut(); auto.view = "login"; }
+          return;
+        }
+        auto.orders[r.data.oid] = r.data.order;
+        Object.assign(auto, { oid: r.data.oid, view: "order", tag: "", pick: -1 });
+      } else {
+        const r = await autoApi({ paid: "order/check", cancel: "order/cancel", go: "order/go" }[a], { oid: auto.oid });
+        if (r.data.order) auto.orders[auto.oid] = r.data.order;
+        else if (r.data.ok && a === "cancel") auto.orders[auto.oid] = { ...auto.orders[auto.oid], st: "cancel", open: null };
+        else auto.err = autoErrText(r.data.err);
+        if (a === "paid" && r.data.order) auto.note = r.data.order.binErr ? t.binErr : r.data.order.st === "wait" ? t.notYet : "";
+      }
+    }
+
+    autoModal.addEventListener("close", () => { clearInterval(auto.clock); autoPoll(); });
     document.getElementById("autoClose").addEventListener("click", () => autoModal.close());
-    document.getElementById("autoResumeBtn").addEventListener("click", autoOpen);
-    autoBuyBtn.addEventListener("click", () => {
-      if (isPreview) { statusToast.textContent = "Xem trước: khách bấm nút này để mua và trả bằng Binance."; return; }
-      // Đơn cũ đã xong thì mở form đơn mới; đơn đang chạy thì mở đơn đó.
-      auto.fresh = !!(auto.o && auto.o.st === "done");
+    document.getElementById("autoResumeBtn").addEventListener("click", () => autoOpen(autoResume.dataset.oid));
+    wayAuto.addEventListener("click", () => {
+      if (isPreview) { statusToast.textContent = "Xem trước: khách bấm nút này để đăng nhập email + mã PIN rồi mua bằng Binance."; return; }
       autoOpen();
+    });
+    wayChat.addEventListener("click", () => {
+      part2.hidden = !part2.hidden;
+      wayChat.classList.toggle("active", !part2.hidden);
+      wayChat.setAttribute("aria-expanded", String(!part2.hidden));
+      if (!part2.hidden) part2.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    // Enter trong ô nhập = bấm nút chính.
+    autoBody.addEventListener("keydown", ev => {
+      if (ev.key !== "Enter" || !ev.target.matches("input")) return;
+      ev.preventDefault();
+      autoBody.querySelector(".auto-buy-btn")?.click();
     });
 
     autoBody.addEventListener("click", async ev => {
       const b = ev.target.closest("button[data-a]");
       if (!b || auto.busy) return;
-      const t = autoT(), a = b.dataset.a;
+      const t = autoT(), a = b.dataset.a, val = id => (document.getElementById(id)?.value || "").trim();
+      const f = { email: val("autoEmail"), pin: val("autoPin"), pin2: val("autoPin2"), tag: val("autoTag") };
+      if (document.getElementById("autoTag")) auto.tag = f.tag;
       if (a === "copy") {
         if (await copyTextToClipboard(b.dataset.v)) { b.textContent = t.copied; setTimeout(() => { b.textContent = t.copy; }, 1500); }
         return;
       }
-      if (a === "chat") { autoModal.close(); openCustomerChatWindow(verifiedCustomerEmail, true); return; }
-      if (a === "new") { auto.fresh = true; auto.err = ""; autoRender(); return; }
+      auto.err = "";
+      if (a === "chat") { autoModal.close(); openCustomerChatWindow(autoUser() || verifiedCustomerEmail, true); return; }
+      if (a === "push") { enablePush().finally(autoRender); return; }
+      if (a === "list" || a === "new") { Object.assign(auto, { view: a, note: "", pick: -1, tag: "" }); autoRender(); return; }
+      if (a === "open") { Object.assign(auto, { view: "order", oid: b.dataset.v, note: "" }); autoRender(); return; }
+      if (a === "pick") { auto.pick = Number(b.dataset.v); autoRender(); document.getElementById("autoTag")?.focus(); return; }
+      if (a === "logout") {
+        // Máy dùng chung: xóa luôn tin chat của tài khoản vừa đăng xuất khỏi khung chat.
+        customerAuth.signOut();
+        Object.assign(auto, { orders: {}, loaded: false, view: "login", note: "" });
+        custMsgCache = null;
+        renderCustomerMessages(null);
+        renderAutoBar(); syncCustomerChat(); autoRender();
+        return;
+      }
       if (a === "cancel" && !confirm(t.cancelAsk)) return;
-      auto.err = ""; auto.note = "";
-      let body;
-      if (a === "create") {
-        const tag = "#" + document.getElementById("autoTag").value.trim().toUpperCase().replace(/^#+/, "");
-        const email = document.getElementById("autoEmail").value.trim();
-        if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return autoRender(); }
-        if (!isValidEmail(email)) { auto.err = t.errEmail; return autoRender(); }
-        tagInput.value = tag;
-        custEmailInput.value = email;
-        confirmCustomerEmailAndSyncMeta();
-        body = { cards: autoPkg().cards, tag, email, lang: selectedLang };
-      } else body = { oid: auto.oid };
+      auto.note = "";
       auto.busy = true;
       autoRender();
-      try {
-        const r = await autoApi({ create: "order", paid: "order/check", cancel: "order/cancel" }[a], body);
-        if (r.data.order) {
-          auto.o = r.data.order;
-          if (r.data.oid) { auto.oid = r.data.oid; try { localStorage.setItem(AUTO_KEY, auto.oid); } catch (_) {} }
-          auto.fresh = false;
-          if (a === "paid") auto.note = r.data.binErr ? t.binErr : auto.o.st === "wait" ? t.notYet : "";
-        } else auto.err = autoErrText(r.data.err);
-      } catch (_) {
-        auto.err = t.errNet;
-      }
+      try { await autoAction(a, f); } catch (err) { auto.err = autoErrText(err); }
       auto.busy = false;
       autoRender();
-      renderAutoBox();
+      renderAutoBar();
+      autoPoll();
     });
 
-    // Mở lại trang: còn đơn tự động thì hiện bar nhắc.
-    if (auto.oid && !isAdminRoute) autoLoad();
+    // Mở trang: có link đặt lại mã PIN thì mở luôn; đã đăng nhập thì tải đơn để hiện thanh tiến độ dưới đáy.
+    function autoStartup() {
+      if (auto.reset) autoOpen();
+      else if (autoUser()) autoLoad();
+    }
 
     // ==================== TẠO MÃ QR (byte mode, mức sửa lỗi M) ====================
     // Tự tạo QR ngay trên trình duyệt, không gọi dịch vụ ngoài, để ra ảnh PNG khách lưu được.
@@ -8631,9 +8831,21 @@
       counterState.set(el, state);
     }
 
+    // Số thẻ thật: Worker tính từ các máy đang Bật (thẻ sẵn sàng trừ đơn chưa xong). Lỗi mạng thì dùng số trong status.json.
+    let liveStock = null;
+    async function loadLiveStock() {
+      try {
+        const r = await fetch(SHOP_NOTIFY_URL + "stock", { cache: "no-store" });
+        const d = await r.json();
+        if (r.ok && Number.isFinite(d.have)) { liveStock = Math.max(0, Math.floor(d.have)); renderStockAndStatus(); }
+      } catch (_) {}
+    }
+
     function renderStockAndStatus() {
       const t = I18N[selectedLang];
-      const stock = Math.max(0, remainingVouchers);
+      const stock = Math.max(0, liveStock ?? remainingVouchers);
+      const adminLive = document.getElementById("adminLiveStock");
+      if (adminLive) adminLive.textContent = liveStock === null ? "Chưa lấy được số thẻ từ các máy (khách đang thấy số cũ)." : `${formatCards(liveStock)} thẻ`;
 
       // Số thẻ giữ nguyên node để chạy số từ số cũ lên số mới.
       let numEl = stockMeterCount.querySelector(".stock-num");
@@ -8654,14 +8866,12 @@
       footStatusText.textContent = isShopOnline ? t.footOnline : t.footOffline;
     }
 
-    // ==================== KHUNG MỞ ĐẦU, 3 BƯỚC, CHÂN TRANG, THANH DÍNH ĐÁY ====================
+    // ==================== KHUNG MỞ ĐẦU, CHÂN TRANG, THANH DÍNH ĐÁY ====================
     const heroKicker = document.getElementById("heroKicker");
     const heroTitle = document.getElementById("heroTitle");
     const heroSub = document.getElementById("heroSub");
     const heroOrderBtn = document.getElementById("heroOrderBtn");
     const heroChatBtn = document.getElementById("heroChatBtn");
-    const stepsTitle = document.getElementById("stepsTitle");
-    const stepsGrid = document.getElementById("stepsGrid");
     const footAbout = document.getElementById("footAbout");
     const footContactTitle = document.getElementById("footContactTitle");
     const footFbLink = document.getElementById("footFbLink");
@@ -8677,8 +8887,6 @@
     const stickyChatBtn = document.getElementById("stickyChatBtn");
     const stickyChatText = document.getElementById("stickyChatText");
     const stickyUnreadDot = document.getElementById("stickyUnreadDot");
-
-    const STEP_ICONS = ["cart", "card", "gift"];
 
     // Giao diện đang hiển thị: link xem thử (?theme=...) được ưu tiên hơn giao diện đã lưu.
     function currentTheme() {
@@ -8699,15 +8907,6 @@
       heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true));
       heroOrderBtn.innerHTML = `<span>${escapeHtml(t.heroOrderBtn)}</span>${ico("arrowDown")}`;
       heroChatBtn.innerHTML = `${ico("chat")}<span>${escapeHtml(t.heroChatBtn)}</span>`;
-
-      stepsTitle.textContent = t.stepsTitle;
-      stepsGrid.innerHTML = t.steps.map(([title, desc], i) => `
-        <div class="step reveal" style="--reveal-delay:${(i * 0.12).toFixed(2)}s">
-          <div class="step-icon">${ico(STEP_ICONS[i])}<span class="step-num">${i + 1}</span></div>
-          <div class="step-title">${escapeHtml(title)}</div>
-          <div class="step-desc">${escapeHtml(desc)}</div>
-        </div>`).join("");
-      observeReveal(stepsGrid.querySelectorAll(".reveal"));
 
       footAbout.textContent = t.footAbout;
       footContactTitle.textContent = t.footContact;
@@ -8737,7 +8936,7 @@
     heroChatBtn.addEventListener("click", () => openCustomerChatWindow("", true));
     footChatBtn.addEventListener("click", () => openCustomerChatWindow("", true));
     // "Chat ngay" làm giống nút "Chat và mua trực tiếp": copy đơn rồi mở chat.
-    stickyChatBtn.addEventListener("click", () => directChatBuyBtn.click());
+    stickyChatBtn.addEventListener("click", () => (pkgPicked ? directChatBuyBtn.click() : openCustomerChatWindow("", true)));
 
     // Chấm đỏ báo tin mới của nút chat nổi cũng hiện trên thanh dính đáy.
     new MutationObserver(() => {
@@ -8878,14 +9077,16 @@
     }
     admTabs.forEach(b => b.addEventListener("click", () => showAdminTab(b.dataset.tab)));
 
-    // Số khách có tin chưa đọc, hiện trên nút Chat khi bạn đang ở mục khác.
+    const heldState = { list: {}, seen: null, timer: 0 }; // Đơn bị ngâm (đọc mỗi 20 giây khi đang là admin)
+
+    // Số khách có tin chưa đọc + số đơn bị ngâm, hiện trên nút Chat khi bạn đang ở mục khác.
     function updateChatTabBadge() {
       const badge = document.getElementById("chatTabBadge");
       const n = Object.keys(allThreadsCache).filter(id => {
         const m = allThreadsCache[id]?.meta || {};
         return (Number(m.lastCustomerTs) || 0) > (Number(m.adminReadTs) || 0)
           && !(admTab === "chat" && id === activeAdminThreadId);
-      }).length;
+      }).length + Object.keys(heldState.list).length;
       badge.hidden = n === 0;
       badge.textContent = String(n);
     }
@@ -8963,9 +9164,7 @@
       renderAutoPlan();
     }
 
-    // Một gói bán tự động sẽ được chia thế nào. Giống cách Worker chia (runOrder, goalOf): mỗi máy add đúng "Thẻ mỗi máy".
-    const ordEach = per => Math.ceil(per / 3) * 3;
-    const ordGoal = o => (o.m && o.per ? Math.max(Number(o.cards) || 0, o.m * ordEach(o.per)) : Number(o.cards) || 0);
+    // Một gói bán tự động sẽ được chia thế nào (ordEach, ordGoal ở phần Mua tự động): mỗi máy add đúng "Thẻ mỗi máy".
     function autoPlanText(cards, m, per) {
       const each = ordEach(per), total = m * each;
       const lines = [`Gói ${formatCards(cards)} thẻ: ${m} máy, mỗi máy add đúng ${formatCards(each)} thẻ = ${formatCards(total)} thẻ`
@@ -9583,7 +9782,7 @@
     // Mỗi máy ghi trạng thái vào bot/<key>/dev/<id> khoảng 15 giây một lần; web ghi công tắc, tên, lệnh add vào
     // bot/<key>/ctl/<id> và cài đặt chung vào bot/<key>/cont. Giờ add của từng farm chỉ nằm trên máy.
     const FLEET_WAIT_DIR = "READY TO ADD BUT NOT RESET";
-    const fleetState = { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, timer: 0, formDirty: false };
+    const fleetState = { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, timer: 0, formDirty: false, gen: 0 };
     const fleetMsg = document.getElementById("fleetMsg");
     const fleetCount = document.getElementById("fleetCount");
     const fleetSum = document.getElementById("fleetSum");
@@ -9653,13 +9852,14 @@
     }
 
     async function loadFleet() {
-      const key = botState.key;
+      const key = botState.key, gen = fleetState.gen;
       if (!key) return renderFleet();
       await syncClock();
       try {
         const [dev, ctl, cont, apkSha] = await Promise.all(["dev", "ctl", "cont", "apkSha"]
           .map(async f => (await botFetch(`bot/${key}/${f}.json`)).json()));
-        if (key !== botState.key) return;
+        // Bạn vừa bấm Bật/Tắt trong lúc đang tải: bỏ bản đọc cũ, không để nút nhảy về trạng thái trước.
+        if (key !== botState.key || gen !== fleetState.gen) return;
         Object.assign(fleetState, { dev: dev || {}, ctl: ctl || {}, cont, apkSha: apkSha || "", loaded: true });
       } catch (err) {
         fleetSay(botErrorText(err));
@@ -9798,6 +9998,7 @@
     async function fleetSet(patch) {
       try {
         await botFetch(`bot/${botState.key}/ctl.json`, { method: "PATCH", body: JSON.stringify(patch) });
+        fleetState.gen++;
         Object.entries(patch).forEach(([path, v]) => {
           const [id, f] = path.split("/");
           const c = fleetState.ctl[id] = { ...(fleetState.ctl[id] || {}) };
@@ -9924,7 +10125,10 @@
       const sent = Number(o.sent) || 0, t = fleetTime;
       switch (o.st) {
         case "wait": return `Chờ khách chuyển ${ordUsdt(o.amt)} USDT, hết hạn lúc ${t(o.exp)}`;
-        case "paid": return `Đã trả tiền, chờ máy rảnh · ${sent}/${ordGoal(o)} thẻ`;
+        case "paid": return autoStarted(o) ? `Đã trả tiền, chờ máy rảnh · ${sent}/${ordGoal(o)} thẻ`
+          : `Đã trả tiền, chờ khách bấm “Tôi đã đọc, bắt đầu” (không bấm thì bot tự chạy lúc ${t((o.paidAt || 0) + 10 * 60000)})`;
+        case "held": return `🧊 Bị ngâm: khách bấm đã thanh toán nhưng chưa thấy đúng ${ordUsdt(o.amt)} USDT. Xử lý ở tab Chat và tạo đơn → Đơn bị ngâm`;
+        case "handled": return "Đơn bị ngâm, bạn đã xử lý xong";
         case "run": return `Đang add · ${sent}/${ordGoal(o)} thẻ`;
         case "pause": return `Tạm dừng tới ${t(o.pause)}: khách để đầy 100 lời mời (đã nhắn khách) · ${sent}/${ordGoal(o)} thẻ`;
         case "done": return `Xong ${sent}/${ordGoal(o)} thẻ lúc ${t(o.doneAt || o.at)}` + (o.full ? ` · ${o.full} acc không add được vì khách để đầy lời mời (đã tính vào đơn)` : "");
@@ -10030,6 +10234,79 @@
       }
       ordGo.disabled = false;
       renderOrders();
+    });
+
+
+    // ==================== ĐƠN BỊ NGÂM (khách bấm "Tôi đã thanh toán" mà 5 phút chưa thấy đúng số tiền) ====================
+    const heldCard = document.getElementById("heldCard");
+    const heldList = document.getElementById("heldList");
+
+    async function loadHeld() {
+      try {
+        const open = (await (await botFetch(`orders.json?orderBy="open"&equalTo=true`)).json()) || {};
+        heldState.list = Object.fromEntries(Object.entries(open).filter(([, o]) => o && o.st === "held"));
+      } catch (_) { return; }
+      const ids = Object.keys(heldState.list);
+      // Có đơn ngâm mới (không tính lần tải đầu): kêu chuông như có tin nhắn mới.
+      if (heldState.seen && ids.some(id => !heldState.seen.has(id))) playLoudAdminAlert();
+      heldState.seen = new Set(ids);
+      renderHeld();
+      updateChatTabBadge();
+    }
+
+    function heldPoll(on) {
+      clearInterval(heldState.timer);
+      heldState.timer = on ? setInterval(loadHeld, 20000) : 0;
+      if (on) loadHeld();
+      else { heldState.list = {}; heldState.seen = null; }
+    }
+
+    function renderHeld() {
+      const e = escapeHtml, ids = Object.keys(heldState.list).sort();
+      heldCard.hidden = !ids.length;
+      document.getElementById("heldCount").textContent = ids.length ? `(${ids.length})` : "";
+      heldList.innerHTML = ids.map(id => {
+        const o = heldState.list[id];
+        const near = Object.values(o.near || {}).map(x => `<div class="ord-line">• ${e(String(x.a))} USDT lúc ${e(fleetTime(x.t || 0))}${x.n ? ` · người chuyển “${e(x.n)}”` : ""}</div>`).join("")
+          || `<div class="ord-line">• Chưa thấy khoản USDT nào quanh lúc khách bấm.</div>`;
+        return `<div class="ord open">
+          <div class="ord-head"><span>${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(o.tag || "")}</span><span class="fleet-id">${e(id)}</span></div>
+          <div class="ord-st">Khách ${e(o.email || "?")} phải chuyển đúng ${ordUsdt(o.amt)} USDT (gói ${e(formatUsd(o.usd || 0))}) · tạo đơn ${e(fleetTime(o.at || 0))} · bấm “Tôi đã thanh toán” ${e(fleetTime(o.cl || 0))}</div>
+          <div class="ord-line"><b>Khoản USDT shop nhận quanh lúc đó:</b></div>${near}
+          <div class="fleet-tools held-tools">
+            <button type="button" class="adm-btn ghost" data-held="chat" data-id="${e(id)}">💬 Mở chat khách</button>
+            <button type="button" class="adm-btn" data-held="paid" data-id="${e(id)}">▶ Đã nhận tiền, cho máy add</button>
+            <label class="held-done"><input type="checkbox" data-held="done" data-id="${e(id)}"> Đã xử lý xong</label>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    heldList.addEventListener("click", async ev => {
+      const b = ev.target.closest("[data-held]");
+      if (!b) return;
+      const id = b.dataset.id, o = heldState.list[id], act = b.dataset.held;
+      if (!o) return;
+      if (act === "chat") {
+        activeAdminThreadId = o.uid;
+        markThreadAsReadByAdmin(o.uid);
+        renderAdminChatUI();
+        adminChatBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (act === "paid" && !confirm(`Bạn đã kiểm tra và nhận đủ tiền của ${o.email}? Máy sẽ add ${formatCards(ordGoal(o))} thẻ cho ${o.tag} ngay (trong khoảng 1 phút).`)) return;
+      if (act === "done" && !confirm(`Đã xử lý xong đơn của ${o.email}? Đơn bị xóa khỏi mục Đơn bị ngâm, máy KHÔNG add cho đơn này.`)) { b.checked = false; return; }
+      b.disabled = true;
+      const now = Date.now();
+      try {
+        await botFetch(`orders/${id}.json`, { method: "PATCH", body: JSON.stringify(act === "paid" ? { st: "paid", paidAt: now, go: now } : { st: "handled", open: null, doneAt: now }) });
+        delete heldState.list[id];
+      } catch (err) {
+        adminSay(botErrorText(err), true);
+        b.disabled = false;
+      }
+      renderHeld();
+      updateChatTabBadge();
     });
 
     // ==================== GIAO DIỆN THEO MÙA (admin bật/tắt, lưu trong status.json) ====================
@@ -10158,6 +10435,8 @@
     pricesReady = true;
     renderChatPaymentUI();
     fetchShopStatusFromJson();
+    loadLiveStock();
+    setInterval(loadLiveStock, 60000);
     setInterval(renderAvailabilityLines, 1000);
     setInterval(fetchShopStatusFromJson, 30000);
 
@@ -10176,6 +10455,7 @@
       renderCustomerMessages(null);
       renderPushBar();
       syncPushQuietly();
+      autoStartup();
       // Khách bấm vào thông báo "Shop đã trả lời": mở thẳng khung chat.
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.addEventListener("message", (e) => {

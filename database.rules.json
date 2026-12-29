@@ -143,7 +143,7 @@
       ".write": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".validate": "newData.isString() && newData.val().length <= 30"
+        "$oid": { ".validate": "$oid.matches(/^o[a-z0-9]{6,20}$/) && newData.isNumber()" }
       }
     },
     "pay": { ".read": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')", ".write": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')" },
