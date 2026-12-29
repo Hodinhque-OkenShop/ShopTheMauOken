@@ -8693,7 +8693,8 @@
         : (theme === "tet" ? t.seasonTet : t.heroKicker);
       setIconText(heroKicker, kickerIcon, kickerText);
       heroTitle.textContent = t.heroTitle;
-      const cheapest = [sitePrices[1][0], sitePrices[2][0]].filter(Boolean)
+      // Câu ở đầu trang nói giá "1000 thẻ": lấy đúng gói 1000 thẻ (có gói nhỏ hơn thì gói đầu không phải 1000).
+      const cheapest = [1, 2].map(c => sitePrices[c].find(p => p.cards === 1000) || sitePrices[c][0]).filter(Boolean)
         .sort((x, y) => (t.currency === "usd" ? x.usd - y.usd : x.vnd - y.vnd))[0];
       heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true));
       heroOrderBtn.innerHTML = `<span>${escapeHtml(t.heroOrderBtn)}</span>${ico("arrowDown")}`;
@@ -9627,8 +9628,20 @@
       return null;
     }
 
-    // shortcut: "đang kết nối" = máy ghi trong 60 giây qua theo đồng hồ máy tính này; sai nếu đồng hồ máy tính lệch quá 1 phút.
-    const fleetOnline = d => Number(d?.at) > 0 && Math.abs(Date.now() - d.at) < 60000;
+    // "Đang kết nối" = máy ghi trong 60 giây qua theo giờ thật. Giờ thật lấy từ máy chủ của chính trang này (cùng nguồn
+    // nên đọc được Date): đồng hồ máy tính admin có thể lệch (đã gặp nhanh 80 giây, máy nào cũng thành "mất kết nối").
+    let clockSkew = 0, clockAt = 0;
+    async function syncClock() {
+      if (Date.now() - clockAt < 5 * 60000) return;
+      try {
+        const t0 = Date.now();
+        const r = await fetch(`favicon.ico?clock=${t0}`, { method: "HEAD", cache: "no-store" });
+        const d = Date.parse(r.headers.get("Date") || "");
+        if (d) { clockSkew = d + 500 - (t0 + Date.now()) / 2; clockAt = Date.now(); } // Date chỉ tới giây: +500 ms là giữa giây
+      } catch { /* không đo được: dùng đồng hồ máy tính */ }
+    }
+    const realNow = () => Date.now() + clockSkew;
+    const fleetOnline = d => Number(d?.at) > 0 && Math.abs(realNow() - d.at) < 60000;
     const fleetName = id => fleetState.ctl[id]?.name || `Máy mới ${id.slice(0, 4)}`;
     const fleetTime = ms => new Date(ms).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 
@@ -9642,6 +9655,7 @@
     async function loadFleet() {
       const key = botState.key;
       if (!key) return renderFleet();
+      await syncClock();
       try {
         const [dev, ctl, cont, apkSha] = await Promise.all(["dev", "ctl", "cont", "apkSha"]
           .map(async f => (await botFetch(`bot/${key}/${f}.json`)).json()));
@@ -9680,7 +9694,7 @@
       const st = d.st && Object.fromEntries(["p", "d", "c", "w"].map(k => [k, Number(d.st[k]) || 0])); // phones write this: numbers only
       const apk = !d.v || !fleetState.apkSha ? "" : d.v === fleetState.apkSha ? "APK mới nhất" : "APK cũ, máy tự cập nhật lúc rảnh";
       const act = online ? d.act || "" : d.at ? `Mất kết nối từ ${fleetTime(d.at)}` : "Chưa kết nối lần nào";
-      const err = d.err && Date.now() - (d.errAt || 0) < 3 * 3600e3 ? `⚠ ${d.err} (${fleetTime(d.errAt)})` : "";
+      const err = d.err && realNow() - (d.errAt || 0) < 3 * 3600e3 ? `⚠ ${d.err} (${fleetTime(d.errAt)})` : "";
       const job = fleetJobText(c, d);
       const e = escapeHtml;
       return `
