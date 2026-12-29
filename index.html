@@ -8050,10 +8050,10 @@
               <div class="auto-row"><span class="auto-amt" dir="ltr">${autoAmount(o)}</span> USDT <button type="button" class="auto-ghost small" data-a="copy" data-v="${autoAmount(o)}">${e(t.copy)}</button></div>
               <div class="auto-row">${e(t.payTo)}: <span dir="ltr">${e(BINANCE_ID)}</span> <button type="button" class="auto-ghost small" data-a="copy" data-v="${e(BINANCE_ID)}">${e(t.copy)}</button></div>
               <img class="auto-qr" src="assets/qr-binance.jpg" alt="Binance Pay QR" width="152" height="152">
-              ${o.cl ? "" : `<b id="autoLeft">${e(autoFill(t.left, { t: autoMMSS((o.exp || 0) - Date.now()) }))}</b>`}
+              ${o.cl ? "" : `<b id="autoLeft">${e(autoFill(t.left, { t: autoMMSS((o.exp || 0) - realNow()) }))}</b>`}
             </div>
             <p class="auto-small">${e(t.exact)}</p>`
-            + (o.cl ? `<p class="auto-small" id="autoHold">${e(autoFill(t.claimed, { t: autoMMSS(o.cl + 5 * 60000 - Date.now()) }))}</p>` : "")
+            + (o.cl ? `<p class="auto-small" id="autoHold">${e(autoFill(t.claimed, { t: autoMMSS(o.cl + 5 * 60000 - realNow()) }))}</p>` : "")
             + `${err}${note}<div class="auto-actions">${btn("paid", auto.busy ? t.checking : o.cl ? t.recheck : t.paidBtn)}${o.cl ? "" : btn("cancel", t.cancelBtn, "auto-ghost")}${back}</div>`;
         } else if (o.st === "held") {
           html = head + `<p>${e(autoFill(t.held, v))}</p>${err}<div class="auto-actions">${btn("chat", t.chat)}${back}</div>`;
@@ -8065,7 +8065,7 @@
           html = head + `<p>${e(o.st === "expired" ? t.expired : o.st === "cancel" ? t.canceled : t.rHandled)}</p><div class="auto-actions">${btn("new", t.add)}${chat}${back}</div>`;
         } else {
           const top = o.st === "done" ? t.done : o.st === "pause" ? t.pause
-            : Number(o.sent) > 0 ? t.running : o.go && Date.now() - o.go < 120000 ? t.starting : t.waitPhone;
+            : Number(o.sent) > 0 ? t.running : o.go && realNow() - o.go < 120000 ? t.starting : t.waitPhone;
           html = head + `<p>${e(autoFill(top, v))}</p>${autoBarHtml(o)}`
             + (o.full ? `<p class="auto-small">${e(autoFill(t.fullNote, v))}</p>` : "")
             + (o.st === "done" ? "" : `<p class="auto-small">${e(t.acceptTip)}</p>`)
@@ -8087,8 +8087,8 @@
       const o = auto.orders[auto.oid], t = autoT();
       if (auto.view !== "order" || !o) return;
       const left = document.getElementById("autoLeft"), hold = document.getElementById("autoHold");
-      if (left) left.textContent = autoFill(t.left, { t: autoMMSS((o.exp || 0) - Date.now()) });
-      if (hold) hold.textContent = autoFill(t.claimed, { t: autoMMSS((o.cl || 0) + 5 * 60000 - Date.now()) });
+      if (left) left.textContent = autoFill(t.left, { t: autoMMSS((o.exp || 0) - realNow()) });
+      if (hold) hold.textContent = autoFill(t.claimed, { t: autoMMSS((o.cl || 0) + 5 * 60000 - realNow()) });
     }
 
     async function autoOpen(oid) {
@@ -8234,6 +8234,7 @@
 
     // Mở trang: có link đặt lại mã PIN thì mở luôn; đã đăng nhập thì tải đơn để hiện thanh tiến độ dưới đáy.
     function autoStartup() {
+      syncClock(); // đếm ngược theo giờ máy chủ: đồng hồ điện thoại khách có thể lệch
       if (auto.reset) autoOpen();
       else if (autoUser()) autoLoad();
     }

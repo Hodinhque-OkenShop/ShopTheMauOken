@@ -426,14 +426,12 @@ async function onOrder(request, env) {
   if (!pkg) return jres({ err: "pkg" }, 400);
 
   const now = Date.now();
-  // Khách có nhiều đơn được, nhưng mỗi lúc chỉ 1 đơn chờ chuyển tiền: còn đơn đó thì trả lại đơn đó.
-  const mine = await fb(env, "GET", `ordu/${uid}`);
-  for (const id of (typeof mine === "string" ? [mine] : Object.keys(mine || {})).sort().slice(-3)) {
-    const o = await fb(env, "GET", `orders/${id}`);
-    if (o && o.open && o.st === "wait") return jres({ oid: id, order: o, existing: true });
-  }
-  // Còn đủ thẻ không: thẻ sẵn sàng trên các máy đang Bật trừ phần các đơn khác còn đang chờ.
   const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
+  // Khách có nhiều đơn được, nhưng mỗi lúc chỉ 1 đơn chờ chuyển tiền: còn đơn đó thì trả lại đơn đó.
+  // Tìm trong các đơn đang mở: luật Firebase chỉ cho chính khách đọc ordu/<uid>, Worker không đọc được.
+  const waiting = open.find(o => o.uid === uid && o.st === "wait");
+  if (waiting) { const { id, ...order } = waiting; return jres({ oid: id, order, existing: true }); }
+  // Còn đủ thẻ không: thẻ sẵn sàng trên các máy đang Bật trừ phần các đơn khác còn đang chờ.
   if (!snap || sellable(snap, open, now) < goalOf(pkg)) return jres({ err: "stock" }, 409);
 
   // Số tiền lẻ: giá - 0,001, - 0,002 ... chỗ nào chưa có đơn chờ tiền thì lấy.
