@@ -7737,7 +7737,7 @@
         next: "Tiếp tục", signing: "Đang đăng nhập…", forgot: "Quên mã PIN?",
         errPin: "Mã PIN phải là 4 chữ số.", errPin2: "Hai mã PIN không giống nhau.", errWrong: "Sai mã PIN. Bấm “Quên mã PIN?” để đặt lại qua email.",
         errMany: "Nhập sai nhiều lần. Đợi vài phút rồi thử lại.",
-        resetSent: "Đã gửi thư đặt lại mã PIN tới {email}. Mở thư (xem cả mục Spam) và bấm vào link trong thư.",
+        resetSent: "Đã gửi thư tới {email}. Mở thư (xem cả mục Spam), bấm link đăng nhập trong thư để đặt mã PIN mới.",
         resetTitle: "Đặt mã PIN mới", resetPinL: "Mã PIN mới (4 số)", resetBtn: "Lưu mã PIN mới", resetOk: "Đã đổi mã PIN. Đăng nhập bằng mã PIN mới nhé.",
         resetBad: "Link đặt lại đã hết hạn hoặc đã dùng rồi. Bấm “Quên mã PIN?” để gửi lại.", logout: "Đăng xuất",
         mine: "Đơn của tôi", empty: "Bạn chưa có đơn nào. Bấm “Đặt đơn mới” để mua.", add: "➕ Đặt đơn mới", back: "← Đơn của tôi",
@@ -7758,7 +7758,7 @@
         next: "Continue", signing: "Signing in…", forgot: "Forgot PIN?",
         errPin: "The PIN must be 4 digits.", errPin2: "The two PINs don't match.", errWrong: "Wrong PIN. Tap “Forgot PIN?” to reset it by email.",
         errMany: "Too many wrong tries. Wait a few minutes and try again.",
-        resetSent: "We sent a PIN reset email to {email}. Open it (check Spam too) and tap the link.",
+        resetSent: "We sent an email to {email}. Open it (check Spam too) and tap the sign-in link to set a new PIN.",
         resetTitle: "Set a new PIN", resetPinL: "New PIN (4 digits)", resetBtn: "Save new PIN", resetOk: "PIN changed. Sign in with your new PIN.",
         resetBad: "This reset link has expired or was already used. Tap “Forgot PIN?” to get a new one.", logout: "Sign out",
         mine: "My orders", empty: "You have no orders yet. Tap “New order” to buy.", add: "➕ New order", back: "← My orders",
@@ -7892,8 +7892,11 @@
     const auto = {
       view: "", oid: "", orders: {}, loaded: false, pick: -1, tag: "", email: "", pin2: false, keepPin: "",
       err: "", note: "", busy: false, timer: 0, clock: 0,
-      reset: urlParams.get("mode") === "resetPassword" ? String(urlParams.get("oobCode") || "") : ""
+      reset: urlParams.get("mode") === "signIn" ? String(urlParams.get("oobCode") || "") : ""
     };
+    // Quên PIN = gửi link đăng nhập về email: Firebase khóa sửa mẫu thư "đặt lại mật khẩu" của dự án này,
+    // nên link đó không trỏ về shop được; link đăng nhập thì quay về đúng trang này rồi đặt PIN mới.
+    const RESET_EMAIL_KEY = "hayday_pin_reset_email";
 
     const autoT = () => AUTO_I18N[selectedLang] || AUTO_I18N.en;
     const autoFill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
@@ -7951,7 +7954,7 @@
       return { status: res.status, data: await res.json().catch(() => ({})) };
     }
 
-    // Quên / đặt lại mã PIN (Firebase gửi thư; link trong thư mở lại trang này với ?mode=resetPassword).
+    // Quên / đặt lại mã PIN (Firebase gửi link đăng nhập; link mở lại trang này với ?mode=signIn&oobCode=…).
     async function authCall(method, body) {
       const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${method}?key=${FIREBASE_API_KEY}`, {
         method: "POST", headers: { "Content-Type": "application/json", "X-Firebase-Locale": selectedLang }, body: JSON.stringify(body)
@@ -8009,7 +8012,8 @@
       const who = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>`;
       let html;
       if (auto.view === "reset") {
-        html = pinInput("autoPin", t.resetPinL, "new-password") + pinInput("autoPin2", t.pin2L, "new-password")
+        html = `<label>${e(t.emailL)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(auto.email)}"></label>`
+          + pinInput("autoPin", t.resetPinL, "new-password") + pinInput("autoPin2", t.pin2L, "new-password")
           + `${err}<div class="auto-actions">${btn("reset", auto.busy ? t.signing : t.resetBtn)}</div>`;
       } else if (auto.view === "login") {
         html = `<p class="auto-small">${e(t.loginNote)}</p>
@@ -8140,17 +8144,23 @@
         auto.email = f.email;
         auto.pin2 = false;
         if (!isValidEmail(f.email)) { auto.err = t.errEmail; return; }
-        await authCall("sendOobCode", { requestType: "PASSWORD_RESET", email: f.email });
+        await authCall("sendOobCode", { requestType: "EMAIL_SIGNIN", email: f.email, continueUrl: location.origin + location.pathname, canHandleCodeInApp: true });
+        try { localStorage.setItem(RESET_EMAIL_KEY, f.email); } catch { /* chế độ ẩn danh: khách nhập lại email */ }
         auto.note = autoFill(t.resetSent, { email: f.email });
       } else if (a === "reset") {
+        auto.email = f.email;
+        if (!isValidEmail(f.email)) { auto.err = t.errEmail; return; }
         if (!/^\d{4}$/.test(f.pin)) { auto.err = t.errPin; return; }
         if (f.pin2 !== f.pin) { auto.err = t.errPin2; return; }
         try {
-          const d = await authCall("resetPassword", { oobCode: auto.reset, newPassword: PIN_PASS(f.pin) });
-          auto.email = d.email || auto.email;
+          const d = await authCall("signInWithEmailLink", { email: f.email, oobCode: auto.reset, returnSecureToken: true });
+          await authCall("update", { idToken: d.idToken, password: PIN_PASS(f.pin), returnSecureToken: true });
           auto.note = t.resetOk;
+          try { localStorage.removeItem(RESET_EMAIL_KEY); } catch { /* không sao */ }
         } catch (err) {
-          if (!/OOB_CODE/.test(String(err?.message))) throw err;
+          const code = String(err?.message);
+          if (/INVALID_EMAIL/.test(code)) { auto.err = t.errEmail; return; } // email khác email nhận link: cho sửa lại
+          if (!/OOB_CODE/.test(code)) throw err;
           auto.err = t.resetBad;
         }
         auto.reset = "";
@@ -8235,8 +8245,10 @@
     // Mở trang: có link đặt lại mã PIN thì mở luôn; đã đăng nhập thì tải đơn để hiện thanh tiến độ dưới đáy.
     function autoStartup() {
       syncClock(); // đếm ngược theo giờ máy chủ: đồng hồ điện thoại khách có thể lệch
-      if (auto.reset) autoOpen();
-      else if (autoUser()) autoLoad();
+      if (auto.reset) {
+        try { auto.email = localStorage.getItem(RESET_EMAIL_KEY) || ""; } catch { /* nhập tay */ }
+        autoOpen();
+      } else if (autoUser()) autoLoad();
     }
 
     // ==================== TẠO MÃ QR (byte mode, mức sửa lỗi M) ====================
