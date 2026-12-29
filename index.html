@@ -9799,7 +9799,10 @@
     // Mỗi máy ghi trạng thái vào bot/<key>/dev/<id> khoảng 15 giây một lần; web ghi công tắc, tên, lệnh add vào
     // bot/<key>/ctl/<id> và cài đặt chung vào bot/<key>/cont. Giờ add của từng farm chỉ nằm trên máy.
     const FLEET_WAIT_DIR = "READY TO ADD BUT NOT RESET";
-    const fleetState = { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, timer: 0, formDirty: false, gen: 0 };
+    const fleetState = { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, timer: 0, formDirty: false, gen: 0, rerun: {} };
+    // Máy bị bấm Dừng ngay trên máy (APK cũ) chỉ chạy lại khi thấy công tắc web Tắt rồi Bật; máy xem web 15 giây một lần,
+    // nên nút "▶ Chạy lại" tắt, chờ 20 giây rồi mới bật.
+    const FLEET_HELD = "Đã bấm Dừng trên máy", RERUN_MS = 20000;
     const fleetMsg = document.getElementById("fleetMsg");
     const fleetCount = document.getElementById("fleetCount");
     const fleetSum = document.getElementById("fleetSum");
@@ -9932,6 +9935,8 @@
           ${job ? `<div class="fleet-job">${e(job)}</div>` : ""}
           <div class="fleet-tools">
             <span class="fleet-meta">${e(apk)}</span>
+            ${fleetState.rerun[id] ? `<span class="fleet-meta">Đã tắt, tự bật lại sau 20 giây (đừng đóng trang)…</span>`
+              : online && on && String(d.act || "").startsWith(FLEET_HELD) ? `<button type="button" class="save-token-btn" data-act="rerun" data-id="${e(id)}">▶ Chạy lại</button>` : ""}
             ${c.job ? `<button type="button" class="adm-btn ghost" data-act="unjob" data-id="${e(id)}">Bỏ lệnh add</button>` : ""}
             <button type="button" class="adm-btn ghost" data-act="rename" data-id="${e(id)}">Đổi tên</button>
             ${online ? "" : `<button type="button" class="adm-btn ghost danger" data-act="remove" data-id="${e(id)}">Xóa</button>`}
@@ -10039,6 +10044,14 @@
       if (act === "toggle") {
         b.disabled = true;
         await fleetSet({ [`${id}/on`]: fleetState.ctl[id]?.on !== true });
+      } else if (act === "rerun") {
+        fleetState.rerun[id] = true;
+        if (!(await fleetSet({ [`${id}/on`]: false }))) { delete fleetState.rerun[id]; renderFleet(); return; }
+        setTimeout(async () => {
+          await fleetSet({ [`${id}/on`]: true });
+          delete fleetState.rerun[id];
+          renderFleet();
+        }, RERUN_MS);
       } else if (act === "rename") {
         const v = prompt("Tên máy (giống tên trên Redfinger, ví dụ 01):", fleetState.ctl[id]?.name || "");
         if (v === null) return;
