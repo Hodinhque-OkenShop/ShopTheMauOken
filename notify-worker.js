@@ -558,19 +558,31 @@ async function payCheck(env, waits, upd, now) {
   upd["salestat/binAt"] = now;
   const usdt = txs.filter(t => t.currency === "USDT" && !/REFUND/i.test(String(t.orderType || "")));
   const used = new Set();
-  for (const t of usdt) {
-    const a = Number(t.amount), milli = Math.round(a * 1000);
-    if (!(a > 0) || Math.abs(a * 1000 - milli) > 1e-6) continue;
-    const o = waits.find(w => !w.paid && w.amt === milli && t.transactionTime >= w.at - 120000 && t.transactionTime <= w.exp + 120000);
-    if (!o) continue;
+  const take = async (o, t, extra = {}) => {
     const tx = String(t.transactionId || "").replace(/[.#$\[\]\/]/g, "_").slice(0, 100);
-    if (!tx || !(await fbClaim(env, `paytx/${tx}`, o.id))) continue;
+    if (!tx || !(await fbClaim(env, `paytx/${tx}`, o.id))) return;
     o.paid = true;
     used.add(t);
     Object.assign(upd, {
       [`orders/${o.id}/st`]: "paid", [`orders/${o.id}/paidAt`]: now, [`orders/${o.id}/tx`]: tx,
-      [`orders/${o.id}/payer`]: String((t.payerInfo && t.payerInfo.name) || "").slice(0, 60), [`pay/m${o.amt}`]: null
+      [`orders/${o.id}/payer`]: String((t.payerInfo && t.payerInfo.name) || "").slice(0, 60), [`pay/m${o.amt}`]: null, ...extra
     });
+  };
+  for (const t of usdt) {
+    const a = Number(t.amount), milli = Math.round(a * 1000);
+    if (!(a > 0) || Math.abs(a * 1000 - milli) > 1e-6) continue;
+    const o = waits.find(w => !w.paid && w.amt === milli && t.transactionTime >= w.at - 120000 && t.transactionTime <= w.exp + 120000);
+    if (o) await take(o, t);
+  }
+  // Khách làm tròn lên giá gói (trả 1 thay vì 0.999): vẫn nhận, nhưng chỉ khi chắc là khoản của đơn đó. Đơn đã bấm
+  // "Tôi đã thanh toán" và là đơn duy nhất như vậy hợp khoản này: chuyển từ lúc tạo đơn tới 3 phút sau khi bấm, nhiều hơn
+  // số lẻ của đơn mà không quá giá gói + 0,01, và không đơn chờ nào có đúng số tiền đó. Trả thiếu thì không nhận (shop xem).
+  for (const t of usdt) {
+    const a = Number(t.amount);
+    if (used.has(t) || !(a > 0) || waits.some(w => !w.paid && w.amt === Math.round(a * 1000))) continue;
+    const fits = waits.filter(w => w.cl && !w.paid && a * 1000 > w.amt && a * 1000 <= Math.round(Number(w.usd) * 1000) + 10
+      && t.transactionTime >= w.at - 120000 && t.transactionTime <= w.cl + 3 * 60000);
+    if (fits.length === 1) await take(fits[0], t, { [`orders/${fits[0].id}/paidAmt`]: String(t.amount).slice(0, 20) });
   }
   // Khách đã bấm "Tôi đã thanh toán" mà chưa khớp: lưu các khoản USDT nhận quanh lúc đó để shop dò khoản chuyển sai số tiền.
   for (const w of waits) {

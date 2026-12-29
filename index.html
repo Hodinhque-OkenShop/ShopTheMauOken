@@ -8022,7 +8022,21 @@
       clearTimeout(auto.timer);
       const open = Object.values(auto.orders).some(o => o.open);
       if (!autoUser() || (!open && !autoModal.open)) return;
-      auto.timer = setTimeout(() => (document.hidden ? autoPoll() : autoLoad()), autoModal.open ? 10000 : 30000);
+      // Khách đã bấm "Tôi đã chuyển tiền" và đang xem đơn: nhờ Worker xem Binance mỗi 16 giây (Worker cho mỗi đơn
+      // 1 lần / 15 giây), không phải chờ tới lượt kiểm tra mỗi phút.
+      const o = auto.orders[auto.oid], claimed = autoModal.open && auto.view === "order" && o && o.st === "wait" && o.cl;
+      auto.timer = setTimeout(() => (document.hidden ? autoPoll() : claimed ? autoRecheck() : autoLoad()), claimed ? 16000 : autoModal.open ? 10000 : 30000);
+    }
+
+    async function autoRecheck() {
+      try {
+        if (auto.busy) return;
+        const r = await autoApi("order/check", { oid: auto.oid });
+        if (r.data.order) { auto.orders[auto.oid] = r.data.order; renderAutoBar(); if (autoModal.open && auto.view === "order") autoRender(); }
+      } catch (_) {
+      } finally {
+        autoPoll();
+      }
     }
 
     function autoErrText(x) {
@@ -10213,7 +10227,8 @@
 
     function ordRow([oid, o]) {
       const e = escapeHtml;
-      const who = o.src === "admin" ? "Đơn bạn tạo" : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "");
+      const who = o.src === "admin" ? "Đơn bạn tạo" : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "")
+        + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
       const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
         const end = j.end ? ORD_END[j.end] || j.end : "đang add";
         return `${fleetName(k.split("_")[0])}: ${Number(j.sent) || 0}/${j.n} thẻ · ${end}` + (j.full ? ` · ${j.full} acc khách đầy lời mời` : "") + (j.note ? ` · dừng vì ${j.note}` : "");
