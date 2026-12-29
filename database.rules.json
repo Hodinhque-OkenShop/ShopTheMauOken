@@ -61,7 +61,7 @@
     "botcfg": {
       ".read": "auth != null && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2'",
       ".write": "auth != null && auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2'",
-      "key": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{32}$/)" },
+      "key": { ".read": "auth != null && auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2'", ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{32}$/)" },
       "$other": { ".validate": false }
     },
     "bot": {
@@ -96,6 +96,7 @@
               "sent": { ".validate": "newData.isNumber()" },
               "done": { ".validate": "newData.isBoolean()" },
               "full": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+              "pause": { ".validate": "newData.isNumber()" },
               "note": { ".validate": "newData.isString() && newData.val().length <= 300" },
               "$other": { ".validate": false }
             },
@@ -108,6 +109,7 @@
             "on": { ".validate": "newData.isBoolean()" },
             "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
             "job": {
+              ".write": "auth != null && auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2' && root.child('botcfg').child('key').val() === $key",
               ".validate": "newData.hasChildren(['id', 'tag', 'count'])",
               "id": { ".validate": "newData.isNumber()" },
               "tag": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-Z]{3,15}$/)" },
@@ -128,6 +130,25 @@
         "$other": { ".validate": false }
       }
     },
+    "orders": {
+      ".read": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')",
+      ".write": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')",
+      ".indexOn": ["open"],
+      "$oid": {
+        ".read": "auth != null && data.child('uid').val() === auth.uid",
+        ".validate": "$oid.matches(/^o[a-z0-9]{6,20}$/)"
+      }
+    },
+    "ordu": {
+      ".write": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().length <= 30"
+      }
+    },
+    "pay": { ".read": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')", ".write": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')" },
+    "paytx": { ".read": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')", ".write": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')" },
+    "salestat": { ".read": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')", ".write": "auth != null && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')" },
     "xfer": {
       "$uid": {
         ".read": "auth != null && auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2'",

@@ -1318,6 +1318,52 @@
       opacity: 0.9;
     }
 
+    /* Mua tự động bằng Binance */
+    .auto-box { display: grid; gap: 0.45rem; margin-bottom: 1.1rem; }
+    .auto-buy-btn {
+      width: 100%; padding: 1rem 1.1rem; border: none; border-radius: 1rem; cursor: pointer; line-height: 1.35;
+      font: inherit; font-size: 1rem; font-weight: 800; color: #1f1600;
+      background: linear-gradient(135deg, #fde047, #f0b90b); box-shadow: 0 10px 28px rgba(240, 185, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .auto-buy-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .auto-note { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--text-soft); text-align: center; }
+    .auto-resume {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;
+      padding: 0.6rem 0.8rem; border: 1px solid rgba(240, 185, 11, 0.6); border-radius: 0.8rem; font-size: 0.88rem; font-weight: 600;
+    }
+    .auto-modal {
+      width: min(27rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto; padding: 1.1rem 1.1rem 1.2rem;
+      border: 1px solid var(--line-strong); border-radius: 1.1rem; background: #170b35; color: var(--text);
+    }
+    .auto-modal::backdrop { background: rgba(5, 2, 15, 0.72); }
+    .auto-modal h3 { margin: 0 2.2rem 0.75rem 0; font-size: 1.1rem; }
+    [dir="rtl"] .auto-modal h3 { margin: 0 0 0.75rem 2.2rem; }
+    .auto-x {
+      position: absolute; top: 0.6rem; inset-inline-end: 0.6rem; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+      border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.06); color: var(--text); font: inherit; cursor: pointer;
+    }
+    .auto-modal p { margin: 0 0 0.6rem; font-size: 0.9rem; line-height: 1.5; }
+    .auto-modal label { display: grid; gap: 0.25rem; margin-bottom: 0.65rem; font-size: 0.85rem; color: var(--text-soft); }
+    .auto-modal input {
+      width: 100%; padding: 0.6rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 0.65rem;
+      background: rgba(255, 255, 255, 0.07); color: var(--text); font: inherit;
+    }
+    .auto-pay { display: grid; gap: 0.35rem; justify-items: center; text-align: center; margin-bottom: 0.6rem; }
+    .auto-amt { font-size: 2rem; font-weight: 900; color: #fde047; letter-spacing: 0.02em; }
+    .auto-row { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; font-weight: 700; }
+    .auto-qr { width: 9.5rem; height: auto; border-radius: 0.6rem; background: #ffffff; }
+    .auto-small { font-size: 0.8rem !important; color: var(--text-soft); }
+    .auto-err { color: #fca5a5; font-weight: 700; }
+    .auto-bar { height: 0.55rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 0.6rem; }
+    .auto-bar i { display: block; height: 100%; background: #4ade80; }
+    .auto-actions { display: grid; gap: 0.5rem; margin-top: 0.8rem; }
+    .auto-ghost {
+      padding: 0.55rem 0.9rem; border: 1px solid var(--line-strong); border-radius: 0.75rem; background: transparent;
+      color: var(--text-soft); font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .auto-ghost.small { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+
     .status-toast {
       margin-top: 0.8rem;
       font-size: 0.88rem;
@@ -3024,7 +3070,16 @@
       background: rgba(255, 255, 255, 0.06); color: var(--text); font: inherit; font-size: 0.9rem;
     }
     .fleet-form select option { color: #111827; }
-    .fleet-flow { white-space: pre-line; }
+    .fleet-flow, .auto-plan { white-space: pre-line; }
+    .fleet-warn { margin: 0.45rem 0 0; font-size: 0.85rem; font-weight: 700; color: #fcd34d; }
+    .fleet-warn:empty { display: none; }
+    .ord-list { display: grid; gap: 0.5rem; }
+    .ord { border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.55rem 0.75rem; display: grid; gap: 0.25rem; background: rgba(255, 255, 255, 0.03); min-width: 0; }
+    .ord.open { border-color: rgba(250, 204, 21, 0.55); }
+    .ord-head { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-weight: 800; }
+    .ord-head .fleet-id { margin-left: auto; }
+    .ord-st { font-size: 0.86rem; color: #fde68a; }
+    .ord-line { font-size: 0.8rem; color: var(--text-muted); overflow-wrap: anywhere; }
     /* Góc nhìn của khách */
     .adm-right {
       flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.8rem;
@@ -3209,15 +3264,16 @@
 
               <div class="adm-card">
                 <div class="adm-card-title">Gói hàng &amp; giá</div>
-                <p class="adm-hint">Mỗi dòng là một gói. Giá đ hiện cho khách tiếng Việt, giá $ cho khách các tiếng khác. <b>Để trống cả 2 giá</b> của một hạng mục thì hạng mục đó không bán gói này. <b>Chế độ bot</b>: chế độ sẽ chạy khi khách mua gói Tự help tự động.</p>
+                <p class="adm-hint">Mỗi dòng là một gói. Giá đ hiện cho khách tiếng Việt, giá $ cho khách các tiếng khác. <b>Để trống cả 2 giá</b> của một hạng mục thì hạng mục đó không bán gói này. <b>Bán tự động</b> (chỉ Tự help, trả bằng Binance): điền <b>Tối đa máy</b> và <b>Thẻ mỗi máy</b>; để trống thì gói đó khách phải chat với shop.</p>
                 <div class="admin-price-scroll">
                   <table class="admin-price-table">
                     <thead>
-                      <tr><th>Số thẻ</th><th>Tự help (đ)</th><th>Tự help ($)</th><th>Giao acc (đ)</th><th>Giao acc ($)</th><th>Chế độ bot</th><th><span class="sr-only">Xóa</span></th></tr>
+                      <tr><th>Số thẻ</th><th>Tự help (đ)</th><th>Tự help ($)</th><th>Giao acc (đ)</th><th>Giao acc ($)</th><th>Tối đa máy</th><th>Thẻ mỗi máy</th><th><span class="sr-only">Xóa</span></th></tr>
                     </thead>
                     <tbody id="adminPriceBody"></tbody>
                   </table>
                 </div>
+                <p class="adm-hint auto-plan" id="autoPlan"></p>
                 <div class="admin-price-actions">
                   <button type="button" class="adm-btn ghost" id="addPackageBtn">+ Thêm gói</button>
                   <button type="button" class="save-stock-btn" id="savePricesBtn">Lưu gói &amp; giá</button>
@@ -3348,6 +3404,28 @@
                   <label class="bot-field">Số thẻ<input type="number" id="fleetJobCount" min="1" max="30000" step="1" value="3"></label>
                   <button type="submit" class="save-token-btn" id="fleetJobGo" disabled>Gửi lệnh add</button>
                 </form>
+                <p class="fleet-warn" id="fleetJobWarn" role="status"></p>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">📋 Lệnh đang chạy <span class="adm-count" id="ordCount"></span></div>
+                <p class="adm-hint">Đơn khách mua tự động (trả Binance) và đơn bạn tạo ở dưới. Web tự chia đơn cho các máy đang <b>Bật</b>, mỗi phút xem lại một lần. Hiện đơn chưa xong và đơn trong 2 ngày qua.</p>
+                <p class="fleet-sum" id="ordSum"></p>
+                <div class="ord-list" id="ordList"><p class="adm-hint">Đang tải…</p></div>
+              </div>
+
+              <div class="adm-card">
+                <div class="adm-card-title">➕ Tạo đơn (web chia máy)</div>
+                <p class="adm-hint">Dùng khi khách trả qua chat hay ngân hàng. Web chia số thẻ cho tối đa số máy bạn chọn, mỗi máy khoảng số thẻ bạn cài, giống đơn tự động. Gõ số thẻ của một gói bán tự động thì 2 ô sau tự điền theo gói.</p>
+                <form class="fleet-form" id="ordForm" novalidate>
+                  <label class="bot-field">Mã tag nhận thẻ<input type="text" id="ordTag" placeholder="#9RRU0ULC0" autocomplete="off" spellcheck="false" maxlength="16"></label>
+                  <label class="bot-field">Số thẻ<input type="number" id="ordCards" min="3" max="100000" step="1" value="1000"></label>
+                  <label class="bot-field">Tối đa máy<input type="number" id="ordM" min="1" max="50" step="1" value="4"></label>
+                  <label class="bot-field">Thẻ mỗi máy<input type="number" id="ordPer" min="3" max="30000" step="1" value="250"></label>
+                  <button type="submit" class="save-token-btn" id="ordGo">Tạo đơn</button>
+                </form>
+                <p class="adm-hint auto-plan" id="ordPlan"></p>
+                <p class="fleet-warn" id="ordMsg" role="status"></p>
               </div>
             </div>
 
@@ -3499,6 +3577,19 @@
         <div class="total-price" id="totalPriceText"></div>
       </div>
 
+      <div class="auto-resume" id="autoResume" hidden>
+        <span id="autoResumeText"></span>
+        <button type="button" class="auto-ghost small" id="autoResumeBtn"></button>
+      </div>
+      <div class="auto-box" id="autoBox" hidden>
+        <button type="button" class="auto-buy-btn" id="autoBuyBtn">
+          <span class="btn-main" id="autoBuyText"></span>
+          <span class="btn-note" id="autoBuyNote"></span>
+        </button>
+        <p class="auto-note" id="autoNote"></p>
+      </div>
+      <p class="auto-note" id="autoCat2Note" hidden></p>
+
       <span class="section-label" id="labelPreview">Nội dung đơn sẽ tự động copy:</span>
       <div class="msg-preview" id="msgPreview" dir="ltr"></div>
 
@@ -3514,6 +3605,11 @@
       </div>
 
       <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+      <dialog class="auto-modal" id="autoModal" aria-labelledby="autoTitle">
+        <button type="button" class="auto-x" id="autoClose">✕</button>
+        <h3 id="autoTitle"></h3>
+        <div id="autoBody" aria-live="polite"></div>
+      </dialog>
     </section>
   </main>
 
@@ -3717,7 +3813,7 @@
     }
 
     // Đọc gói và giá từ status.json: bỏ gói sai, trùng số thẻ thì giữ gói đầu, xếp theo số thẻ.
-    // Gói Tự help có thể gắn một chế độ bot (mode) để sau này bán tự động.
+    // Gói Tự help có thể bán tự động (auto: tối đa m máy, mỗi máy khoảng per thẻ); Worker đọc cùng file này.
     function normalizePrices(raw) {
       if (!raw || typeof raw !== "object") return defaultPrices();
       const out = {};
@@ -3730,7 +3826,8 @@
             vnd: Math.round(Number(x && x.vnd)),
             usd: Math.round(Number(x && x.usd) * 100) / 100
           };
-          if (cat === 1) p.mode = x && typeof x.mode === "string" ? x.mode.slice(0, 30) : "";
+          const a = cat === 1 && x && x.auto;
+          if (a && Number.isInteger(a.m) && a.m >= 1 && a.m <= 50 && Number.isInteger(a.per) && a.per >= 3 && a.per <= 30000) p.auto = { m: a.m, per: a.per };
           return p;
         }).filter(p => Number.isInteger(p.cards) && p.cards > 0 && p.cards <= 1000000
           && Number.isFinite(p.vnd) && p.vnd >= 0 && Number.isFinite(p.usd) && p.usd >= 0
@@ -4858,6 +4955,7 @@
     const labelChoosePackage = document.getElementById("labelChoosePackage");
     const pkgGrid = document.getElementById("pkgGrid");
     const adminPriceBody = document.getElementById("adminPriceBody");
+    const autoPlan = document.getElementById("autoPlan");
     const savePricesBtn = document.getElementById("savePricesBtn");
     let priceInputsDirty = false;
 
@@ -5446,6 +5544,7 @@
       setIconText(sendFbNote, "copy", t.submitNote);
       directChatBuyText.innerHTML = textWithVouchers(t.directChatBuyBtn);
       setIconText(directChatBuyNote, "copy", t.directChatNote);
+      renderAutoBox();
       renderStickyTotal();
     }
 
@@ -7560,6 +7659,383 @@
       openCustomerChatWindow(s.mail, true);
     });
 
+    // ==================== MUA TỰ ĐỘNG BẰNG BINANCE (chỉ thẻ màu tự help) ====================
+    // Worker tạo đơn với số tiền lẻ riêng, đọc Binance mỗi phút, rồi chia lệnh add cho các cloud phone.
+    const AUTO_I18N = {
+      vi: {
+        buy: "⚡ Mua tự động bằng Binance", buyNote: "Trả USDT, máy tự add thẻ ngay, không cần chờ shop",
+        noBinance: "Không có Binance? Hãy chat thẳng với shop (nút bên dưới) để thanh toán, shop sẽ tạo đơn cho bạn. Nhược điểm: phải đợi shop trả lời.",
+        cat2: "Thẻ màu giao acc không bán tự động: hãy chat thẳng với shop (nút bên dưới) để mua.",
+        title: "Mua tự động bằng Binance", pkg: "{cards} thẻ màu tự help · giá {price}",
+        tagLabel: "Mã tag nông trại nhận thẻ", emailLabel: "Email của bạn (shop báo tiến độ đơn vào khung chat)",
+        create: "Tạo đơn", creating: "Đang tạo đơn…",
+        amountNote: "Mỗi đơn có một số tiền lẻ riêng, ít hơn giá một chút, để máy nhận ra đúng đơn của bạn.",
+        payTitle: "Chuyển đúng số USDT này qua Binance Pay", payTo: "Người nhận (Binance ID)",
+        exact: "Phải đúng từng số lẻ. Sai số tiền thì máy không nhận ra đơn của bạn.", left: "Còn {t} để chuyển tiền",
+        paidBtn: "Tôi đã chuyển tiền", checking: "Đang kiểm tra…",
+        notYet: "Chưa thấy tiền. Binance có thể chậm 1–2 phút; máy tự xem lại mỗi phút.",
+        cancelBtn: "Hủy đơn", cancelAsk: "Hủy đơn này? Nếu bạn đã chuyển tiền thì đừng hủy.", copy: "Copy", copied: "Đã copy",
+        waitPhone: "✅ Đã nhận tiền. Đang chờ máy rảnh để add thẻ cho bạn.",
+        running: "✅ Đã nhận tiền. Máy đang add thẻ cho {tag}: {sent}/{cards} thẻ.",
+        acceptTip: "Vào game chấp nhận lời mời kết bạn thường xuyên, đừng để đầy 100 lời mời.",
+        pause: "⏸ Danh sách lời mời kết bạn của bạn đã đầy 100. Vào game chấp nhận lời mời ngay; máy add tiếp lúc {time}. Lúc đó mà vẫn đầy thì acc đó vẫn tính vào đơn.",
+        done: "🎉 Xong! Đã add {sent} thẻ cho {tag}. Chấp nhận hết lời mời kết bạn rồi help đơn nhé.",
+        fullNote: "{n} acc không add được vì bạn để đầy 100 lời mời (đã tính vào đơn).",
+        expired: "Đơn đã hết hạn: quá 30 phút chưa thấy tiền. Nếu bạn đã chuyển, hãy chat với shop.",
+        canceled: "Đơn đã hủy.", newOrder: "Tạo đơn mới", chat: "Chat với shop",
+        errStock: "Máy đang không đủ thẻ cho gói này. Chọn gói nhỏ hơn hoặc chat với shop.",
+        errBusy: "Đang có nhiều người mua gói này cùng lúc, thử lại sau 1 phút.",
+        errTag: "Mã tag không đúng (ví dụ #9Y8U7I6O).", errEmail: "Email không đúng.", errNet: "Lỗi kết nối, bạn thử lại nhé.",
+        binErr: "Shop chưa đọc được Binance lúc này; máy tự xem lại mỗi phút, bạn không cần làm gì thêm.",
+        resume: "Đơn tự động của bạn:", rWait: "chờ chuyển tiền", rRun: "đang add {sent}/{cards} thẻ", rPause: "tạm dừng tới {time}", rDone: "xong {sent} thẻ",
+        view: "Xem đơn", close: "Đóng"
+      },
+      en: {
+        buy: "⚡ Buy instantly with Binance", buyNote: "Pay in USDT and our bot adds the vouchers right away, no waiting for the shop",
+        noBinance: "No Binance? Chat with the shop directly (button below) to pay, and the shop will create the order for you. Downside: you have to wait for the shop to reply.",
+        cat2: "Via Login vouchers are not sold automatically: chat with the shop directly (button below) to buy.",
+        title: "Buy instantly with Binance", pkg: "{cards} self service vouchers · price {price}",
+        tagLabel: "Farm tag to receive the vouchers", emailLabel: "Your email (the shop posts order updates in the chat)",
+        create: "Create order", creating: "Creating order…",
+        amountNote: "Each order has its own odd amount, slightly below the price, so the bot can recognise your payment.",
+        payTitle: "Send exactly this amount of USDT with Binance Pay", payTo: "Recipient (Binance ID)",
+        exact: "It must match to the last digit. A different amount won't be recognised.", left: "{t} left to pay",
+        paidBtn: "I've sent the money", checking: "Checking…",
+        notYet: "Payment not found yet. Binance can take 1–2 minutes; the bot checks again every minute.",
+        cancelBtn: "Cancel order", cancelAsk: "Cancel this order? Don't cancel if you've already paid.", copy: "Copy", copied: "Copied",
+        waitPhone: "✅ Payment received. Waiting for a free bot to add your vouchers.",
+        running: "✅ Payment received. Adding vouchers to {tag}: {sent}/{cards}.",
+        acceptTip: "Accept friend requests in the game often, and don't let them reach 100.",
+        pause: "⏸ Your friend request list is full (100). Accept the requests in the game now; the bot continues at {time}. If it's still full then, those accounts still count toward the order.",
+        done: "🎉 Done! {sent} vouchers added to {tag}. Accept all friend requests, then help the orders.",
+        fullNote: "{n} accounts couldn't add you because your request list was full (they count toward the order).",
+        expired: "This order expired: no payment within 30 minutes. If you did pay, please chat with the shop.",
+        canceled: "The order was cancelled.", newOrder: "New order", chat: "Chat with the shop",
+        errStock: "The bots don't have enough vouchers for this package right now. Pick a smaller package or chat with the shop.",
+        errBusy: "Many people are buying this package right now. Try again in 1 minute.",
+        errTag: "That farm tag doesn't look right (e.g. #9Y8U7I6O).", errEmail: "That email doesn't look right.", errNet: "Connection error, please try again.",
+        binErr: "The shop can't read Binance right now; the bot checks again every minute, nothing else to do.",
+        resume: "Your instant order:", rWait: "waiting for payment", rRun: "adding {sent}/{cards}", rPause: "paused until {time}", rDone: "done, {sent} vouchers",
+        view: "View order", close: "Close"
+      },
+      th: {
+        buy: "⚡ ซื้ออัตโนมัติด้วย Binance", buyNote: "จ่ายด้วย USDT บอทแอด vouchers ให้ทันที ไม่ต้องรอร้าน",
+        noBinance: "ไม่มี Binance? แชทกับร้านโดยตรง (ปุ่มด้านล่าง) เพื่อชำระเงิน แล้วร้านจะสร้างออเดอร์ให้ ข้อเสียคือต้องรอร้านตอบ",
+        cat2: "vouchers แบบส่งบัญชีไม่ขายอัตโนมัติ กรุณาแชทกับร้านโดยตรง (ปุ่มด้านล่าง) เพื่อซื้อ",
+        title: "ซื้ออัตโนมัติด้วย Binance", pkg: "{cards} vouchers ช่วยเอง · ราคา {price}",
+        tagLabel: "แท็กฟาร์มที่จะรับ vouchers", emailLabel: "อีเมลของคุณ (ร้านจะแจ้งความคืบหน้าในแชท)",
+        create: "สร้างออเดอร์", creating: "กำลังสร้างออเดอร์…",
+        amountNote: "แต่ละออเดอร์มียอดเศษไม่ซ้ำกัน ต่ำกว่าราคาเล็กน้อย เพื่อให้บอทรู้ว่าเป็นเงินของคุณ",
+        payTitle: "โอน USDT ตามยอดนี้ให้ตรงทุกหลักผ่าน Binance Pay", payTo: "ผู้รับ (Binance ID)",
+        exact: "ต้องตรงทุกหลักทศนิยม ถ้ายอดไม่ตรง บอทจะไม่รู้ว่าเป็นออเดอร์ของคุณ", left: "เหลือเวลาโอน {t}",
+        paidBtn: "ฉันโอนเงินแล้ว", checking: "กำลังตรวจสอบ…",
+        notYet: "ยังไม่พบยอดเงิน Binance อาจช้า 1–2 นาที บอทจะตรวจใหม่ทุกนาที",
+        cancelBtn: "ยกเลิกออเดอร์", cancelAsk: "ยกเลิกออเดอร์นี้? ถ้าโอนเงินแล้วอย่ายกเลิก", copy: "คัดลอก", copied: "คัดลอกแล้ว",
+        waitPhone: "✅ ได้รับเงินแล้ว กำลังรอบอทว่างเพื่อแอด vouchers ให้คุณ",
+        running: "✅ ได้รับเงินแล้ว กำลังแอด vouchers ให้ {tag}: {sent}/{cards}",
+        acceptTip: "เข้าเกมกดยอมรับคำขอเป็นเพื่อนบ่อย ๆ อย่าให้เต็ม 100",
+        pause: "⏸ รายการคำขอเป็นเพื่อนของคุณเต็ม 100 แล้ว เข้าเกมกดยอมรับเดี๋ยวนี้ บอทจะแอดต่อเวลา {time} ถ้าตอนนั้นยังเต็ม บัญชีนั้นจะยังนับรวมในออเดอร์",
+        done: "🎉 เสร็จแล้ว! แอด {sent} vouchers ให้ {tag} แล้ว ยอมรับคำขอเป็นเพื่อนทั้งหมดแล้วช่วยออเดอร์ได้เลย",
+        fullNote: "{n} บัญชีแอดไม่ได้เพราะคำขอของคุณเต็ม (นับรวมในออเดอร์แล้ว)",
+        expired: "ออเดอร์หมดอายุ: ไม่พบเงินภายใน 30 นาที ถ้าคุณโอนแล้ว กรุณาแชทกับร้าน",
+        canceled: "ยกเลิกออเดอร์แล้ว", newOrder: "สร้างออเดอร์ใหม่", chat: "แชทกับร้าน",
+        errStock: "ตอนนี้บอทมี vouchers ไม่พอสำหรับแพ็กนี้ เลือกแพ็กที่เล็กลงหรือแชทกับร้าน",
+        errBusy: "มีคนซื้อแพ็กนี้พร้อมกันหลายคน ลองใหม่ใน 1 นาที",
+        errTag: "แท็กฟาร์มไม่ถูกต้อง (เช่น #9Y8U7I6O)", errEmail: "อีเมลไม่ถูกต้อง", errNet: "เชื่อมต่อไม่ได้ ลองอีกครั้งนะ",
+        binErr: "ร้านยังอ่าน Binance ไม่ได้ตอนนี้ บอทจะตรวจใหม่ทุกนาที คุณไม่ต้องทำอะไรเพิ่ม",
+        resume: "ออเดอร์อัตโนมัติของคุณ:", rWait: "รอโอนเงิน", rRun: "กำลังแอด {sent}/{cards}", rPause: "หยุดถึง {time}", rDone: "เสร็จ {sent} vouchers",
+        view: "ดูออเดอร์", close: "ปิด"
+      },
+      ar: {
+        buy: "⚡ اشترِ فورًا عبر Binance", buyNote: "ادفع بـ USDT ويضيف البوت الـ vouchers فورًا دون انتظار المتجر",
+        noBinance: "ليس لديك Binance؟ تحدّث مع المتجر مباشرةً (الزر بالأسفل) للدفع، وسينشئ المتجر الطلب لك. العيب: عليك انتظار رد المتجر.",
+        cat2: "vouchers عبر تسجيل الدخول لا تُباع تلقائيًا: تحدّث مع المتجر مباشرةً (الزر بالأسفل) للشراء.",
+        title: "اشترِ فورًا عبر Binance", pkg: "{cards} vouchers خدمة ذاتية · السعر {price}",
+        tagLabel: "وسم المزرعة التي تستلم الـ vouchers", emailLabel: "بريدك الإلكتروني (يرسل المتجر تحديثات الطلب في الدردشة)",
+        create: "إنشاء الطلب", creating: "جارٍ إنشاء الطلب…",
+        amountNote: "لكل طلب مبلغ بكسور خاص به، أقل من السعر بقليل، ليتعرّف البوت على دفعتك.",
+        payTitle: "أرسل هذا المبلغ بالضبط من USDT عبر Binance Pay", payTo: "المستلم (Binance ID)",
+        exact: "يجب أن يطابق حتى آخر رقم. لن يتعرّف البوت على مبلغ مختلف.", left: "متبقٍ {t} للدفع",
+        paidBtn: "لقد أرسلت المال", checking: "جارٍ التحقق…",
+        notYet: "لم نجد الدفعة بعد. قد يتأخر Binance دقيقة أو دقيقتين؛ يتحقق البوت كل دقيقة.",
+        cancelBtn: "إلغاء الطلب", cancelAsk: "إلغاء هذا الطلب؟ لا تلغِه إذا كنت قد دفعت.", copy: "نسخ", copied: "تم النسخ",
+        waitPhone: "✅ تم استلام الدفعة. بانتظار بوت متاح لإضافة الـ vouchers.",
+        running: "✅ تم استلام الدفعة. جارٍ إضافة الـ vouchers إلى {tag}: {sent}/{cards}.",
+        acceptTip: "اقبل طلبات الصداقة في اللعبة باستمرار ولا تدعها تصل إلى 100.",
+        pause: "⏸ قائمة طلبات الصداقة لديك ممتلئة (100). اقبل الطلبات في اللعبة الآن؛ يكمل البوت عند {time}. إن بقيت ممتلئة حينها فستُحسب تلك الحسابات ضمن الطلب.",
+        done: "🎉 تم! أُضيف {sent} vouchers إلى {tag}. اقبل كل طلبات الصداقة ثم ساعد في الطلبات.",
+        fullNote: "{n} حسابًا لم يستطع إضافتك لأن قائمة طلباتك كانت ممتلئة (حُسبت ضمن الطلب).",
+        expired: "انتهت صلاحية الطلب: لم تصل دفعة خلال 30 دقيقة. إن كنت دفعت، تحدّث مع المتجر.",
+        canceled: "تم إلغاء الطلب.", newOrder: "طلب جديد", chat: "تحدّث مع المتجر",
+        errStock: "لا تملك البوتات ما يكفي من الـ vouchers لهذه الباقة الآن. اختر باقة أصغر أو تحدّث مع المتجر.",
+        errBusy: "كثيرون يشترون هذه الباقة الآن. حاول بعد دقيقة.",
+        errTag: "وسم المزرعة غير صحيح (مثال #9Y8U7I6O).", errEmail: "البريد الإلكتروني غير صحيح.", errNet: "خطأ في الاتصال، حاول مرة أخرى.",
+        binErr: "لا يستطيع المتجر قراءة Binance الآن؛ يتحقق البوت كل دقيقة، لا داعي لفعل شيء.",
+        resume: "طلبك الفوري:", rWait: "بانتظار الدفع", rRun: "جارٍ الإضافة {sent}/{cards}", rPause: "متوقف حتى {time}", rDone: "تم، {sent} vouchers",
+        view: "عرض الطلب", close: "إغلاق"
+      },
+      km: {
+        buy: "⚡ ទិញស្វ័យប្រវត្តិតាម Binance", buyNote: "បង់ជា USDT បូតបន្ថែម vouchers ភ្លាមៗ មិនបាច់រង់ចាំហាង",
+        noBinance: "គ្មាន Binance? សូមឆាតផ្ទាល់ជាមួយហាង (ប៊ូតុងខាងក្រោម) ដើម្បីបង់ប្រាក់ ហាងនឹងបង្កើតការបញ្ជាទិញឱ្យអ្នក។ គុណវិបត្តិ៖ ត្រូវរង់ចាំហាងឆ្លើយ។",
+        cat2: "vouchers ប្រគល់គណនីមិនលក់ស្វ័យប្រវត្តិទេ៖ សូមឆាតផ្ទាល់ជាមួយហាង (ប៊ូតុងខាងក្រោម) ដើម្បីទិញ។",
+        title: "ទិញស្វ័យប្រវត្តិតាម Binance", pkg: "{cards} vouchers ជួយខ្លួនឯង · តម្លៃ {price}",
+        tagLabel: "ស្លាកកសិដ្ឋានដែលទទួល vouchers", emailLabel: "អ៊ីមែលរបស់អ្នក (ហាងជូនដំណឹងវឌ្ឍនភាពក្នុងឆាត)",
+        create: "បង្កើតការបញ្ជាទិញ", creating: "កំពុងបង្កើត…",
+        amountNote: "ការបញ្ជាទិញនីមួយៗមានចំនួនទឹកប្រាក់ខ្ទង់ទសភាគផ្ទាល់ខ្លួន ទាបជាងតម្លៃបន្តិច ដើម្បីឱ្យបូតស្គាល់ការបង់ប្រាក់របស់អ្នក។",
+        payTitle: "ផ្ញើ USDT ចំនួននេះឱ្យត្រូវគ្រប់ខ្ទង់តាម Binance Pay", payTo: "អ្នកទទួល (Binance ID)",
+        exact: "ត្រូវតែត្រូវគ្រប់ខ្ទង់។ ចំនួនខុសនឹងមិនត្រូវបានស្គាល់។", left: "នៅសល់ {t} ដើម្បីបង់",
+        paidBtn: "ខ្ញុំបានផ្ញើប្រាក់ហើយ", checking: "កំពុងពិនិត្យ…",
+        notYet: "មិនទាន់ឃើញប្រាក់។ Binance អាចយឺត 1–2 នាទី បូតពិនិត្យម្ដងទៀតរៀងរាល់នាទី។",
+        cancelBtn: "បោះបង់ការបញ្ជាទិញ", cancelAsk: "បោះបង់ការបញ្ជាទិញនេះ? កុំបោះបង់ប្រសិនបើអ្នកបានបង់រួច។", copy: "ចម្លង", copied: "បានចម្លង",
+        waitPhone: "✅ បានទទួលប្រាក់។ កំពុងរង់ចាំបូតទំនេរដើម្បីបន្ថែម vouchers ឱ្យអ្នក។",
+        running: "✅ បានទទួលប្រាក់។ កំពុងបន្ថែម vouchers ទៅ {tag}: {sent}/{cards}។",
+        acceptTip: "ចូលហ្គេមទទួលយកសំណើមិត្តជាញឹកញាប់ កុំឱ្យពេញ 100។",
+        pause: "⏸ បញ្ជីសំណើមិត្តរបស់អ្នកពេញ 100 ហើយ។ ចូលហ្គេមទទួលយកឥឡូវនេះ បូតនឹងបន្តនៅម៉ោង {time}។ ប្រសិនបើនៅតែពេញ គណនីនោះនៅតែរាប់ក្នុងការបញ្ជាទិញ។",
+        done: "🎉 រួចរាល់! បានបន្ថែម {sent} vouchers ទៅ {tag}។ សូមទទួលយកសំណើមិត្តទាំងអស់ រួចជួយការបញ្ជាទិញ។",
+        fullNote: "{n} គណនីមិនអាចបន្ថែមបាន ព្រោះសំណើរបស់អ្នកពេញ (បានរាប់ក្នុងការបញ្ជាទិញ)។",
+        expired: "ការបញ្ជាទិញផុតកំណត់៖ មិនឃើញប្រាក់ក្នុង 30 នាទី។ ប្រសិនបើអ្នកបានបង់ សូមឆាតជាមួយហាង។",
+        canceled: "បានបោះបង់ការបញ្ជាទិញ។", newOrder: "ការបញ្ជាទិញថ្មី", chat: "ឆាតជាមួយហាង",
+        errStock: "បូតមិនមាន vouchers គ្រប់សម្រាប់កញ្ចប់នេះទេឥឡូវ។ ជ្រើសកញ្ចប់តូចជាង ឬឆាតជាមួយហាង។",
+        errBusy: "មានមនុស្សច្រើនកំពុងទិញកញ្ចប់នេះ។ សាកម្ដងទៀតក្នុង 1 នាទី។",
+        errTag: "ស្លាកកសិដ្ឋានមិនត្រឹមត្រូវ (ឧ. #9Y8U7I6O)។", errEmail: "អ៊ីមែលមិនត្រឹមត្រូវ។", errNet: "បញ្ហាការតភ្ជាប់ សូមសាកម្ដងទៀត។",
+        binErr: "ហាងមិនទាន់អាន Binance បានទេឥឡូវ បូតពិនិត្យរៀងរាល់នាទី អ្នកមិនបាច់ធ្វើអ្វីទេ។",
+        resume: "ការបញ្ជាទិញស្វ័យប្រវត្តិរបស់អ្នក៖", rWait: "រង់ចាំបង់ប្រាក់", rRun: "កំពុងបន្ថែម {sent}/{cards}", rPause: "ផ្អាករហូតដល់ {time}", rDone: "រួច {sent} vouchers",
+        view: "មើលការបញ្ជាទិញ", close: "បិទ"
+      },
+      id: {
+        buy: "⚡ Beli otomatis dengan Binance", buyNote: "Bayar dengan USDT, bot langsung menambahkan vouchers tanpa menunggu toko",
+        noBinance: "Tidak punya Binance? Chat langsung dengan toko (tombol di bawah) untuk membayar, toko akan membuatkan pesanan untukmu. Kekurangannya: harus menunggu balasan toko.",
+        cat2: "Vouchers via login tidak dijual otomatis: chat langsung dengan toko (tombol di bawah) untuk membeli.",
+        title: "Beli otomatis dengan Binance", pkg: "{cards} vouchers bantu sendiri · harga {price}",
+        tagLabel: "Tag farm penerima vouchers", emailLabel: "Emailmu (toko mengirim kabar pesanan di chat)",
+        create: "Buat pesanan", creating: "Membuat pesanan…",
+        amountNote: "Setiap pesanan punya nominal pecahan sendiri, sedikit di bawah harga, agar bot mengenali pembayaranmu.",
+        payTitle: "Kirim USDT tepat sejumlah ini lewat Binance Pay", payTo: "Penerima (Binance ID)",
+        exact: "Harus sama sampai digit terakhir. Nominal berbeda tidak akan dikenali.", left: "Sisa {t} untuk membayar",
+        paidBtn: "Saya sudah transfer", checking: "Memeriksa…",
+        notYet: "Pembayaran belum terlihat. Binance bisa terlambat 1–2 menit; bot memeriksa ulang setiap menit.",
+        cancelBtn: "Batalkan pesanan", cancelAsk: "Batalkan pesanan ini? Jangan batalkan jika sudah membayar.", copy: "Salin", copied: "Tersalin",
+        waitPhone: "✅ Pembayaran diterima. Menunggu bot yang kosong untuk menambahkan vouchers-mu.",
+        running: "✅ Pembayaran diterima. Menambahkan vouchers ke {tag}: {sent}/{cards}.",
+        acceptTip: "Sering-seringlah menerima permintaan pertemanan di game, jangan sampai penuh 100.",
+        pause: "⏸ Daftar permintaan pertemananmu penuh (100). Terima permintaannya di game sekarang; bot lanjut pukul {time}. Jika saat itu masih penuh, akun itu tetap dihitung dalam pesanan.",
+        done: "🎉 Selesai! {sent} vouchers sudah ditambahkan ke {tag}. Terima semua permintaan pertemanan lalu bantu pesanannya.",
+        fullNote: "{n} akun tidak bisa menambahkanmu karena daftar permintaanmu penuh (sudah dihitung dalam pesanan).",
+        expired: "Pesanan kedaluwarsa: tidak ada pembayaran dalam 30 menit. Jika sudah membayar, chat dengan toko.",
+        canceled: "Pesanan dibatalkan.", newOrder: "Pesanan baru", chat: "Chat dengan toko",
+        errStock: "Bot sedang tidak punya cukup vouchers untuk paket ini. Pilih paket lebih kecil atau chat dengan toko.",
+        errBusy: "Banyak orang membeli paket ini bersamaan. Coba lagi dalam 1 menit.",
+        errTag: "Tag farm tidak valid (contoh #9Y8U7I6O).", errEmail: "Email tidak valid.", errNet: "Kesalahan koneksi, coba lagi ya.",
+        binErr: "Toko belum bisa membaca Binance saat ini; bot memeriksa ulang setiap menit, kamu tidak perlu melakukan apa-apa.",
+        resume: "Pesanan otomatismu:", rWait: "menunggu pembayaran", rRun: "menambahkan {sent}/{cards}", rPause: "dijeda sampai {time}", rDone: "selesai, {sent} vouchers",
+        view: "Lihat pesanan", close: "Tutup"
+      },
+      fil: {
+        buy: "⚡ Bumili agad gamit ang Binance", buyNote: "Magbayad ng USDT at agad idadagdag ng bot ang vouchers, hindi na hihintayin ang shop",
+        noBinance: "Walang Binance? Mag-chat nang direkta sa shop (button sa ibaba) para magbayad, at gagawan ka ng shop ng order. Downside: kailangan mong hintayin ang sagot ng shop.",
+        cat2: "Hindi awtomatikong binebenta ang Via Login vouchers: mag-chat nang direkta sa shop (button sa ibaba) para bumili.",
+        title: "Bumili agad gamit ang Binance", pkg: "{cards} self service vouchers · presyo {price}",
+        tagLabel: "Farm tag na tatanggap ng vouchers", emailLabel: "Email mo (ipapaalam ng shop ang progreso sa chat)",
+        create: "Gumawa ng order", creating: "Ginagawa ang order…",
+        amountNote: "May sariling baryang halaga ang bawat order, kaunti lang ang baba sa presyo, para makilala ng bot ang bayad mo.",
+        payTitle: "Magpadala ng eksaktong USDT na ito gamit ang Binance Pay", payTo: "Tatanggap (Binance ID)",
+        exact: "Dapat eksakto hanggang huling digit. Hindi makikilala ang ibang halaga.", left: "{t} na lang para magbayad",
+        paidBtn: "Nakapagpadala na ako", checking: "Sinusuri…",
+        notYet: "Wala pang nakikitang bayad. Puwedeng ma-late ng 1–2 minuto ang Binance; sinusuri ulit ng bot bawat minuto.",
+        cancelBtn: "Kanselahin ang order", cancelAsk: "Kanselahin ang order na ito? Huwag kanselahin kung nakabayad ka na.", copy: "Kopyahin", copied: "Nakopya",
+        waitPhone: "✅ Natanggap ang bayad. Naghihintay ng bakanteng bot para idagdag ang vouchers mo.",
+        running: "✅ Natanggap ang bayad. Idinadagdag ang vouchers sa {tag}: {sent}/{cards}.",
+        acceptTip: "Madalas tanggapin ang friend requests sa game, huwag hayaang umabot sa 100.",
+        pause: "⏸ Puno na (100) ang friend request list mo. Tanggapin ang mga request sa game ngayon; magpapatuloy ang bot ng {time}. Kung puno pa rin noon, kasama pa rin sa order ang account na iyon.",
+        done: "🎉 Tapos na! Na-add ang {sent} vouchers sa {tag}. Tanggapin lahat ng friend request at saka i-help ang mga order.",
+        fullNote: "{n} account ang hindi ka na-add dahil puno ang request list mo (kasama na sa order).",
+        expired: "Nag-expire ang order: walang bayad sa loob ng 30 minuto. Kung nakabayad ka, mag-chat sa shop.",
+        canceled: "Nakansela ang order.", newOrder: "Bagong order", chat: "Mag-chat sa shop",
+        errStock: "Kulang ang vouchers ng mga bot para sa package na ito ngayon. Pumili ng mas maliit na package o mag-chat sa shop.",
+        errBusy: "Maraming bumibili ng package na ito ngayon. Subukan ulit pagkalipas ng 1 minuto.",
+        errTag: "Mali ang farm tag (hal. #9Y8U7I6O).", errEmail: "Mali ang email.", errNet: "May problema sa koneksyon, subukan ulit.",
+        binErr: "Hindi pa mabasa ng shop ang Binance ngayon; sinusuri ulit ng bot bawat minuto, wala ka nang kailangang gawin.",
+        resume: "Ang instant order mo:", rWait: "naghihintay ng bayad", rRun: "nagdadagdag {sent}/{cards}", rPause: "naka-pause hanggang {time}", rDone: "tapos, {sent} vouchers",
+        view: "Tingnan ang order", close: "Isara"
+      }
+    };
+    const AUTO_KEY = "okenshop_auto_oid";
+    const autoBox = document.getElementById("autoBox");
+    const autoBuyBtn = document.getElementById("autoBuyBtn");
+    const autoNote = document.getElementById("autoNote");
+    const autoCat2Note = document.getElementById("autoCat2Note");
+    const autoResume = document.getElementById("autoResume");
+    const autoModal = document.getElementById("autoModal");
+    const autoBody = document.getElementById("autoBody");
+    const auto = { oid: "", o: null, err: "", note: "", busy: false, poll: 0, clock: 0 };
+    try { auto.oid = localStorage.getItem(AUTO_KEY) || ""; } catch (_) {}
+
+    const autoT = () => AUTO_I18N[selectedLang] || AUTO_I18N.en;
+    const autoFill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+    const autoPkg = () => (selectedCat === 1 ? (sitePrices[1][selectedPkg] || sitePrices[1][0]) : null);
+    const autoClock = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const autoAmount = o => (Number(o.amt) / 1000).toFixed(3);
+
+    function renderAutoBox() {
+      const t = autoT(), pkg = autoPkg();
+      autoBox.hidden = !(pkg && pkg.auto);
+      autoCat2Note.hidden = selectedCat !== 2;
+      document.getElementById("autoBuyText").textContent = t.buy;
+      document.getElementById("autoBuyNote").textContent = t.buyNote;
+      autoNote.textContent = t.noBinance;
+      autoCat2Note.textContent = t.cat2;
+      const o = auto.o;
+      // Bar nhắc đơn: đơn chưa xong, hoặc xong trong 24 giờ qua.
+      const show = o && (o.open || (o.st === "done" && Date.now() - (o.doneAt || 0) < 86400e3));
+      autoResume.hidden = !show;
+      if (!show) return;
+      const v = { sent: Number(o.sent) || 0, cards: o.cards, time: autoClock(o.pause || 0) };
+      const st = o.st === "wait" ? t.rWait : o.st === "pause" ? t.rPause : o.st === "done" ? t.rDone : t.rRun;
+      document.getElementById("autoResumeText").textContent = `${t.resume} ${formatCards(o.cards)} → ${o.tag} · ${autoFill(st, v)}`;
+      document.getElementById("autoResumeBtn").textContent = t.view;
+    }
+
+    async function autoApi(route, body) {
+      await ensureCustomerSession();
+      const token = await customerAuth.getIdToken();
+      const res = await fetch(SHOP_NOTIFY_URL + route, { method: "POST", body: JSON.stringify({ token, ...body }) });
+      return { status: res.status, data: await res.json().catch(() => ({})) };
+    }
+
+    // Đọc lại đơn của chính khách (luật Firebase chỉ cho đọc đơn có uid của mình).
+    async function autoLoad() {
+      if (!auto.oid || !customerAuth.signedIn) return;
+      try {
+        const res = await firebaseDbFetch(customerAuth, `orders/${auto.oid}.json`);
+        if (!res.ok) return;
+        const o = await res.json();
+        if (!o) { auto.oid = ""; auto.o = null; try { localStorage.removeItem(AUTO_KEY); } catch (_) {} }
+        else auto.o = o;
+      } catch (_) { return; }
+      renderAutoBox();
+      if (autoModal.open) autoRender();
+    }
+
+    function autoErrText(code) {
+      const t = autoT();
+      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail }[code] || t.errNet;
+    }
+
+    function autoRender() {
+      const t = autoT(), o = auto.o, e = escapeHtml, pkg = autoPkg();
+      document.getElementById("autoTitle").textContent = t.title;
+      autoModal.querySelector(".auto-x").setAttribute("aria-label", t.close);
+      const err = auto.err ? `<p class="auto-err" role="alert">${e(auto.err)}</p>` : "";
+      const note = auto.note ? `<p class="auto-small">${e(auto.note)}</p>` : "";
+      const chatBtn = `<button type="button" class="auto-ghost" data-a="chat">${e(t.chat)}</button>`;
+      const v = o ? { tag: o.tag, sent: formatCards(Number(o.sent) || 0), cards: formatCards(o.cards), time: autoClock(o.pause || 0), n: o.full || 0 } : {};
+      let html;
+      if (!o || o.st === "expired" || o.st === "cancel" || (o.st === "done" && auto.fresh)) {
+        // Chưa có đơn (hoặc đơn cũ đã hết hạn / hủy): form tạo đơn cho gói đang chọn. Đơn vừa hết hạn / hủy trong 1 giờ thì nhắc.
+        const recent = o && Date.now() - (o.exp || 0) < 3600e3;
+        const old = recent && o.st === "expired" ? `<p>${e(t.expired)}</p>` : recent && o.st === "cancel" ? `<p>${e(t.canceled)}</p>` : "";
+        html = old + (pkg && pkg.auto ? `
+          <p><b>${e(autoFill(t.pkg, { cards: formatCards(pkg.cards), price: formatUsd(pkg.usd) }))}</b></p>
+          <label>${e(t.tagLabel)}<input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O" value="${e(tagInput.value.trim())}"></label>
+          <label>${e(t.emailLabel)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(verifiedCustomerEmail || "")}"></label>
+          <p class="auto-small">${e(t.amountNote)}</p>${err}
+          <div class="auto-actions"><button type="button" class="auto-buy-btn" data-a="create"${auto.busy ? " disabled" : ""}>${e(auto.busy ? t.creating : t.create)}</button></div>`
+          : `${err}<div class="auto-actions">${chatBtn}</div>`);
+      } else if (o.st === "wait") {
+        const left = Math.max(0, (o.exp || 0) - Date.now());
+        const mmss = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+        html = `
+          <p>${e(t.payTitle)}</p>
+          <div class="auto-pay">
+            <div class="auto-row"><span class="auto-amt" dir="ltr">${autoAmount(o)}</span> USDT <button type="button" class="auto-ghost small" data-a="copy" data-v="${autoAmount(o)}">${e(t.copy)}</button></div>
+            <div class="auto-row">${e(t.payTo)}: <span dir="ltr">${e(BINANCE_ID)}</span> <button type="button" class="auto-ghost small" data-a="copy" data-v="${e(BINANCE_ID)}">${e(t.copy)}</button></div>
+            <img class="auto-qr" src="assets/qr-binance.jpg" alt="Binance Pay QR" width="152" height="152">
+            <b id="autoLeft">${e(autoFill(t.left, { t: mmss }))}</b>
+          </div>
+          <p class="auto-small">${e(t.exact)} ${e(autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }))} → ${e(o.tag)}</p>${err}${note}
+          <div class="auto-actions">
+            <button type="button" class="auto-buy-btn" data-a="paid"${auto.busy ? " disabled" : ""}>${e(auto.busy ? t.checking : t.paidBtn)}</button>
+            <button type="button" class="auto-ghost" data-a="cancel"${auto.busy ? " disabled" : ""}>${e(t.cancelBtn)}</button>
+          </div>`;
+      } else {
+        const pct = Math.min(100, Math.round(100 * (Number(o.sent) || 0) / (o.cards || 1)));
+        const head = o.st === "done" ? t.done : o.st === "pause" ? t.pause : o.st === "paid" && !(Number(o.sent) > 0) ? t.waitPhone : t.running;
+        html = `<p>${e(autoFill(head, v))}</p><div class="auto-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`
+          + (o.full ? `<p class="auto-small">${e(autoFill(t.fullNote, v))}</p>` : "")
+          + (o.st === "done" ? `<div class="auto-actions"><button type="button" class="auto-ghost" data-a="new">${e(t.newOrder)}</button></div>` : `<p class="auto-small">${e(t.acceptTip)}</p><div class="auto-actions">${chatBtn}</div>`);
+      }
+      autoBody.innerHTML = html;
+    }
+
+    function autoOpen() {
+      auto.err = ""; auto.note = "";
+      autoRender();
+      if (!autoModal.open) autoModal.showModal();
+      clearInterval(auto.poll); clearInterval(auto.clock);
+      auto.poll = setInterval(() => { if (!document.hidden) autoLoad(); }, 10000);
+      auto.clock = setInterval(() => {
+        const el = document.getElementById("autoLeft");
+        if (!el || !auto.o) return;
+        const left = Math.max(0, (auto.o.exp || 0) - Date.now());
+        el.textContent = autoFill(autoT().left, { t: `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}` });
+      }, 1000);
+      autoLoad();
+    }
+
+    autoModal.addEventListener("close", () => { clearInterval(auto.poll); clearInterval(auto.clock); auto.fresh = false; });
+    document.getElementById("autoClose").addEventListener("click", () => autoModal.close());
+    document.getElementById("autoResumeBtn").addEventListener("click", autoOpen);
+    autoBuyBtn.addEventListener("click", () => {
+      if (isPreview) { statusToast.textContent = "Xem trước: khách bấm nút này để mua và trả bằng Binance."; return; }
+      // Đơn cũ đã xong thì mở form đơn mới; đơn đang chạy thì mở đơn đó.
+      auto.fresh = !!(auto.o && auto.o.st === "done");
+      autoOpen();
+    });
+
+    autoBody.addEventListener("click", async ev => {
+      const b = ev.target.closest("button[data-a]");
+      if (!b || auto.busy) return;
+      const t = autoT(), a = b.dataset.a;
+      if (a === "copy") {
+        if (await copyTextToClipboard(b.dataset.v)) { b.textContent = t.copied; setTimeout(() => { b.textContent = t.copy; }, 1500); }
+        return;
+      }
+      if (a === "chat") { autoModal.close(); openCustomerChatWindow(verifiedCustomerEmail, true); return; }
+      if (a === "new") { auto.fresh = true; auto.err = ""; autoRender(); return; }
+      if (a === "cancel" && !confirm(t.cancelAsk)) return;
+      auto.err = ""; auto.note = "";
+      let body;
+      if (a === "create") {
+        const tag = "#" + document.getElementById("autoTag").value.trim().toUpperCase().replace(/^#+/, "");
+        const email = document.getElementById("autoEmail").value.trim();
+        if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return autoRender(); }
+        if (!isValidEmail(email)) { auto.err = t.errEmail; return autoRender(); }
+        tagInput.value = tag;
+        custEmailInput.value = email;
+        confirmCustomerEmailAndSyncMeta();
+        body = { cards: autoPkg().cards, tag, email, lang: selectedLang };
+      } else body = { oid: auto.oid };
+      auto.busy = true;
+      autoRender();
+      try {
+        const r = await autoApi({ create: "order", paid: "order/check", cancel: "order/cancel" }[a], body);
+        if (r.data.order) {
+          auto.o = r.data.order;
+          if (r.data.oid) { auto.oid = r.data.oid; try { localStorage.setItem(AUTO_KEY, auto.oid); } catch (_) {} }
+          auto.fresh = false;
+          if (a === "paid") auto.note = r.data.binErr ? t.binErr : auto.o.st === "wait" ? t.notYet : "";
+        } else auto.err = autoErrText(r.data.err);
+      } catch (_) {
+        auto.err = t.errNet;
+      }
+      auto.busy = false;
+      autoRender();
+      renderAutoBox();
+    });
+
+    // Mở lại trang: còn đơn tự động thì hiện bar nhắc.
+    if (auto.oid && !isAdminRoute) autoLoad();
+
     // ==================== TẠO MÃ QR (byte mode, mức sửa lỗi M) ====================
     // Tự tạo QR ngay trên trình duyệt, không gọi dịch vụ ngoài, để ra ảnh PNG khách lưu được.
     const QR_EC_M = {
@@ -8459,27 +8935,23 @@
     function packageRows() {
       const byCards = new Map();
       [1, 2].forEach(cat => sitePrices[cat].forEach(p => {
-        const r = byCards.get(p.cards) || { cards: p.cards, v1: "", u1: "", v2: "", u2: "", mode: "" };
+        const r = byCards.get(p.cards) || { cards: p.cards, v1: "", u1: "", v2: "", u2: "", m: "", per: "" };
         r[`v${cat}`] = p.vnd;
         r[`u${cat}`] = p.usd;
-        if (cat === 1) r.mode = p.mode || "";
+        if (cat === 1 && p.auto) { r.m = p.auto.m; r.per = p.auto.per; }
         byCards.set(p.cards, r);
       }));
       return Array.from(byCards.values()).sort((a, b) => a.cards - b.cards);
     }
 
     function packageRowHtml(r) {
-      const names = botState.modes.map(m => m.name);
-      const all = Array.from(new Set(names.concat(r.mode ? [r.mode] : [])));
-      const options = `<option value="">— chưa gắn —</option>` + all.map(n =>
-        `<option value="${escapeHtml(n)}"${n === r.mode ? " selected" : ""}>${escapeHtml(n)}${names.includes(n) ? "" : " (đã xóa)"}</option>`).join("");
       const num = (f, step, label) =>
         `<td><input type="number" min="0" step="${step}" inputmode="decimal" data-f="${f}" value="${r[f]}" aria-label="${label}"></td>`;
       return `<tr>
           ${num("cards", 100, "Số thẻ")}
           ${num("v1", 1000, "Tự help, giá đ")}${num("u1", 0.1, "Tự help, giá $")}
           ${num("v2", 1000, "Giao acc, giá đ")}${num("u2", 0.1, "Giao acc, giá $")}
-          <td><select data-f="mode" aria-label="Chế độ bot khi bán tự động">${options}</select></td>
+          ${num("m", 1, "Bán tự động: tối đa bao nhiêu máy")}${num("per", 3, "Bán tự động: mỗi máy add bao nhiêu thẻ")}
           <td><button type="button" class="adm-icon-btn" data-del title="Xóa gói này" aria-label="Xóa gói này">✕</button></td>
         </tr>`;
     }
@@ -8487,6 +8959,35 @@
     function renderAdminPriceInputs(force) {
       if (priceInputsDirty && !force) return;
       adminPriceBody.innerHTML = packageRows().map(packageRowHtml).join("");
+      renderAutoPlan();
+    }
+
+    // Một gói bán tự động sẽ được chia thế nào, kèm cảnh báo dư / thiếu. Giống cách Worker chia (runOrder).
+    function autoPlanText(cards, m, per) {
+      const accs = Math.ceil(cards / 3), extra = accs * 3 - cards;
+      const want = Math.max(1, Math.min(m, Math.ceil(cards / per)));
+      const each = Array.from({ length: want }, (_, i) => (Math.floor(accs / want) + (i < accs % want ? 1 : 0)) * 3);
+      const same = each.every(x => x === each[0]);
+      const lines = [`Gói ${formatCards(cards)} thẻ: chia cho ${want} máy, mỗi máy add ${same ? each[0] : each.join(" / ")} thẻ`
+        + ` (= ${formatCards(accs * 3)} thẻ${extra ? `, dư ${extra} thẻ vì mỗi acc add 3 thẻ` : ""}).`];
+      if (per % 3) lines.push(`⚠ ${per} không chia hết cho 3: mỗi acc add 3 thẻ nên máy add theo bội số của 3 (${per - per % 3} hoặc ${per - per % 3 + 3}).`);
+      if (m * per < cards) lines.push(`⚠ Thiếu: ${m} máy × ${per} thẻ = ${formatCards(m * per)} thẻ, ít hơn ${formatCards(cards)} thẻ. Mỗi máy sẽ phải add khoảng ${each[0]} thẻ, nhiều hơn mức ${per}.`);
+      else if (m > want) lines.push(`Chỉ cần ${want} máy (bạn cho tối đa ${m}).`);
+      lines.push("Lúc bán mà ít máy rảnh hơn thì các máy rảnh gánh hết; máy nào hết farm sẵn sàng thì máy khác làm tiếp phần còn lại.");
+      return lines.join("\n");
+    }
+
+    function renderAutoPlan() {
+      const out = [];
+      for (const tr of adminPriceBody.rows) {
+        const get = f => tr.querySelector(`[data-f="${f}"]`).value.trim();
+        const cards = Number(get("cards")), m = Number(get("m")), per = Number(get("per"));
+        if (get("m") === "" && get("per") === "") continue;
+        if (!(cards > 0 && Number.isInteger(m) && m >= 1 && Number.isInteger(per) && per >= 3)) { out.push(`⚠ Gói ${get("cards") || "?"} thẻ: điền số máy (từ 1) và số thẻ mỗi máy (từ 3).`); continue; }
+        if (get("v1") === "" || get("u1") === "") { out.push(`⚠ Gói ${formatCards(cards)} thẻ: bán tự động cần giá Tự help ($ để khách trả Binance).`); continue; }
+        out.push(autoPlanText(cards, m, per));
+      }
+      autoPlan.textContent = out.length ? out.join("\n\n") : "Chưa có gói nào bán tự động. Khách chọn gói nào cũng phải chat với shop.";
     }
 
     // Đọc bảng: trả về { prices } hoặc { error } nói rõ dòng nào sai.
@@ -8511,24 +9012,32 @@
           const usd = Number(u);
           if (!Number.isFinite(vnd) || vnd < 0 || !Number.isFinite(usd) || usd < 0) return { error: `Gói ${cards} thẻ, ${name}: giá không hợp lệ.` };
           const p = { cards, vnd: Math.round(vnd), usd: Math.round(usd * 100) / 100 };
-          if (cat === 1) p.mode = get("mode");
+          if (cat === 1 && (get("m") !== "" || get("per") !== "")) {
+            const m = Number(get("m")), per = Number(get("per"));
+            if (!Number.isInteger(m) || m < 1 || m > 50) return { error: `Gói ${cards} thẻ: số máy tối đa phải là số nguyên từ 1 đến 50.` };
+            if (!Number.isInteger(per) || per < 3 || per > 30000) return { error: `Gói ${cards} thẻ: thẻ mỗi máy phải là số nguyên từ 3 đến 30000.` };
+            if (!(usd > 0)) return { error: `Gói ${cards} thẻ: bán tự động cần giá $ lớn hơn 0 (khách trả bằng Binance).` };
+            p.auto = { m, per };
+          }
           out[cat].push(p);
           sold = true;
         }
         if (!sold) return { error: `Gói ${cards} thẻ chưa có giá ở hạng mục nào.` };
+        if ((get("m") !== "" || get("per") !== "") && !out[1].some(p => p.cards === cards)) return { error: `Gói ${cards} thẻ: bán tự động chỉ cho Tự help, điền giá Tự help hoặc bỏ trống ô máy.` };
       }
       if (!out[1].length && !out[2].length) return { error: "Cần ít nhất 1 gói." };
       [1, 2].forEach(c => out[c].sort((a, b) => a.cards - b.cards));
       return { prices: out };
     }
 
-    adminPriceBody.addEventListener("input", () => { priceInputsDirty = true; });
+    adminPriceBody.addEventListener("input", () => { priceInputsDirty = true; renderAutoPlan(); });
     adminPriceBody.addEventListener("change", () => { priceInputsDirty = true; });
     adminPriceBody.addEventListener("click", (e) => {
       const del = e.target.closest("[data-del]");
       if (!del) return;
       del.closest("tr").remove();
       priceInputsDirty = true;
+      renderAutoPlan();
       adminSay("Đã bỏ gói khỏi bảng. Bấm Lưu gói & giá để khách thấy.", true);
     });
     addPackageBtn.addEventListener("click", () => {
@@ -8536,7 +9045,7 @@
         adminSay(`Tối đa ${MAX_PACKAGES} gói.`, true);
         return;
       }
-      adminPriceBody.insertAdjacentHTML("beforeend", packageRowHtml({ cards: "", v1: "", u1: "", v2: "", u2: "", mode: "" }));
+      adminPriceBody.insertAdjacentHTML("beforeend", packageRowHtml({ cards: "", v1: "", u1: "", v2: "", u2: "", m: "", per: "" }));
       priceInputsDirty = true;
       adminPriceBody.rows[adminPriceBody.rows.length - 1].querySelector("input").focus();
     });
@@ -8743,7 +9252,6 @@
         botSay(botErrorText(err));
       }
       renderBotTab();
-      if (!priceInputsDirty) renderAdminPriceInputs(true); // the package table lists the modes
       if (admTab === "fleet") loadFleet();
     }
 
@@ -9150,8 +9658,8 @@
     // Tải lại mỗi 10 giây khi đang mở mục Máy.
     function fleetPoll(on) {
       clearInterval(fleetState.timer);
-      fleetState.timer = on ? setInterval(() => { if (!document.hidden) loadFleet(); }, 10000) : 0;
-      if (on) loadFleet();
+      fleetState.timer = on ? setInterval(() => { if (!document.hidden) { loadFleet(); loadOrders(); } }, 10000) : 0;
+      if (on) { loadFleet(); loadOrders(); renderOrdPlan(); }
     }
 
     function fleetJobText(c, d) {
@@ -9250,7 +9758,17 @@
       const keep = fleetJobDev.value;
       fleetFill(fleetJobDev, ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(fleetName(id))}${fleetState.ctl[id]?.on ? "" : " (đang Tắt)"}</option>`).join(""));
       if (ids.includes(keep)) fleetJobDev.value = keep;
+      renderJobWarn();
+      renderOrders();
     }
+
+    function renderJobWarn() {
+      const id = fleetJobDev.value;
+      fleetJobWarn.textContent = !id ? ""
+        : fleetState.ctl[id]?.on !== true ? `⚠ ${fleetName(id)} đang Tắt: máy chỉ chạy lệnh khi Bật. Bấm nút "Tắt" ở ô của máy trong thẻ 📱 Cloud phone phía trên cho thành "Bật", khoảng 15 giây sau máy bắt đầu add.`
+        : !fleetOnline(fleetState.dev[id]) ? `⚠ ${fleetName(id)} đang mất kết nối: mở cloud phone đó, kiểm tra app VBE còn chạy.` : "";
+    }
+    fleetJobDev.addEventListener("change", renderJobWarn);
 
     function renderFleetFlow() {
       const names = { prep: fleetPrep.value, add: fleetAdd.value };
@@ -9358,6 +9876,147 @@
       if (!(await fleetSet({ [`${id}/job`]: { id: Date.now(), tag, count } }))) return;
       fleetSay(c.on ? `Đã gửi lệnh add cho ${fleetName(id)}. Máy nhận trong khoảng 15 giây.`
         : `Đã gửi lệnh. ${fleetName(id)} đang Tắt: bấm Bật để máy chạy lệnh này.`, !c.on);
+    });
+
+    // ==================== ĐƠN WEB CHIA MÁY (Worker giao lệnh cho các máy mỗi phút) ====================
+    const ordCount = document.getElementById("ordCount");
+    const ordSum = document.getElementById("ordSum");
+    const ordList = document.getElementById("ordList");
+    const ordForm = document.getElementById("ordForm");
+    const ordTag = document.getElementById("ordTag");
+    const ordCards = document.getElementById("ordCards");
+    const ordM = document.getElementById("ordM");
+    const ordPer = document.getElementById("ordPer");
+    const ordGo = document.getElementById("ordGo");
+    const ordPlan = document.getElementById("ordPlan");
+    const ordMsg = document.getElementById("ordMsg");
+    const fleetJobWarn = document.getElementById("fleetJobWarn");
+    const ordState = { list: {}, stat: {}, loaded: false, err: "" };
+    const ORD_END = { done: "xong", removed: "lệnh bị bỏ hoặc thay", offline: "máy mất kết nối, phần còn lại giao máy khác", off: "máy bị Tắt, phần còn lại giao máy khác", stalled: "máy kẹt 20 phút không add thêm, phần còn lại giao máy khác", cancel: "đơn bị hủy" };
+    const ordUsdt = milli => (Number(milli) / 1000).toFixed(3);
+
+    async function loadOrders() {
+      try {
+        const since = "o" + (Date.now() - 2 * 86400e3).toString(36); // mã đơn = "o" + thời điểm tạo: lấy theo mã là lấy theo ngày
+        const [recent, open, stat] = await Promise.all([
+          `orders.json?orderBy="$key"&startAt="${since}"`, `orders.json?orderBy="open"&equalTo=true`, "salestat.json"
+        ].map(async path => (await botFetch(path)).json()));
+        Object.assign(ordState, { list: { ...(recent || {}), ...(open || {}) }, stat: stat || {}, loaded: true, err: "" });
+      } catch (err) {
+        ordState.err = err?.message === "rules" ? "Firebase chưa cho đọc đơn: cần dán luật Firebase mới (database.rules.json) một lần." : botErrorText(err);
+      }
+      renderOrders();
+    }
+
+    function ordStatus(o) {
+      const sent = Number(o.sent) || 0, t = fleetTime;
+      switch (o.st) {
+        case "wait": return `Chờ khách chuyển ${ordUsdt(o.amt)} USDT, hết hạn lúc ${t(o.exp)}`;
+        case "paid": return `Đã trả tiền, chờ máy rảnh · ${sent}/${o.cards} thẻ`;
+        case "run": return `Đang add · ${sent}/${o.cards} thẻ`;
+        case "pause": return `Tạm dừng tới ${t(o.pause)}: khách để đầy 100 lời mời (đã nhắn khách) · ${sent}/${o.cards} thẻ`;
+        case "done": return `Xong ${sent}/${o.cards} thẻ lúc ${t(o.doneAt || o.at)}` + (o.full ? ` · ${o.full} acc không add được vì khách để đầy lời mời (đã tính vào đơn)` : "");
+        case "expired": return "Hết hạn: khách không chuyển tiền trong 30 phút";
+        case "cancel": return o.open ? "Đang hủy: máy dừng sau farm đang làm" : `Đã hủy · đã add ${sent} thẻ`;
+        default: return String(o.st || "");
+      }
+    }
+
+    function ordRow([oid, o]) {
+      const e = escapeHtml;
+      const who = o.src === "admin" ? "Đơn bạn tạo" : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "");
+      const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
+        const end = j.end ? ORD_END[j.end] || j.end : "đang add";
+        return `${fleetName(k.split("_")[0])}: ${Number(j.sent) || 0}/${j.n} thẻ · ${end}` + (j.full ? ` · ${j.full} acc khách đầy lời mời` : "") + (j.note ? ` · dừng vì ${j.note}` : "");
+      });
+      return `
+        <div class="ord${o.open ? " open" : ""}">
+          <div class="ord-head"><span>${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(o.tag || "")}</span><span class="fleet-id">${e(oid)} · ${e(fleetTime(o.at || 0))}</span></div>
+          <div class="ord-st">${e(ordStatus(o))}</div>
+          <div class="ord-line">${e(who)}${o.m ? ` · chia tối đa ${o.m} máy, mỗi máy khoảng ${o.per} thẻ` : ""}</div>
+          ${jobs.map(x => `<div class="ord-line">• ${e(x)}</div>`).join("")}
+          ${o.open && o.st !== "cancel" ? `<div class="fleet-tools"><span class="fleet-meta"></span><button type="button" class="adm-btn ghost danger" data-oid="${e(oid)}">Hủy đơn</button></div>` : ""}
+        </div>`;
+    }
+
+    function renderOrders() {
+      if (ordState.err && !ordState.loaded) { ordList.innerHTML = `<p class="adm-hint">${escapeHtml(ordState.err)}</p>`; return; }
+      if (!ordState.loaded) return;
+      const now = Date.now(), t = fleetTime, st = ordState.stat;
+      const list = Object.entries(ordState.list).sort((a, b) => (!!b[1].open - !!a[1].open) || (b[1].at || 0) - (a[1].at || 0));
+      const open = list.filter(([, o]) => o.open);
+      ordCount.textContent = open.length ? `(${open.length} đơn chưa xong)` : "";
+      const owned = new Set(open.flatMap(([, o]) => Object.values(o.jobs || {}).map(j => j.id)));
+      const solo = fleetIds().filter(id => fleetState.ctl[id]?.job && !owned.has(fleetState.ctl[id].job.id));
+      const offJob = fleetIds().filter(id => fleetState.ctl[id]?.job && fleetState.ctl[id].on !== true);
+      const upOn = fleetIds().filter(id => fleetState.ctl[id]?.on === true && fleetOnline(fleetState.dev[id]));
+      const warn = [];
+      if (ordState.err) warn.push(`⚠ ${ordState.err}`);
+      if (offJob.length) warn.push(`⚠ ${offJob.map(fleetName).join(", ")} có lệnh nhưng đang Tắt: bấm Bật ở thẻ 📱 Cloud phone thì máy mới chạy.`);
+      if (open.some(([, o]) => ["paid", "run"].includes(o.st)) && fleetState.loaded && !upOn.length) warn.push("⚠ Có đơn chờ add mà không máy nào đang Bật và kết nối.");
+      if (st.tick && now - (st.tickAt || 0) < 15 * 60000) warn.push(`⚠ Worker báo lỗi lúc ${t(st.tickAt)}: ${st.tick}`);
+      const bin = !st.binAt ? "Binance: chưa kiểm tra lần nào (Worker chỉ đọc Binance khi có đơn chờ tiền)."
+        : st.bin === "ok" ? `Binance: đọc lịch sử nhận tiền được, lần cuối ${t(st.binAt)}.` : `⚠ Binance lỗi lúc ${t(st.binAt)}: ${st.bin}`;
+      ordSum.innerHTML = [...warn, bin].map(x => `<span>${escapeHtml(x)}</span>`).join("");
+      const soloHtml = solo.map(id => `<div class="ord"><div class="ord-head"><span>🧪 Add thử · ${escapeHtml(fleetName(id))}</span></div>`
+        + `<div class="ord-st">${escapeHtml(fleetJobText(fleetState.ctl[id], fleetState.dev[id] || {}))}</div></div>`).join("");
+      ordList.innerHTML = list.length || solo.length ? soloHtml + list.map(ordRow).join("")
+        : `<p class="adm-hint">Chưa có lệnh nào. Khách mua gói bán tự động, hoặc bạn tạo đơn ở thẻ dưới, thì lệnh hiện ở đây.</p>`;
+    }
+
+    ordList.addEventListener("click", async e => {
+      const b = e.target.closest("button[data-oid]");
+      if (!b) return;
+      const oid = b.dataset.oid, o = ordState.list[oid];
+      if (!o || !confirm(`Hủy đơn ${formatCards(o.cards)} thẻ cho ${o.tag}? Các máy dừng add sau farm đang làm (trong khoảng 1 phút).`
+        + (o.src !== "admin" && o.st !== "wait" ? " Khách đã trả tiền: bạn tự hoàn tiền cho khách." : ""))) return;
+      b.disabled = true;
+      try {
+        // Giữ open để Worker còn thấy đơn và gỡ lệnh khỏi các máy; Worker tự đóng đơn sau đó.
+        await botFetch(`orders/${oid}/st.json`, { method: "PUT", body: JSON.stringify("cancel") });
+        o.st = "cancel";
+      } catch (err) {
+        fleetSay(botErrorText(err));
+      }
+      renderOrders();
+    });
+
+    function renderOrdPlan() {
+      const cards = Number(ordCards.value), m = Number(ordM.value), per = Number(ordPer.value);
+      ordPlan.textContent = Number.isInteger(cards) && cards >= 3 && Number.isInteger(m) && m >= 1 && Number.isInteger(per) && per >= 3
+        ? autoPlanText(cards, m, per) : "";
+    }
+    ordCards.addEventListener("input", () => {
+      const p = (sitePrices[1] || []).find(x => x.auto && x.cards === Number(ordCards.value));
+      if (p) { ordM.value = p.auto.m; ordPer.value = p.auto.per; }
+      renderOrdPlan();
+    });
+    [ordM, ordPer].forEach(x => x.addEventListener("input", renderOrdPlan));
+
+    ordForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const tag = `#${ordTag.value.trim().toUpperCase().replace(/^#+/, "")}`;
+      const cards = Number(ordCards.value), m = Number(ordM.value), per = Number(ordPer.value);
+      const say = text => { ordMsg.textContent = text; };
+      if (!/^#[0-9A-Z]{3,15}$/.test(tag)) return say("Mã tag không đúng (ví dụ #9RRU0ULC0).");
+      if (!Number.isInteger(cards) || cards < 3 || cards > 100000) return say("Số thẻ phải là số nguyên từ 3 đến 100000.");
+      if (!Number.isInteger(m) || m < 1 || m > 50) return say("Tối đa máy phải từ 1 đến 50.");
+      if (!Number.isInteger(per) || per < 3 || per > 30000) return say("Thẻ mỗi máy phải từ 3 đến 30000.");
+      if (!confirm(`Tạo đơn ${formatCards(cards)} thẻ cho ${tag}?\n\n${autoPlanText(cards, m, per)}`)) return;
+      const now = Date.now();
+      const oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6);
+      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per };
+      ordGo.disabled = true;
+      try {
+        await botFetch(`orders/${oid}.json`, { method: "PUT", body: JSON.stringify(order) });
+        ordState.list[oid] = order;
+        ordTag.value = "";
+        say("Đã tạo đơn. Trong khoảng 1 phút web giao lệnh cho các máy đang Bật; tiến độ hiện ở thẻ 📋 Lệnh đang chạy.");
+      } catch (err) {
+        say(err?.message === "rules" ? "Firebase chưa cho tạo đơn: cần dán luật Firebase mới (database.rules.json) một lần." : botErrorText(err));
+      }
+      ordGo.disabled = false;
+      renderOrders();
     });
 
     // ==================== GIAO DIỆN THEO MÙA (admin bật/tắt, lưu trong status.json) ====================
