@@ -189,7 +189,7 @@
     }
 
     @media (max-width: 640px) {
-      .voucher-sky .fly { width: 50px; opacity: 0.8; }
+      .voucher-sky .fly { width: 40px; opacity: 0.35; }
       .voucher-sky .fly.far { display: none; }
     }
 
@@ -673,17 +673,17 @@
       flex-wrap: wrap;
     }
     .sound-test-btn {
-      padding: 0.42rem 0.8rem;
-      border: none;
+      padding: 0.32rem 0.65rem;
+      border: 1px solid #f87171;
       border-radius: 0.55rem;
-      background: #ef4444;
-      color: #ffffff;
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
       font: inherit;
-      font-weight: 800;
-      font-size: 0.82rem;
+      font-weight: 700;
+      font-size: 0.78rem;
       cursor: pointer;
     }
-    .sound-test-btn.ready { background: #16a34a; }
+    .sound-test-btn.ready { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.06); color: var(--text-soft); }
     .expand-chat-btn {
       padding: 0.42rem 0.75rem;
       border: 1px solid var(--line-strong);
@@ -1337,7 +1337,16 @@
     .way-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
     .way-card[hidden] { display: none; }
     .way-auto { border-color: transparent; color: #1f1600; background: linear-gradient(135deg, #fde047, #f0b90b); box-shadow: 0 10px 28px rgba(240, 185, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
-    .way-card.active { border-color: #d8b4fe; background: linear-gradient(150deg, rgba(168, 85, 247, 0.3), rgba(217, 70, 239, 0.12)); box-shadow: var(--glow-violet); }
+    .way-card { position: relative; }
+    .way-card.active { border: 2px solid #e9d5ff; background: linear-gradient(150deg, rgba(168, 85, 247, 0.42), rgba(217, 70, 239, 0.18)); box-shadow: var(--glow-violet); }
+    .way-card.active::after {
+      content: "✓"; position: absolute; top: 0.6rem; inset-inline-end: 0.7rem; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+      display: grid; place-items: center; background: #e9d5ff; color: #3b0764; font-weight: 900; font-size: 0.85rem;
+    }
+    /* Đang mở phần chat thì thẻ Binance lùi lại cho khỏi tưởng nó cũng đang được chọn. */
+    .way-grid.chat-open .way-auto:not(:hover) { opacity: 0.55; box-shadow: none; }
+    .way-price { justify-self: start; margin-top: 0.15rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(31, 22, 0, 0.14); font-size: 0.85rem; font-weight: 800; }
+    .way-price:empty { display: none; }
     .way-title { font-size: 1.05rem; font-weight: 800; }
     .way-sub { font-size: 0.85rem; line-height: 1.45; opacity: 0.85; }
     .part2[hidden], #part2After[hidden] { display: none; }
@@ -2735,6 +2744,9 @@
       line-height: 1.2;
       min-width: 0;
     }
+    .sticky-total[hidden] { display: none; }
+    .sticky-bar.no-total { justify-content: center; }
+    .sticky-bar.no-total .sticky-chat-btn { flex: 1; justify-content: center; }
     .sticky-total-label {
       font-size: 0.72rem;
       font-weight: 700;
@@ -2891,7 +2903,9 @@
     body.is-admin-route .site-footer,
     body.is-admin-route .cust-chat-launcher,
     body.is-admin-route .cust-chat-window,
-    body.is-admin-route .voucher-sky { display: none !important; }
+    body.is-admin-route .voucher-sky,
+    body.is-admin-route .lang-picker,
+    body.is-admin-route .mini-cards { display: none !important; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .admin-app .admin-login-box { max-width: 26rem; margin: 2rem auto; }
     .admin-app .admin-panel { background: none; border: 0; padding: 0; margin: 0; }
@@ -3033,6 +3047,7 @@
     .ord-head .fleet-id { margin-left: auto; }
     .ord-st { font-size: 0.86rem; color: #fde68a; }
     .ord-line { font-size: 0.8rem; color: var(--text-muted); overflow-wrap: anywhere; }
+    .ord-done-btn { justify-self: start; }
     /* Góc nhìn của khách */
     .adm-right {
       flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.8rem;
@@ -3054,6 +3069,9 @@
       .adm-tab-preview { display: none; }
       .adm-right.adm-page { display: flex; position: sticky; top: 4.4rem; height: calc(100vh - 5.4rem); }
       .adm-preview-stage { min-height: 0; }
+      /* Góc nhìn của khách chỉ đứng cạnh tab Shop (nơi sửa thứ khách thấy); tab khác dùng hết bề ngang. */
+      .adm-grid[data-tab]:not([data-tab="shop"]):not([data-tab="preview"]) { grid-template-columns: minmax(0, 1fr); }
+      .adm-grid[data-tab]:not([data-tab="shop"]):not([data-tab="preview"]) .adm-right.adm-page { display: none; }
     }
 
     /* Pháo giấy khi đặt đơn */
@@ -3180,19 +3198,19 @@
       </form>
 
       <div class="admin-panel" id="adminPanel">
-        <div class="adm-grid">
+        <div class="adm-grid" data-tab="chat">
           <div class="adm-left">
             <nav class="adm-tabs" role="tablist" aria-label="Các mục quản trị">
-              <button type="button" class="adm-tab active" role="tab" aria-selected="true" data-tab="shop">🏪 Shop</button>
-              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="bot">🤖 Bot</button>
+              <button type="button" class="adm-tab active" role="tab" aria-selected="true" data-tab="chat">💬 Chat và tạo đơn <span class="adm-tab-badge" id="chatTabBadge" hidden></span></button>
               <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="fleet">📱 Máy</button>
-              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="chat">💬 Chat và tạo đơn <span class="adm-tab-badge" id="chatTabBadge" hidden></span></button>
+              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="shop">🏪 Shop</button>
+              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="bot">🤖 Bot</button>
               <button type="button" class="adm-tab adm-tab-preview" role="tab" aria-selected="false" data-tab="preview">👀 Khách thấy</button>
               <button type="button" class="adm-btn ghost adm-logout" id="adminLogoutBtn">Đăng xuất</button>
             </nav>
             <div class="adm-toast" id="adminToast" role="status" aria-live="polite"></div>
 
-            <div class="adm-page active" data-page="shop">
+            <div class="adm-page" data-page="shop">
               <p class="adm-guide">Mọi thứ khách thấy trên trang bán hàng. Lưu xong, khung <b>Góc nhìn của khách</b> tự tải lại để bạn kiểm tra.</p>
 
               <div class="adm-card">
@@ -3278,6 +3296,7 @@
                 </ol>
                 <div class="adm-code-row">
                   <code class="adm-code" id="botSyncCode">Đang tải…</code>
+                  <button type="button" class="adm-btn ghost" id="botShowCodeBtn" aria-pressed="false" disabled>Hiện mã</button>
                   <button type="button" class="save-token-btn" id="botCopyCodeBtn" disabled>Copy mã</button>
                   <button type="button" class="adm-btn ghost" id="botNewCodeBtn" disabled>Đổi mã</button>
                 </div>
@@ -3358,7 +3377,7 @@
 
             </div>
 
-            <div class="adm-page" data-page="chat">
+            <div class="adm-page active" data-page="chat">
               <p class="adm-guide">Tin nhắn của khách. Khách nhắn lúc bạn đang ở mục khác thì nút <b>Chat và tạo đơn</b> hiện số khách có tin mới. Khách trả tiền qua chat thì tạo đơn ở ô <b>➕ Tạo đơn</b> dưới khung chat.</p>
               <div class="adm-card held-card" id="heldCard" hidden>
                 <div class="adm-card-title">🧊 Đơn bị ngâm <span class="adm-count" id="heldCount"></span></div>
@@ -3370,7 +3389,7 @@
                 <div class="admin-chat-header">
                   <span class="admin-chat-title">💬 Chat trực tuyến với khách hàng</span>
                   <div class="admin-chat-actions">
-                    <button type="button" class="sound-test-btn" id="soundTestBtn">🔊 Bật / Test chuông báo MAX</button>
+                    <button type="button" class="sound-test-btn" id="soundTestBtn">🔕 Bấm để bật chuông</button>
                     <button type="button" class="expand-chat-btn" id="adminExpandBtn">⛶ Toàn màn hình</button>
                   </div>
                 </div>
@@ -3483,6 +3502,7 @@
         <button type="button" class="way-card way-auto" id="wayAuto">
           <span class="way-title" id="wayAutoTitle"></span>
           <span class="way-sub" id="wayAutoSub"></span>
+          <span class="way-price" id="wayAutoPrice"></span>
         </button>
         <button type="button" class="way-card" id="wayChat" aria-expanded="false" aria-controls="part2">
           <span class="way-title" id="wayChatTitle"></span>
@@ -3600,7 +3620,7 @@
 
   <!-- Thanh dính dưới đáy trên điện thoại: tổng tiền + nút Chat ngay -->
   <div class="sticky-bar" id="stickyBar" aria-hidden="true">
-    <div class="sticky-total">
+    <div class="sticky-total" id="stickyTotal" hidden>
       <span class="sticky-total-label" id="stickyTotalLabel">Tổng</span>
       <strong class="sticky-total-value" id="stickyTotalValue"></strong>
       <span class="sticky-total-cards" id="stickyTotalCards"></span>
@@ -4812,7 +4832,7 @@
     // ?admin chỉ hiện form đăng nhập; quyền admin thật do Firebase Rules kiểm tra.
     const isAdminRoute = urlParams.has("admin");
     let isAdminMode = false;
-    let admTab = "shop"; // the admin's open section: shop / bot / fleet / chat / preview (narrow screens only)
+    let admTab = "chat"; // the admin's open section: shop / bot / fleet / chat / preview (narrow screens only)
     // ?preview=1: the "Góc nhìn của khách" frame of the admin page. The real page, but chat cannot start.
     const isPreview = urlParams.has("preview") && !isAdminRoute;
 
@@ -5471,7 +5491,7 @@
       }
       if (soundTestBtn) {
         soundTestBtn.classList.add("ready");
-        soundTestBtn.textContent = "🔊 Loa báo tin ĐANG BẬT (Bấm test)";
+        soundTestBtn.textContent = "🔔 Chuông đang bật · thử";
       }
       return sharedAudioCtx;
     }
@@ -7114,6 +7134,7 @@
       adminLoginBox.classList.remove("visible");
       renderShopStatus();
       startPreview();
+      showAdminTab(admTab); // bắt đầu đọc máy + đơn cho tab đang mở (mặc định là Chat và tạo đơn)
       loadBotData();
       heldPoll(true);
       if (canStreamFirebase) {
@@ -7731,6 +7752,7 @@
     // Chữ mới cho phần mua tự động (đăng nhập email + mã PIN, Đơn của tôi, ngâm đơn, đọc lưu ý rồi bắt đầu).
     const AUTO_MORE = {
       vi: {
+        p1Price: "{cards} thẻ chỉ {price} · add ngay 24/7", heroAuto: "Trả bằng Binance thì bot tự add thẻ ngay, 24/7.",
         ways: "Chọn cách mua:", p1Sub: "Trả USDT, bot tự add thẻ ngay. Xem tiến độ từng đơn, đặt thêm đơn dễ dàng.",
         p2: "💬 Chọn gói và chat với shop", p2Sub: "Thẻ tự help hoặc giao acc. Trả MoMo, ngân hàng hoặc Binance, shop làm cho bạn.",
         loginNote: "Đăng nhập bằng email và mã PIN 4 số để xem lại đơn ở bất kỳ máy nào.", emailL: "Email", pinL: "Mã PIN 4 số", pin2L: "Nhập lại mã PIN",
@@ -7752,6 +7774,7 @@
         pushAsk: "🔔 Bật thông báo để biết khi đơn xong hoặc tạm dừng", pushBtn: "Bật thông báo"
       },
       en: {
+        p1Price: "{cards} vouchers for just {price} · added 24/7", heroAuto: "Pay with Binance and the bot adds your vouchers instantly, 24/7.",
         ways: "Choose how to buy:", p1Sub: "Pay in USDT and the bot adds vouchers right away. Track every order and reorder easily.",
         p2: "💬 Pick a package and chat with the shop", p2Sub: "Self service or Via Login vouchers. Pay with MoMo, bank or Binance and the shop does it for you.",
         loginNote: "Sign in with your email and a 4-digit PIN to see your orders on any device.", emailL: "Email", pinL: "4-digit PIN", pin2L: "Enter the PIN again",
@@ -7773,6 +7796,7 @@
         pushAsk: "🔔 Turn on notifications to know when an order finishes or pauses", pushBtn: "Turn on"
       },
       th: {
+        p1Price: "{cards} vouchers เพียง {price} · แอดทันที 24 ชม.", heroAuto: "จ่ายผ่าน Binance บอทแอด vouchers ให้ทันที ตลอด 24 ชม.",
         ways: "เลือกวิธีซื้อ:", p1Sub: "จ่ายด้วย USDT บอทแอด vouchers ให้ทันที ดูความคืบหน้าทุกออเดอร์และสั่งเพิ่มได้ง่าย",
         p2: "💬 เลือกแพ็กแล้วแชทกับร้าน", p2Sub: "vouchers ช่วยเอง หรือแบบส่งบัญชี จ่ายผ่าน MoMo ธนาคาร หรือ Binance ร้านจัดการให้",
         loginNote: "เข้าสู่ระบบด้วยอีเมลและ PIN 4 หลัก เพื่อดูออเดอร์ได้จากทุกเครื่อง", emailL: "อีเมล", pinL: "PIN 4 หลัก", pin2L: "ใส่ PIN อีกครั้ง",
@@ -7794,6 +7818,7 @@
         pushAsk: "🔔 เปิดการแจ้งเตือนเพื่อรู้เมื่อออเดอร์เสร็จหรือหยุดชั่วคราว", pushBtn: "เปิด"
       },
       ar: {
+        p1Price: "{cards} vouchers بـ \u2066{price}\u2069 فقط · إضافة فورية على مدار الساعة", heroAuto: "ادفع عبر Binance ويضيف البوت الـ vouchers فورًا على مدار الساعة.",
         ways: "اختر طريقة الشراء:", p1Sub: "ادفع بـ USDT ويضيف البوت الـ vouchers فورًا. تابع كل طلب واطلب من جديد بسهولة.",
         p2: "💬 اختر باقة وتحدّث مع المتجر", p2Sub: "vouchers خدمة ذاتية أو عبر تسجيل الدخول. ادفع عبر MoMo أو البنك أو Binance والمتجر ينجزها لك.",
         loginNote: "سجّل الدخول ببريدك الإلكتروني ورمز PIN من 4 أرقام لترى طلباتك على أي جهاز.", emailL: "البريد الإلكتروني", pinL: "رمز PIN من 4 أرقام", pin2L: "أدخل رمز PIN مرة أخرى",
@@ -7815,6 +7840,7 @@
         pushAsk: "🔔 فعّل الإشعارات لتعرف متى ينتهي الطلب أو يتوقف", pushBtn: "تفعيل"
       },
       km: {
+        p1Price: "{cards} vouchers ត្រឹមតែ {price} · បន្ថែមភ្លាមៗ 24/7", heroAuto: "បង់តាម Binance បូតបន្ថែម vouchers ភ្លាមៗ 24/7។",
         ways: "ជ្រើសរបៀបទិញ៖", p1Sub: "បង់ជា USDT បូតបន្ថែម vouchers ភ្លាមៗ។ តាមដានរាល់ការបញ្ជាទិញ និងបញ្ជាទិញថែមបានងាយ។",
         p2: "💬 ជ្រើសកញ្ចប់ ហើយឆាតជាមួយហាង", p2Sub: "vouchers ជួយខ្លួនឯង ឬប្រគល់គណនី។ បង់តាម MoMo ធនាគារ ឬ Binance ហាងធ្វើឱ្យអ្នក។",
         loginNote: "ចូលដោយអ៊ីមែល និង PIN 4 ខ្ទង់ ដើម្បីមើលការបញ្ជាទិញលើឧបករណ៍ណាក៏បាន។", emailL: "អ៊ីមែល", pinL: "PIN 4 ខ្ទង់", pin2L: "បញ្ចូល PIN ម្ដងទៀត",
@@ -7836,6 +7862,7 @@
         pushAsk: "🔔 បើកការជូនដំណឹង ដើម្បីដឹងពេលការបញ្ជាទិញរួច ឬផ្អាក", pushBtn: "បើក"
       },
       id: {
+        p1Price: "{cards} vouchers cuma {price} · langsung ditambahkan 24/7", heroAuto: "Bayar lewat Binance, bot langsung menambahkan vouchers, 24/7.",
         ways: "Pilih cara membeli:", p1Sub: "Bayar dengan USDT, bot langsung menambahkan vouchers. Pantau setiap pesanan dan pesan lagi dengan mudah.",
         p2: "💬 Pilih paket dan chat dengan toko", p2Sub: "Vouchers bantu sendiri atau via login. Bayar lewat MoMo, bank, atau Binance, toko yang mengerjakan.",
         loginNote: "Masuk dengan email dan PIN 4 angka agar pesananmu bisa dilihat di perangkat mana pun.", emailL: "Email", pinL: "PIN 4 angka", pin2L: "Masukkan PIN lagi",
@@ -7857,6 +7884,7 @@
         pushAsk: "🔔 Nyalakan notifikasi agar tahu saat pesanan selesai atau dijeda", pushBtn: "Nyalakan"
       },
       fil: {
+        p1Price: "{cards} vouchers sa {price} lang · idinadagdag agad 24/7", heroAuto: "Magbayad sa Binance at agad idadagdag ng bot ang vouchers, 24/7.",
         ways: "Piliin kung paano bibili:", p1Sub: "Magbayad ng USDT at agad idadagdag ng bot ang vouchers. Subaybayan ang bawat order at umorder ulit nang madali.",
         p2: "💬 Pumili ng package at mag-chat sa shop", p2Sub: "Self service o Via Login vouchers. Magbayad gamit ang MoMo, bangko o Binance at ang shop na ang bahala.",
         loginNote: "Mag-sign in gamit ang email at 4-digit PIN para makita ang mga order mo sa kahit anong device.", emailL: "Email", pinL: "4-digit PIN", pin2L: "Ilagay ulit ang PIN",
@@ -7945,6 +7973,8 @@
       document.getElementById("wayChatTitle").textContent = t.p2;
       document.getElementById("wayChatSub").textContent = t.p2Sub;
       wayAuto.hidden = !autoPkgs().length;
+      const low = autoPkgs().slice().sort((x, y) => x.usd - y.usd)[0];
+      document.getElementById("wayAutoPrice").textContent = low ? autoFill(t.p1Price, { cards: formatCards(low.cards), price: formatUsd(low.usd) }) : "";
       renderAutoBar();
       if (autoModal.open && !["login", "reset", "new"].includes(auto.view)) autoRender();
     }
@@ -8197,6 +8227,7 @@
     wayChat.addEventListener("click", () => {
       part2.hidden = !part2.hidden;
       wayChat.classList.toggle("active", !part2.hidden);
+      wayChat.parentElement.classList.toggle("chat-open", !part2.hidden);
       wayChat.setAttribute("aria-expanded", String(!part2.hidden));
       if (!part2.hidden) part2.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -8898,6 +8929,7 @@
     const footRights = document.getElementById("footRights");
     const footDisclaimer = document.getElementById("footDisclaimer");
     const stickyBar = document.getElementById("stickyBar");
+    const stickyTotal = document.getElementById("stickyTotal");
     const stickyTotalLabel = document.getElementById("stickyTotalLabel");
     const stickyTotalValue = document.getElementById("stickyTotalValue");
     const stickyTotalCards = document.getElementById("stickyTotalCards");
@@ -8921,7 +8953,7 @@
       // Câu ở đầu trang nói giá "1000 thẻ": lấy đúng gói 1000 thẻ (có gói nhỏ hơn thì gói đầu không phải 1000).
       const cheapest = [1, 2].map(c => sitePrices[c].find(p => p.cards === 1000) || sitePrices[c][0]).filter(Boolean)
         .sort((x, y) => (t.currency === "usd" ? x.usd - y.usd : x.vnd - y.vnd))[0];
-      heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true));
+      heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true)) + (autoPkgs().length ? " " + autoT().heroAuto : "");
       heroOrderBtn.innerHTML = `<span>${escapeHtml(t.heroOrderBtn)}</span>${ico("arrowDown")}`;
       heroChatBtn.innerHTML = `${ico("chat")}<span>${escapeHtml(t.heroChatBtn)}</span>`;
 
@@ -8945,6 +8977,9 @@
     function renderStickyTotal() {
       const t = I18N[selectedLang];
       const s = getOrderSummary();
+      // Chưa chọn gói thì tổng tiền chỉ là gói mặc định: ẩn đi cho khỏi hiểu nhầm, nút Chat chiếm cả thanh.
+      stickyTotal.hidden = !pkgPicked;
+      stickyBar.classList.toggle("no-total", !pkgPicked);
       stickyTotalValue.textContent = t.currency === "usd" ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd);
       stickyTotalCards.textContent = packageLabel(s.totalCards);
     }
@@ -9078,6 +9113,7 @@
 
     const admTabs = Array.from(document.querySelectorAll(".adm-tab"));
     const admPages = Array.from(document.querySelectorAll(".adm-page"));
+    const admGrid = document.querySelector(".adm-grid");
     function showAdminTab(name) {
       admTab = name;
       admTabs.forEach(b => {
@@ -9086,6 +9122,7 @@
         b.setAttribute("aria-selected", String(on));
       });
       admPages.forEach(p => p.classList.toggle("active", p.dataset.page === name));
+      admGrid.dataset.tab = name;
       if (name === "chat" && activeAdminThreadId) markThreadAsReadByAdmin(activeAdminThreadId);
       if (name === "chat" && !ordTag.value) ordFromPackage(); // ô Tạo đơn chưa gõ gì: điền theo gói
       if (name === "preview") fitPreview();
@@ -9325,8 +9362,10 @@
       ["uiTimeout", "Tối đa chờ một màn hình/nút hiện ra (giây)", 3]
     ];
 
-    const botState = { key: "", modes: [], loaded: false, editing: null, apk: null }; // apk: {at, size} on the web
+    const botState = { key: "", modes: [], loaded: false, editing: null, apk: null, showKey: false }; // apk: {at, size} on the web
     const botSyncCode = document.getElementById("botSyncCode");
+    const botShowCodeBtn = document.getElementById("botShowCodeBtn");
+    botShowCodeBtn.addEventListener("click", () => { botState.showKey = !botState.showKey; renderBotTab(); });
     const botCopyCodeBtn = document.getElementById("botCopyCodeBtn");
     const botNewCodeBtn = document.getElementById("botNewCodeBtn");
     const botMsg = document.getElementById("botMsg");
@@ -9467,7 +9506,7 @@
         botSay(botErrorText(err));
       }
       renderBotTab();
-      if (admTab === "fleet") loadFleet();
+      if (admTab === "fleet" || admTab === "chat") loadFleet();
     }
 
     function resetBotData() {
@@ -9493,8 +9532,12 @@
 
     function renderBotTab() {
       const ready = botState.loaded;
-      botSyncCode.textContent = ready ? botSyncCodeText() : (botMsg.textContent ? "Chưa tải được" : "Đang tải…");
-      [botCopyCodeBtn, botNewCodeBtn, botAddModeBtn, botImportBtn, botApkPickBtn].forEach(b => { b.disabled = !ready; });
+      // Che phần khóa của mã (ai nhìn màn hình cũng chép được); Copy mã vẫn chép đủ.
+      botSyncCode.textContent = !ready ? (botMsg.textContent ? "Chưa tải được" : "Đang tải…")
+        : botState.showKey ? botSyncCodeText() : `${FIREBASE_DB_URL}/bot/${botState.key.slice(0, 3)}••••••••`;
+      botShowCodeBtn.textContent = botState.showKey ? "Ẩn mã" : "Hiện mã";
+      botShowCodeBtn.setAttribute("aria-pressed", String(Boolean(botState.showKey)));
+      [botShowCodeBtn, botCopyCodeBtn, botNewCodeBtn, botAddModeBtn, botImportBtn, botApkPickBtn].forEach(b => { b.disabled = !ready; });
       const apk = botState.apk;
       botApkInfo.textContent = !ready ? "" : apk
         ? `Bản đang có trên web: tải lên lúc ${new Date(apk.at).toLocaleString("vi-VN")} (${Math.round(apk.size / 1024)} KB).`
@@ -10134,7 +10177,7 @@
     const ordPlan = document.getElementById("ordPlan");
     const ordMsg = document.getElementById("ordMsg");
     const fleetJobWarn = document.getElementById("fleetJobWarn");
-    const ordState = { list: {}, stat: {}, loaded: false, err: "" };
+    const ordState = { list: {}, stat: {}, loaded: false, err: "", showDone: false };
     const ORD_END = { done: "xong", removed: "lệnh bị bỏ hoặc thay", offline: "máy mất kết nối, phần còn lại giao máy khác", off: "máy bị Tắt, phần còn lại giao máy khác", stalled: "máy kẹt 20 phút không add thêm, phần còn lại giao máy khác", cancel: "đơn bị hủy" };
     const ordUsdt = milli => (Number(milli) / 1000).toFixed(3);
 
@@ -10206,11 +10249,16 @@
       ordSum.innerHTML = [...warn, bin].map(x => `<span>${escapeHtml(x)}</span>`).join("");
       const soloHtml = solo.map(id => `<div class="ord"><div class="ord-head"><span>🧪 Add thử · ${escapeHtml(fleetName(id))}</span></div>`
         + `<div class="ord-st">${escapeHtml(fleetJobText(fleetState.ctl[id], fleetState.dev[id] || {}))}</div></div>`).join("");
-      ordList.innerHTML = list.length || solo.length ? soloHtml + list.map(ordRow).join("")
+      // Đơn đã đóng (xong / hủy / hết hạn) gom sau 1 nút; nút giữ trạng thái qua mỗi lần tải lại 30 giây.
+      const done = list.filter(([, o]) => !o.open);
+      const doneBtn = done.length ? `<button type="button" class="adm-btn ghost ord-done-btn" data-act="done" aria-expanded="${ordState.showDone}">`
+        + `${ordState.showDone ? "▴ Ẩn" : "▾ Xem"} ${done.length} đơn đã xong / hủy / hết hạn (2 ngày qua)</button>` : "";
+      ordList.innerHTML = list.length || solo.length ? soloHtml + open.map(ordRow).join("") + doneBtn + (ordState.showDone ? done.map(ordRow).join("") : "")
         : `<p class="adm-hint">Chưa có lệnh nào. Khách mua gói bán tự động, hoặc bạn tạo đơn ở ô ➕ Tạo đơn phía trên, thì lệnh hiện ở đây.</p>`;
     }
 
     ordList.addEventListener("click", async e => {
+      if (e.target.closest("button[data-act='done']")) { ordState.showDone = !ordState.showDone; return renderOrders(); }
       const b = e.target.closest("button[data-oid]");
       if (!b) return;
       const oid = b.dataset.oid, o = ordState.list[oid];
