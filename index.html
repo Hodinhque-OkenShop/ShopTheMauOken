@@ -3233,7 +3233,7 @@
               <button type="button" class="adm-tab active" role="tab" aria-selected="true" data-tab="shop">🏪 Shop</button>
               <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="bot">🤖 Bot</button>
               <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="fleet">📱 Máy</button>
-              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="chat">💬 Chat <span class="adm-tab-badge" id="chatTabBadge" hidden></span></button>
+              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="chat">💬 Chat và tạo đơn <span class="adm-tab-badge" id="chatTabBadge" hidden></span></button>
               <button type="button" class="adm-tab adm-tab-preview" role="tab" aria-selected="false" data-tab="preview">👀 Khách thấy</button>
               <button type="button" class="adm-btn ghost adm-logout" id="adminLogoutBtn">Đăng xuất</button>
             </nav>
@@ -3264,7 +3264,7 @@
 
               <div class="adm-card">
                 <div class="adm-card-title">Gói hàng &amp; giá</div>
-                <p class="adm-hint">Mỗi dòng là một gói. Giá đ hiện cho khách tiếng Việt, giá $ cho khách các tiếng khác. <b>Để trống cả 2 giá</b> của một hạng mục thì hạng mục đó không bán gói này. <b>Bán tự động</b> (chỉ Tự help, trả bằng Binance): điền <b>Tối đa máy</b> và <b>Thẻ mỗi máy</b>; để trống thì gói đó khách phải chat với shop.</p>
+                <p class="adm-hint">Mỗi dòng là một gói. Giá đ hiện cho khách tiếng Việt, giá $ cho khách các tiếng khác. <b>Để trống cả 2 giá</b> của một hạng mục thì hạng mục đó không bán gói này. <b>Bán tự động</b> (chỉ Tự help, trả bằng Binance): điền <b>Tối đa máy</b> và <b>Thẻ mỗi máy</b>, mỗi máy add đúng số Thẻ mỗi máy (bot add tổng cộng Tối đa máy × Thẻ mỗi máy); để trống thì gói đó khách phải chat với shop.</p>
                 <div class="admin-price-scroll">
                   <table class="admin-price-table">
                     <thead>
@@ -3409,28 +3409,14 @@
 
               <div class="adm-card">
                 <div class="adm-card-title">📋 Lệnh đang chạy <span class="adm-count" id="ordCount"></span></div>
-                <p class="adm-hint">Đơn khách mua tự động (trả Binance) và đơn bạn tạo ở dưới. Web tự chia đơn cho các máy đang <b>Bật</b>, mỗi phút xem lại một lần. Hiện đơn chưa xong và đơn trong 2 ngày qua.</p>
+                <p class="adm-hint">Đơn khách mua tự động (trả Binance) và đơn bạn tạo ở tab <b>💬 Chat và tạo đơn</b>. Web tự chia đơn cho các máy đang <b>Bật</b>, mỗi phút xem lại một lần. Hiện đơn chưa xong và đơn trong 2 ngày qua.</p>
                 <p class="fleet-sum" id="ordSum"></p>
                 <div class="ord-list" id="ordList"><p class="adm-hint">Đang tải…</p></div>
-              </div>
-
-              <div class="adm-card">
-                <div class="adm-card-title">➕ Tạo đơn (web chia máy)</div>
-                <p class="adm-hint">Dùng khi khách trả qua chat hay ngân hàng. Web chia số thẻ cho tối đa số máy bạn chọn, mỗi máy khoảng số thẻ bạn cài, giống đơn tự động. Gõ số thẻ của một gói bán tự động thì 2 ô sau tự điền theo gói.</p>
-                <form class="fleet-form" id="ordForm" novalidate>
-                  <label class="bot-field">Mã tag nhận thẻ<input type="text" id="ordTag" placeholder="#9RRU0ULC0" autocomplete="off" spellcheck="false" maxlength="16"></label>
-                  <label class="bot-field">Số thẻ<input type="number" id="ordCards" min="3" max="100000" step="1" value="1000"></label>
-                  <label class="bot-field">Tối đa máy<input type="number" id="ordM" min="1" max="50" step="1" value="4"></label>
-                  <label class="bot-field">Thẻ mỗi máy<input type="number" id="ordPer" min="3" max="30000" step="1" value="250"></label>
-                  <button type="submit" class="save-token-btn" id="ordGo">Tạo đơn</button>
-                </form>
-                <p class="adm-hint auto-plan" id="ordPlan"></p>
-                <p class="fleet-warn" id="ordMsg" role="status"></p>
               </div>
             </div>
 
             <div class="adm-page" data-page="chat">
-              <p class="adm-guide">Tin nhắn của khách. Khách nhắn lúc bạn đang ở mục khác thì nút <b>Chat</b> hiện số khách có tin mới.</p>
+              <p class="adm-guide">Tin nhắn của khách. Khách nhắn lúc bạn đang ở mục khác thì nút <b>Chat và tạo đơn</b> hiện số khách có tin mới. Khách trả tiền qua chat thì tạo đơn ở ô <b>➕ Tạo đơn</b> dưới khung chat.</p>
               <!-- Hộp thư Chat trực tuyến trong Admin -->
               <div class="admin-chat-box" id="adminChatBox">
                 <div class="admin-chat-header">
@@ -3467,6 +3453,19 @@
                 </div>
               </div>
 
+              <div class="adm-card">
+                <div class="adm-card-title">➕ Tạo đơn (web chia máy)</div>
+                <p class="adm-hint">Dùng khi khách trả qua chat hay ngân hàng. Mỗi máy add đúng số Thẻ mỗi máy, giống đơn tự động. Gõ số thẻ của một gói bán tự động thì 2 ô sau tự điền theo gói. Tiến độ xem ở tab <b>📱 Máy</b> → <b>📋 Lệnh đang chạy</b>.</p>
+                <form class="fleet-form" id="ordForm" novalidate>
+                  <label class="bot-field">Mã tag nhận thẻ<input type="text" id="ordTag" placeholder="#9RRU0ULC0" autocomplete="off" spellcheck="false" maxlength="16"></label>
+                  <label class="bot-field">Số thẻ<input type="number" id="ordCards" min="3" max="100000" step="1" value="1000"></label>
+                  <label class="bot-field">Tối đa máy<input type="number" id="ordM" min="1" max="50" step="1" value="4"></label>
+                  <label class="bot-field">Thẻ mỗi máy<input type="number" id="ordPer" min="3" max="30000" step="1" value="250"></label>
+                  <button type="submit" class="save-token-btn" id="ordGo">Tạo đơn</button>
+                </form>
+                <p class="adm-hint auto-plan" id="ordPlan"></p>
+                <p class="fleet-warn" id="ordMsg" role="status"></p>
+              </div>
             </div>
           </div>
 
@@ -8871,6 +8870,7 @@
       });
       admPages.forEach(p => p.classList.toggle("active", p.dataset.page === name));
       if (name === "chat" && activeAdminThreadId) markThreadAsReadByAdmin(activeAdminThreadId);
+      if (name === "chat" && !ordTag.value) ordFromPackage(); // ô Tạo đơn chưa gõ gì: điền theo gói
       if (name === "preview") fitPreview();
       fleetPoll(name === "fleet");
       updateChatTabBadge();
@@ -8962,18 +8962,16 @@
       renderAutoPlan();
     }
 
-    // Một gói bán tự động sẽ được chia thế nào, kèm cảnh báo dư / thiếu. Giống cách Worker chia (runOrder).
+    // Một gói bán tự động sẽ được chia thế nào. Giống cách Worker chia (runOrder, goalOf): mỗi máy add đúng "Thẻ mỗi máy".
+    const ordEach = per => Math.ceil(per / 3) * 3;
+    const ordGoal = o => (o.m && o.per ? Math.max(Number(o.cards) || 0, o.m * ordEach(o.per)) : Number(o.cards) || 0);
     function autoPlanText(cards, m, per) {
-      const accs = Math.ceil(cards / 3), extra = accs * 3 - cards;
-      const want = Math.max(1, Math.min(m, Math.ceil(cards / per)));
-      const each = Array.from({ length: want }, (_, i) => (Math.floor(accs / want) + (i < accs % want ? 1 : 0)) * 3);
-      const same = each.every(x => x === each[0]);
-      const lines = [`Gói ${formatCards(cards)} thẻ: chia cho ${want} máy, mỗi máy add ${same ? each[0] : each.join(" / ")} thẻ`
-        + ` (= ${formatCards(accs * 3)} thẻ${extra ? `, dư ${extra} thẻ vì mỗi acc add 3 thẻ` : ""}).`];
-      if (per % 3) lines.push(`⚠ ${per} không chia hết cho 3: mỗi acc add 3 thẻ nên máy add theo bội số của 3 (${per - per % 3} hoặc ${per - per % 3 + 3}).`);
-      if (m * per < cards) lines.push(`⚠ Thiếu: ${m} máy × ${per} thẻ = ${formatCards(m * per)} thẻ, ít hơn ${formatCards(cards)} thẻ. Mỗi máy sẽ phải add khoảng ${each[0]} thẻ, nhiều hơn mức ${per}.`);
-      else if (m > want) lines.push(`Chỉ cần ${want} máy (bạn cho tối đa ${m}).`);
-      lines.push("Lúc bán mà ít máy rảnh hơn thì các máy rảnh gánh hết; máy nào hết farm sẵn sàng thì máy khác làm tiếp phần còn lại.");
+      const each = ordEach(per), total = m * each;
+      const lines = [`Gói ${formatCards(cards)} thẻ: ${m} máy, mỗi máy add đúng ${formatCards(each)} thẻ = ${formatCards(total)} thẻ`
+        + (total > cards ? ` (nhiều hơn gói ${formatCards(total - cards)} thẻ).` : ".")];
+      if (per % 3) lines.push(`⚠ ${per} không chia hết cho 3: mỗi acc add 3 thẻ nên mỗi máy add ${each} thẻ.`);
+      if (total < cards) lines.push(`⚠ Thiếu: ${m} máy × ${each} thẻ = ${formatCards(total)} thẻ, ít hơn gói ${formatCards(cards)} thẻ. Bot vẫn add đủ ${formatCards(cards)} thẻ nên sẽ giao thêm lượt cho máy rảnh.`);
+      lines.push(`Lúc bán mà ít máy rảnh hơn: máy nào xong ${formatCards(each)} thẻ thì nhận tiếp phần còn lại; máy hết farm sẵn sàng thì máy khác làm tiếp.`);
       return lines.join("\n");
     }
 
@@ -9659,7 +9657,7 @@
     function fleetPoll(on) {
       clearInterval(fleetState.timer);
       fleetState.timer = on ? setInterval(() => { if (!document.hidden) { loadFleet(); loadOrders(); } }, 10000) : 0;
-      if (on) { loadFleet(); loadOrders(); renderOrdPlan(); }
+      if (on) { loadFleet(); loadOrders(); }
     }
 
     function fleetJobText(c, d) {
@@ -9912,10 +9910,10 @@
       const sent = Number(o.sent) || 0, t = fleetTime;
       switch (o.st) {
         case "wait": return `Chờ khách chuyển ${ordUsdt(o.amt)} USDT, hết hạn lúc ${t(o.exp)}`;
-        case "paid": return `Đã trả tiền, chờ máy rảnh · ${sent}/${o.cards} thẻ`;
-        case "run": return `Đang add · ${sent}/${o.cards} thẻ`;
-        case "pause": return `Tạm dừng tới ${t(o.pause)}: khách để đầy 100 lời mời (đã nhắn khách) · ${sent}/${o.cards} thẻ`;
-        case "done": return `Xong ${sent}/${o.cards} thẻ lúc ${t(o.doneAt || o.at)}` + (o.full ? ` · ${o.full} acc không add được vì khách để đầy lời mời (đã tính vào đơn)` : "");
+        case "paid": return `Đã trả tiền, chờ máy rảnh · ${sent}/${ordGoal(o)} thẻ`;
+        case "run": return `Đang add · ${sent}/${ordGoal(o)} thẻ`;
+        case "pause": return `Tạm dừng tới ${t(o.pause)}: khách để đầy 100 lời mời (đã nhắn khách) · ${sent}/${ordGoal(o)} thẻ`;
+        case "done": return `Xong ${sent}/${ordGoal(o)} thẻ lúc ${t(o.doneAt || o.at)}` + (o.full ? ` · ${o.full} acc không add được vì khách để đầy lời mời (đã tính vào đơn)` : "");
         case "expired": return "Hết hạn: khách không chuyển tiền trong 30 phút";
         case "cancel": return o.open ? "Đang hủy: máy dừng sau farm đang làm" : `Đã hủy · đã add ${sent} thẻ`;
         default: return String(o.st || "");
@@ -9933,7 +9931,7 @@
         <div class="ord${o.open ? " open" : ""}">
           <div class="ord-head"><span>${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(o.tag || "")}</span><span class="fleet-id">${e(oid)} · ${e(fleetTime(o.at || 0))}</span></div>
           <div class="ord-st">${e(ordStatus(o))}</div>
-          <div class="ord-line">${e(who)}${o.m ? ` · chia tối đa ${o.m} máy, mỗi máy khoảng ${o.per} thẻ` : ""}</div>
+          <div class="ord-line">${e(who)}${o.m ? ` · ${o.m} máy × ${ordEach(o.per)} thẻ = ${formatCards(ordGoal(o))} thẻ` : ""}</div>
           ${jobs.map(x => `<div class="ord-line">• ${e(x)}</div>`).join("")}
           ${o.open && o.st !== "cancel" ? `<div class="fleet-tools"><span class="fleet-meta"></span><button type="button" class="adm-btn ghost danger" data-oid="${e(oid)}">Hủy đơn</button></div>` : ""}
         </div>`;
@@ -9986,11 +9984,12 @@
       ordPlan.textContent = Number.isInteger(cards) && cards >= 3 && Number.isInteger(m) && m >= 1 && Number.isInteger(per) && per >= 3
         ? autoPlanText(cards, m, per) : "";
     }
-    ordCards.addEventListener("input", () => {
+    function ordFromPackage() {
       const p = (sitePrices[1] || []).find(x => x.auto && x.cards === Number(ordCards.value));
       if (p) { ordM.value = p.auto.m; ordPer.value = p.auto.per; }
       renderOrdPlan();
-    });
+    }
+    ordCards.addEventListener("input", ordFromPackage);
     [ordM, ordPer].forEach(x => x.addEventListener("input", renderOrdPlan));
 
     ordForm.addEventListener("submit", async e => {
@@ -10011,7 +10010,7 @@
         await botFetch(`orders/${oid}.json`, { method: "PUT", body: JSON.stringify(order) });
         ordState.list[oid] = order;
         ordTag.value = "";
-        say("Đã tạo đơn. Trong khoảng 1 phút web giao lệnh cho các máy đang Bật; tiến độ hiện ở thẻ 📋 Lệnh đang chạy.");
+        say("Đã tạo đơn. Trong khoảng 1 phút web giao lệnh cho các máy đang Bật; tiến độ xem ở tab 📱 Máy → 📋 Lệnh đang chạy.");
       } catch (err) {
         say(err?.message === "rules" ? "Firebase chưa cho tạo đơn: cần dán luật Firebase mới (database.rules.json) một lần." : botErrorText(err));
       }
