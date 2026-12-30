@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-gp85OeU27HmfUaFagaqtUoX2YPoFV1wl5kSyN/Sus+Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-vAY0Ea+QL6DWeC8YLQhreeI1NeENvycZthE973DnUTI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -5966,6 +5966,13 @@
             { email, password, returnSecureToken: true }
           ));
         },
+        // Đổi mật khẩu làm phiên cũ ở mọi máy hết hạn: phải lưu phiên mới Firebase trả về.
+        async changePassword(password) {
+          return store(await callAuth(
+            `https://identitytoolkit.googleapis.com/v1/accounts:update?key=${FIREBASE_API_KEY}`,
+            { idToken: await this.getIdToken(), password, returnSecureToken: true }
+          ));
+        },
         async getIdToken(forceRefresh) {
           if (!session?.refreshToken) throw new Error("NOT_SIGNED_IN");
           if (!forceRefresh && session.idToken && Date.now() < session.expiresAt - 5 * 60000) {
@@ -8251,7 +8258,7 @@
     });
 
     // ==================== MUA TỰ ĐỘNG BẰNG BINANCE (chỉ thẻ màu tự help) ====================
-    // Khách đăng nhập email + mã PIN 4 số, chọn gói, nhập tag, trả đúng số USDT lẻ. Worker đọc Binance mỗi phút,
+    // Khách đăng nhập email + mã PIN 6 số, chọn gói, nhập tag, trả đúng số USDT lẻ. Worker đọc Binance mỗi phút,
     // khách đọc lưu ý rồi bấm bắt đầu, Worker chia lệnh add cho các cloud phone. Bấm "đã thanh toán" 5 phút chưa thấy tiền thì ngâm đơn.
     const AUTO_I18N = {
       vi: {
@@ -8500,12 +8507,12 @@
         guideT: "📖 Hướng dẫn mua từng bước",
         upSteps: [
           "Nhập email bạn đang dùng, gõ đúng từng chữ. Nếu quên mã PIN, link đặt lại sẽ gửi vào email này.",
-          "Tự nghĩ ra một mã PIN 4 số rồi nhập 2 lần giống nhau. Không có mã nào gửi về điện thoại. Đừng dùng mã PIN ngân hàng hay Binance.",
+          "Tự nghĩ ra một mã PIN 6 số rồi nhập 2 lần giống nhau. Không có mã nào gửi về điện thoại. Đừng dùng mã PIN ngân hàng hay Binance.",
           "Bấm “{up}” là vào chọn gói luôn. Lần sau, ở máy nào bạn cũng đăng nhập bằng email và mã PIN này."
         ],
         inSteps: [
           "Nhập đúng email bạn đã dùng khi đăng ký.",
-          "Nhập mã PIN 4 số bạn đã đặt, rồi bấm “{in}”.",
+          "Nhập mã PIN 6 số bạn đã đặt, rồi bấm “{in}”. Mã cũ của bạn chỉ có 4 số? Cứ nhập 4 số đó, web sẽ chỉ bạn đổi sang 6 số.",
           "Quên mã PIN: nhập email rồi bấm “{forgot}”. Mở thư shop gửi (xem cả mục Spam) và bấm link để đặt mã mới."
         ],
         guide: [
@@ -8520,12 +8527,18 @@
         p1Price: "{cards} thẻ chỉ {price} · add ngay 24/7", heroAuto: "Trả bằng Binance, Shop sẽ add đơn thẻ ngay, 24/7.",
         ways: "Chọn cách mua:", p1Sub: "Trả USDT, Shop sẽ add đơn thẻ ngay. Xem tiến độ từng đơn, đặt thêm đơn dễ dàng.",
         p2: "💬 Chọn gói và chat với shop", p2Sub: "Thẻ tự help hoặc giao acc. Trả MoMo, ngân hàng hoặc Binance, shop làm cho bạn.",
-        loginNote: "Đăng nhập bằng email và mã PIN 4 số để xem lại đơn ở bất kỳ máy nào.", emailL: "Email", pinL: "Mã PIN 4 số", pin2L: "Nhập lại mã PIN",
+        loginNote: "Đăng nhập bằng email và mã PIN 6 số để xem lại đơn ở bất kỳ máy nào.", emailL: "Email", pinL: "Mã PIN 6 số", pin2L: "Nhập lại mã PIN",
         signing: "Đang đăng nhập…", forgot: "Quên mã PIN?",
-        errPin: "Mã PIN phải là 4 chữ số.", errPin2: "Hai mã PIN không giống nhau.", errWrong: "Email hoặc mã PIN không đúng. Nhập lại, hoặc bấm “Quên mã PIN?”. Chưa có tài khoản thì bấm “Đăng ký” ở trên.",
+        errPin: "Mã PIN phải là 6 chữ số.", errPin2: "Hai mã PIN không giống nhau.", errWrong: "Email hoặc mã PIN không đúng. Nhập lại, hoặc bấm “Quên mã PIN?”. Chưa có tài khoản thì bấm “Đăng ký” ở trên.",
         errMany: "Nhập sai nhiều lần. Đợi vài phút rồi thử lại.",
         resetSent: "Đã gửi thư tới {email}. Mở thư (xem cả mục Spam), bấm link đăng nhập trong thư để đặt mã PIN mới. Thư viết bằng tiếng Anh: bấm dòng “Sign in to …”.",
-        resetTitle: "Đặt mã PIN mới", resetPinL: "Mã PIN mới (4 số)", resetBtn: "Lưu mã PIN mới", resetOk: "Đã đổi mã PIN. Đăng nhập bằng mã PIN mới nhé.",
+        resetTitle: "Đặt mã PIN mới", resetPinL: "Mã PIN mới (6 số)", resetBtn: "Lưu mã PIN mới", resetOk: "Đã đổi mã PIN. Đăng nhập bằng mã PIN mới nhé.",
+        pinInL: "Mã PIN 6 số (mã cũ: 4 số)", errPinIn: "Nhập đủ 6 số. Nếu bạn đăng ký từ trước và chưa đổi mã thì nhập 4 số.", errWeak: "Mã này dễ đoán quá. Chọn 6 số khác, đừng dùng số giống nhau, số liên tiếp hoặc số lặp lại.",
+        p6Title: "Đổi sang mã PIN 6 số", p6Bar: "🔒 Mã PIN của bạn đang là 4 số. Đổi sang 6 số để tài khoản an toàn hơn.", p6Btn: "Đổi ngay",
+        p6Why: "Shop đã chuyển sang mã PIN 6 số để bảo vệ tài khoản của bạn tốt hơn. Đổi chưa tới 1 phút, đơn hàng và tin nhắn vẫn giữ nguyên.",
+        p6Old: "Mã PIN cũ (4 số)", p6S0: "Ô “{old}”: nhập 4 số bạn đang dùng. Quên thì bấm “{forgot}”, shop gửi link vào email để bạn đặt mã 6 số.",
+        p6Steps: ["Tự nghĩ ra mã mới gồm 6 số. Đừng dùng 123456, ngày sinh, mã PIN ngân hàng hay Binance.", "Nhập mã mới 2 lần giống nhau, rồi bấm “{save}”.", "Xong! Từ lần sau, ở máy nào bạn cũng đăng nhập bằng mã 6 số. Mã 4 số cũ không dùng được nữa."],
+        p6OldErr: "Mã PIN cũ không đúng. Nhập lại 4 số, hoặc bấm “Quên mã PIN?”.", p6Later: "Để sau", p6Ok: "✅ Đã đổi sang mã PIN 6 số. Lần sau đăng nhập bằng mã mới nhé.",
         resetBad: "Link đặt lại đã hết hạn hoặc đã dùng rồi. Bấm “Quên mã PIN?” để gửi lại.", logout: "Đăng xuất",
         mine: "Đơn của tôi", empty: "Bạn chưa có đơn nào. Bấm “Đặt đơn mới” để mua.", add: "➕ Đặt đơn mới", back: "← Đơn của tôi",
         step1: "1. Chọn gói", step2: "2. Mã tag nông trại nhận thẻ", noPkg: "Hiện chưa có gói bán qua Binance. Bạn chat với shop để mua nhé.",
@@ -8546,12 +8559,12 @@
         guideT: "📖 How to buy, step by step",
         upSteps: [
           "Enter an email you use and check the spelling. If you forget your PIN, the reset link is sent to this email.",
-          "Make up your own 4-digit PIN and enter it twice. No code is sent to your phone. Don't use your bank or Binance PIN.",
+          "Make up your own 6-digit PIN and enter it twice. No code is sent to your phone. Don't use your bank or Binance PIN.",
           "Tap “{up}” and go straight to choosing a package. Next time, sign in with this email and PIN on any device."
         ],
         inSteps: [
           "Enter the email you signed up with.",
-          "Enter your 4-digit PIN, then tap “{in}”.",
+          "Enter your 6-digit PIN, then tap “{in}”. Is your old PIN only 4 digits? Enter those 4 digits and we'll show you how to change to 6.",
           "Forgot your PIN: enter your email and tap “{forgot}”. Open the email from the shop (check Spam too) and tap the link to set a new one."
         ],
         guide: [
@@ -8566,12 +8579,18 @@
         p1Price: "{cards} vouchers for just {price} · added 24/7", heroAuto: "Pay with Binance and the shop adds your vouchers instantly, 24/7.",
         ways: "Choose how to buy:", p1Sub: "Pay in USDT and the shop adds your vouchers right away. Track every order and reorder easily.",
         p2: "💬 Pick a package and chat with the shop", p2Sub: "Self service or Via Login vouchers. Pay with MoMo, bank or Binance and the shop does it for you.",
-        loginNote: "Sign in with your email and a 4-digit PIN to see your orders on any device.", emailL: "Email", pinL: "4-digit PIN", pin2L: "Enter the PIN again",
+        loginNote: "Sign in with your email and a 6-digit PIN to see your orders on any device.", emailL: "Email", pinL: "6-digit PIN", pin2L: "Enter the PIN again",
         signing: "Signing in…", forgot: "Forgot PIN?",
-        errPin: "The PIN must be 4 digits.", errPin2: "The two PINs don't match.", errWrong: "Wrong email or PIN. Try again or tap “Forgot PIN?”. No account yet? Tap “Sign up” above.",
+        errPin: "The PIN must be 6 digits.", errPin2: "The two PINs don't match.", errWrong: "Wrong email or PIN. Try again or tap “Forgot PIN?”. No account yet? Tap “Sign up” above.",
         errMany: "Too many wrong tries. Wait a few minutes and try again.",
         resetSent: "We sent an email to {email}. Open it (check Spam too) and tap the sign-in link to set a new PIN. The line to tap starts with “Sign in to …”.",
-        resetTitle: "Set a new PIN", resetPinL: "New PIN (4 digits)", resetBtn: "Save new PIN", resetOk: "PIN changed. Sign in with your new PIN.",
+        resetTitle: "Set a new PIN", resetPinL: "New PIN (6 digits)", resetBtn: "Save new PIN", resetOk: "PIN changed. Sign in with your new PIN.",
+        pinInL: "6-digit PIN (old PIN: 4 digits)", errPinIn: "Enter all 6 digits. If you signed up earlier and haven't changed your PIN, enter your 4 digits.", errWeak: "This PIN is too easy to guess. Choose 6 other digits. Avoid repeated or consecutive numbers.",
+        p6Title: "Change to a 6-digit PIN", p6Bar: "🔒 Your PIN has only 4 digits. Change to 6 digits to keep your account safer.", p6Btn: "Change now",
+        p6Why: "The shop now uses 6-digit PINs to protect your account better. It takes less than a minute, and your orders and messages stay the same.",
+        p6Old: "Old PIN (4 digits)", p6S0: "In “{old}”, enter the 4 digits you use now. Forgot them? Tap “{forgot}” and we'll email you a link to set a 6-digit PIN.",
+        p6Steps: ["Make up a new 6-digit PIN. Don't use 123456, your birthday, or your bank or Binance PIN.", "Enter the new PIN twice, then tap “{save}”.", "Done! From now on, sign in with the 6-digit PIN on any device. The old 4-digit PIN no longer works."],
+        p6OldErr: "The old PIN is wrong. Enter the 4 digits again or tap “Forgot PIN?”.", p6Later: "Later", p6Ok: "✅ Your PIN now has 6 digits. Use the new PIN next time you sign in.",
         resetBad: "This reset link has expired or was already used. Tap “Forgot PIN?” to get a new one.", logout: "Sign out",
         mine: "My orders", empty: "You have no orders yet. Tap “New order” to buy.", add: "➕ New order", back: "← My orders",
         step1: "1. Choose a package", step2: "2. Farm tag to receive the vouchers", noPkg: "No packages can be bought with Binance right now. Please chat with the shop to buy.",
@@ -8592,12 +8611,12 @@
         guideT: "📖 วิธีซื้อทีละขั้นตอน",
         upSteps: [
           "ใส่อีเมลที่คุณใช้อยู่และตรวจตัวสะกดให้ถูกต้อง ถ้าลืม PIN ลิงก์ตั้งใหม่จะส่งไปที่อีเมลนี้",
-          "ตั้ง PIN 4 หลักของคุณเองแล้วใส่ให้เหมือนกัน 2 ครั้ง ไม่มีรหัสส่งไปที่โทรศัพท์ อย่าใช้ PIN ธนาคารหรือ Binance",
+          "ตั้ง PIN 6 หลักของคุณเองแล้วใส่ให้เหมือนกัน 2 ครั้ง ไม่มีรหัสส่งไปที่โทรศัพท์ อย่าใช้ PIN ธนาคารหรือ Binance",
           "กด “{up}” แล้วเลือกแพ็กได้เลย ครั้งต่อไปเข้าสู่ระบบด้วยอีเมลและ PIN นี้ได้จากทุกเครื่อง"
         ],
         inSteps: [
           "ใส่อีเมลที่ใช้สมัคร",
-          "ใส่ PIN 4 หลักที่ตั้งไว้ แล้วกด “{in}”",
+          "ใส่ PIN 6 หลักที่ตั้งไว้ แล้วกด “{in}” ถ้า PIN เดิมมีแค่ 4 หลัก ให้ใส่ 4 หลักนั้น แล้วเว็บจะแนะนำวิธีเปลี่ยนเป็น 6 หลัก",
           "ลืม PIN: ใส่อีเมลแล้วกด “{forgot}” เปิดอีเมลจากร้าน (ดูในสแปมด้วย) แล้วกดลิงก์เพื่อตั้ง PIN ใหม่"
         ],
         guide: [
@@ -8612,12 +8631,18 @@
         p1Price: "{cards} vouchers เพียง {price} · แอดทันที 24 ชม.", heroAuto: "จ่ายผ่าน Binance ร้านแอด vouchers ให้ทันที ตลอด 24 ชม.",
         ways: "เลือกวิธีซื้อ:", p1Sub: "จ่ายด้วย USDT ร้านแอด vouchers ให้ทันที ดูความคืบหน้าทุกออเดอร์และสั่งเพิ่มได้ง่าย",
         p2: "💬 เลือกแพ็กแล้วแชทกับร้าน", p2Sub: "vouchers ช่วยเอง หรือแบบส่งบัญชี จ่ายผ่าน MoMo ธนาคาร หรือ Binance ร้านจัดการให้",
-        loginNote: "เข้าสู่ระบบด้วยอีเมลและ PIN 4 หลัก เพื่อดูออเดอร์ได้จากทุกเครื่อง", emailL: "อีเมล", pinL: "PIN 4 หลัก", pin2L: "ใส่ PIN อีกครั้ง",
+        loginNote: "เข้าสู่ระบบด้วยอีเมลและ PIN 6 หลัก เพื่อดูออเดอร์ได้จากทุกเครื่อง", emailL: "อีเมล", pinL: "PIN 6 หลัก", pin2L: "ใส่ PIN อีกครั้ง",
         signing: "กำลังเข้าสู่ระบบ…", forgot: "ลืม PIN?",
-        errPin: "PIN ต้องเป็นตัวเลข 4 หลัก", errPin2: "PIN ทั้งสองไม่ตรงกัน", errWrong: "อีเมลหรือ PIN ไม่ถูกต้อง ลองใหม่ หรือกด “ลืม PIN?” ถ้ายังไม่มีบัญชี กด “สมัครสมาชิก” ด้านบน",
+        errPin: "PIN ต้องเป็นตัวเลข 6 หลัก", errPin2: "PIN ทั้งสองไม่ตรงกัน", errWrong: "อีเมลหรือ PIN ไม่ถูกต้อง ลองใหม่ หรือกด “ลืม PIN?” ถ้ายังไม่มีบัญชี กด “สมัครสมาชิก” ด้านบน",
         errMany: "ใส่ผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
         resetSent: "ส่งอีเมลตั้ง PIN ใหม่ไปที่ {email} แล้ว เปิดอีเมล (ดูในสแปมด้วย) แล้วกดลิงก์ อีเมลเป็นภาษาอังกฤษ ให้กดบรรทัด “Sign in to …”",
-        resetTitle: "ตั้ง PIN ใหม่", resetPinL: "PIN ใหม่ (4 หลัก)", resetBtn: "บันทึก PIN ใหม่", resetOk: "เปลี่ยน PIN แล้ว เข้าสู่ระบบด้วย PIN ใหม่ได้เลย",
+        resetTitle: "ตั้ง PIN ใหม่", resetPinL: "PIN ใหม่ (6 หลัก)", resetBtn: "บันทึก PIN ใหม่", resetOk: "เปลี่ยน PIN แล้ว เข้าสู่ระบบด้วย PIN ใหม่ได้เลย",
+        pinInL: "PIN 6 หลัก (PIN เดิม: 4 หลัก)", errPinIn: "ใส่ให้ครบ 6 หลัก ถ้าสมัครไว้ก่อนหน้านี้และยังไม่ได้เปลี่ยน PIN ให้ใส่ 4 หลัก", errWeak: "PIN นี้เดาง่ายเกินไป เลือกเลข 6 หลักอื่น อย่าใช้เลขซ้ำหรือเลขเรียงกัน",
+        p6Title: "เปลี่ยนเป็น PIN 6 หลัก", p6Bar: "🔒 PIN ของคุณมีแค่ 4 หลัก เปลี่ยนเป็น 6 หลักเพื่อให้บัญชีปลอดภัยขึ้น", p6Btn: "เปลี่ยนเลย",
+        p6Why: "ร้านเปลี่ยนมาใช้ PIN 6 หลักเพื่อปกป้องบัญชีของคุณให้ดีขึ้น ใช้เวลาไม่ถึง 1 นาที ออเดอร์และข้อความยังอยู่ครบ",
+        p6Old: "PIN เดิม (4 หลัก)", p6S0: "ช่อง “{old}”: ใส่เลข 4 หลักที่ใช้อยู่ ถ้าลืม กด “{forgot}” ร้านจะส่งลิงก์ไปที่อีเมลเพื่อตั้ง PIN 6 หลัก",
+        p6Steps: ["ตั้ง PIN ใหม่ 6 หลัก อย่าใช้ 123456 วันเกิด หรือ PIN ธนาคารหรือ Binance", "ใส่ PIN ใหม่ให้เหมือนกัน 2 ครั้ง แล้วกด “{save}”", "เสร็จแล้ว! ครั้งต่อไปเข้าสู่ระบบด้วย PIN 6 หลักได้ทุกเครื่อง PIN 4 หลักเดิมจะใช้ไม่ได้อีก"],
+        p6OldErr: "PIN เดิมไม่ถูกต้อง ใส่ 4 หลักอีกครั้ง หรือกด “ลืม PIN?”", p6Later: "ไว้ทีหลัง", p6Ok: "✅ เปลี่ยนเป็น PIN 6 หลักแล้ว ครั้งต่อไปใช้ PIN ใหม่เข้าสู่ระบบ",
         resetBad: "ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว กด “ลืม PIN?” เพื่อขอลิงก์ใหม่", logout: "ออกจากระบบ",
         mine: "ออเดอร์ของฉัน", empty: "คุณยังไม่มีออเดอร์ กด “สั่งออเดอร์ใหม่” เพื่อซื้อ", add: "➕ สั่งออเดอร์ใหม่", back: "← ออเดอร์ของฉัน",
         step1: "1. เลือกแพ็ก", step2: "2. แท็กฟาร์มที่จะรับ vouchers", noPkg: "ตอนนี้ยังไม่มีแพ็กที่ซื้อผ่าน Binance ได้ กรุณาแชทกับร้านเพื่อซื้อ",
@@ -8638,12 +8663,12 @@
         guideT: "📖 طريقة الشراء خطوة بخطوة",
         upSteps: [
           "أدخل بريدًا إلكترونيًا تستخدمه وتأكد من كتابته. إذا نسيت رمز PIN يُرسل رابط إعادة التعيين إلى هذا البريد.",
-          "اختر بنفسك رمز PIN من 4 أرقام وأدخله مرتين. لا يُرسل أي رمز إلى هاتفك. لا تستخدم رمز البنك أو Binance.",
+          "اختر بنفسك رمز PIN من 6 أرقام وأدخله مرتين. لا يُرسل أي رمز إلى هاتفك. لا تستخدم رمز البنك أو Binance.",
           "اضغط “{up}” وانتقل مباشرة إلى اختيار الباقة. في المرة القادمة سجّل الدخول بهذا البريد والرمز من أي جهاز."
         ],
         inSteps: [
           "أدخل البريد الذي أنشأت به الحساب.",
-          "أدخل رمز PIN من 4 أرقام ثم اضغط “{in}”.",
+          "أدخل رمز PIN من 6 أرقام ثم اضغط “{in}”. رمزك القديم من 4 أرقام فقط؟ أدخل هذه الأرقام الأربعة وسنوضح لك كيف تغيّره إلى 6 أرقام.",
           "نسيت الرمز: أدخل بريدك واضغط “{forgot}”. افتح رسالة المتجر (وتحقق من البريد المزعج) واضغط الرابط لتعيين رمز جديد."
         ],
         guide: [
@@ -8658,12 +8683,18 @@
         p1Price: "{cards} vouchers بـ \u2066{price}\u2069 فقط · إضافة فورية على مدار الساعة", heroAuto: "ادفع عبر Binance ويضيف المتجر الـ vouchers فورًا على مدار الساعة.",
         ways: "اختر طريقة الشراء:", p1Sub: "ادفع بـ USDT ويضيف المتجر الـ vouchers فورًا. تابع كل طلب واطلب من جديد بسهولة.",
         p2: "💬 اختر باقة وتحدّث مع المتجر", p2Sub: "vouchers خدمة ذاتية أو عبر تسجيل الدخول. ادفع عبر MoMo أو البنك أو Binance والمتجر ينجزها لك.",
-        loginNote: "سجّل الدخول ببريدك الإلكتروني ورمز PIN من 4 أرقام لترى طلباتك على أي جهاز.", emailL: "البريد الإلكتروني", pinL: "رمز PIN من 4 أرقام", pin2L: "أدخل رمز PIN مرة أخرى",
+        loginNote: "سجّل الدخول ببريدك الإلكتروني ورمز PIN من 6 أرقام لترى طلباتك على أي جهاز.", emailL: "البريد الإلكتروني", pinL: "رمز PIN من 6 أرقام", pin2L: "أدخل رمز PIN مرة أخرى",
         signing: "جارٍ تسجيل الدخول…", forgot: "نسيت رمز PIN؟",
-        errPin: "يجب أن يتكون رمز PIN من 4 أرقام.", errPin2: "الرمزان غير متطابقين.", errWrong: "البريد أو رمز PIN غير صحيح. حاول مجددًا أو اضغط “نسيت رمز PIN؟”. ليس لديك حساب؟ اضغط “إنشاء حساب” في الأعلى.",
+        errPin: "يجب أن يتكون رمز PIN من 6 أرقام.", errPin2: "الرمزان غير متطابقين.", errWrong: "البريد أو رمز PIN غير صحيح. حاول مجددًا أو اضغط “نسيت رمز PIN؟”. ليس لديك حساب؟ اضغط “إنشاء حساب” في الأعلى.",
         errMany: "محاولات خاطئة كثيرة. انتظر بضع دقائق ثم حاول مجددًا.",
         resetSent: "أرسلنا رسالة لإعادة تعيين رمز PIN إلى {email}. افتحها (تحقق من البريد المزعج أيضًا) واضغط الرابط. الرسالة بالإنجليزية: اضغط السطر “Sign in to …”.",
-        resetTitle: "تعيين رمز PIN جديد", resetPinL: "رمز PIN جديد (4 أرقام)", resetBtn: "حفظ الرمز الجديد", resetOk: "تم تغيير رمز PIN. سجّل الدخول بالرمز الجديد.",
+        resetTitle: "تعيين رمز PIN جديد", resetPinL: "رمز PIN جديد (6 أرقام)", resetBtn: "حفظ الرمز الجديد", resetOk: "تم تغيير رمز PIN. سجّل الدخول بالرمز الجديد.",
+        pinInL: "رمز PIN من 6 أرقام (القديم: 4 أرقام)", errPinIn: "أدخل الأرقام الستة كاملة. إذا سجّلت سابقًا ولم تغيّر رمزك، فأدخل الأرقام الأربعة.", errWeak: "هذا الرمز سهل التخمين. اختر 6 أرقام أخرى، وتجنب الأرقام المكررة أو المتتالية.",
+        p6Title: "التغيير إلى رمز PIN من 6 أرقام", p6Bar: "🔒 رمز PIN الخاص بك من 4 أرقام فقط. غيّره إلى 6 أرقام لحماية حسابك أكثر.", p6Btn: "غيّره الآن",
+        p6Why: "يستخدم المتجر الآن رمز PIN من 6 أرقام لحماية حسابك بشكل أفضل. يستغرق التغيير أقل من دقيقة، وتبقى طلباتك ورسائلك كما هي.",
+        p6Old: "رمز PIN القديم (4 أرقام)", p6S0: "في خانة “{old}” أدخل الأرقام الأربعة التي تستخدمها الآن. نسيتها؟ اضغط “{forgot}” وسنرسل إلى بريدك رابطًا لتعيين رمز من 6 أرقام.",
+        p6Steps: ["اختر رمزًا جديدًا من 6 أرقام. لا تستخدم 123456 أو تاريخ ميلادك أو رمز البنك أو Binance.", "أدخل الرمز الجديد مرتين، ثم اضغط “{save}”.", "تم! من الآن سجّل الدخول بالرمز المكوّن من 6 أرقام على أي جهاز. لن يعمل الرمز القديم بعد ذلك."],
+        p6OldErr: "الرمز القديم غير صحيح. أدخل الأرقام الأربعة مجددًا أو اضغط “نسيت رمز PIN؟”.", p6Later: "لاحقًا", p6Ok: "✅ أصبح رمز PIN من 6 أرقام. استخدم الرمز الجديد عند تسجيل الدخول في المرة القادمة.",
         resetBad: "انتهت صلاحية رابط إعادة التعيين أو استُخدم من قبل. اضغط “نسيت رمز PIN؟” لطلب رابط جديد.", logout: "تسجيل الخروج",
         mine: "طلباتي", empty: "ليس لديك طلبات بعد. اضغط “طلب جديد” للشراء.", add: "➕ طلب جديد", back: "← طلباتي",
         step1: "1. اختر باقة", step2: "2. وسم المزرعة التي تستلم الـ vouchers", noPkg: "لا توجد باقات تُباع عبر Binance الآن. تحدّث مع المتجر للشراء.",
@@ -8684,12 +8715,12 @@
         guideT: "📖 របៀបទិញមួយជំហានម្ដងៗ",
         upSteps: [
           "បញ្ចូលអ៊ីមែលដែលអ្នកកំពុងប្រើ ហើយពិនិត្យអក្ខរាវិរុទ្ធឱ្យត្រឹមត្រូវ។ បើភ្លេច PIN តំណកំណត់ថ្មីនឹងផ្ញើទៅអ៊ីមែលនេះ។",
-          "បង្កើត PIN 4 ខ្ទង់ដោយខ្លួនឯង ហើយបញ្ចូលឱ្យដូចគ្នា 2 ដង។ គ្មានលេខកូដផ្ញើទៅទូរស័ព្ទទេ។ កុំប្រើ PIN ធនាគារ ឬ Binance។",
+          "បង្កើត PIN 6 ខ្ទង់ដោយខ្លួនឯង ហើយបញ្ចូលឱ្យដូចគ្នា 2 ដង។ គ្មានលេខកូដផ្ញើទៅទូរស័ព្ទទេ។ កុំប្រើ PIN ធនាគារ ឬ Binance។",
           "ចុច “{up}” រួចជ្រើសកញ្ចប់បានភ្លាម។ លើកក្រោយ ចូលដោយអ៊ីមែល និង PIN នេះលើឧបករណ៍ណាក៏បាន។"
         ],
         inSteps: [
           "បញ្ចូលអ៊ីមែលដែលអ្នកបានចុះឈ្មោះ។",
-          "បញ្ចូល PIN 4 ខ្ទង់ដែលអ្នកបានកំណត់ រួចចុច “{in}”។",
+          "បញ្ចូល PIN 6 ខ្ទង់ដែលអ្នកបានកំណត់ រួចចុច “{in}”។ PIN ចាស់មានតែ 4 ខ្ទង់? បញ្ចូលលេខ 4 ខ្ទង់នោះ វិបសាយនឹងណែនាំអ្នកប្ដូរទៅ 6 ខ្ទង់។",
           "ភ្លេច PIN៖ បញ្ចូលអ៊ីមែល រួចចុច “{forgot}”។ បើកអ៊ីមែលពីហាង (មើលក្នុង Spam ផង) ហើយចុចតំណដើម្បីកំណត់ PIN ថ្មី។"
         ],
         guide: [
@@ -8704,12 +8735,18 @@
         p1Price: "{cards} vouchers ត្រឹមតែ {price} · បន្ថែមភ្លាមៗ 24/7", heroAuto: "បង់តាម Binance ហាងបន្ថែម vouchers ភ្លាមៗ 24/7។",
         ways: "ជ្រើសរបៀបទិញ៖", p1Sub: "បង់ជា USDT ហាងបន្ថែម vouchers ភ្លាមៗ។ តាមដានរាល់ការបញ្ជាទិញ និងបញ្ជាទិញថែមបានងាយ។",
         p2: "💬 ជ្រើសកញ្ចប់ ហើយឆាតជាមួយហាង", p2Sub: "vouchers ជួយខ្លួនឯង ឬប្រគល់គណនី។ បង់តាម MoMo ធនាគារ ឬ Binance ហាងធ្វើឱ្យអ្នក។",
-        loginNote: "ចូលដោយអ៊ីមែល និង PIN 4 ខ្ទង់ ដើម្បីមើលការបញ្ជាទិញលើឧបករណ៍ណាក៏បាន។", emailL: "អ៊ីមែល", pinL: "PIN 4 ខ្ទង់", pin2L: "បញ្ចូល PIN ម្ដងទៀត",
+        loginNote: "ចូលដោយអ៊ីមែល និង PIN 6 ខ្ទង់ ដើម្បីមើលការបញ្ជាទិញលើឧបករណ៍ណាក៏បាន។", emailL: "អ៊ីមែល", pinL: "PIN 6 ខ្ទង់", pin2L: "បញ្ចូល PIN ម្ដងទៀត",
         signing: "កំពុងចូល…", forgot: "ភ្លេច PIN?",
-        errPin: "PIN ត្រូវតែជាលេខ 4 ខ្ទង់។", errPin2: "PIN ទាំងពីរមិនដូចគ្នា។", errWrong: "អ៊ីមែល ឬ PIN មិនត្រឹមត្រូវ។ សាកម្ដងទៀត ឬចុច “ភ្លេច PIN?”។ មិនទាន់មានគណនី? ចុច “ចុះឈ្មោះ” ខាងលើ។",
+        errPin: "PIN ត្រូវតែជាលេខ 6 ខ្ទង់។", errPin2: "PIN ទាំងពីរមិនដូចគ្នា។", errWrong: "អ៊ីមែល ឬ PIN មិនត្រឹមត្រូវ។ សាកម្ដងទៀត ឬចុច “ភ្លេច PIN?”។ មិនទាន់មានគណនី? ចុច “ចុះឈ្មោះ” ខាងលើ។",
         errMany: "បញ្ចូលខុសច្រើនដងពេក។ រង់ចាំប៉ុន្មាននាទី រួចសាកម្ដងទៀត។",
         resetSent: "បានផ្ញើអ៊ីមែលកំណត់ PIN ថ្មីទៅ {email}។ បើកអ៊ីមែល (មើលក្នុង Spam ផង) ហើយចុចតំណ។ អ៊ីមែលជាភាសាអង់គ្លេស៖ ចុចបន្ទាត់ “Sign in to …”។",
-        resetTitle: "កំណត់ PIN ថ្មី", resetPinL: "PIN ថ្មី (4 ខ្ទង់)", resetBtn: "រក្សាទុក PIN ថ្មី", resetOk: "បានប្ដូរ PIN ហើយ។ សូមចូលដោយ PIN ថ្មី។",
+        resetTitle: "កំណត់ PIN ថ្មី", resetPinL: "PIN ថ្មី (6 ខ្ទង់)", resetBtn: "រក្សាទុក PIN ថ្មី", resetOk: "បានប្ដូរ PIN ហើយ។ សូមចូលដោយ PIN ថ្មី។",
+        pinInL: "PIN 6 ខ្ទង់ (PIN ចាស់៖ 4 ខ្ទង់)", errPinIn: "បញ្ចូលឱ្យគ្រប់ 6 ខ្ទង់។ បើអ្នកបានចុះឈ្មោះពីមុន ហើយមិនទាន់ប្ដូរ PIN សូមបញ្ចូល 4 ខ្ទង់។", errWeak: "PIN នេះងាយទាយពេក។ ជ្រើសលេខ 6 ខ្ទង់ផ្សេង កុំប្រើលេខដដែលៗ ឬលេខតគ្នា។",
+        p6Title: "ប្ដូរទៅ PIN 6 ខ្ទង់", p6Bar: "🔒 PIN របស់អ្នកមានតែ 4 ខ្ទង់។ ប្ដូរទៅ 6 ខ្ទង់ ដើម្បីឱ្យគណនីមានសុវត្ថិភាពជាងមុន។", p6Btn: "ប្ដូរឥឡូវ",
+        p6Why: "ហាងប្ដូរមកប្រើ PIN 6 ខ្ទង់ ដើម្បីការពារគណនីរបស់អ្នកឱ្យកាន់តែល្អ។ ចំណាយពេលមិនដល់ 1 នាទី ការបញ្ជាទិញ និងសារនៅដដែល។",
+        p6Old: "PIN ចាស់ (4 ខ្ទង់)", p6S0: "ប្រអប់ “{old}”៖ បញ្ចូលលេខ 4 ខ្ទង់ដែលអ្នកកំពុងប្រើ។ បើភ្លេច ចុច “{forgot}” ហាងនឹងផ្ញើតំណទៅអ៊ីមែល ដើម្បីកំណត់ PIN 6 ខ្ទង់។",
+        p6Steps: ["បង្កើត PIN ថ្មី 6 ខ្ទង់។ កុំប្រើ 123456 ថ្ងៃកំណើត ឬ PIN ធនាគារ ឬ Binance។", "បញ្ចូល PIN ថ្មីឱ្យដូចគ្នា 2 ដង រួចចុច “{save}”។", "រួចរាល់! ចាប់ពីពេលនេះ ចូលដោយ PIN 6 ខ្ទង់លើឧបករណ៍ណាក៏បាន។ PIN 4 ខ្ទង់ចាស់លែងប្រើបានទៀតហើយ។"],
+        p6OldErr: "PIN ចាស់មិនត្រឹមត្រូវ។ បញ្ចូល 4 ខ្ទង់ម្ដងទៀត ឬចុច “ភ្លេច PIN?”។", p6Later: "ពេលក្រោយ", p6Ok: "✅ បានប្ដូរទៅ PIN 6 ខ្ទង់ហើយ។ លើកក្រោយសូមចូលដោយ PIN ថ្មី។",
         resetBad: "តំណនេះផុតកំណត់ ឬត្រូវបានប្រើរួច។ ចុច “ភ្លេច PIN?” ដើម្បីផ្ញើម្ដងទៀត។", logout: "ចាកចេញ",
         mine: "ការបញ្ជាទិញរបស់ខ្ញុំ", empty: "អ្នកមិនទាន់មានការបញ្ជាទិញទេ។ ចុច “បញ្ជាទិញថ្មី” ដើម្បីទិញ។", add: "➕ បញ្ជាទិញថ្មី", back: "← ការបញ្ជាទិញរបស់ខ្ញុំ",
         step1: "1. ជ្រើសកញ្ចប់", step2: "2. ស្លាកកសិដ្ឋានដែលទទួល vouchers", noPkg: "ឥឡូវមិនមានកញ្ចប់លក់តាម Binance ទេ។ សូមឆាតជាមួយហាងដើម្បីទិញ។",
@@ -8730,12 +8767,12 @@
         guideT: "📖 Cara membeli langkah demi langkah",
         upSteps: [
           "Masukkan email yang kamu pakai dan periksa ejaannya. Jika lupa PIN, link untuk mengaturnya ulang dikirim ke email ini.",
-          "Buat sendiri PIN 4 angka lalu masukkan dua kali. Tidak ada kode yang dikirim ke ponselmu. Jangan pakai PIN bank atau Binance.",
+          "Buat sendiri PIN 6 angka lalu masukkan dua kali. Tidak ada kode yang dikirim ke ponselmu. Jangan pakai PIN bank atau Binance.",
           "Ketuk “{up}” dan langsung pilih paket. Lain kali, masuk dengan email dan PIN ini di perangkat mana pun."
         ],
         inSteps: [
           "Masukkan email yang kamu pakai saat mendaftar.",
-          "Masukkan PIN 4 angka milikmu, lalu ketuk “{in}”.",
+          "Masukkan PIN 6 angka milikmu, lalu ketuk “{in}”. PIN lamamu cuma 4 angka? Masukkan 4 angka itu, nanti kami tunjukkan cara menggantinya ke 6 angka.",
           "Lupa PIN: masukkan email lalu ketuk “{forgot}”. Buka email dari toko (cek juga Spam) dan ketuk link-nya untuk membuat PIN baru."
         ],
         guide: [
@@ -8750,12 +8787,18 @@
         p1Price: "{cards} vouchers cuma {price} · langsung ditambahkan 24/7", heroAuto: "Bayar lewat Binance, toko langsung menambahkan vouchers, 24/7.",
         ways: "Pilih cara membeli:", p1Sub: "Bayar dengan USDT, toko langsung menambahkan vouchers. Pantau setiap pesanan dan pesan lagi dengan mudah.",
         p2: "💬 Pilih paket dan chat dengan toko", p2Sub: "Vouchers bantu sendiri atau via login. Bayar lewat MoMo, bank, atau Binance, toko yang mengerjakan.",
-        loginNote: "Masuk dengan email dan PIN 4 angka agar pesananmu bisa dilihat di perangkat mana pun.", emailL: "Email", pinL: "PIN 4 angka", pin2L: "Masukkan PIN lagi",
+        loginNote: "Masuk dengan email dan PIN 6 angka agar pesananmu bisa dilihat di perangkat mana pun.", emailL: "Email", pinL: "PIN 6 angka", pin2L: "Masukkan PIN lagi",
         signing: "Sedang masuk…", forgot: "Lupa PIN?",
-        errPin: "PIN harus 4 angka.", errPin2: "Kedua PIN tidak sama.", errWrong: "Email atau PIN salah. Coba lagi atau ketuk “Lupa PIN?”. Belum punya akun? Ketuk “Daftar” di atas.",
+        errPin: "PIN harus 6 angka.", errPin2: "Kedua PIN tidak sama.", errWrong: "Email atau PIN salah. Coba lagi atau ketuk “Lupa PIN?”. Belum punya akun? Ketuk “Daftar” di atas.",
         errMany: "Terlalu banyak percobaan salah. Tunggu beberapa menit lalu coba lagi.",
         resetSent: "Email untuk mengatur ulang PIN sudah dikirim ke {email}. Buka emailnya (cek juga folder Spam) lalu ketuk tautannya. Emailnya berbahasa Inggris: ketuk baris “Sign in to …”.",
-        resetTitle: "Atur PIN baru", resetPinL: "PIN baru (4 angka)", resetBtn: "Simpan PIN baru", resetOk: "PIN sudah diganti. Masuk dengan PIN baru ya.",
+        resetTitle: "Atur PIN baru", resetPinL: "PIN baru (6 angka)", resetBtn: "Simpan PIN baru", resetOk: "PIN sudah diganti. Masuk dengan PIN baru ya.",
+        pinInL: "PIN 6 angka (PIN lama: 4 angka)", errPinIn: "Masukkan 6 angka lengkap. Kalau kamu sudah lama daftar dan belum mengganti PIN, masukkan 4 angka.", errWeak: "PIN ini terlalu mudah ditebak. Pilih 6 angka lain, jangan pakai angka kembar, berurutan, atau berulang.",
+        p6Title: "Ganti ke PIN 6 angka", p6Bar: "🔒 PIN kamu masih 4 angka. Ganti ke 6 angka supaya akunmu lebih aman.", p6Btn: "Ganti sekarang",
+        p6Why: "Toko sekarang memakai PIN 6 angka untuk melindungi akunmu lebih baik. Tidak sampai 1 menit, pesanan dan pesanmu tetap ada.",
+        p6Old: "PIN lama (4 angka)", p6S0: "Kolom “{old}”: masukkan 4 angka yang kamu pakai sekarang. Lupa? Ketuk “{forgot}”, kami kirim link ke email untuk mengatur PIN 6 angka.",
+        p6Steps: ["Buat PIN baru 6 angka. Jangan pakai 123456, tanggal lahir, PIN bank, atau PIN Binance.", "Masukkan PIN baru dua kali, lalu ketuk “{save}”.", "Selesai! Mulai sekarang, masuk dengan PIN 6 angka di perangkat mana pun. PIN lama 4 angka tidak bisa dipakai lagi."],
+        p6OldErr: "PIN lama salah. Masukkan lagi 4 angkanya atau ketuk “Lupa PIN?”.", p6Later: "Nanti saja", p6Ok: "✅ PIN kamu sekarang 6 angka. Lain kali masuk dengan PIN baru ya.",
         resetBad: "Tautan ini sudah kedaluwarsa atau sudah dipakai. Ketuk “Lupa PIN?” untuk mengirim ulang.", logout: "Keluar",
         mine: "Pesanan saya", empty: "Kamu belum punya pesanan. Ketuk “Pesanan baru” untuk membeli.", add: "➕ Pesanan baru", back: "← Pesanan saya",
         step1: "1. Pilih paket", step2: "2. Tag farm penerima vouchers", noPkg: "Saat ini belum ada paket yang dijual lewat Binance. Chat dengan toko untuk membeli ya.",
@@ -8776,12 +8819,12 @@
         guideT: "📖 Paano bumili, hakbang-hakbang",
         upSteps: [
           "Ilagay ang email na ginagamit mo at tingnan kung tama ang spelling. Kung makalimutan mo ang PIN, dito ipapadala ang link para i-reset ito.",
-          "Mag-isip ng sarili mong 4-digit PIN at ilagay ito nang dalawang beses. Walang code na ipapadala sa phone mo. Huwag gamitin ang PIN ng bangko o Binance mo.",
+          "Mag-isip ng sarili mong 6-digit PIN at ilagay ito nang dalawang beses. Walang code na ipapadala sa phone mo. Huwag gamitin ang PIN ng bangko o Binance mo.",
           "I-tap ang “{up}” at makakapili ka na agad ng package. Sa susunod, mag-sign in gamit ang email at PIN na ito sa kahit anong device."
         ],
         inSteps: [
           "Ilagay ang email na ginamit mo sa pag-sign up.",
-          "Ilagay ang 4-digit PIN mo, tapos i-tap ang “{in}”.",
+          "Ilagay ang 6-digit PIN mo, tapos i-tap ang “{in}”. 4 na digit lang ang luma mong PIN? Ilagay ang 4 na digit na iyon at ituturo namin kung paano ito gawing 6.",
           "Nakalimutan ang PIN: ilagay ang email at i-tap ang “{forgot}”. Buksan ang email mula sa shop (tingnan din ang Spam) at i-tap ang link para gumawa ng bagong PIN."
         ],
         guide: [
@@ -8796,12 +8839,18 @@
         p1Price: "{cards} vouchers sa {price} lang · idinadagdag agad 24/7", heroAuto: "Magbayad sa Binance at agad idadagdag ng shop ang vouchers, 24/7.",
         ways: "Piliin kung paano bibili:", p1Sub: "Magbayad ng USDT at agad idadagdag ng shop ang vouchers. Subaybayan ang bawat order at umorder ulit nang madali.",
         p2: "💬 Pumili ng package at mag-chat sa shop", p2Sub: "Self service o Via Login vouchers. Magbayad gamit ang MoMo, bangko o Binance at ang shop na ang bahala.",
-        loginNote: "Mag-sign in gamit ang email at 4-digit PIN para makita ang mga order mo sa kahit anong device.", emailL: "Email", pinL: "4-digit PIN", pin2L: "Ilagay ulit ang PIN",
+        loginNote: "Mag-sign in gamit ang email at 6-digit PIN para makita ang mga order mo sa kahit anong device.", emailL: "Email", pinL: "6-digit PIN", pin2L: "Ilagay ulit ang PIN",
         signing: "Nagsa-sign in…", forgot: "Nakalimutan ang PIN?",
-        errPin: "Dapat 4 na digit ang PIN.", errPin2: "Hindi magkapareho ang dalawang PIN.", errWrong: "Mali ang email o PIN. Subukan ulit o i-tap ang “Nakalimutan ang PIN?”. Wala pang account? I-tap ang “Mag-sign up” sa itaas.",
+        errPin: "Dapat 6 na digit ang PIN.", errPin2: "Hindi magkapareho ang dalawang PIN.", errWrong: "Mali ang email o PIN. Subukan ulit o i-tap ang “Nakalimutan ang PIN?”. Wala pang account? I-tap ang “Mag-sign up” sa itaas.",
         errMany: "Masyadong maraming maling subok. Maghintay ng ilang minuto at subukan ulit.",
         resetSent: "Nagpadala kami ng email para i-reset ang PIN sa {email}. Buksan ito (tingnan din ang Spam) at i-tap ang link. Nasa Ingles ang email: i-tap ang linyang “Sign in to …”.",
-        resetTitle: "Magtakda ng bagong PIN", resetPinL: "Bagong PIN (4 na digit)", resetBtn: "I-save ang bagong PIN", resetOk: "Napalitan na ang PIN. Mag-sign in gamit ang bagong PIN.",
+        resetTitle: "Magtakda ng bagong PIN", resetPinL: "Bagong PIN (6 na digit)", resetBtn: "I-save ang bagong PIN", resetOk: "Napalitan na ang PIN. Mag-sign in gamit ang bagong PIN.",
+        pinInL: "6-digit PIN (lumang PIN: 4 na digit)", errPinIn: "Ilagay ang lahat ng 6 na digit. Kung dati ka nang naka-sign up at hindi mo pa napapalitan ang PIN, ilagay ang 4 na digit.", errWeak: "Madaling hulaan ang PIN na ito. Pumili ng ibang 6 na digit. Iwasan ang magkakapareho, magkakasunod o paulit-ulit na numero.",
+        p6Title: "Palitan ng 6-digit PIN", p6Bar: "🔒 4 na digit lang ang PIN mo. Gawin itong 6 na digit para mas ligtas ang account mo.", p6Btn: "Palitan na",
+        p6Why: "6-digit PIN na ang gamit ng shop para mas maprotektahan ang account mo. Wala pang 1 minuto ito, at mananatili ang mga order at mensahe mo.",
+        p6Old: "Lumang PIN (4 na digit)", p6S0: "Sa “{old}”, ilagay ang 4 na digit na gamit mo ngayon. Nakalimutan mo? I-tap ang “{forgot}” at magpapadala kami ng link sa email mo para magtakda ng 6-digit PIN.",
+        p6Steps: ["Gumawa ng bagong 6-digit PIN. Huwag gamitin ang 123456, kaarawan mo, o PIN ng bangko o Binance.", "Ilagay ang bagong PIN nang dalawang beses, tapos i-tap ang “{save}”.", "Tapos na! Mula ngayon, mag-sign in gamit ang 6-digit PIN sa kahit anong device. Hindi na gagana ang lumang 4-digit PIN."],
+        p6OldErr: "Mali ang lumang PIN. Ilagay ulit ang 4 na digit o i-tap ang “Nakalimutan ang PIN?”.", p6Later: "Mamaya na", p6Ok: "✅ 6 na digit na ang PIN mo. Gamitin ang bagong PIN sa susunod na mag-sign in ka.",
         resetBad: "Expired na o nagamit na ang link na ito. I-tap ang “Nakalimutan ang PIN?” para magpadala ulit.", logout: "Mag-sign out",
         mine: "Mga order ko", empty: "Wala ka pang order. I-tap ang “Bagong order” para bumili.", add: "➕ Bagong order", back: "← Mga order ko",
         step1: "1. Pumili ng package", step2: "2. Farm tag na tatanggap ng vouchers", noPkg: "Wala pang package na mabibili gamit ang Binance ngayon. Mag-chat sa shop para bumili.",
@@ -8822,12 +8871,12 @@
         guideT: "📖 购买步骤说明",
         upSteps: [
           "输入您正在使用的邮箱，并检查拼写。如果忘记 PIN 码，重设链接会发送到这个邮箱。",
-          "自己想一个 4 位数的 PIN 码，输入两次。不会有验证码发送到您的手机。请不要使用银行或 Binance 的密码。",
+          "自己想一个 6 位数的 PIN 码，输入两次。不会有验证码发送到您的手机。请不要使用银行或 Binance 的密码。",
           "点击“{up}”就可以直接选择套餐。下次在任何设备上，都可以用这个邮箱和 PIN 码登录。"
         ],
         inSteps: [
           "输入注册时使用的邮箱。",
-          "输入您的 4 位数 PIN 码，然后点击“{in}”。",
+          "输入您的 6 位数 PIN 码，然后点击“{in}”。旧 PIN 码只有 4 位？直接输入那 4 位数字，网站会教您改成 6 位。",
           "忘记 PIN 码：输入邮箱后点击“{forgot}”。打开店铺发送的邮件（也请查看垃圾邮件），点击链接设置新的 PIN 码。"
         ],
         guide: [
@@ -8842,12 +8891,18 @@
         p1Price: "{cards} 张礼券只要 {price} · 24/7 马上添加", heroAuto: "用 Binance 付款，店铺马上为您添加礼券，24/7。",
         ways: "选择购买方式：", p1Sub: "用 USDT 付款，店铺马上添加礼券。可以查看每个订单的进度，再次下单也很方便。",
         p2: "💬 选择套餐并与店铺聊天", p2Sub: "自助礼券或登录代做礼券。用 Binance 付款，其余由店铺为您处理。",
-        loginNote: "用邮箱和 4 位数 PIN 码登录，在任何设备上都能查看您的订单。", emailL: "邮箱", pinL: "4 位数 PIN 码", pin2L: "再次输入 PIN 码",
+        loginNote: "用邮箱和 6 位数 PIN 码登录，在任何设备上都能查看您的订单。", emailL: "邮箱", pinL: "6 位数 PIN 码", pin2L: "再次输入 PIN 码",
         signing: "正在登录…", forgot: "忘记 PIN 码？",
-        errPin: "PIN 码必须是 4 位数字。", errPin2: "两次输入的 PIN 码不一致。", errWrong: "邮箱或 PIN 码不正确。请重试，或点击“忘记 PIN 码？”。还没有账号？请点击上方的“注册”。",
+        errPin: "PIN 码必须是 6 位数字。", errPin2: "两次输入的 PIN 码不一致。", errWrong: "邮箱或 PIN 码不正确。请重试，或点击“忘记 PIN 码？”。还没有账号？请点击上方的“注册”。",
         errMany: "错误次数太多。请等几分钟后再试。",
         resetSent: "我们已发送邮件到 {email}。请打开邮件（也请查看垃圾邮件），点击登录链接设置新的 PIN 码。邮件为英文，请点击“Sign in to …”那一行。",
-        resetTitle: "设置新的 PIN 码", resetPinL: "新的 PIN 码（4 位数字）", resetBtn: "保存新的 PIN 码", resetOk: "PIN 码已更改。请用新的 PIN 码登录。",
+        resetTitle: "设置新的 PIN 码", resetPinL: "新的 PIN 码（6 位数字）", resetBtn: "保存新的 PIN 码", resetOk: "PIN 码已更改。请用新的 PIN 码登录。",
+        pinInL: "6 位数 PIN 码（旧码：4 位）", errPinIn: "请输入完整的 6 位数字。如果您之前注册过且还没有更改 PIN 码，请输入 4 位数字。", errWeak: "这个 PIN 码太容易被猜到。请换 6 位数字，不要使用相同、连续或重复的数字。",
+        p6Title: "改用 6 位数 PIN 码", p6Bar: "🔒 您的 PIN 码只有 4 位。改成 6 位，账号更安全。", p6Btn: "立即更改",
+        p6Why: "为了更好地保护您的账号，本店已改用 6 位数 PIN 码。更改不到 1 分钟，您的订单和消息都会保留。",
+        p6Old: "旧 PIN 码（4 位数字）", p6S0: "在“{old}”输入您现在使用的 4 位数字。忘记了？点击“{forgot}”，我们会发送链接到您的邮箱，让您设置 6 位数 PIN 码。",
+        p6Steps: ["自己想一个新的 6 位数 PIN 码。不要使用 123456、生日、银行或 Binance 的密码。", "输入新 PIN 码两次，然后点击“{save}”。", "完成！以后在任何设备上都用 6 位数 PIN 码登录，旧的 4 位码不能再使用。"],
+        p6OldErr: "旧 PIN 码不正确。请重新输入 4 位数字，或点击“忘记 PIN 码？”。", p6Later: "以后再说", p6Ok: "✅ 已改为 6 位数 PIN 码。下次请用新的 PIN 码登录。",
         resetBad: "这个重设链接已过期或已使用。请点击“忘记 PIN 码？”重新发送。", logout: "退出登录",
         mine: "我的订单", empty: "您还没有订单。点击“新订单”开始购买。", add: "➕ 新订单", back: "← 我的订单",
         step1: "1. 选择套餐", step2: "2. 接收礼券的农场标签", noPkg: "目前没有可以用 Binance 购买的套餐。请联系店铺购买。",
@@ -8868,12 +8923,12 @@
         guideT: "📖 購買步驟說明",
         upSteps: [
           "輸入您正在使用的 Email，並檢查拼字。如果忘記 PIN 碼，重設連結會傳送到這個 Email。",
-          "自己想一個 4 位數的 PIN 碼，輸入兩次。不會有驗證碼傳送到您的手機。請不要使用銀行或 Binance 的密碼。",
+          "自己想一個 6 位數的 PIN 碼，輸入兩次。不會有驗證碼傳送到您的手機。請不要使用銀行或 Binance 的密碼。",
           "點擊「{up}」就可以直接選擇方案。下次在任何裝置上，都可以用這個 Email 和 PIN 碼登入。"
         ],
         inSteps: [
           "輸入註冊時使用的 Email。",
-          "輸入您的 4 位數 PIN 碼，然後點擊「{in}」。",
+          "輸入您的 6 位數 PIN 碼，然後點擊「{in}」。舊 PIN 碼只有 4 位？直接輸入那 4 位數字，網站會教您改成 6 位。",
           "忘記 PIN 碼：輸入 Email 後點擊「{forgot}」。開啟店家傳送的郵件（也請查看垃圾信），點擊連結設定新的 PIN 碼。"
         ],
         guide: [
@@ -8888,12 +8943,18 @@
         p1Price: "{cards} 張禮券只要 {price} · 24/7 馬上新增", heroAuto: "用 Binance 付款，店家馬上為您新增禮券，24/7。",
         ways: "選擇購買方式：", p1Sub: "用 USDT 付款，店家馬上新增禮券。可以查看每個訂單的進度，再次下單也很方便。",
         p2: "💬 選擇方案並與店家聊天", p2Sub: "自助禮券或登入代做禮券。用 Binance 付款，其餘由店家為您處理。",
-        loginNote: "用 Email 和 4 位數 PIN 碼登入，在任何裝置上都能查看您的訂單。", emailL: "Email", pinL: "4 位數 PIN 碼", pin2L: "再次輸入 PIN 碼",
+        loginNote: "用 Email 和 6 位數 PIN 碼登入，在任何裝置上都能查看您的訂單。", emailL: "Email", pinL: "6 位數 PIN 碼", pin2L: "再次輸入 PIN 碼",
         signing: "正在登入…", forgot: "忘記 PIN 碼？",
-        errPin: "PIN 碼必須是 4 位數字。", errPin2: "兩次輸入的 PIN 碼不一致。", errWrong: "Email 或 PIN 碼不正確。請重試，或點擊「忘記 PIN 碼？」。還沒有帳號？請點擊上方的「註冊」。",
+        errPin: "PIN 碼必須是 6 位數字。", errPin2: "兩次輸入的 PIN 碼不一致。", errWrong: "Email 或 PIN 碼不正確。請重試，或點擊「忘記 PIN 碼？」。還沒有帳號？請點擊上方的「註冊」。",
         errMany: "錯誤次數太多。請等幾分鐘後再試。",
         resetSent: "我們已傳送郵件到 {email}。請開啟郵件（也請查看垃圾信），點擊登入連結設定新的 PIN 碼。郵件為英文，請點擊「Sign in to …」那一行。",
-        resetTitle: "設定新的 PIN 碼", resetPinL: "新的 PIN 碼（4 位數字）", resetBtn: "儲存新的 PIN 碼", resetOk: "PIN 碼已更改。請用新的 PIN 碼登入。",
+        resetTitle: "設定新的 PIN 碼", resetPinL: "新的 PIN 碼（6 位數字）", resetBtn: "儲存新的 PIN 碼", resetOk: "PIN 碼已更改。請用新的 PIN 碼登入。",
+        pinInL: "6 位數 PIN 碼（舊碼：4 位）", errPinIn: "請輸入完整的 6 位數字。如果您之前註冊過且還沒有更改 PIN 碼，請輸入 4 位數字。", errWeak: "這個 PIN 碼太容易被猜到。請換 6 位數字，不要使用相同、連續或重複的數字。",
+        p6Title: "改用 6 位數 PIN 碼", p6Bar: "🔒 您的 PIN 碼只有 4 位。改成 6 位，帳號更安全。", p6Btn: "立即更改",
+        p6Why: "為了更好地保護您的帳號，本店已改用 6 位數 PIN 碼。更改不到 1 分鐘，您的訂單和訊息都會保留。",
+        p6Old: "舊 PIN 碼（4 位數字）", p6S0: "在「{old}」輸入您現在使用的 4 位數字。忘記了？點擊「{forgot}」，我們會寄送連結到您的 Email，讓您設定 6 位數 PIN 碼。",
+        p6Steps: ["自己想一個新的 6 位數 PIN 碼。不要使用 123456、生日、銀行或 Binance 的密碼。", "輸入新 PIN 碼兩次，然後點擊「{save}」。", "完成！以後在任何裝置上都用 6 位數 PIN 碼登入，舊的 4 位碼不能再使用。"],
+        p6OldErr: "舊 PIN 碼不正確。請重新輸入 4 位數字，或點擊「忘記 PIN 碼？」。", p6Later: "以後再說", p6Ok: "✅ 已改為 6 位數 PIN 碼。下次請用新的 PIN 碼登入。",
         resetBad: "這個重設連結已過期或已使用。請點擊「忘記 PIN 碼？」重新傳送。", logout: "登出",
         mine: "我的訂單", empty: "您還沒有訂單。點擊「新訂單」開始購買。", add: "➕ 新訂單", back: "← 我的訂單",
         step1: "1. 選擇方案", step2: "2. 接收禮券的農場標籤", noPkg: "目前沒有可以用 Binance 購買的方案。請聯絡店家購買。",
@@ -9019,12 +9080,17 @@
     const wayChat = document.getElementById("wayChat");
     const part2 = document.getElementById("part2");
     const part2After = document.getElementById("part2After");
-    // Firebase cần mật khẩu từ 6 ký tự: mã PIN 4 số ghép thêm chữ cố định.
-    // shortcut: PIN 4 số dò được nếu kẻ xấu thử từ nhiều máy (Firebase chỉ chặn theo máy); cần chặt hơn thì cho khách đặt mật khẩu dài.
+    // Mã PIN ghép thêm chữ cố định: tài khoản cũ có mã 4 số, mà Firebase cần mật khẩu từ 6 ký tự.
+    // shortcut: PIN 6 số vẫn dò được nếu kẻ xấu thử rất lâu từ nhiều máy (Firebase chỉ chặn theo máy); cần chặt hơn thì cho khách đặt mật khẩu dài.
     const OWNER_UID = "ABnJva4WlvWNLsdnzfTtmaZeNou2"; // tài khoản quản trị: không bao giờ nhận mật khẩu dạng PIN
     const PIN_PASS = pin => "okhd-" + pin;
+    const PIN6_FROM = 1798650964377; // từ lúc này mã mới phải 6 số: mã đặt trước đó là mã 4 số
+    // Dễ đoán: 111111, 121212, 123123, 123456, 987654.
+    const weakPin = p => /^(\d{1,3})\1+$/.test(p) || "01234567890".includes(p) || "09876543210".includes(p);
+    const newPinErr = (f, t) => !/^\d{6}$/.test(f.pin) ? t.errPin : weakPin(f.pin) ? t.errWeak : f.pin2 !== f.pin ? t.errPin2 : "";
     const auto = {
       view: "", oid: "", orders: {}, loaded: false, pick: -1, tag: "", email: "", signup: false, guide: false, keepPin: "",
+      pin4: false, oldPin: "", // khách còn mã 4 số; mã 4 số vừa gõ lúc đăng nhập (khỏi hỏi lại khi đổi)
       err: "", note: "", busy: false, timer: 0, clock: 0,
       rp: { oid: "", kind: "", text: "" }, rv: { stars: 0, text: "" }, next: "", // khiếu nại, đánh giá đang viết; màn hình mở sau khi đăng nhập
       reset: urlParams.get("mode") === "signIn" ? String(urlParams.get("oobCode") || "") : ""
@@ -9032,7 +9098,7 @@
     // Quên PIN = gửi link đăng nhập về email: Firebase khóa sửa mẫu thư "đặt lại mật khẩu" của dự án này,
     // nên link đó không trỏ về shop được; link đăng nhập thì quay về đúng trang này rồi đặt PIN mới.
     const RESET_EMAIL_KEY = "hayday_pin_reset_email";
-    const AUTO_FORMS = ["login", "reset", "new", "report", "review"]; // màn hình có ô nhập: không tự vẽ lại lúc khách đang gõ
+    const AUTO_FORMS = ["login", "reset", "pin6", "new", "report", "review"]; // màn hình có ô nhập: không tự vẽ lại lúc khách đang gõ
     // Máy này đã từng đăng nhập: lần sau mở thẳng tab Đăng nhập, máy mới thì mở tab Đăng ký.
     const HAS_ACC_KEY = "hayday_has_account";
     const autoNewHere = () => { try { return !localStorage.getItem(HAS_ACC_KEY); } catch { return true; } };
@@ -9164,39 +9230,39 @@
     // "Biết rồi, không lặp lại" tắt hẳn trên máy này; "OK" hoặc bấm chỗ khác: chỗ đó không hiện lại trong lần ghé web này.
     const TIP_I18N = {
       vi: { ok: "OK", mute: "Biết rồi, không lặp lại", hi: "Chào bạn! Shop có 2 cách mua thẻ nè:",
-        up: ["Lần đầu mua hả? Tạo tài khoản nhanh lắm!", "Nhập email bạn đang dùng, gõ đúng từng chữ.", "Tự nghĩ ra mã PIN 4 số. Không có mã nào gửi về điện thoại.", "Đừng dùng mã PIN ngân hàng hay Binance nhé."],
+        up: ["Lần đầu mua hả? Tạo tài khoản nhanh lắm!", "Nhập email bạn đang dùng, gõ đúng từng chữ.", "Tự nghĩ ra mã PIN 6 số. Không có mã nào gửi về điện thoại.", "Đừng dùng mã PIN ngân hàng hay Binance nhé."],
         pay: ["Chuyển tiền cẩn thận giúp mình nha!", "Chuyển đúng số tiền trên màn hình, kể cả số lẻ.", "Chuyển trong 30 phút, xong thì quay lại đây bấm “{paid}”."],
         add: ["Muốn nhận đủ thẻ, bạn nhớ giúp mình:", "Xóa bớt bạn bè trong game, chừa lại khoảng 100/500.", "Chấp nhận lời mời kết bạn liên tục, đừng để đầy 100.", "Có vấn đề thì chụp màn hình hoặc quay video gửi cho shop."] },
       en: { ok: "OK", mute: "Got it, don't show again", hi: "Hi there! There are 2 ways to buy vouchers:",
-        up: ["First time here? Signing up is quick!", "Enter an email you use and check the spelling.", "Make up your own 4-digit PIN. No code is sent to your phone.", "Don't use your bank or Binance PIN."],
+        up: ["First time here? Signing up is quick!", "Enter an email you use and check the spelling.", "Make up your own 6-digit PIN. No code is sent to your phone.", "Don't use your bank or Binance PIN."],
         pay: ["Please pay carefully!", "Send the exact amount on the screen, including the decimals.", "Pay within 30 minutes, then come back here and tap “{paid}”."],
         add: ["To get all of your vouchers, please remember:", "Remove some in-game friends until you have about 100/500.", "Keep accepting friend requests. Don't let them reach 100.", "If there is a problem, send the shop a screenshot or a video."] },
       th: { ok: "ตกลง", mute: "รู้แล้ว ไม่ต้องแสดงอีก", hi: "สวัสดี! ซื้อ vouchers ได้ 2 วิธี:",
-        up: ["มาครั้งแรกใช่ไหม? สมัครง่ายมาก!", "กรอกอีเมลที่ใช้อยู่ และตรวจตัวสะกดให้ถูกต้อง", "ตั้ง PIN 4 หลักเอง ไม่มีรหัสส่งไปที่โทรศัพท์", "อย่าใช้ PIN ของธนาคารหรือ Binance"],
+        up: ["มาครั้งแรกใช่ไหม? สมัครง่ายมาก!", "กรอกอีเมลที่ใช้อยู่ และตรวจตัวสะกดให้ถูกต้อง", "ตั้ง PIN 6 หลักเอง ไม่มีรหัสส่งไปที่โทรศัพท์", "อย่าใช้ PIN ของธนาคารหรือ Binance"],
         pay: ["โอนเงินอย่างระวังนะ!", "โอนให้ตรงยอดบนหน้าจอ รวมทศนิยมด้วย", "โอนภายใน 30 นาที แล้วกลับมากด “{paid}”"],
         add: ["อยากได้ vouchers ครบ อย่าลืมนะ:", "ลบเพื่อนในเกมให้เหลือประมาณ 100/500", "กดรับคำขอเป็นเพื่อนเรื่อย ๆ อย่าให้เต็ม 100", "ถ้ามีปัญหา ส่งภาพหน้าจอหรือวิดีโอให้ร้าน"] },
       ar: { ok: "حسنًا", mute: "فهمت، لا تعرضها مجددًا", hi: "مرحبًا! توجد طريقتان لشراء الـ vouchers:",
-        up: ["أول مرة هنا؟ إنشاء الحساب سريع!", "أدخل بريدًا إلكترونيًا تستخدمه وتأكد من كتابته.", "اختر رمز PIN من 4 أرقام بنفسك. لا يُرسل أي رمز إلى هاتفك.", "لا تستخدم رمز PIN الخاص بالبنك أو Binance."],
+        up: ["أول مرة هنا؟ إنشاء الحساب سريع!", "أدخل بريدًا إلكترونيًا تستخدمه وتأكد من كتابته.", "اختر رمز PIN من 6 أرقام بنفسك. لا يُرسل أي رمز إلى هاتفك.", "لا تستخدم رمز PIN الخاص بالبنك أو Binance."],
         pay: ["ادفع بعناية من فضلك!", "أرسل المبلغ الظاهر على الشاشة بالضبط، مع الكسور العشرية.", "ادفع خلال 30 دقيقة، ثم ارجع إلى هنا واضغط “{paid}”."],
         add: ["لتستلم كل الـ vouchers، تذكّر:", "احذف بعض الأصدقاء في اللعبة حتى يبقى نحو 100/500.", "اقبل طلبات الصداقة باستمرار ولا تدعها تصل إلى 100.", "إن حدثت مشكلة، أرسل إلى المتجر لقطة شاشة أو فيديو."] },
       km: { ok: "យល់ព្រម", mute: "ដឹងហើយ កុំបង្ហាញទៀត", hi: "សួស្តី! មាន 2 វិធីទិញ vouchers៖",
-        up: ["មកលើកដំបូងមែនទេ? ចុះឈ្មោះលឿនណាស់!", "បញ្ចូលអ៊ីមែលដែលអ្នកប្រើ ហើយពិនិត្យអក្ខរាវិរុទ្ធ។", "បង្កើត PIN 4 ខ្ទង់ដោយខ្លួនឯង។ គ្មានកូដផ្ញើទៅទូរស័ព្ទទេ។", "កុំប្រើ PIN ធនាគារ ឬ Binance។"],
+        up: ["មកលើកដំបូងមែនទេ? ចុះឈ្មោះលឿនណាស់!", "បញ្ចូលអ៊ីមែលដែលអ្នកប្រើ ហើយពិនិត្យអក្ខរាវិរុទ្ធ។", "បង្កើត PIN 6 ខ្ទង់ដោយខ្លួនឯង។ គ្មានកូដផ្ញើទៅទូរស័ព្ទទេ។", "កុំប្រើ PIN ធនាគារ ឬ Binance។"],
         pay: ["សូមបង់ប្រាក់ដោយប្រុងប្រយ័ត្ន!", "ផ្ញើចំនួនឱ្យត្រូវតាមអេក្រង់ រួមទាំងខ្ទង់ទសភាគ។", "បង់ក្នុង 30 នាទី រួចត្រឡប់មកចុច “{paid}”។"],
         add: ["ដើម្បីទទួលបាន vouchers គ្រប់ សូមចាំ៖", "លុបមិត្តក្នុងហ្គេមខ្លះ ឱ្យនៅសល់ប្រហែល 100/500។", "ទទួលយកសំណើមិត្តជាបន្តបន្ទាប់ កុំឱ្យពេញ 100។", "បើមានបញ្ហា សូមផ្ញើរូបថតអេក្រង់ ឬវីដេអូទៅហាង។"] },
       id: { ok: "OK", mute: "Sudah tahu, jangan tampilkan lagi", hi: "Halo! Ada 2 cara membeli vouchers:",
-        up: ["Baru pertama kali? Daftarnya cepat!", "Masukkan email yang kamu pakai dan periksa ejaannya.", "Buat sendiri PIN 4 digit. Tidak ada kode yang dikirim ke ponsel.", "Jangan pakai PIN bank atau Binance."],
+        up: ["Baru pertama kali? Daftarnya cepat!", "Masukkan email yang kamu pakai dan periksa ejaannya.", "Buat sendiri PIN 6 digit. Tidak ada kode yang dikirim ke ponsel.", "Jangan pakai PIN bank atau Binance."],
         pay: ["Bayar dengan teliti ya!", "Kirim nominal yang persis sama dengan di layar, termasuk angka desimalnya.", "Bayar dalam 30 menit, lalu kembali ke sini dan ketuk “{paid}”."],
         add: ["Supaya vouchers diterima lengkap, ingat ya:", "Hapus sebagian teman di game sampai tersisa sekitar 100/500.", "Terus terima permintaan pertemanan, jangan sampai penuh 100.", "Kalau ada masalah, kirim screenshot atau video ke toko."] },
       fil: { ok: "OK", mute: "Alam ko na, huwag nang ipakita", hi: "Hello! May 2 paraan para bumili ng vouchers:",
-        up: ["Unang beses mo ba? Mabilis lang mag-sign up!", "Ilagay ang email na ginagamit mo at tingnan ang spelling.", "Gumawa ng sarili mong 4-digit PIN. Walang code na ipapadala sa phone mo.", "Huwag gamitin ang PIN ng bangko o Binance mo."],
+        up: ["Unang beses mo ba? Mabilis lang mag-sign up!", "Ilagay ang email na ginagamit mo at tingnan ang spelling.", "Gumawa ng sarili mong 6-digit PIN. Walang code na ipapadala sa phone mo.", "Huwag gamitin ang PIN ng bangko o Binance mo."],
         pay: ["Magbayad nang maingat ha!", "Ipadala ang eksaktong halaga sa screen, pati ang decimals.", "Magbayad sa loob ng 30 minuto, tapos bumalik dito at i-tap ang “{paid}”."],
         add: ["Para makuha mo ang lahat ng vouchers, tandaan:", "Magbawas ng friends sa game hanggang mga 100/500 na lang.", "Tuloy-tuloy na tanggapin ang friend requests, huwag hayaang umabot sa 100.", "Kung may problema, magpadala ng screenshot o video sa shop."] },
       "zh-CN": { ok: "好的", mute: "知道了，不再显示", hi: "您好！购买礼券有 2 种方式：",
-        up: ["第一次来吗？注册很快！", "输入您常用的邮箱，并检查拼写。", "自己设定 4 位 PIN 码，不会有验证码发到手机。", "请不要使用银行或 Binance 的 PIN 码。"],
+        up: ["第一次来吗？注册很快！", "输入您常用的邮箱，并检查拼写。", "自己设定 6 位 PIN 码，不会有验证码发到手机。", "请不要使用银行或 Binance 的 PIN 码。"],
         pay: ["付款时请仔细核对！", "请按屏幕上的金额付款，小数也要一致。", "请在 30 分钟内付款，然后回到这里点击“{paid}”。"],
         add: ["想收齐全部礼券，请记得：", "删除一些游戏好友，留下约 100/500。", "请不断接受好友请求，不要达到 100 个。", "如有问题，请把截图或视频发给店铺。"] },
       "zh-TW": { ok: "好的", mute: "知道了，不再顯示", hi: "您好！購買禮券有 2 種方式：",
-        up: ["第一次來嗎？註冊很快！", "輸入您常用的電子郵件，並檢查拼字。", "自己設定 4 位數 PIN 碼，不會有驗證碼傳到手機。", "請不要使用銀行或 Binance 的 PIN 碼。"],
+        up: ["第一次來嗎？註冊很快！", "輸入您常用的電子郵件，並檢查拼字。", "自己設定 6 位數 PIN 碼，不會有驗證碼傳到手機。", "請不要使用銀行或 Binance 的 PIN 碼。"],
         pay: ["付款時請仔細核對！", "請依畫面上的金額付款，小數也要一致。", "請在 30 分鐘內付款，然後回到這裡點擊「{paid}」。"],
         add: ["想收齊全部禮券，請記得：", "刪除一些遊戲好友，留下約 100/500。", "請不斷接受好友請求，不要達到 100 個。", "如有問題，請把截圖或影片傳給店家。"] }
     };
@@ -9262,15 +9328,16 @@
     function autoRender() {
       const t = autoT(), e = escapeHtml, unit = I18N[selectedLang].cardUnit;
       const ct = careT();
-      document.getElementById("autoTitle").textContent = { report: ct.rTitle, review: ct.vWrite, reset: t.resetTitle, list: t.mine, new: t.add.replace(/^➕\s*/, "") }[auto.view] || t.title;
+      document.getElementById("autoTitle").textContent = { report: ct.rTitle, review: ct.vWrite, reset: t.resetTitle, pin6: t.p6Title, list: t.mine, new: t.add.replace(/^➕\s*/, "") }[auto.view] || t.title;
       autoModal.querySelector(".auto-x").setAttribute("aria-label", t.close);
       const err = auto.err ? `<p class="auto-err" role="alert">${e(auto.err)}</p>` : "";
       const note = auto.note ? `<p class="auto-small" role="status">${e(auto.note)}</p>` : "";
       const btn = (a, text, cls = "auto-buy-btn") => `<button type="button" class="${cls}" data-a="${a}"${auto.busy ? " disabled" : ""}>${e(text)}</button>`;
-      const pinInput = (id, label, ac) => `<label>${e(label)}<input type="password" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${ac}" dir="ltr"></label>`;
+      const pinInput = (id, label, ac, max = 6) => `<label>${e(label)}<input type="password" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="${max}" autocomplete="${ac}" dir="ltr"></label>`;
       const back = btn("list", t.back, "auto-ghost"), chat = btn("chat", t.chat, "auto-ghost");
       const who = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>`;
-      const steps = list => `<ol class="auto-steps">${list.map(x => `<li>${e(autoFill(x, { up: t.upBtn, in: t.tabIn, forgot: t.forgot, create: t.create, paid: t.paidBtn, read: t.readBtn, mine: t.mine, tagWhere: t.tagWhere }))}</li>`).join("")}</ol>`;
+      const pin4 = auto.pin4 ? `<div class="auto-push"><span>${e(t.p6Bar)}</span>${btn("pin6", t.p6Btn, "auto-ghost small")}</div>` : "";
+      const steps = list => `<ol class="auto-steps">${list.map(x => `<li>${e(autoFill(x, { up: t.upBtn, in: t.tabIn, forgot: t.forgot, create: t.create, paid: t.paidBtn, read: t.readBtn, mine: t.mine, tagWhere: t.tagWhere, old: t.p6Old, save: t.resetBtn }))}</li>`).join("")}</ol>`;
       const report = (id, o) => !canReport(o) ? "" : o.cp && !o.cp.ok
         ? `<p class="auto-small">${e(autoFill(ct.rSent, { time: autoWhen(o.cp.at) }))}</p><button type="button" class="auto-report" data-a="chat">${e(ct.rOpen)}</button>`
         : `${o.cp ? `<p class="auto-small">${e(ct.rFixed)}</p>` : ""}<button type="button" class="auto-report" data-a="report" data-v="${e(id)}">${e(ct.report)}</button>`;
@@ -9293,19 +9360,25 @@
         html = `<label>${e(t.emailL)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(auto.email)}"></label>`
           + pinInput("autoPin", t.resetPinL, "new-password") + pinInput("autoPin2", t.pin2L, "new-password")
           + `${err}<div class="auto-actions">${btn("reset", auto.busy ? t.signing : t.resetBtn)}</div>`;
+      } else if (auto.view === "pin6") {
+        const ask = !auto.oldPin;
+        html = `<p>${e(t.p6Why)}</p>${steps(ask ? [t.p6S0, ...t.p6Steps] : t.p6Steps)}<input type="email" value="${e(autoUser())}" autocomplete="username" readonly hidden>`
+          + (ask ? pinInput("autoPin0", t.p6Old, "current-password", 4) : "")
+          + pinInput("autoPin", t.resetPinL, "new-password") + pinInput("autoPin2", t.pin2L, "new-password")
+          + `${err}${note}<div class="auto-actions">${btn("savePin", auto.busy ? t.signing : t.resetBtn)}${ask ? btn("forgot", t.forgot, "auto-ghost") : ""}${btn("later", t.p6Later, "auto-ghost")}</div>`;
       } else if (auto.view === "login") {
         const up = auto.signup, tab = (v, on, text) => `<button type="button" class="auto-tab" data-a="tab" data-v="${v}" aria-pressed="${on}">${e(text)}</button>`;
         html = `<div class="auto-tabs">${tab("up", up, t.tabUp)}${tab("in", !up, t.tabIn)}</div>
           <p>${e(up ? t.upIntro : t.inIntro)}</p>${steps(up ? t.upSteps : t.inSteps)}
           <label>${e(t.emailL)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(auto.email)}"></label>`
-          + pinInput("autoPin", t.pinL, up ? "new-password" : "current-password")
+          + pinInput("autoPin", up ? t.pinL : t.pinInL, up ? "new-password" : "current-password")
           + (up ? pinInput("autoPin2", t.pin2L, "new-password") : "")
           + `${err}${note}<div class="auto-actions">${btn("login", auto.busy ? t.signing : up ? t.upBtn : t.tabIn)}${up ? "" : btn("forgot", t.forgot, "auto-ghost")}</div>${guide}`;
       } else if (auto.view === "list") {
         const ids = autoIds();
         const push = typeof pushMode === "function" && pushMode() === "ask"
           ? `<div class="auto-push"><span>${e(t.pushAsk)}</span>${btn("push", t.pushBtn, "auto-ghost small")}</div>` : "";
-        html = `${who}${push}
+        html = `${pin4}${who}${push}
           <div class="auto-orders">${ids.length ? ids.map(id => {
             const o = auto.orders[id], running = ["paid", "run", "pause"].includes(o.st) && autoStarted(o);
             return `<div class="auto-item"><button type="button" class="auto-ord${o.open ? " open" : ""}" data-a="open" data-v="${e(id)}">
@@ -9316,7 +9389,7 @@
       } else if (auto.view === "new") {
         const list = autoPkgs(), p = list[auto.pick];
         // Tài khoản mới chưa có đơn vào thẳng đây: vẫn cần nút Đăng xuất cho máy dùng chung.
-        html = (Object.keys(auto.orders).length ? "" : who) + (!list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
+        html = pin4 + (Object.keys(auto.orders).length ? "" : who) + (!list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
           <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em>${e(formatUsd(x.usd))}</em></button>`).join("")}</div>`
           + (p ? `<label class="auto-step" for="autoTag">${e(t.step2)}</label>
             <input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O">
@@ -9400,9 +9473,24 @@
       auto.orders = {}; auto.loaded = false; auto.pick = -1; auto.tag = "";
       try { localStorage.setItem(HAS_ACC_KEY, "1"); } catch { /* chế độ ẩn danh: lần sau mở tab Đăng ký, không sao */ }
       await autoLoad();
-      auto.view = auto.next || (Object.keys(auto.orders).length ? "list" : "new");
-      auto.next = ""; auto.note = "";
+      auto.note = "";
+      if (auto.pin4) auto.view = "pin6"; else autoNext();
       syncAccount();
+    }
+
+    // Màn hình khách đang định vào trước khi đăng nhập / đổi mã PIN.
+    function autoNext() {
+      auto.view = auto.next || (Object.keys(auto.orders).length ? "list" : "new");
+      auto.next = "";
+    }
+
+    // Khách đang đăng nhập sẵn thì không gõ mã: hỏi Firebase mã đặt lúc nào để biết còn là mã 4 số không.
+    async function checkPin4() {
+      try {
+        const d = await authCall("lookup", { idToken: await customerAuth.getIdToken() });
+        auto.pin4 = d.users[0].passwordUpdatedAt < PIN6_FROM;
+        if (auto.pin4 && autoModal.open && !AUTO_FORMS.includes(auto.view)) autoRender();
+      } catch { /* mất mạng: lần mở web sau hỏi lại */ }
     }
 
     // Ghi tài khoản vào danh sách của shop (shop thấy và nhắn được cho khách). Mở lại web thì cập nhật mỗi 12 giờ.
@@ -9418,8 +9506,8 @@
       if (a === "login") {
         auto.email = f.email;
         if (!isValidEmail(f.email)) { auto.err = t.errEmail; auto.keepPin = f.pin; return; }
-        if (!/^\d{4}$/.test(f.pin)) { auto.err = t.errPin; return; }
-        if (auto.signup && f.pin2 !== f.pin) { auto.err = t.errPin2; auto.keepPin = f.pin; return; }
+        auto.err = auto.signup ? newPinErr(f, t) : /^(\d{4}|\d{6})$/.test(f.pin) ? "" : t.errPinIn;
+        if (auto.err) { if (auto.err === t.errPin2) auto.keepPin = f.pin; return; }
         try {
           // Đăng ký: gắn email + PIN vào phiên đang dùng trên máy này (giữ nguyên lịch sử chat).
           if (auto.signup) { await ensureCustomerSession(); await customerAuth.linkPassword(f.email, PIN_PASS(f.pin)); }
@@ -9432,8 +9520,25 @@
           auto.err = /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(code) ? t.errWrong : /INVALID_EMAIL/.test(code) ? t.errEmail : autoErrText(err);
           return;
         }
+        auto.pin4 = f.pin.length === 4;
+        auto.oldPin = auto.pin4 ? f.pin : "";
         await autoAfterLogin();
+      } else if (a === "savePin") {
+        const old = auto.oldPin || f.pin0;
+        auto.err = /^\d{4}$/.test(old) ? newPinErr(f, t) : t.p6OldErr;
+        if (auto.err) { if (auto.err === t.errPin2) auto.keepPin = f.pin; return; }
+        // Firebase chỉ cho đổi khi vừa đăng nhập: đăng nhập lại bằng mã cũ, cũng để chắc là đúng chủ tài khoản.
+        try { await customerAuth.signInWithPassword(autoUser(), PIN_PASS(old)); }
+        catch (err) {
+          if (!/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD/.test(String(err?.message))) throw err;
+          auto.oldPin = ""; auto.err = t.p6OldErr; return;
+        }
+        await customerAuth.changePassword(PIN_PASS(f.pin));
+        auto.pin4 = false; auto.oldPin = "";
+        autoNext();
+        auto.note = t.p6Ok;
       } else if (a === "forgot") {
+        if (auto.view === "pin6") f.email = autoUser();
         auto.email = f.email;
         if (!isValidEmail(f.email)) { auto.err = t.errEmail; return; }
         await authCall("sendOobCode", { requestType: "EMAIL_SIGNIN", email: f.email, continueUrl: location.origin + location.pathname, canHandleCodeInApp: true });
@@ -9442,14 +9547,15 @@
       } else if (a === "reset") {
         auto.email = f.email;
         if (!isValidEmail(f.email)) { auto.err = t.errEmail; return; }
-        if (!/^\d{4}$/.test(f.pin)) { auto.err = t.errPin; return; }
-        if (f.pin2 !== f.pin) { auto.err = t.errPin2; return; }
+        auto.err = newPinErr(f, t);
+        if (auto.err) return;
         try {
           const d = await authCall("signInWithEmailLink", { email: f.email, oobCode: auto.reset, returnSecureToken: true });
           if (d.localId === OWNER_UID) auto.err = "Đây là email quản trị nên không đặt mã PIN được. Mật khẩu quản trị vẫn giữ nguyên.";
           else {
             await authCall("update", { idToken: d.idToken, password: PIN_PASS(f.pin), returnSecureToken: true });
             auto.note = t.resetOk;
+            auto.pin4 = false;
           }
           try { localStorage.removeItem(RESET_EMAIL_KEY); } catch { /* không sao */ }
         } catch (err) {
@@ -9540,7 +9646,7 @@
       const b = ev.target.closest("button[data-a]");
       if (!b || auto.busy) return;
       const t = autoT(), a = b.dataset.a, val = id => (document.getElementById(id)?.value || "").trim();
-      const f = { email: val("autoEmail"), pin: val("autoPin"), pin2: val("autoPin2"), tag: val("autoTag") };
+      const f = { email: val("autoEmail"), pin0: val("autoPin0"), pin: val("autoPin"), pin2: val("autoPin2"), tag: val("autoTag") };
       if (document.getElementById("autoTag")) auto.tag = f.tag;
       if (a === "report") { Object.assign(auto, { view: "report", rp: { oid: b.dataset.v, kind: "", text: "" }, err: "", note: "" }); autoRender(); return; }
       if (a === "review") { Object.assign(auto, { view: "review", err: "", note: "" }); autoRender(); return; }
@@ -9551,6 +9657,8 @@
       auto.err = "";
       if (a === "chat") { autoModal.close(); openCustomerChatWindow(autoUser() || verifiedCustomerEmail, true); return; }
       if (a === "tab") { Object.assign(auto, { signup: b.dataset.v === "up", email: f.email, note: "" }); autoRender(); return; }
+      if (a === "pin6") { Object.assign(auto, { view: "pin6", next: auto.view, note: "" }); autoRender(); return; }
+      if (a === "later") { autoNext(); auto.note = ""; autoRender(); return; }
       if (a === "push") { enablePush().finally(autoRender); return; }
       if (a === "list" || a === "new") { Object.assign(auto, { view: a, note: "", pick: -1, tag: "" }); autoRender(); return; }
       if (a === "open") { Object.assign(auto, { view: "order", oid: b.dataset.v, note: "" }); autoRender(); return; }
@@ -9558,7 +9666,7 @@
       if (a === "logout") {
         // Máy dùng chung: xóa luôn tin chat của tài khoản vừa đăng xuất khỏi khung chat.
         customerAuth.signOut();
-        Object.assign(auto, { orders: {}, loaded: false, view: "login", signup: false, note: "" });
+        Object.assign(auto, { orders: {}, loaded: false, view: "login", signup: false, note: "", pin4: false, oldPin: "" });
         custMsgCache = null;
         renderCustomerMessages(null);
         renderAutoBar(); syncCustomerChat(); autoRender();
@@ -9581,7 +9689,7 @@
       if (auto.reset) {
         try { auto.email = localStorage.getItem(RESET_EMAIL_KEY) || ""; } catch { /* nhập tay */ }
         autoOpen();
-      } else if (autoUser()) { autoLoad(); syncAccount(); }
+      } else if (autoUser()) { autoLoad(); syncAccount(); checkPin4(); }
     }
 
     // ---------- Đánh giá của khách (cuối trang) ----------
