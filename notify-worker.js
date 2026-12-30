@@ -31,10 +31,12 @@ export default {
     }
     if (url.pathname === "/setup") return Response.json(await setup(url, env));
     if (url.pathname === "/stock") return await onStock(env).catch(() => jres({ err: "stock" }, 503));
+    if (url.pathname.startsWith("/api/")) return await onApi(request, env, url).then(r => new Response(r.body, { status: r.status, headers: { ...API_CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } })).catch(() => apiErr("busy"));
     if (request.method !== "POST") return new Response("OK", { headers: CORS });
     try {
       if (url.pathname === "/push") return await onAdminReply(request, env);
       if (url.pathname === "/x") return await onTransfer(request, env);
+      if (url.pathname === "/rs") return await onResellers(request, env);
       if (url.pathname === "/order") return await onOrder(request, env);
       if (url.pathname === "/order/check") return await onOrderCheck(request, env);
       if (url.pathname === "/order/cancel") return await onOrderCancel(request, env);
@@ -348,8 +350,9 @@ async function onOrderText(env, m, thread, text, inCh) {
   const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
   if (cmd === "stock") { await say(await stockLine(env, snap, open, now)); return true; }
   if (cmd === "list") {
-    const lines = open.slice(-15).map(o => `• ${o.id}: ${fmtN(o.cards)} thẻ → ${o.tag} · ${o.src === "admin" ? "đơn bạn tạo" : o.email || "khách"} · ${tgOrderText(o, snap).split("\n")[2]}`);
-    await say(lines.length ? `Đơn chưa xong (${open.length}):\n${lines.join("\n")}` : "Không có đơn nào chưa xong.");
+    const jobs = open.filter(o => o.src !== "topup");
+    const lines = jobs.slice(-15).map(o => `• ${o.id}: ${fmtN(o.cards)} thẻ → ${o.tag} · ${o.src === "admin" ? "đơn bạn tạo" : o.rsn ? `web bán lại ${o.rsn}` : o.email || "khách"} · ${tgOrderText(o, snap).split("\n")[2]}`);
+    await say(lines.length ? `Đơn chưa xong (${jobs.length}):\n${lines.join("\n")}` : "Không có đơn nào chưa xong.");
     return true;
   }
   if (cmd === "cancel") {
@@ -689,13 +692,14 @@ function sellable(snap, open, now) {
 
 // Số "Hôm nay shop còn N thẻ" ở đầu trang khách. Mỗi bản Worker nhớ 30 giây cho đỡ đọc Firebase.
 let stockCache = null;
-async function onStock(env) {
+async function stockHave(env) {
   if (!stockCache || Date.now() - stockCache.at > 30000) {
     const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
     stockCache = { at: Date.now(), have: snap ? Math.max(0, sellable(snap, open, Date.now())) : 0 };
   }
-  return jres({ have: stockCache.have });
+  return stockCache.have;
 }
+const onStock = async (env) => jres({ have: await stockHave(env) });
 
 // Đơn chưa xong (đang chờ tiền, bị ngâm, chờ máy, đang add, tạm dừng), cũ trước mới sau.
 async function openOrders(env) {
@@ -716,6 +720,18 @@ async function fbClaim(env, path, value, stale) {
   if (p.status === 412) return false;
   if (!p.ok) throw new Error(`firebase PUT ${path} ${p.status}`);
   return true;
+}
+
+// Số tiền lẻ riêng cho đơn: giá - 0,001, - 0,002 ... chỗ nào chưa có đơn chờ tiền thì lấy (0: hết chỗ).
+async function reserveAmt(env, oid, base, now) {
+  const used = (await fb(env, "GET", "pay")) || {};
+  const stale = (cur) => !(cur && cur.exp > now);
+  for (let k = 1, tries = 0; k <= Math.min(STEP_MAX, base - 1) && tries < 4; k++) {
+    if (used["m" + (base - k)] && !stale(used["m" + (base - k)])) continue;
+    tries++;
+    if (await fbClaim(env, `pay/m${base - k}`, { o: oid, exp: now + PAY_MS + 5 * 60000 }, stale)) return base - k;
+  }
+  return 0;
 }
 
 // ---------- Khách tạo đơn ----------
@@ -739,17 +755,8 @@ async function onOrder(request, env) {
   // Còn đủ thẻ không: thẻ sẵn sàng trên các máy đang Bật trừ phần các đơn khác còn đang chờ.
   if (!snap || sellable(snap, open, now) < goalOf(pkg)) return jres({ err: "stock" }, 409);
 
-  // Số tiền lẻ: giá - 0,001, - 0,002 ... chỗ nào chưa có đơn chờ tiền thì lấy.
   const oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6);
-  const used = (await fb(env, "GET", "pay")) || {};
-  const base = Math.round(pkg.usd * 1000);
-  const stale = (cur) => !(cur && cur.exp > now);
-  let amt = 0;
-  for (let k = 1, tries = 0; k <= Math.min(STEP_MAX, base - 1) && tries < 4; k++) {
-    if (used["m" + (base - k)] && !stale(used["m" + (base - k)])) continue;
-    tries++;
-    if (await fbClaim(env, `pay/m${base - k}`, { o: oid, exp: now + PAY_MS + 5 * 60000 }, stale)) { amt = base - k; break; }
-  }
+  const amt = await reserveAmt(env, oid, Math.round(pkg.usd * 1000), now);
   if (!amt) return jres({ err: "busy" }, 503);
   const order = { uid, email, tag, cards: pkg.cards, usd: pkg.usd, amt, lang, at: now, exp: now + PAY_MS, st: "wait", open: true, src: "binance", m: pkg.m, per: pkg.per };
   await fb(env, "PATCH", "", { [`orders/${oid}`]: order });
@@ -910,7 +917,7 @@ async function saleTick(env) {
       if (p && p.o === o.id) upd[`pay/m${o.amt}`] = null;
     }
   }
-  const work = orders.filter(o => ["paid", "run", "pause", "cancel"].includes(o.st) && (o.st !== "paid" || started(o, now)));
+  const work = orders.filter(o => o.src !== "topup" && ["paid", "run", "pause", "cancel"].includes(o.st) && (o.st !== "paid" || started(o, now)));
   let snap = null;
   if (work.length) {
     snap = await fleetSnap(env);
@@ -920,8 +927,10 @@ async function saleTick(env) {
     }
   }
   await tgOrderTick(env, orders, snap, upd).catch(() => {});
+  for (const o of work) if (o.src === "api" && o.st === "cancel" && upd[`orders/${o.id}/open`] === null) await refundOrder(env, o, upd);
   if (Object.keys(upd).length) await fb(env, "PATCH", "", upd);
-  await saleNotify(env, orders, now);
+  for (const o of orders) if (o.src === "topup" && o.st === "paid") await creditTopup(env, o).catch(() => {});
+  await saleNotify(env, orders.filter(o => o.src !== "topup"), now);
 }
 
 // Đơn đã trả tiền được chia máy chưa: đơn shop tạo thì ngay; đơn khách thì sau khi khách bấm "Tôi đã đọc, bắt đầu" hoặc sau 10 phút.
@@ -1016,7 +1025,7 @@ async function saleNotify(env, orders, now) {
       if (["paid", "run", "pause", "done"].includes(o.st) && started(o, now) && !o.nPaid) {
         mark.nPaid = now;
         await say(m.paid(o));
-        if (o.src !== "admin" && !o.nRead) await paidAlert();
+        if (o.uid && !o.nRead) await paidAlert(); // đơn web bán lại: chỉ báo khi xong cho đỡ nhiều tin
       }
       if (o.via === "tg" && ["run", "pause", "done"].includes(o.st) && !o.nStart && Object.keys(o.jobs || {}).length) {
         mark.nStart = now;
@@ -1030,7 +1039,7 @@ async function saleNotify(env, orders, now) {
       if (o.st === "done" && !o.nDone) {
         mark.nDone = now;
         await say(m.done(o));
-        await shopAlert(env, o, `✅ Xong đơn ${o.id}: add ${o.sent}/${goalOf(o)} thẻ cho ${o.tag} (gói ${o.cards} thẻ)` + (o.full ? `, ${o.full} acc không add được vì khách để đầy 100 lời mời (đã tính vào đơn)` : "") + ".");
+        await shopAlert(env, o, `✅ Xong đơn ${o.id}: add ${o.sent}/${goalOf(o)} thẻ cho ${o.tag} (gói ${o.cards} thẻ${o.rsn ? ", web bán lại " + o.rsn : ""})` + (o.full ? `, ${o.full} acc không add được vì khách để đầy 100 lời mời (đã tính vào đơn)` : "") + ".");
       }
       if (o.st === "paid" && started(o, now) && (o.go || o.paidAt) < now - STUCK_MS && !o.nStuck && !Object.keys(o.jobs || {}).length) {
         mark.nStuck = now;
@@ -1060,6 +1069,219 @@ async function shopAlert(env, o, text) {
   return tg(env, "sendMessage", { chat_id: env.CHAT_ID, text }).catch(() => {});
 }
 
+// ==================== WEB BÁN LẠI (API) ====================
+// Web khác bán thẻ của shop: họ nạp tiền trước (số dư), mỗi đơn trừ dần theo giá sỉ, hết tiền thì từ chối. Hướng dẫn cho họ: api.html.
+// salestat/rs/<id> = { name, off (giảm % so với giá $), lim (thẻ mỗi ngày), on, h (băm của mã API), at, acc }
+// acc = { bal (phần nghìn đô), v (tăng mỗi lần đổi), day, used (thẻ đã đặt hôm nay), p: { <mã đơn>: số tiền vừa cộng / trừ, chờ ghi vào đơn } }
+const RS = "salestat/rs";
+const ADMIN_UID = "ABnJva4WlvWNLsdnzfTtmaZeNou2";
+const BINANCE_ID = "768696366";
+const TOPUP_MIN = 5, TOPUP_MAX = 1000;
+const API_PER_MIN = 60;
+const API_CORS = { ...CORS, "Access-Control-Allow-Headers": "x-api-key, content-type", "Access-Control-Allow-Methods": "GET, POST" };
+const API_ERR = {
+  bad_key: [401, "Missing or wrong API key (header X-Api-Key)."],
+  disabled: [403, "This account is paused. Please contact the shop."],
+  not_found: [404, "Not found."],
+  bad_ref: [400, "ref must be 1-64 characters: letters, digits, - or _."],
+  bad_tag: [400, "tag must look like #9RRU0ULC0."],
+  bad_vouchers: [400, "vouchers must be one of the package sizes in GET /api/account."],
+  bad_amount: [400, `amount must be a whole number of USDT from ${TOPUP_MIN} to ${TOPUP_MAX}.`],
+  ref_used: [409, "This ref was already used for a different order."],
+  processing: [409, "This ref is still being processed. Send the same request again in 30 seconds."],
+  out_of_stock: [409, "Not enough vouchers in stock right now. You were not charged."],
+  insufficient_balance: [402, "Your balance is too low. You were not charged."],
+  daily_limit: [429, "Daily voucher limit reached. You were not charged."],
+  too_many_requests: [429, `At most ${API_PER_MIN} requests per minute.`],
+  busy: [503, "Please try again in a minute."]
+};
+const apiErr = (code) => jres({ error: code, message: API_ERR[code][1] }, API_ERR[code][0]);
+const newOid = (now) => "o" + now.toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
+const usd = (milli) => Number(usdText(milli));
+const rsPrice = (rs, pkg) => Math.round(pkg.usd * 10 * (100 - rs.off));
+
+// Cộng / trừ số dư đúng 1 lần cho mỗi đơn, kể cả khi 2 lượt chạy cùng lúc hay đứt giữa chừng: ghi có điều kiện (ETag) kèm dấu
+// acc/p/<đơn>; nơi gọi ghi kết quả vào đơn và xóa dấu trong cùng 1 lần PATCH. done(): đơn đã ghi kết quả rồi (đọc SAU acc) thì thôi.
+// Trả về "" khi xong, hoặc mã lỗi.
+async function moveBal(env, rs, oid, delta, done, cards = 0) {
+  const url = `${DB}/${RS}/${rs.id}/acc.json?auth=${encodeURIComponent(await botToken(env))}`;
+  for (let i = 0; i < 6; i++) {
+    const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" } });
+    if (!g.ok) throw new Error(`firebase GET acc ${g.status}`);
+    const a = (await g.json()) || {};
+    if ((a.p && a.p[oid] !== undefined) || await done()) return "";
+    const day = vnDay(Date.now()), used = (a.day === day ? a.used || 0 : 0) + cards, bal = (a.bal || 0) + delta;
+    if (delta < 0 && bal < 0) return "insufficient_balance";
+    if (cards && used > rs.lim) return "daily_limit";
+    const next = { ...a, bal, v: (a.v || 0) + 1, day, used, p: { ...a.p, [oid]: delta } };
+    const p = await fetch(url, { method: "PUT", headers: { "if-match": g.headers.get("ETag") || "", "Content-Type": "application/json" }, body: JSON.stringify(next) });
+    if (p.ok) return "";
+    if (p.status !== 412) throw new Error(`firebase PUT acc ${p.status}`);
+  }
+  return "busy";
+}
+const vnDay = (ms) => new Date(ms + 7 * 3600000).toISOString().slice(0, 10);
+
+// Khoản nạp đã khớp tiền: cộng vào số dư.
+async function creditTopup(env, o) {
+  const r = await moveBal(env, { id: o.rs }, o.id, o.amt, async () => (await fb(env, "GET", `orders/${o.id}/st`)) !== "paid");
+  if (r) return;
+  await fb(env, "PATCH", "", { [`orders/${o.id}/st`]: "done", [`orders/${o.id}/open`]: null, [`orders/${o.id}/doneAt`]: Date.now(), [`${RS}/${o.rs}/acc/p/${o.id}`]: null });
+  o.st = "done";
+  await tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: `💵 Web bán lại ${o.rsn} vừa nạp ${usdText(o.amt)} USDT${o.payer ? ` (từ ${o.payer})` : ""}. Đã cộng vào số dư.` }).catch(() => {});
+}
+
+// Shop hủy đơn của web bán lại: trả lại tiền phần thẻ chưa add. Lỗi thì giữ đơn mở, phút sau làm lại.
+async function refundOrder(env, o, upd) {
+  const P = `orders/${o.id}/`, back = Math.round(o.amt * Math.max(0, o.cards - upd[P + "sent"]) / o.cards);
+  const r = back ? await moveBal(env, { id: o.rs }, o.id, back, async () => (await fb(env, "GET", P + "back")) !== null).catch(() => "busy") : "";
+  if (r) delete upd[P + "open"];
+  else Object.assign(upd, { [P + "back"]: back, [`${RS}/${o.rs}/acc/p/${o.id}`]: null });
+}
+
+const apiHits = new Map(); // shortcut: đếm riêng ở mỗi bản Worker đang chạy, đủ chặn vòng lặp lỗi; cần chặn chặt thì dùng Rate Limiting của Cloudflare
+async function onApi(request, env, url) {
+  if (request.method === "OPTIONS") return new Response(null, { headers: API_CORS });
+  const key = request.headers.get("x-api-key") || "", m = /^hd_([a-z0-9]{8})_[0-9a-f]{40}$/.exec(key);
+  if (!m) return apiErr("bad_key");
+  const min = Math.floor(Date.now() / 60000), hit = apiHits.get(m[1]);
+  if (hit && hit.min === min) { if (++hit.n > API_PER_MIN) return apiErr("too_many_requests"); } else apiHits.set(m[1], { min, n: 1 });
+  const rec = await fb(env, "GET", `${RS}/${m[1]}`);
+  if (!rec || rec.h !== await sha256(key)) return apiErr("bad_key");
+  const rs = { ...rec, id: m[1] }, route = `${request.method} ${url.pathname.replace(/\/$/, "")}`;
+  if (route === "GET /api/account") return await apiAccount(env, rs);
+  if (route === "GET /api/orders") return await apiGetOrder(env, rs, url.searchParams.get("ref"));
+  if (route === "GET /api/topups") return await apiGetTopup(env, rs, url.searchParams.get("id"));
+  if (request.method === "POST" && !rs.on) return apiErr("disabled");
+  const body = request.method === "POST" ? (await request.json().catch(() => null)) || {} : {};
+  if (route === "POST /api/orders") return await apiOrder(env, rs, body);
+  if (route === "POST /api/topups") return await apiTopup(env, rs, body);
+  return apiErr("not_found");
+}
+
+async function apiAccount(env, rs) {
+  const a = rs.acc || {}, [stock, pkgs] = await Promise.all([stockHave(env), salePackages()]);
+  return jres({
+    name: rs.name, active: Boolean(rs.on), balance: usd(a.bal || 0), currency: "USDT",
+    daily_limit: rs.lim, used_today: a.day === vnDay(Date.now()) ? a.used || 0 : 0, vouchers_in_stock: stock,
+    packages: pkgs.map(p => ({ vouchers: p.cards, price: usd(rsPrice(rs, p)) }))
+  });
+}
+
+const API_ST = { paid: "queued", run: "adding", pause: "paused", done: "done", cancel: "cancelled" };
+const REF = /^[\w-]{1,64}$/;
+function orderView(o) {
+  return {
+    ref: o.ref, tag: o.tag, vouchers: o.cards, status: API_ST[o.st] || o.st, added: Math.min(o.cards, o.sent || 0),
+    charged: usd(o.amt), refunded: usd(o.back || 0), created_at: o.at,
+    ...(o.st === "pause" ? { hint: "The buyer has 100 pending friend requests. They must accept them in Hay Day; adding continues after 5 minutes." } : {})
+  };
+}
+
+async function apiGetOrder(env, rs, ref) {
+  if (!REF.test(ref || "")) return apiErr("bad_ref");
+  const slot = await fb(env, "GET", `paytx/r_${rs.id}_${ref}`), o = slot && await fb(env, "GET", `orders/${slot.o}`);
+  return o ? jres(orderView(o)) : apiErr("not_found");
+}
+
+// Mỗi ref chỉ thành 1 đơn: gửi lại vì rớt mạng thì nhận lại đơn cũ, không trừ tiền lần nữa.
+async function apiOrder(env, rs, b) {
+  const ref = String(b.ref ?? ""), tag = "#" + String(b.tag || "").trim().toUpperCase().replace(/^#+/, "");
+  if (!REF.test(ref)) return apiErr("bad_ref");
+  if (!/^#[0-9A-Z]{3,15}$/.test(tag)) return apiErr("bad_tag");
+  const now = Date.now(), slot = `paytx/r_${rs.id}_${ref}`, old = await fb(env, "GET", slot);
+  if (old) {
+    if (old.tag !== tag || old.cards !== b.vouchers) return apiErr("ref_used");
+    const o = await fb(env, "GET", `orders/${old.o}`);
+    if (o) return jres(orderView(o));
+    if (old.at > now - 30000) return apiErr("processing");
+  }
+  const pkg = (await salePackages()).find(p => p.cards === b.vouchers);
+  if (!pkg) return apiErr("bad_vouchers");
+  if (!old) {
+    const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
+    if (!snap || sellable(snap, open, now) < goalOf(pkg)) return apiErr("out_of_stock");
+  }
+  // Lần trước đứt giữa chừng (có thể đã trừ tiền): làm tiếp đúng đơn đó, đúng giá đó.
+  const claim = { o: old ? old.o : newOid(now), at: now, tag, cards: pkg.cards, amt: old ? old.amt : rsPrice(rs, pkg) };
+  if (!(await fbClaim(env, slot, claim, cur => Boolean(old) && cur.o === old.o && cur.at === old.at))) return apiErr("processing");
+  const bad = await moveBal(env, rs, claim.o, -claim.amt, async () => (await fb(env, "GET", `orders/${claim.o}/at`)) !== null, pkg.cards);
+  if (bad) { await fb(env, "DELETE", slot); return apiErr(bad); }
+  const order = { src: "api", rs: rs.id, rsn: rs.name, ref, tag, cards: pkg.cards, usd: pkg.usd, amt: claim.amt, st: "paid", open: true, at: now, paidAt: now, go: now, m: pkg.m, per: pkg.per };
+  await fb(env, "PATCH", "", { [`orders/${claim.o}`]: order, [`${RS}/${rs.id}/acc/p/${claim.o}`]: null });
+  return jres(orderView(order), 201);
+}
+
+// Nạp tiền: một "đơn" 0 thẻ chờ đúng số tiền lẻ, khớp Binance chung với đơn của khách (payCheck).
+const topupView = (o) => ({
+  id: o.id, pay_exactly: usdText(o.amt), currency: "USDT", binance_id: BINANCE_ID, expires_at: o.exp,
+  status: o.st === "done" ? "credited" : o.st === "expired" || o.st === "cancel" ? "expired" : "waiting"
+});
+async function apiTopup(env, rs, b) {
+  if (!Number.isInteger(b.amount) || b.amount < TOPUP_MIN || b.amount > TOPUP_MAX) return apiErr("bad_amount");
+  const now = Date.now(), waiting = (await openOrders(env)).find(o => o.src === "topup" && o.rs === rs.id && o.st === "wait" && o.exp > now);
+  if (waiting) return jres(topupView(waiting));
+  const id = newOid(now), amt = await reserveAmt(env, id, b.amount * 1000, now);
+  if (!amt) return apiErr("busy");
+  const o = { src: "topup", rs: rs.id, rsn: rs.name, cards: 0, usd: b.amount, amt, st: "wait", open: true, at: now, exp: now + PAY_MS };
+  await fb(env, "PUT", `orders/${id}`, o);
+  return jres(topupView({ ...o, id }), 201);
+}
+
+async function apiGetTopup(env, rs, id) {
+  const read = async () => ({ ...(await fb(env, "GET", `orders/${id}`)), id });
+  let o = /^o[a-z0-9]{6,20}$/.test(id || "") ? await read() : {};
+  if (o.src !== "topup" || o.rs !== rs.id) return apiErr("not_found");
+  const now = Date.now();
+  if (o.st === "wait" && !(o.chk > now - 15000)) {
+    await fb(env, "PUT", `orders/${id}/chk`, now);
+    const upd = {};
+    await payCheck(env, [o], upd, now);
+    await fb(env, "PATCH", "", upd);
+    o = await read();
+  }
+  if (o.st === "paid") await creditTopup(env, o);
+  return jres(topupView(o));
+}
+
+// ---------- Trang admin quản lý web bán lại ----------
+async function onResellers(request, env) {
+  const b = (await request.json().catch(() => null)) || {};
+  if ((await tokenUser(b.token)).uid !== ADMIN_UID) return jres({ err: "auth" }, 403);
+  const now = Date.now();
+  const name = String(b.name || "").trim().slice(0, 40);
+  const good = name && Number.isFinite(b.off) && b.off >= 0 && b.off <= 90 && Number.isInteger(b.lim) && b.lim >= 1 && b.lim <= 1000000;
+  const rand = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join("");
+  if (b.act === "add") {
+    if (!good) return jres({ err: "input" }, 400);
+    const id = rand(4), key = `hd_${id}_${rand(20)}`;
+    await fb(env, "PUT", `${RS}/${id}`, { name, off: b.off, lim: b.lim, on: true, h: await sha256(key), at: now, acc: { bal: 0 } });
+    return jres({ id, key });
+  }
+  const rec = /^[a-z0-9]{8}$/.test(b.id || "") ? await fb(env, "GET", `${RS}/${b.id}`) : null;
+  if (!rec) return jres({ err: "notfound" }, 404);
+  if (b.act === "set") {
+    if (!good) return jres({ err: "input" }, 400);
+    await fb(env, "PATCH", `${RS}/${b.id}`, { name, off: b.off, lim: b.lim, on: Boolean(b.on) });
+    return jres({ ok: true });
+  }
+  if (b.act === "key") {
+    const key = `hd_${b.id}_${rand(20)}`;
+    await fb(env, "PUT", `${RS}/${b.id}/h`, await sha256(key));
+    return jres({ id: b.id, key });
+  }
+  if (b.act === "bal") {
+    const amt = Math.round(Number(b.usd) * 1000);
+    if (!amt || Math.abs(amt) > TOPUP_MAX * 1000) return jres({ err: "input" }, 400);
+    const oid = newOid(now);
+    const r = await moveBal(env, { id: b.id }, oid, amt, async () => false);
+    if (r) return jres({ err: r }, 409);
+    await fb(env, "PATCH", "", { [`orders/${oid}`]: { src: "topup", hand: true, rs: b.id, rsn: rec.name, cards: 0, amt, st: "done", at: now, doneAt: now }, [`${RS}/${b.id}/acc/p/${oid}`]: null });
+    return jres({ ok: true });
+  }
+  return jres({ err: "input" }, 400);
+}
+
 // ---------- Công cụ ----------
 async function tg(env, method, body) {
   const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
@@ -1072,7 +1294,10 @@ async function tg(env, method, body) {
 
 // Mã bí mật Telegram gửi kèm mỗi update (và mã cho /tick), suy ra từ BOT_TOKEN nên không cần thêm Secret.
 async function hookSecret(env, kind = "tg-webhook") {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(kind + ":" + env.BOT_TOKEN));
+  return sha256(kind + ":" + env.BOT_TOKEN);
+}
+async function sha256(text) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 

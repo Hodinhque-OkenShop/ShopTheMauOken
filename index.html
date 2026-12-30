@@ -3298,6 +3298,29 @@
                 </div>
 
               </div>
+
+              <div class="adm-card" id="rsCard">
+                <div class="adm-card-title">🤝 Web bán lại (API) <span class="adm-count" id="rsCount"></span></div>
+                <p class="adm-hint">Cho web khác bán thẻ của shop. Họ nạp tiền Binance trước, mỗi đơn tự trừ theo giá sỉ, hết tiền thì đơn mới bị từ chối. Bán được các gói Tự help có cài bán tự động. Hướng dẫn cho họ: <a href="api.html" target="_blank" rel="noopener">trang API (tiếng Anh)</a>.</p>
+                <div id="rsList"><p class="adm-hint">Đang tải…</p></div>
+                <div class="bot-import" id="rsKeyBox" hidden>
+                  <p class="adm-hint">Mã API chỉ hiện <b>1 lần này</b>. Bấm nút dưới để copy tin nhắn (có mã và link hướng dẫn) rồi gửi riêng cho họ, đừng đăng lên chỗ công khai. Mất hay lộ mã thì bấm <b>Đổi mã</b>.</p>
+                  <div class="adm-code-row"><code class="adm-code" id="rsKey"></code></div>
+                  <div class="adm-actions">
+                    <button type="button" class="save-token-btn" id="rsKeyCopy">Copy tin nhắn gửi họ</button>
+                    <button type="button" class="adm-btn ghost" id="rsKeyHide">Đã gửi, ẩn mã</button>
+                  </div>
+                </div>
+                <form class="fleet-form" id="rsForm" novalidate>
+                  <label class="bot-field">Tên web (họ cũng thấy)<input type="text" id="rsName" maxlength="40" autocomplete="off" placeholder="Ví dụ: ABC Store"></label>
+                  <label class="bot-field">Giảm bao nhiêu % so với giá $<input type="number" id="rsOff" min="0" max="90" step="any" placeholder="Ví dụ: 10"></label>
+                  <label class="bot-field">Tối đa thẻ mỗi ngày<input type="number" id="rsLim" min="1" max="1000000" step="1" value="2000"></label>
+                  <button type="submit" class="save-token-btn" id="rsGo">+ Thêm web bán lại</button>
+                  <button type="button" class="adm-btn ghost" id="rsCancel" hidden>Thôi sửa</button>
+                </form>
+                <p class="adm-hint" id="rsPrices"></p>
+                <p class="fleet-warn" id="rsMsg" role="status"></p>
+              </div>
             </div>
 
             <div class="adm-page" data-page="bot">
@@ -9340,6 +9363,7 @@
       if (name === "chat" && activeAdminThreadId) markThreadAsReadByAdmin(activeAdminThreadId);
       if (name === "chat" && !ordTag.value) ordFromPackage(); // ô Tạo đơn chưa gõ gì: điền theo gói
       if (name === "preview") fitPreview();
+      if (name === "shop") loadResellers();
       fleetPoll(name === "fleet" ? 10000 : name === "chat" ? 30000 : 0);
       updateChatTabBadge();
     }
@@ -10426,6 +10450,7 @@
 
     function ordStatus(o) {
       const sent = Number(o.sent) || 0, t = fleetTime;
+      if (o.src === "topup" && o.st === "done") return `Đã cộng ${ordUsdt(o.amt)} USDT vào số dư lúc ${t(o.doneAt || o.at)}`;
       switch (o.st) {
         case "wait": return `Chờ khách chuyển ${ordUsdt(o.amt)} USDT, hết hạn lúc ${t(o.exp)}`;
         case "paid": return autoStarted(o) ? `Đã trả tiền, chờ máy rảnh · ${sent}/${ordGoal(o)} thẻ`
@@ -10436,14 +10461,16 @@
         case "pause": return `Tạm dừng tới ${t(o.pause)}: khách để đầy 100 lời mời (đã nhắn khách) · ${sent}/${ordGoal(o)} thẻ`;
         case "done": return `Xong ${sent}/${ordGoal(o)} thẻ lúc ${t(o.doneAt || o.at)}` + (o.full ? ` · ${o.full} acc không add được vì khách để đầy lời mời (đã tính vào đơn)` : "");
         case "expired": return "Hết hạn: khách không chuyển tiền trong 30 phút";
-        case "cancel": return o.open ? "Đang hủy: máy dừng sau farm đang làm" : `Đã hủy · đã add ${sent} thẻ`;
+        case "cancel": return o.open ? "Đang hủy: máy dừng sau farm đang làm" : `Đã hủy · đã add ${sent} thẻ` + (o.back ? ` · đã trả lại ${ordUsdt(o.back)} USDT vào số dư` : "");
         default: return String(o.st || "");
       }
     }
 
     function ordRow([oid, o]) {
       const e = escapeHtml;
-      const who = o.src === "admin" ? (o.via === "tg" ? "Đơn bạn tạo qua Telegram" : "Đơn bạn tạo") : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "")
+      const who = o.src === "admin" ? (o.via === "tg" ? "Đơn bạn tạo qua Telegram" : "Đơn bạn tạo")
+        : o.src === "topup" ? `Web bán lại ${o.rsn}` + (o.hand ? " · bạn cộng / trừ tay" : o.payer ? ` · trả từ Binance "${o.payer}"` : "")
+        : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "")
         + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
       const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
         const end = j.end ? ORD_END[j.end] || j.end : "đang add";
@@ -10451,11 +10478,11 @@
       });
       return `
         <div class="ord${o.open ? " open" : ""}">
-          <div class="ord-head"><span>${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(o.tag || "")}</span><span class="fleet-id">${e(oid)} · ${e(fleetTime(o.at || 0))}</span></div>
+          <div class="ord-head"><span>${o.src === "topup" ? "💵 Nạp tiền web bán lại" : `${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(o.tag || "")}`}</span><span class="fleet-id">${e(oid)} · ${e(fleetTime(o.at || 0))}</span></div>
           <div class="ord-st">${e(ordStatus(o))}</div>
           <div class="ord-line">${e(who)}${o.m ? ` · ${o.m} máy × ${ordEach(o.per)} thẻ = ${formatCards(ordGoal(o))} thẻ` : ""}</div>
           ${jobs.map(x => `<div class="ord-line">• ${e(x)}</div>`).join("")}
-          ${o.open && o.st !== "cancel" ? `<div class="fleet-tools"><span class="fleet-meta"></span><button type="button" class="adm-btn ghost danger" data-oid="${e(oid)}">Hủy đơn</button></div>` : ""}
+          ${o.open && o.st !== "cancel" && o.src !== "topup" ? `<div class="fleet-tools"><span class="fleet-meta"></span><button type="button" class="adm-btn ghost danger" data-oid="${e(oid)}">Hủy đơn</button></div>` : ""}
         </div>`;
     }
 
@@ -10485,7 +10512,7 @@
       const doneBtn = done.length ? `<button type="button" class="adm-btn ghost ord-done-btn" data-act="done" aria-expanded="${ordState.showDone}">`
         + `${ordState.showDone ? "▴ Ẩn" : "▾ Xem"} ${done.length} đơn đã xong / hủy / hết hạn (2 ngày qua)</button>` : "";
       ordList.innerHTML = list.length || solo.length ? soloHtml + open.map(ordRow).join("") + doneBtn + (ordState.showDone ? done.map(ordRow).join("") : "")
-        : `<p class="adm-hint">Chưa có lệnh nào. Khách mua gói bán tự động, hoặc bạn tạo đơn ở ô ➕ Tạo đơn phía trên, thì lệnh hiện ở đây.</p>`;
+        : `<p class="adm-hint">Chưa có lệnh nào. Khách mua gói bán tự động, web bán lại gửi đơn, hoặc bạn tạo đơn ở ô ➕ Tạo đơn phía trên, thì lệnh hiện ở đây.</p>`;
     }
 
     ordList.addEventListener("click", async e => {
@@ -10494,7 +10521,7 @@
       if (!b) return;
       const oid = b.dataset.oid, o = ordState.list[oid];
       if (!o || !confirm(`Hủy đơn ${formatCards(o.cards)} thẻ cho ${o.tag}? Các máy dừng add sau farm đang làm (trong khoảng 1 phút).`
-        + (o.src !== "admin" && o.st !== "wait" ? " Khách đã trả tiền: bạn tự hoàn tiền cho khách." : ""))) return;
+        + (o.src === "api" ? " Tiền phần thẻ chưa add tự cộng lại vào số dư của web bán lại." : o.src !== "admin" && o.st !== "wait" ? " Khách đã trả tiền: bạn tự hoàn tiền cho khách." : ""))) return;
       b.disabled = true;
       try {
         // Giữ open để Worker còn thấy đơn và gỡ lệnh khỏi các máy; Worker tự đóng đơn sau đó.
@@ -10545,6 +10572,127 @@
       renderOrders();
     });
 
+
+    // ==================== WEB BÁN LẠI (API): Worker tạo mã, giữ số dư; trang này chỉ xem và ra lệnh ====================
+    const rsEl = Object.fromEntries(["Count", "List", "KeyBox", "Key", "KeyCopy", "KeyHide", "Form", "Name", "Off", "Lim", "Go", "Cancel", "Prices", "Msg"].map(k => [k, document.getElementById("rs" + k)]));
+    const rsState = { list: {}, edit: "", text: "" };
+    const rsSay = text => { rsEl.Msg.textContent = text || ""; };
+    const RS_ERR = { auth: "Phiên đăng nhập admin hết hạn: đăng nhập lại.", input: "Số nhập chưa đúng.", insufficient_balance: "Số dư không đủ để trừ.", notfound: "Không thấy web này nữa: tải lại trang." };
+
+    async function loadResellers() {
+      try {
+        rsState.list = (await (await botFetch("salestat/rs.json")).json()) || {};
+        renderResellers();
+      } catch (err) {
+        rsEl.List.innerHTML = `<p class="adm-hint">${escapeHtml(botErrorText(err))}</p>`;
+      }
+    }
+
+    function renderResellers() {
+      const e = escapeHtml, ids = Object.keys(rsState.list).sort((a, b) => rsState.list[a].at - rsState.list[b].at);
+      const day = new Date(realNow() + 7 * 3600e3).toISOString().slice(0, 10);
+      rsEl.Count.textContent = ids.length ? `(${ids.length})` : "";
+      rsEl.List.innerHTML = ids.map(id => {
+        const x = rsState.list[id], a = x.acc || {};
+        return `
+        <div class="ord${x.on ? " open" : ""}">
+          <div class="ord-head"><span>${e(x.name)}${x.on ? "" : " · 🔒 đang khóa"}</span><span class="fleet-id">hd_${e(id)}…</span></div>
+          <div class="ord-st">Số dư ${ordUsdt(a.bal || 0)} USDT</div>
+          <div class="ord-line">Giảm ${e(x.off)}% · hôm nay đã đặt ${formatCards(a.day === day ? a.used || 0 : 0)}/${formatCards(x.lim)} thẻ</div>
+          <div class="fleet-tools"><span class="fleet-meta"></span>
+            ${[["bal", "± Số dư"], ["edit", "Sửa"], ["key", "Đổi mã"], ["on", x.on ? "Khóa" : "Mở khóa"]].map(([k, t]) => `<button type="button" class="adm-btn ghost${k === "on" && x.on ? " danger" : ""}" data-rs="${k}" data-id="${e(id)}">${t}</button>`).join("")}
+          </div>
+        </div>`;
+      }).join("") || `<p class="adm-hint">Chưa có web bán lại nào.</p>`;
+    }
+
+    async function rsCall(body) {
+      const res = await fetch(SHOP_NOTIFY_URL + "rs", { method: "POST", body: JSON.stringify({ token: await adminAuth.getIdToken(), ...body }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(RS_ERR[d.err] || `Lỗi máy chủ (${res.status}). Thử lại sau 1 phút.`);
+      return d;
+    }
+
+    function rsShowKey(key) {
+      rsState.text = `Your API key: ${key}\nGuide: ${new URL("api.html", location.href.split(/[?#]/)[0]).href}\nKeep this key secret and use it only on your server. To start, open the guide, enter your key under "Your account" and top up your balance.`;
+      rsEl.Key.textContent = key;
+      rsEl.KeyBox.hidden = false;
+      rsEl.KeyBox.scrollIntoView({ block: "center" });
+    }
+    rsEl.KeyCopy.addEventListener("click", async () => {
+      rsSay(await copyTextToClipboard(rsState.text) ? "Đã copy tin nhắn. Dán vào khung chat với họ." : "Không copy được: bôi đen mã ở trên rồi copy tay.");
+    });
+    rsEl.KeyHide.addEventListener("click", () => { rsEl.KeyBox.hidden = true; rsEl.Key.textContent = rsState.text = ""; rsSay(""); });
+
+    // Giá sỉ của từng gói theo % đang gõ, để thấy ngay mình còn thu bao nhiêu.
+    function rsPreview() {
+      const off = Number(rsEl.Off.value), pk = (sitePrices[1] || []).filter(p => p.auto && p.usd > 0);
+      rsEl.Prices.textContent = rsEl.Off.value !== "" && off >= 0 && off <= 90
+        ? !pk.length ? "Chưa có gói Tự help nào cài bán tự động nên họ chưa mua được gì: cài ở bảng giá phía trên." : `Giá họ trả bạn: ${pk.map(p => `${formatCards(p.cards)} thẻ ${ordUsdt(Math.round(p.usd * 10 * (100 - off)))}`).join(" · ")} (USDT)` : "";
+    }
+    rsEl.Off.addEventListener("input", rsPreview);
+
+    function rsEdit(id) {
+      const x = rsState.list[id];
+      rsState.edit = x ? id : "";
+      rsEl.Name.value = x ? x.name : "";
+      rsEl.Off.value = x ? x.off : "";
+      rsEl.Lim.value = x ? x.lim : 2000;
+      rsEl.Go.textContent = x ? "Lưu" : "+ Thêm web bán lại";
+      rsEl.Cancel.hidden = !x;
+      rsPreview();
+      if (x) rsEl.Name.focus();
+    }
+    rsEl.Cancel.addEventListener("click", () => rsEdit(""));
+
+    rsEl.Form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const name = rsEl.Name.value.trim(), off = Number(rsEl.Off.value), lim = Number(rsEl.Lim.value), id = rsState.edit;
+      if (!name) return rsSay("Gõ tên web bán lại.");
+      if (rsEl.Off.value === "" || !(off >= 0 && off <= 90)) return rsSay("Giảm % phải từ 0 đến 90.");
+      if (!Number.isInteger(lim) || lim < 1 || lim > 1000000) return rsSay("Tối đa thẻ mỗi ngày phải là số nguyên từ 1 đến 1000000.");
+      rsEl.Go.disabled = true;
+      rsSay("");
+      try {
+        const d = await rsCall(id ? { act: "set", id, name, off, lim, on: rsState.list[id].on } : { act: "add", name, off, lim });
+        rsEdit("");
+        if (d.key) rsShowKey(d.key);
+        rsSay(id ? "Đã lưu." : "Đã thêm. Copy tin nhắn ở trên gửi họ.");
+        await loadResellers();
+      } catch (err) { rsSay(err.message); }
+      rsEl.Go.disabled = false;
+    });
+
+    rsEl.List.addEventListener("click", async ev => {
+      const b = ev.target.closest("[data-rs]");
+      if (!b) return;
+      const id = b.dataset.id, act = b.dataset.rs, x = rsState.list[id];
+      if (!x) return;
+      if (act === "edit") return rsEdit(id);
+      let body;
+      if (act === "bal") {
+        const v = prompt(`Cộng bao nhiêu USDT cho ${x.name}? Muốn trừ thì gõ số âm, ví dụ -5. (Họ nạp đúng số lẻ thì web tự cộng, không cần làm ở đây.)`, "");
+        if (v === null) return;
+        const usdt = Number(v.trim().replace(",", "."));
+        if (!v.trim() || !usdt || Math.abs(usdt) > 1000) return rsSay("Số tiền phải khác 0 và không quá 1000 USDT mỗi lần.");
+        if (!confirm(`${usdt > 0 ? "Cộng" : "Trừ"} ${ordUsdt(Math.abs(usdt) * 1000)} USDT ${usdt > 0 ? "vào" : "khỏi"} số dư của ${x.name}?`)) return;
+        body = { act, id, usd: usdt };
+      } else if (act === "key") {
+        if (!confirm(`Đổi mã API của ${x.name}? Mã cũ ngừng dùng được ngay, bạn phải gửi mã mới cho họ. Số dư giữ nguyên.`)) return;
+        body = { act, id };
+      } else {
+        if (x.on && !confirm(`Khóa ${x.name}? Họ không đặt đơn mới được. Đơn đang chạy vẫn làm nốt, số dư giữ nguyên.`)) return;
+        body = { act: "set", id, name: x.name, off: x.off, lim: x.lim, on: !x.on };
+      }
+      b.disabled = true;
+      rsSay("");
+      try {
+        const d = await rsCall(body);
+        if (d.key) rsShowKey(d.key);
+        rsSay("Xong.");
+        await loadResellers();
+      } catch (err) { rsSay(err.message); b.disabled = false; }
+    });
 
     // ==================== ĐƠN BỊ NGÂM (khách bấm "Tôi đã thanh toán" mà 5 phút chưa thấy đúng số tiền) ====================
     const heldCard = document.getElementById("heldCard");
