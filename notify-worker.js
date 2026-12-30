@@ -490,7 +490,9 @@ const PUSH_TITLES = {
   ar: "💬 ردّ المتجر",
   km: "💬 ហាងបានឆ្លើយតប",
   id: "💬 Toko membalas",
-  fil: "💬 Sumagot na ang shop"
+  fil: "💬 Sumagot na ang shop",
+  "zh-CN": "💬 店铺已回复",
+  "zh-TW": "💬 店家已回覆"
 };
 
 async function sendPush(env, uid, text) {
@@ -579,7 +581,7 @@ const STUCK_MS = 10 * 60000;   // đã trả tiền 10 phút mà chưa có máy 
 const STALL_MS = 20 * 60000;   // máy giữ lệnh 20 phút mà không add thêm thẻ nào (bị bấm Dừng, kẹt): giao phần còn lại máy khác
 const HOLD_MS = 5 * 60000;     // khách bấm "Tôi đã thanh toán" 5 phút mà chưa thấy đúng số tiền: ngâm đơn, chuyển shop xem
 const GO_MS = 10 * 60000;      // trả tiền xong, khách chưa bấm "Tôi đã đọc, bắt đầu" thì 10 phút sau bot tự bắt đầu
-const LANGS = ["vi", "en", "th", "ar", "km", "id", "fil"];
+const LANGS = ["vi", "en", "th", "ar", "km", "id", "fil", "zh-CN", "zh-TW"];
 const jres = (v, status = 200) => Response.json(v, { status, headers: CORS });
 const usdText = (milli) => (milli / 1000).toFixed(3);
 
@@ -633,6 +635,20 @@ const SALE_MSG = {
     read: (o) => `✅ Natanggap ang ${usdText(o.amt)} USDT para sa ${o.cards} vouchers → ${o.tag}. Buksan ang website, basahin ang mga paalala, at i-tap ang "Nabasa ko na, simulan" para magsimula ang shop. Kung hindi mo i-tap, magsisimula ang shop pagkalipas ng 10 minuto.`,
     held: (o) => `🧊 Wala pang nakitang bayad na eksaktong ${usdText(o.amt)} USDT para sa ${o.cards} vouchers → ${o.tag}. Ipinasa ang order mo sa shop para suriin; sasagot ang shop dito mismo sa chat. Kung iba ang halagang naipadala mo, magpadala ng screenshot ng transaksyon dito.`,
     done: (o) => `🎉 Tapos na! Na-add ang ${o.sent} vouchers sa ${o.tag}. Tanggapin lahat ng friend request at saka i-help ang mga order.` + (o.full ? ` (${o.full} account ang hindi ka na-add dahil puno ang request list mo; kasama na ito sa order.)` : "")
+  },
+  "zh-CN": {
+    paid: (o) => `✅ 已收到 ${usdText(o.amt)} USDT。店铺开始为 ${o.tag} 添加 ${o.cards} 张礼券。添加期间，请在卡通农场中不断接受好友请求（未处理的请求超过 100 个时，店铺无法添加）。`,
+    pause: () => "⏸ 您有 100 个好友请求还没有接受，所以店铺暂停 5 分钟。请马上进入卡通农场接受请求。如果 5 分钟后仍然是满的，无法添加的账号也会计入订单。",
+    read: (o) => `✅ 已收到 ${usdText(o.amt)} USDT，订单：${o.cards} 张礼券 → ${o.tag}。请打开网页，阅读注意事项，然后点击“我已阅读，开始”，店铺就会开始添加。如果您没有点击，店铺会在 10 分钟后开始。`,
+    held: (o) => `🧊 还没有看到正好 ${usdText(o.amt)} USDT 的付款，订单：${o.cards} 张礼券 → ${o.tag}。订单已转给店铺检查，店铺会直接在这个聊天中回复您。如果您转错了金额，请在这里发送交易截图。`,
+    done: (o) => `🎉 完成！已为 ${o.tag} 添加 ${o.sent} 张礼券。请接受所有好友请求，然后帮助订单。` + (o.full ? `（有 ${o.full} 个账号因为您的请求已满而无法添加，已计入订单。）` : "")
+  },
+  "zh-TW": {
+    paid: (o) => `✅ 已收到 ${usdText(o.amt)} USDT。店家開始為 ${o.tag} 新增 ${o.cards} 張禮券。新增期間，請在卡通農場中不斷接受好友請求（未處理的請求超過 100 個時，店家無法新增）。`,
+    pause: () => "⏸ 您有 100 個好友請求還沒有接受，所以店家暫停 5 分鐘。請馬上進入卡通農場接受請求。如果 5 分鐘後仍然是滿的，無法新增的帳號也會計入訂單。",
+    read: (o) => `✅ 已收到 ${usdText(o.amt)} USDT，訂單：${o.cards} 張禮券 → ${o.tag}。請開啟網頁，閱讀注意事項，然後點擊「我已閱讀，開始」，店家就會開始新增。如果您沒有點擊，店家會在 10 分鐘後開始。`,
+    held: (o) => `🧊 還沒有看到正好 ${usdText(o.amt)} USDT 的付款，訂單：${o.cards} 張禮券 → ${o.tag}。訂單已轉給店家檢查，店家會直接在這個聊天中回覆您。如果您轉錯了金額，請在這裡傳送交易截圖。`,
+    done: (o) => `🎉 完成！已為 ${o.tag} 新增 ${o.sent} 張禮券。請接受所有好友請求，然後幫助訂單。` + (o.full ? `（有 ${o.full} 個帳號因為您的請求已滿而無法新增，已計入訂單。）` : "")
   }
 };
 
