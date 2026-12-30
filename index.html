@@ -1400,8 +1400,21 @@
     .auto-modal label { display: grid; gap: 0.25rem; margin-bottom: 0.65rem; font-size: 0.85rem; color: var(--text-soft); }
     .auto-modal input {
       width: 100%; padding: 0.6rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 0.65rem;
-      background: rgba(255, 255, 255, 0.07); color: var(--text); font: inherit;
+      background: rgba(255, 255, 255, 0.07); color: var(--text); font: inherit; font-size: 1rem; /* dưới 16px thì iPhone tự phóng to trang */
     }
+    /* Đăng ký / Đăng nhập và hướng dẫn từng bước */
+    .auto-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-bottom: 0.8rem; padding: 0.25rem; border-radius: 0.85rem; background: rgba(255, 255, 255, 0.07); }
+    .auto-tab { min-height: 2.75rem; padding: 0.4rem; border: 0; border-radius: 0.65rem; background: transparent; color: var(--text-soft); font: inherit; font-weight: 800; cursor: pointer; }
+    .auto-tab[aria-pressed="true"] { background: #e9d5ff; color: #3b0764; }
+    .auto-steps { list-style: none; counter-reset: s; display: grid; gap: 0.5rem; margin: 0 0 0.9rem; padding: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-soft); }
+    .auto-steps li { counter-increment: s; position: relative; padding-inline-start: 2rem; }
+    .auto-steps li::before {
+      content: counter(s); position: absolute; inset-inline-start: 0; top: 0; width: 1.4rem; height: 1.4rem; border-radius: 50%;
+      display: grid; place-items: center; background: rgba(168, 85, 247, 0.35); color: var(--text); font-weight: 800; font-size: 0.78rem;
+    }
+    .auto-guide { margin-top: 0.9rem; border: 1px solid var(--line); border-radius: 0.85rem; background: rgba(255, 255, 255, 0.04); }
+    .auto-guide summary { padding: 0.75rem 0.85rem; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+    .auto-guide .auto-steps { margin: 0.1rem 0.85rem 0.9rem; }
     .auto-pay { display: grid; gap: 0.35rem; justify-items: center; text-align: center; margin-bottom: 0.6rem; }
     .auto-amt { font-size: 2rem; font-weight: 900; color: #fde047; letter-spacing: 0.02em; }
     .auto-row { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; font-weight: 700; }
@@ -7762,13 +7775,37 @@
     // Chữ mới cho phần mua tự động (đăng nhập email + mã PIN, Đơn của tôi, ngâm đơn, đọc lưu ý rồi bắt đầu).
     const AUTO_MORE = {
       vi: {
+        tabUp: "Đăng ký", tabIn: "Đăng nhập", upBtn: "Tạo tài khoản",
+        upIntro: "Lần đầu mua? Tạo tài khoản miễn phí:",
+        inIntro: "Đã có tài khoản? Đăng nhập để mua tiếp và xem đơn cũ:",
+        errHave: "Email này đã có tài khoản. Nhập mã PIN bạn đã đặt để đăng nhập, hoặc bấm “Quên mã PIN?”.",
+        tagWhere: "Xem mã tag: mở Hay Day, bấm biểu tượng bạn bè ở góc dưới bên phải. Mã bắt đầu bằng #, nằm dưới ô tìm kiếm.",
+        guideT: "📖 Hướng dẫn mua từng bước",
+        upSteps: [
+          "Nhập email bạn đang dùng, gõ đúng từng chữ. Nếu quên mã PIN, link đặt lại sẽ gửi vào email này.",
+          "Tự nghĩ ra một mã PIN 4 số rồi nhập 2 lần giống nhau. Không có mã nào gửi về điện thoại. Đừng dùng mã PIN ngân hàng hay Binance.",
+          "Bấm “{up}” là vào chọn gói luôn. Lần sau, ở máy nào bạn cũng đăng nhập bằng email và mã PIN này."
+        ],
+        inSteps: [
+          "Nhập đúng email bạn đã dùng khi đăng ký.",
+          "Nhập mã PIN 4 số bạn đã đặt, rồi bấm “{in}”.",
+          "Quên mã PIN: nhập email rồi bấm “{forgot}”. Mở thư shop gửi (xem cả mục Spam) và bấm link để đặt mã mới."
+        ],
+        guide: [
+          "Đăng ký (lần đầu) hoặc đăng nhập.",
+          "Chọn gói thẻ, nhập mã tag nông trại nhận thẻ. {tagWhere}",
+          "Bấm “{create}”. Web hiện số USDT và Binance ID của shop. Bạn có 30 phút để chuyển.",
+          "Mở app Binance, vào Pay → Gửi (Send). Dán Binance ID của shop hoặc quét mã QR, chọn USDT, nhập đúng số tiền kể cả số lẻ.",
+          "Chuyển xong, quay lại web bấm “{paid}”, đợi 1–2 phút để shop nhận tiền.",
+          "Đọc lưu ý rồi bấm “{read}”. Trong lúc shop add, vào Hay Day chấp nhận lời mời kết bạn liên tục, đừng để đầy 100.",
+          "Shop add xong thì bạn help đơn để lấy thẻ. Xem tiến độ ở “{mine}”. Cần giúp thì chat với shop."
+        ],
         p1Price: "{cards} thẻ chỉ {price} · add ngay 24/7", heroAuto: "Trả bằng Binance, Shop sẽ add đơn thẻ ngay, 24/7.",
         ways: "Chọn cách mua:", p1Sub: "Trả USDT, Shop sẽ add đơn thẻ ngay. Xem tiến độ từng đơn, đặt thêm đơn dễ dàng.",
         p2: "💬 Chọn gói và chat với shop", p2Sub: "Thẻ tự help hoặc giao acc. Trả MoMo, ngân hàng hoặc Binance, shop làm cho bạn.",
         loginNote: "Đăng nhập bằng email và mã PIN 4 số để xem lại đơn ở bất kỳ máy nào.", emailL: "Email", pinL: "Mã PIN 4 số", pin2L: "Nhập lại mã PIN",
-        newAcc: "Email này chưa có tài khoản? Nhập lại mã PIN để tạo tài khoản. Nếu bạn đã tạo tài khoản rồi thì mã PIN vừa nhập bị sai.",
-        next: "Tiếp tục", signing: "Đang đăng nhập…", forgot: "Quên mã PIN?",
-        errPin: "Mã PIN phải là 4 chữ số.", errPin2: "Hai mã PIN không giống nhau.", errWrong: "Sai mã PIN. Bấm “Quên mã PIN?” để đặt lại qua email.",
+        signing: "Đang đăng nhập…", forgot: "Quên mã PIN?",
+        errPin: "Mã PIN phải là 4 chữ số.", errPin2: "Hai mã PIN không giống nhau.", errWrong: "Email hoặc mã PIN không đúng. Nhập lại, hoặc bấm “Quên mã PIN?”. Chưa có tài khoản thì bấm “Đăng ký” ở trên.",
         errMany: "Nhập sai nhiều lần. Đợi vài phút rồi thử lại.",
         resetSent: "Đã gửi thư tới {email}. Mở thư (xem cả mục Spam), bấm link đăng nhập trong thư để đặt mã PIN mới.",
         resetTitle: "Đặt mã PIN mới", resetPinL: "Mã PIN mới (4 số)", resetBtn: "Lưu mã PIN mới", resetOk: "Đã đổi mã PIN. Đăng nhập bằng mã PIN mới nhé.",
@@ -7784,13 +7821,37 @@
         pushAsk: "🔔 Bật thông báo để biết khi đơn xong hoặc tạm dừng", pushBtn: "Bật thông báo"
       },
       en: {
+        tabUp: "Sign up", tabIn: "Sign in", upBtn: "Create account",
+        upIntro: "First time here? Create a free account:",
+        inIntro: "Already have an account? Sign in to buy again and see your orders:",
+        errHave: "This email already has an account. Enter the PIN you chose to sign in, or tap “Forgot PIN?”.",
+        tagWhere: "To find your tag: open Hay Day and tap the friends icon in the bottom right corner. The tag starts with # and is below the search box.",
+        guideT: "📖 How to buy, step by step",
+        upSteps: [
+          "Enter an email you use and check the spelling. If you forget your PIN, the reset link is sent to this email.",
+          "Make up your own 4-digit PIN and enter it twice. No code is sent to your phone. Don't use your bank or Binance PIN.",
+          "Tap “{up}” and go straight to choosing a package. Next time, sign in with this email and PIN on any device."
+        ],
+        inSteps: [
+          "Enter the email you signed up with.",
+          "Enter your 4-digit PIN, then tap “{in}”.",
+          "Forgot your PIN: enter your email and tap “{forgot}”. Open the email from the shop (check Spam too) and tap the link to set a new one."
+        ],
+        guide: [
+          "Sign up (first time) or sign in.",
+          "Choose a package and enter the tag of the farm that receives the vouchers. {tagWhere}",
+          "Tap “{create}”. The page shows the USDT amount and the shop's Binance ID. You have 30 minutes to pay.",
+          "Open the Binance app and go to Pay → Send. Paste the shop's Binance ID or scan the QR code, choose USDT and enter the exact amount, including the decimals.",
+          "After paying, come back here, tap “{paid}” and wait 1–2 minutes for the shop to receive it.",
+          "Read the notes and tap “{read}”. While the shop is adding, keep accepting friend requests in Hay Day; don't let them reach 100.",
+          "When the shop has finished, help the orders to get your vouchers. Follow progress in “{mine}”. Need help? Chat with the shop."
+        ],
         p1Price: "{cards} vouchers for just {price} · added 24/7", heroAuto: "Pay with Binance and the shop adds your vouchers instantly, 24/7.",
         ways: "Choose how to buy:", p1Sub: "Pay in USDT and the shop adds your vouchers right away. Track every order and reorder easily.",
         p2: "💬 Pick a package and chat with the shop", p2Sub: "Self service or Via Login vouchers. Pay with MoMo, bank or Binance and the shop does it for you.",
         loginNote: "Sign in with your email and a 4-digit PIN to see your orders on any device.", emailL: "Email", pinL: "4-digit PIN", pin2L: "Enter the PIN again",
-        newAcc: "No account for this email yet? Enter the PIN again to create one. If you already have an account, the PIN you entered is wrong.",
-        next: "Continue", signing: "Signing in…", forgot: "Forgot PIN?",
-        errPin: "The PIN must be 4 digits.", errPin2: "The two PINs don't match.", errWrong: "Wrong PIN. Tap “Forgot PIN?” to reset it by email.",
+        signing: "Signing in…", forgot: "Forgot PIN?",
+        errPin: "The PIN must be 4 digits.", errPin2: "The two PINs don't match.", errWrong: "Wrong email or PIN. Try again or tap “Forgot PIN?”. No account yet? Tap “Sign up” above.",
         errMany: "Too many wrong tries. Wait a few minutes and try again.",
         resetSent: "We sent an email to {email}. Open it (check Spam too) and tap the sign-in link to set a new PIN.",
         resetTitle: "Set a new PIN", resetPinL: "New PIN (4 digits)", resetBtn: "Save new PIN", resetOk: "PIN changed. Sign in with your new PIN.",
@@ -7806,13 +7867,37 @@
         pushAsk: "🔔 Turn on notifications to know when an order finishes or pauses", pushBtn: "Turn on"
       },
       th: {
+        tabUp: "สมัครสมาชิก", tabIn: "เข้าสู่ระบบ", upBtn: "สร้างบัญชี",
+        upIntro: "ซื้อครั้งแรก? สร้างบัญชีฟรี:",
+        inIntro: "มีบัญชีแล้ว? เข้าสู่ระบบเพื่อซื้อต่อและดูออเดอร์เดิม:",
+        errHave: "อีเมลนี้มีบัญชีแล้ว ใส่ PIN ที่ตั้งไว้เพื่อเข้าสู่ระบบ หรือกด “ลืม PIN?”",
+        tagWhere: "วิธีดูแท็ก: เปิด Hay Day กดไอคอนเพื่อนที่มุมขวาล่าง แท็กขึ้นต้นด้วย # อยู่ใต้ช่องค้นหา",
+        guideT: "📖 วิธีซื้อทีละขั้นตอน",
+        upSteps: [
+          "ใส่อีเมลที่คุณใช้อยู่และตรวจตัวสะกดให้ถูกต้อง ถ้าลืม PIN ลิงก์ตั้งใหม่จะส่งไปที่อีเมลนี้",
+          "ตั้ง PIN 4 หลักของคุณเองแล้วใส่ให้เหมือนกัน 2 ครั้ง ไม่มีรหัสส่งไปที่โทรศัพท์ อย่าใช้ PIN ธนาคารหรือ Binance",
+          "กด “{up}” แล้วเลือกแพ็กได้เลย ครั้งต่อไปเข้าสู่ระบบด้วยอีเมลและ PIN นี้ได้จากทุกเครื่อง"
+        ],
+        inSteps: [
+          "ใส่อีเมลที่ใช้สมัคร",
+          "ใส่ PIN 4 หลักที่ตั้งไว้ แล้วกด “{in}”",
+          "ลืม PIN: ใส่อีเมลแล้วกด “{forgot}” เปิดอีเมลจากร้าน (ดูในสแปมด้วย) แล้วกดลิงก์เพื่อตั้ง PIN ใหม่"
+        ],
+        guide: [
+          "สมัครสมาชิก (ครั้งแรก) หรือเข้าสู่ระบบ",
+          "เลือกแพ็ก แล้วใส่แท็กฟาร์มที่จะรับ vouchers {tagWhere}",
+          "กด “{create}” เว็บจะแสดงยอด USDT และ Binance ID ของร้าน คุณมีเวลาโอน 30 นาที",
+          "เปิดแอป Binance ไปที่ Pay → ส่ง (Send) วาง Binance ID ของร้านหรือสแกน QR เลือก USDT แล้วใส่ยอดให้ตรงทุกหลักทศนิยม",
+          "โอนแล้วกลับมาที่เว็บ กด “{paid}” แล้วรอ 1–2 นาทีให้ร้านได้รับเงิน",
+          "อ่านหมายเหตุแล้วกด “{read}” ระหว่างที่ร้านแอด ให้กดยอมรับคำขอเป็นเพื่อนใน Hay Day เรื่อย ๆ อย่าให้เต็ม 100",
+          "เมื่อร้านแอดเสร็จ ช่วยออเดอร์เพื่อรับ vouchers ดูความคืบหน้าได้ที่ “{mine}” ต้องการความช่วยเหลือให้แชทกับร้าน"
+        ],
         p1Price: "{cards} vouchers เพียง {price} · แอดทันที 24 ชม.", heroAuto: "จ่ายผ่าน Binance ร้านแอด vouchers ให้ทันที ตลอด 24 ชม.",
         ways: "เลือกวิธีซื้อ:", p1Sub: "จ่ายด้วย USDT ร้านแอด vouchers ให้ทันที ดูความคืบหน้าทุกออเดอร์และสั่งเพิ่มได้ง่าย",
         p2: "💬 เลือกแพ็กแล้วแชทกับร้าน", p2Sub: "vouchers ช่วยเอง หรือแบบส่งบัญชี จ่ายผ่าน MoMo ธนาคาร หรือ Binance ร้านจัดการให้",
         loginNote: "เข้าสู่ระบบด้วยอีเมลและ PIN 4 หลัก เพื่อดูออเดอร์ได้จากทุกเครื่อง", emailL: "อีเมล", pinL: "PIN 4 หลัก", pin2L: "ใส่ PIN อีกครั้ง",
-        newAcc: "อีเมลนี้ยังไม่มีบัญชี? ใส่ PIN อีกครั้งเพื่อสร้างบัญชี ถ้าคุณมีบัญชีแล้ว แปลว่า PIN ที่ใส่ไม่ถูกต้อง",
-        next: "ดำเนินการต่อ", signing: "กำลังเข้าสู่ระบบ…", forgot: "ลืม PIN?",
-        errPin: "PIN ต้องเป็นตัวเลข 4 หลัก", errPin2: "PIN ทั้งสองไม่ตรงกัน", errWrong: "PIN ไม่ถูกต้อง กด “ลืม PIN?” เพื่อตั้งใหม่ทางอีเมล",
+        signing: "กำลังเข้าสู่ระบบ…", forgot: "ลืม PIN?",
+        errPin: "PIN ต้องเป็นตัวเลข 4 หลัก", errPin2: "PIN ทั้งสองไม่ตรงกัน", errWrong: "อีเมลหรือ PIN ไม่ถูกต้อง ลองใหม่ หรือกด “ลืม PIN?” ถ้ายังไม่มีบัญชี กด “สมัครสมาชิก” ด้านบน",
         errMany: "ใส่ผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
         resetSent: "ส่งอีเมลตั้ง PIN ใหม่ไปที่ {email} แล้ว เปิดอีเมล (ดูในสแปมด้วย) แล้วกดลิงก์",
         resetTitle: "ตั้ง PIN ใหม่", resetPinL: "PIN ใหม่ (4 หลัก)", resetBtn: "บันทึก PIN ใหม่", resetOk: "เปลี่ยน PIN แล้ว เข้าสู่ระบบด้วย PIN ใหม่ได้เลย",
@@ -7828,13 +7913,37 @@
         pushAsk: "🔔 เปิดการแจ้งเตือนเพื่อรู้เมื่อออเดอร์เสร็จหรือหยุดชั่วคราว", pushBtn: "เปิด"
       },
       ar: {
+        tabUp: "إنشاء حساب", tabIn: "تسجيل الدخول", upBtn: "أنشئ الحساب",
+        upIntro: "أول مرة تشتري؟ أنشئ حسابًا مجانيًا:",
+        inIntro: "لديك حساب؟ سجّل الدخول للشراء مجددًا ورؤية طلباتك:",
+        errHave: "هذا البريد لديه حساب بالفعل. أدخل رمز PIN الذي اخترته لتسجيل الدخول، أو اضغط “نسيت رمز PIN؟”.",
+        tagWhere: "لمعرفة الوسم: افتح Hay Day واضغط أيقونة الأصدقاء في الزاوية السفلية اليمنى. يبدأ الوسم بعلامة # ويظهر أسفل خانة البحث.",
+        guideT: "📖 طريقة الشراء خطوة بخطوة",
+        upSteps: [
+          "أدخل بريدًا إلكترونيًا تستخدمه وتأكد من كتابته. إذا نسيت رمز PIN يُرسل رابط إعادة التعيين إلى هذا البريد.",
+          "اختر بنفسك رمز PIN من 4 أرقام وأدخله مرتين. لا يُرسل أي رمز إلى هاتفك. لا تستخدم رمز البنك أو Binance.",
+          "اضغط “{up}” وانتقل مباشرة إلى اختيار الباقة. في المرة القادمة سجّل الدخول بهذا البريد والرمز من أي جهاز."
+        ],
+        inSteps: [
+          "أدخل البريد الذي أنشأت به الحساب.",
+          "أدخل رمز PIN من 4 أرقام ثم اضغط “{in}”.",
+          "نسيت الرمز: أدخل بريدك واضغط “{forgot}”. افتح رسالة المتجر (وتحقق من البريد المزعج) واضغط الرابط لتعيين رمز جديد."
+        ],
+        guide: [
+          "أنشئ حسابًا (أول مرة) أو سجّل الدخول.",
+          "اختر الباقة وأدخل وسم المزرعة التي تستلم الـ vouchers. {tagWhere}",
+          "اضغط “{create}”. تعرض الصفحة مبلغ USDT و Binance ID الخاص بالمتجر. لديك 30 دقيقة للدفع.",
+          "افتح تطبيق Binance وادخل إلى Pay ثم إرسال (Send). الصق Binance ID الخاص بالمتجر أو امسح رمز QR، واختر USDT وأدخل المبلغ بالضبط مع الكسور.",
+          "بعد الدفع عد إلى هنا واضغط “{paid}” وانتظر دقيقة أو دقيقتين حتى يستلم المتجر المبلغ.",
+          "اقرأ الملاحظات واضغط “{read}”. أثناء الإضافة استمر في قبول طلبات الصداقة في Hay Day ولا تدعها تصل إلى 100.",
+          "عندما ينتهي المتجر ساعد في الطلبات لتحصل على الـ vouchers. تابع التقدم في “{mine}”. تحتاج مساعدة؟ تحدّث مع المتجر."
+        ],
         p1Price: "{cards} vouchers بـ \u2066{price}\u2069 فقط · إضافة فورية على مدار الساعة", heroAuto: "ادفع عبر Binance ويضيف المتجر الـ vouchers فورًا على مدار الساعة.",
         ways: "اختر طريقة الشراء:", p1Sub: "ادفع بـ USDT ويضيف المتجر الـ vouchers فورًا. تابع كل طلب واطلب من جديد بسهولة.",
         p2: "💬 اختر باقة وتحدّث مع المتجر", p2Sub: "vouchers خدمة ذاتية أو عبر تسجيل الدخول. ادفع عبر MoMo أو البنك أو Binance والمتجر ينجزها لك.",
         loginNote: "سجّل الدخول ببريدك الإلكتروني ورمز PIN من 4 أرقام لترى طلباتك على أي جهاز.", emailL: "البريد الإلكتروني", pinL: "رمز PIN من 4 أرقام", pin2L: "أدخل رمز PIN مرة أخرى",
-        newAcc: "لا يوجد حساب لهذا البريد بعد؟ أدخل رمز PIN مرة أخرى لإنشاء حساب. إن كان لديك حساب فالرمز الذي أدخلته خاطئ.",
-        next: "متابعة", signing: "جارٍ تسجيل الدخول…", forgot: "نسيت رمز PIN؟",
-        errPin: "يجب أن يتكون رمز PIN من 4 أرقام.", errPin2: "الرمزان غير متطابقين.", errWrong: "رمز PIN خاطئ. اضغط “نسيت رمز PIN؟” لإعادة تعيينه عبر البريد.",
+        signing: "جارٍ تسجيل الدخول…", forgot: "نسيت رمز PIN؟",
+        errPin: "يجب أن يتكون رمز PIN من 4 أرقام.", errPin2: "الرمزان غير متطابقين.", errWrong: "البريد أو رمز PIN غير صحيح. حاول مجددًا أو اضغط “نسيت رمز PIN؟”. ليس لديك حساب؟ اضغط “إنشاء حساب” في الأعلى.",
         errMany: "محاولات خاطئة كثيرة. انتظر بضع دقائق ثم حاول مجددًا.",
         resetSent: "أرسلنا رسالة لإعادة تعيين رمز PIN إلى {email}. افتحها (تحقق من البريد المزعج أيضًا) واضغط الرابط.",
         resetTitle: "تعيين رمز PIN جديد", resetPinL: "رمز PIN جديد (4 أرقام)", resetBtn: "حفظ الرمز الجديد", resetOk: "تم تغيير رمز PIN. سجّل الدخول بالرمز الجديد.",
@@ -7850,13 +7959,37 @@
         pushAsk: "🔔 فعّل الإشعارات لتعرف متى ينتهي الطلب أو يتوقف", pushBtn: "تفعيل"
       },
       km: {
+        tabUp: "ចុះឈ្មោះ", tabIn: "ចូលគណនី", upBtn: "បង្កើតគណនី",
+        upIntro: "ទិញលើកដំបូង? បង្កើតគណនីឥតគិតថ្លៃ៖",
+        inIntro: "មានគណនីហើយ? ចូលដើម្បីទិញបន្ត និងមើលការបញ្ជាទិញចាស់៖",
+        errHave: "អ៊ីមែលនេះមានគណនីរួចហើយ។ បញ្ចូល PIN ដែលអ្នកបានកំណត់ដើម្បីចូល ឬចុច “ភ្លេច PIN?”។",
+        tagWhere: "របៀបមើលស្លាក៖ បើក Hay Day ចុចរូបមិត្តភក្តិនៅជ្រុងខាងក្រោមស្ដាំ។ ស្លាកចាប់ផ្តើមដោយ # នៅខាងក្រោមប្រអប់ស្វែងរក។",
+        guideT: "📖 របៀបទិញមួយជំហានម្ដងៗ",
+        upSteps: [
+          "បញ្ចូលអ៊ីមែលដែលអ្នកកំពុងប្រើ ហើយពិនិត្យអក្ខរាវិរុទ្ធឱ្យត្រឹមត្រូវ។ បើភ្លេច PIN តំណកំណត់ថ្មីនឹងផ្ញើទៅអ៊ីមែលនេះ។",
+          "បង្កើត PIN 4 ខ្ទង់ដោយខ្លួនឯង ហើយបញ្ចូលឱ្យដូចគ្នា 2 ដង។ គ្មានលេខកូដផ្ញើទៅទូរស័ព្ទទេ។ កុំប្រើ PIN ធនាគារ ឬ Binance។",
+          "ចុច “{up}” រួចជ្រើសកញ្ចប់បានភ្លាម។ លើកក្រោយ ចូលដោយអ៊ីមែល និង PIN នេះលើឧបករណ៍ណាក៏បាន។"
+        ],
+        inSteps: [
+          "បញ្ចូលអ៊ីមែលដែលអ្នកបានចុះឈ្មោះ។",
+          "បញ្ចូល PIN 4 ខ្ទង់ដែលអ្នកបានកំណត់ រួចចុច “{in}”។",
+          "ភ្លេច PIN៖ បញ្ចូលអ៊ីមែល រួចចុច “{forgot}”។ បើកអ៊ីមែលពីហាង (មើលក្នុង Spam ផង) ហើយចុចតំណដើម្បីកំណត់ PIN ថ្មី។"
+        ],
+        guide: [
+          "ចុះឈ្មោះ (លើកដំបូង) ឬចូលគណនី។",
+          "ជ្រើសកញ្ចប់ រួចបញ្ចូលស្លាកកសិដ្ឋានដែលទទួល vouchers។ {tagWhere}",
+          "ចុច “{create}”។ គេហទំព័របង្ហាញចំនួន USDT និង Binance ID របស់ហាង។ អ្នកមានពេល 30 នាទីដើម្បីផ្ទេរ។",
+          "បើកកម្មវិធី Binance ចូល Pay → ផ្ញើ (Send)។ បិទភ្ជាប់ Binance ID របស់ហាង ឬស្កេន QR ជ្រើស USDT ហើយបញ្ចូលចំនួនឱ្យត្រូវគ្រប់ខ្ទង់ទសភាគ។",
+          "ផ្ទេររួច ត្រឡប់មកទីនេះ ចុច “{paid}” ហើយរង់ចាំ 1–2 នាទីឱ្យហាងទទួលប្រាក់។",
+          "អានការណែនាំ រួចចុច “{read}”។ ពេលហាងកំពុងបន្ថែម សូមទទួលយកសំណើមិត្តក្នុង Hay Day ជាបន្តបន្ទាប់ កុំឱ្យពេញ 100។",
+          "ពេលហាងបន្ថែមរួច ជួយការបញ្ជាទិញដើម្បីយក vouchers។ មើលវឌ្ឍនភាពនៅ “{mine}”។ ត្រូវការជំនួយ សូមឆាតជាមួយហាង។"
+        ],
         p1Price: "{cards} vouchers ត្រឹមតែ {price} · បន្ថែមភ្លាមៗ 24/7", heroAuto: "បង់តាម Binance ហាងបន្ថែម vouchers ភ្លាមៗ 24/7។",
         ways: "ជ្រើសរបៀបទិញ៖", p1Sub: "បង់ជា USDT ហាងបន្ថែម vouchers ភ្លាមៗ។ តាមដានរាល់ការបញ្ជាទិញ និងបញ្ជាទិញថែមបានងាយ។",
         p2: "💬 ជ្រើសកញ្ចប់ ហើយឆាតជាមួយហាង", p2Sub: "vouchers ជួយខ្លួនឯង ឬប្រគល់គណនី។ បង់តាម MoMo ធនាគារ ឬ Binance ហាងធ្វើឱ្យអ្នក។",
         loginNote: "ចូលដោយអ៊ីមែល និង PIN 4 ខ្ទង់ ដើម្បីមើលការបញ្ជាទិញលើឧបករណ៍ណាក៏បាន។", emailL: "អ៊ីមែល", pinL: "PIN 4 ខ្ទង់", pin2L: "បញ្ចូល PIN ម្ដងទៀត",
-        newAcc: "អ៊ីមែលនេះមិនទាន់មានគណនី? បញ្ចូល PIN ម្ដងទៀតដើម្បីបង្កើតគណនី។ បើអ្នកមានគណនីរួចហើយ PIN ដែលបានបញ្ចូលខុស។",
-        next: "បន្ត", signing: "កំពុងចូល…", forgot: "ភ្លេច PIN?",
-        errPin: "PIN ត្រូវតែជាលេខ 4 ខ្ទង់។", errPin2: "PIN ទាំងពីរមិនដូចគ្នា។", errWrong: "PIN ខុស។ ចុច “ភ្លេច PIN?” ដើម្បីកំណត់ថ្មីតាមអ៊ីមែល។",
+        signing: "កំពុងចូល…", forgot: "ភ្លេច PIN?",
+        errPin: "PIN ត្រូវតែជាលេខ 4 ខ្ទង់។", errPin2: "PIN ទាំងពីរមិនដូចគ្នា។", errWrong: "អ៊ីមែល ឬ PIN មិនត្រឹមត្រូវ។ សាកម្ដងទៀត ឬចុច “ភ្លេច PIN?”។ មិនទាន់មានគណនី? ចុច “ចុះឈ្មោះ” ខាងលើ។",
         errMany: "បញ្ចូលខុសច្រើនដងពេក។ រង់ចាំប៉ុន្មាននាទី រួចសាកម្ដងទៀត។",
         resetSent: "បានផ្ញើអ៊ីមែលកំណត់ PIN ថ្មីទៅ {email}។ បើកអ៊ីមែល (មើលក្នុង Spam ផង) ហើយចុចតំណ។",
         resetTitle: "កំណត់ PIN ថ្មី", resetPinL: "PIN ថ្មី (4 ខ្ទង់)", resetBtn: "រក្សាទុក PIN ថ្មី", resetOk: "បានប្ដូរ PIN ហើយ។ សូមចូលដោយ PIN ថ្មី។",
@@ -7872,13 +8005,37 @@
         pushAsk: "🔔 បើកការជូនដំណឹង ដើម្បីដឹងពេលការបញ្ជាទិញរួច ឬផ្អាក", pushBtn: "បើក"
       },
       id: {
+        tabUp: "Daftar", tabIn: "Masuk", upBtn: "Buat akun",
+        upIntro: "Baru pertama kali beli? Buat akun gratis:",
+        inIntro: "Sudah punya akun? Masuk untuk beli lagi dan melihat pesanan lama:",
+        errHave: "Email ini sudah punya akun. Masukkan PIN yang kamu buat untuk masuk, atau ketuk “Lupa PIN?”.",
+        tagWhere: "Cara melihat tag: buka Hay Day, ketuk ikon teman di pojok kanan bawah. Tag diawali # dan ada di bawah kotak pencarian.",
+        guideT: "📖 Cara membeli langkah demi langkah",
+        upSteps: [
+          "Masukkan email yang kamu pakai dan periksa ejaannya. Jika lupa PIN, link untuk mengaturnya ulang dikirim ke email ini.",
+          "Buat sendiri PIN 4 angka lalu masukkan dua kali. Tidak ada kode yang dikirim ke ponselmu. Jangan pakai PIN bank atau Binance.",
+          "Ketuk “{up}” dan langsung pilih paket. Lain kali, masuk dengan email dan PIN ini di perangkat mana pun."
+        ],
+        inSteps: [
+          "Masukkan email yang kamu pakai saat mendaftar.",
+          "Masukkan PIN 4 angka milikmu, lalu ketuk “{in}”.",
+          "Lupa PIN: masukkan email lalu ketuk “{forgot}”. Buka email dari toko (cek juga Spam) dan ketuk link-nya untuk membuat PIN baru."
+        ],
+        guide: [
+          "Daftar (pertama kali) atau masuk.",
+          "Pilih paket, lalu masukkan tag farm penerima vouchers. {tagWhere}",
+          "Ketuk “{create}”. Halaman menampilkan jumlah USDT dan Binance ID toko. Kamu punya 30 menit untuk membayar.",
+          "Buka aplikasi Binance, masuk ke Pay → Kirim (Send). Tempel Binance ID toko atau pindai kode QR, pilih USDT, dan masukkan jumlah yang persis sama termasuk desimalnya.",
+          "Setelah membayar, kembali ke sini, ketuk “{paid}”, lalu tunggu 1–2 menit sampai toko menerimanya.",
+          "Baca catatannya lalu ketuk “{read}”. Selama toko menambahkan, terus terima permintaan pertemanan di Hay Day, jangan sampai penuh 100.",
+          "Setelah toko selesai, bantu pesanannya untuk mendapat vouchers. Pantau di “{mine}”. Butuh bantuan? Chat dengan toko."
+        ],
         p1Price: "{cards} vouchers cuma {price} · langsung ditambahkan 24/7", heroAuto: "Bayar lewat Binance, toko langsung menambahkan vouchers, 24/7.",
         ways: "Pilih cara membeli:", p1Sub: "Bayar dengan USDT, toko langsung menambahkan vouchers. Pantau setiap pesanan dan pesan lagi dengan mudah.",
         p2: "💬 Pilih paket dan chat dengan toko", p2Sub: "Vouchers bantu sendiri atau via login. Bayar lewat MoMo, bank, atau Binance, toko yang mengerjakan.",
         loginNote: "Masuk dengan email dan PIN 4 angka agar pesananmu bisa dilihat di perangkat mana pun.", emailL: "Email", pinL: "PIN 4 angka", pin2L: "Masukkan PIN lagi",
-        newAcc: "Email ini belum punya akun? Masukkan PIN lagi untuk membuat akun. Jika kamu sudah punya akun, PIN yang dimasukkan salah.",
-        next: "Lanjut", signing: "Sedang masuk…", forgot: "Lupa PIN?",
-        errPin: "PIN harus 4 angka.", errPin2: "Kedua PIN tidak sama.", errWrong: "PIN salah. Ketuk “Lupa PIN?” untuk mengatur ulang lewat email.",
+        signing: "Sedang masuk…", forgot: "Lupa PIN?",
+        errPin: "PIN harus 4 angka.", errPin2: "Kedua PIN tidak sama.", errWrong: "Email atau PIN salah. Coba lagi atau ketuk “Lupa PIN?”. Belum punya akun? Ketuk “Daftar” di atas.",
         errMany: "Terlalu banyak percobaan salah. Tunggu beberapa menit lalu coba lagi.",
         resetSent: "Email untuk mengatur ulang PIN sudah dikirim ke {email}. Buka emailnya (cek juga folder Spam) lalu ketuk tautannya.",
         resetTitle: "Atur PIN baru", resetPinL: "PIN baru (4 angka)", resetBtn: "Simpan PIN baru", resetOk: "PIN sudah diganti. Masuk dengan PIN baru ya.",
@@ -7894,13 +8051,37 @@
         pushAsk: "🔔 Nyalakan notifikasi agar tahu saat pesanan selesai atau dijeda", pushBtn: "Nyalakan"
       },
       fil: {
+        tabUp: "Mag-sign up", tabIn: "Mag-sign in", upBtn: "Gumawa ng account",
+        upIntro: "Unang beses bibili? Gumawa ng libreng account:",
+        inIntro: "May account na? Mag-sign in para bumili ulit at makita ang mga order mo:",
+        errHave: "May account na ang email na ito. Ilagay ang PIN na ginawa mo para mag-sign in, o i-tap ang “Nakalimutan ang PIN?”.",
+        tagWhere: "Para makita ang tag: buksan ang Hay Day at i-tap ang icon ng friends sa kanang ibaba. Nagsisimula ang tag sa # at nasa ilalim ng search box.",
+        guideT: "📖 Paano bumili, hakbang-hakbang",
+        upSteps: [
+          "Ilagay ang email na ginagamit mo at tingnan kung tama ang spelling. Kung makalimutan mo ang PIN, dito ipapadala ang link para i-reset ito.",
+          "Mag-isip ng sarili mong 4-digit PIN at ilagay ito nang dalawang beses. Walang code na ipapadala sa phone mo. Huwag gamitin ang PIN ng bangko o Binance mo.",
+          "I-tap ang “{up}” at makakapili ka na agad ng package. Sa susunod, mag-sign in gamit ang email at PIN na ito sa kahit anong device."
+        ],
+        inSteps: [
+          "Ilagay ang email na ginamit mo sa pag-sign up.",
+          "Ilagay ang 4-digit PIN mo, tapos i-tap ang “{in}”.",
+          "Nakalimutan ang PIN: ilagay ang email at i-tap ang “{forgot}”. Buksan ang email mula sa shop (tingnan din ang Spam) at i-tap ang link para gumawa ng bagong PIN."
+        ],
+        guide: [
+          "Mag-sign up (unang beses) o mag-sign in.",
+          "Pumili ng package at ilagay ang tag ng farm na tatanggap ng vouchers. {tagWhere}",
+          "I-tap ang “{create}”. Ipapakita ng page ang halaga sa USDT at ang Binance ID ng shop. May 30 minuto ka para magbayad.",
+          "Buksan ang Binance app at pumunta sa Pay → Send. I-paste ang Binance ID ng shop o i-scan ang QR code, piliin ang USDT, at ilagay ang eksaktong halaga pati ang decimals.",
+          "Pagkabayad, bumalik dito, i-tap ang “{paid}”, at maghintay ng 1–2 minuto para matanggap ng shop.",
+          "Basahin ang mga paalala at i-tap ang “{read}”. Habang nag-a-add ang shop, patuloy na tanggapin ang mga friend request sa Hay Day; huwag hayaang umabot sa 100.",
+          "Kapag tapos na ang shop, i-help ang mga order para makuha ang vouchers. Tingnan ang progress sa “{mine}”. Kailangan ng tulong? Mag-chat sa shop."
+        ],
         p1Price: "{cards} vouchers sa {price} lang · idinadagdag agad 24/7", heroAuto: "Magbayad sa Binance at agad idadagdag ng shop ang vouchers, 24/7.",
         ways: "Piliin kung paano bibili:", p1Sub: "Magbayad ng USDT at agad idadagdag ng shop ang vouchers. Subaybayan ang bawat order at umorder ulit nang madali.",
         p2: "💬 Pumili ng package at mag-chat sa shop", p2Sub: "Self service o Via Login vouchers. Magbayad gamit ang MoMo, bangko o Binance at ang shop na ang bahala.",
         loginNote: "Mag-sign in gamit ang email at 4-digit PIN para makita ang mga order mo sa kahit anong device.", emailL: "Email", pinL: "4-digit PIN", pin2L: "Ilagay ulit ang PIN",
-        newAcc: "Wala pang account ang email na ito? Ilagay ulit ang PIN para gumawa ng account. Kung may account ka na, mali ang PIN na inilagay mo.",
-        next: "Magpatuloy", signing: "Nagsa-sign in…", forgot: "Nakalimutan ang PIN?",
-        errPin: "Dapat 4 na digit ang PIN.", errPin2: "Hindi magkapareho ang dalawang PIN.", errWrong: "Mali ang PIN. I-tap ang “Nakalimutan ang PIN?” para i-reset sa email.",
+        signing: "Nagsa-sign in…", forgot: "Nakalimutan ang PIN?",
+        errPin: "Dapat 4 na digit ang PIN.", errPin2: "Hindi magkapareho ang dalawang PIN.", errWrong: "Mali ang email o PIN. Subukan ulit o i-tap ang “Nakalimutan ang PIN?”. Wala pang account? I-tap ang “Mag-sign up” sa itaas.",
         errMany: "Masyadong maraming maling subok. Maghintay ng ilang minuto at subukan ulit.",
         resetSent: "Nagpadala kami ng email para i-reset ang PIN sa {email}. Buksan ito (tingnan din ang Spam) at i-tap ang link.",
         resetTitle: "Magtakda ng bagong PIN", resetPinL: "Bagong PIN (4 na digit)", resetBtn: "I-save ang bagong PIN", resetOk: "Napalitan na ang PIN. Mag-sign in gamit ang bagong PIN.",
@@ -7929,13 +8110,16 @@
     // shortcut: PIN 4 số dò được nếu kẻ xấu thử từ nhiều máy (Firebase chỉ chặn theo máy); cần chặt hơn thì cho khách đặt mật khẩu dài.
     const PIN_PASS = pin => "okhd-" + pin;
     const auto = {
-      view: "", oid: "", orders: {}, loaded: false, pick: -1, tag: "", email: "", pin2: false, keepPin: "",
+      view: "", oid: "", orders: {}, loaded: false, pick: -1, tag: "", email: "", signup: false, guide: false, keepPin: "",
       err: "", note: "", busy: false, timer: 0, clock: 0,
       reset: urlParams.get("mode") === "signIn" ? String(urlParams.get("oobCode") || "") : ""
     };
     // Quên PIN = gửi link đăng nhập về email: Firebase khóa sửa mẫu thư "đặt lại mật khẩu" của dự án này,
     // nên link đó không trỏ về shop được; link đăng nhập thì quay về đúng trang này rồi đặt PIN mới.
     const RESET_EMAIL_KEY = "hayday_pin_reset_email";
+    // Máy này đã từng đăng nhập: lần sau mở thẳng tab Đăng nhập, máy mới thì mở tab Đăng ký.
+    const HAS_ACC_KEY = "hayday_has_account";
+    const autoNewHere = () => { try { return !localStorage.getItem(HAS_ACC_KEY); } catch { return true; } };
 
     const autoT = () => AUTO_I18N[selectedLang] || AUTO_I18N.en;
     const autoFill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
@@ -8065,17 +8249,21 @@
       const pinInput = (id, label, ac) => `<label>${e(label)}<input type="password" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${ac}" dir="ltr"></label>`;
       const back = btn("list", t.back, "auto-ghost"), chat = btn("chat", t.chat, "auto-ghost");
       const who = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>`;
+      const steps = list => `<ol class="auto-steps">${list.map(x => `<li>${e(autoFill(x, { up: t.upBtn, in: t.tabIn, forgot: t.forgot, create: t.create, paid: t.paidBtn, read: t.readBtn, mine: t.mine, tagWhere: t.tagWhere }))}</li>`).join("")}</ol>`;
+      const guide = `<details class="auto-guide"${auto.guide ? " open" : ""}><summary>${e(t.guideT)}</summary>${steps(t.guide)}</details>`;
       let html;
       if (auto.view === "reset") {
         html = `<label>${e(t.emailL)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(auto.email)}"></label>`
           + pinInput("autoPin", t.resetPinL, "new-password") + pinInput("autoPin2", t.pin2L, "new-password")
           + `${err}<div class="auto-actions">${btn("reset", auto.busy ? t.signing : t.resetBtn)}</div>`;
       } else if (auto.view === "login") {
-        html = `<p class="auto-small">${e(t.loginNote)}</p>
+        const up = auto.signup, tab = (v, on, text) => `<button type="button" class="auto-tab" data-a="tab" data-v="${v}" aria-pressed="${on}">${e(text)}</button>`;
+        html = `<div class="auto-tabs">${tab("up", up, t.tabUp)}${tab("in", !up, t.tabIn)}</div>
+          <p>${e(up ? t.upIntro : t.inIntro)}</p>${steps(up ? t.upSteps : t.inSteps)}
           <label>${e(t.emailL)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(auto.email)}"></label>`
-          + pinInput("autoPin", t.pinL, auto.pin2 ? "new-password" : "current-password")
-          + (auto.pin2 ? `<p class="auto-small">${e(t.newAcc)}</p>` + pinInput("autoPin2", t.pin2L, "new-password") : "")
-          + `${err}${note}<div class="auto-actions">${btn("login", auto.busy ? t.signing : t.next)}${btn("forgot", t.forgot, "auto-ghost")}</div>`;
+          + pinInput("autoPin", t.pinL, up ? "new-password" : "current-password")
+          + (up ? pinInput("autoPin2", t.pin2L, "new-password") : "")
+          + `${err}${note}<div class="auto-actions">${btn("login", auto.busy ? t.signing : up ? t.upBtn : t.tabIn)}${up ? "" : btn("forgot", t.forgot, "auto-ghost")}</div>${guide}`;
       } else if (auto.view === "list") {
         const ids = autoIds();
         const push = typeof pushMode === "function" && pushMode() === "ask"
@@ -8095,9 +8283,10 @@
           <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em>${e(formatUsd(x.usd))}</em></button>`).join("")}</div>`
           + (p ? `<label class="auto-step" for="autoTag">${e(t.step2)}</label>
             <input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O">
+            <p class="auto-small">${e(t.tagWhere)}</p>
             <p class="auto-small">${e(t.amountNote)}</p>${err}
             <div class="auto-actions">${btn("create", auto.busy ? t.creating : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err))
-          + (Object.keys(auto.orders).length ? `<div class="auto-actions">${back}</div>` : "");
+          + (Object.keys(auto.orders).length ? `<div class="auto-actions">${back}</div>` : "") + (list.length ? guide : "");
       } else {
         const o = auto.orders[auto.oid];
         if (!o) { auto.view = "list"; return autoRender(); }
@@ -8113,7 +8302,7 @@
             </div>
             <p class="auto-small">${e(t.exact)}</p>`
             + (o.cl ? `<p class="auto-small" id="autoHold">${e(autoFill(t.claimed, { t: autoMMSS(o.cl + 5 * 60000 - realNow()) }))}</p>` : "")
-            + `${err}${note}<div class="auto-actions">${btn("paid", auto.busy ? t.checking : o.cl ? t.recheck : t.paidBtn)}${o.cl ? "" : btn("cancel", t.cancelBtn, "auto-ghost")}${back}</div>`;
+            + `${err}${note}<div class="auto-actions">${btn("paid", auto.busy ? t.checking : o.cl ? t.recheck : t.paidBtn)}${o.cl ? "" : btn("cancel", t.cancelBtn, "auto-ghost")}${back}</div>${guide}`;
         } else if (o.st === "held") {
           html = head + `<p>${e(autoFill(t.held, v))}</p>${err}<div class="auto-actions">${btn("chat", t.chat)}${back}</div>`;
         } else if (o.st === "paid" && !autoStarted(o)) {
@@ -8134,12 +8323,10 @@
       autoBody.innerHTML = html;
       const tagEl = document.getElementById("autoTag");
       if (tagEl) tagEl.value = auto.tag;
-      // Vừa hiện ô "Nhập lại mã PIN": giữ mã đã gõ, con trỏ sang ô mới.
-      if (auto.keepPin && document.getElementById("autoPin2")) {
-        document.getElementById("autoPin").value = auto.keepPin;
-        auto.keepPin = "";
-        document.getElementById("autoPin2").focus();
-      }
+      // Báo lỗi xong thì giữ mã PIN đã gõ, khỏi gõ lại từ đầu.
+      const pinEl = document.getElementById("autoPin");
+      if (auto.keepPin && pinEl) { pinEl.value = auto.keepPin; if (auto.err === t.errPin2) document.getElementById("autoPin2").focus(); }
+      auto.keepPin = "";
     }
 
     function autoTick() {
@@ -8154,7 +8341,7 @@
       auto.err = ""; auto.note = "";
       if (autoUser() && !auto.loaded) await autoLoad();
       if (auto.reset) auto.view = "reset";
-      else if (!autoUser()) auto.view = "login";
+      else if (!autoUser()) { auto.view = "login"; auto.signup = autoNewHere(); }
       else if (oid && auto.orders[oid]) { auto.view = "order"; auto.oid = oid; }
       else { auto.view = Object.keys(auto.orders).length ? "list" : "new"; auto.pick = -1; auto.tag = ""; }
       autoRender();
@@ -8170,7 +8357,8 @@
       confirmCustomerEmailAndSyncMeta();
       syncCustomerChat();
       syncPushQuietly();
-      auto.orders = {}; auto.loaded = false; auto.pin2 = false; auto.pick = -1; auto.tag = "";
+      auto.orders = {}; auto.loaded = false; auto.pick = -1; auto.tag = "";
+      try { localStorage.setItem(HAS_ACC_KEY, "1"); } catch { /* chế độ ẩn danh: lần sau mở tab Đăng ký, không sao */ }
       await autoLoad();
       auto.view = Object.keys(auto.orders).length ? "list" : "new";
     }
@@ -8179,25 +8367,24 @@
       const t = autoT();
       if (a === "login") {
         auto.email = f.email;
-        if (!isValidEmail(f.email)) { auto.err = t.errEmail; return; }
+        if (!isValidEmail(f.email)) { auto.err = t.errEmail; auto.keepPin = f.pin; return; }
         if (!/^\d{4}$/.test(f.pin)) { auto.err = t.errPin; return; }
-        if (auto.pin2 && f.pin2 !== f.pin) { auto.err = t.errPin2; auto.keepPin = f.pin; return; }
+        if (auto.signup && f.pin2 !== f.pin) { auto.err = t.errPin2; auto.keepPin = f.pin; return; }
         try {
-          // Lần đầu: gắn email + PIN vào phiên đang dùng trên máy này (giữ nguyên lịch sử chat).
-          if (auto.pin2) { await ensureCustomerSession(); await customerAuth.linkPassword(f.email, PIN_PASS(f.pin)); }
+          // Đăng ký: gắn email + PIN vào phiên đang dùng trên máy này (giữ nguyên lịch sử chat).
+          if (auto.signup) { await ensureCustomerSession(); await customerAuth.linkPassword(f.email, PIN_PASS(f.pin)); }
           else await customerAuth.signInWithPassword(f.email, PIN_PASS(f.pin));
         } catch (err) {
           const code = String(err?.message || "");
-          // Firebase không nói email có tài khoản chưa: sai mã thì hỏi nhập lại để tạo; email đã có thì báo sai mã PIN.
-          if (!auto.pin2 && /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(code)) { auto.pin2 = true; auto.keepPin = f.pin; return; }
-          auto.pin2 = false;
-          auto.err = /EMAIL_EXISTS/.test(code) ? t.errWrong : /INVALID_EMAIL/.test(code) ? t.errEmail : autoErrText(err);
+          // Firebase không nói rõ email chưa có tài khoản hay sai mã PIN: câu báo lỗi chỉ cả hai cách.
+          if (/EMAIL_EXISTS/.test(code)) { auto.signup = false; auto.err = t.errHave; return; }
+          auto.keepPin = auto.signup ? f.pin : "";
+          auto.err = /INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(code) ? t.errWrong : /INVALID_EMAIL/.test(code) ? t.errEmail : autoErrText(err);
           return;
         }
         await autoAfterLogin();
       } else if (a === "forgot") {
         auto.email = f.email;
-        auto.pin2 = false;
         if (!isValidEmail(f.email)) { auto.err = t.errEmail; return; }
         await authCall("sendOobCode", { requestType: "EMAIL_SIGNIN", email: f.email, continueUrl: location.origin + location.pathname, canHandleCodeInApp: true });
         try { localStorage.setItem(RESET_EMAIL_KEY, f.email); } catch { /* chế độ ẩn danh: khách nhập lại email */ }
@@ -8220,14 +8407,14 @@
         }
         auto.reset = "";
         history.replaceState(null, "", location.pathname);
-        auto.view = "login";
+        auto.view = "login"; auto.signup = false;
       } else if (a === "create") {
         const tag = "#" + f.tag.trim().toUpperCase().replace(/^#+/, "");
         if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return; }
         const r = await autoApi("order", { cards: autoPkgs()[auto.pick].cards, tag, lang: selectedLang });
         if (!r.data.order) {
           auto.err = autoErrText(r.data.err);
-          if (r.data.err === "login") { customerAuth.signOut(); auto.view = "login"; }
+          if (r.data.err === "login") { customerAuth.signOut(); auto.view = "login"; auto.signup = false; }
           return;
         }
         auto.orders[r.data.oid] = r.data.order;
@@ -8255,6 +8442,8 @@
       wayChat.setAttribute("aria-expanded", String(!part2.hidden));
       if (!part2.hidden) part2.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+    // Cửa sổ vẽ lại mỗi 10 giây: nhớ khách đang mở hướng dẫn (sự kiện toggle không nổi lên nên nghe ở pha capture).
+    autoBody.addEventListener("toggle", ev => { if (ev.target.isConnected) auto.guide = ev.target.open; }, true);
     // Enter trong ô nhập = bấm nút chính.
     autoBody.addEventListener("keydown", ev => {
       if (ev.key !== "Enter" || !ev.target.matches("input")) return;
@@ -8274,6 +8463,7 @@
       }
       auto.err = "";
       if (a === "chat") { autoModal.close(); openCustomerChatWindow(autoUser() || verifiedCustomerEmail, true); return; }
+      if (a === "tab") { Object.assign(auto, { signup: b.dataset.v === "up", email: f.email, note: "" }); autoRender(); return; }
       if (a === "push") { enablePush().finally(autoRender); return; }
       if (a === "list" || a === "new") { Object.assign(auto, { view: a, note: "", pick: -1, tag: "" }); autoRender(); return; }
       if (a === "open") { Object.assign(auto, { view: "order", oid: b.dataset.v, note: "" }); autoRender(); return; }
@@ -8281,7 +8471,7 @@
       if (a === "logout") {
         // Máy dùng chung: xóa luôn tin chat của tài khoản vừa đăng xuất khỏi khung chat.
         customerAuth.signOut();
-        Object.assign(auto, { orders: {}, loaded: false, view: "login", note: "" });
+        Object.assign(auto, { orders: {}, loaded: false, view: "login", signup: false, note: "" });
         custMsgCache = null;
         renderCustomerMessages(null);
         renderAutoBar(); syncCustomerChat(); autoRender();
