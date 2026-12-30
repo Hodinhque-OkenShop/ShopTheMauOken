@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cL0KcOPmDzOi6v1vU3A3k4iZ30Gv9cbS1MS8miDhHDw=' 'sha256-OohMZEmP6+qybh19o1NwGMQlA88m5ecBZLstrn5wBDs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cL0KcOPmDzOi6v1vU3A3k4iZ30Gv9cbS1MS8miDhHDw=' 'sha256-gp85OeU27HmfUaFagaqtUoX2YPoFV1wl5kSyN/Sus+Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -2164,6 +2164,9 @@
     @keyframes fiWingL { from { transform: rotate(161deg) scaleX(1.03) rotate(-161deg); } to { transform: rotate(-9deg) rotate(161deg) scaleX(0.74) rotate(-161deg); } }
     @keyframes fiWingR { from { transform: rotate(-72deg) scaleX(1.03) rotate(72deg); } to { transform: rotate(9deg) rotate(-72deg) scaleX(0.74) rotate(72deg); } }
 
+    /* Mây / nhân vật đang chạy: tuyết, sóng, thẻ bay phía sau đứng yên, bỏ kính mờ, để máy yếu không giật. */
+    .fx-on body > :not(.farm-in):not(.tip):not(.splash), .fx-on body > :not(.farm-in):not(.tip):not(.splash) *, .fx-on body > :not(.farm-in):not(.tip):not(.splash) *::before, .fx-on body > :not(.farm-in):not(.tip):not(.splash) *::after { animation-play-state: paused !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
     /* ==================== NHÂN VẬT CHỈ DẪN (Greg, Joan, Tilly, Mike) ==================== */
     /* --u = 1 điểm ảnh của màn hình game 1558 x 720; mọi số đo nhân vật lấy đúng từ clip. */
     .tip { --u: min(100vw / 1558, 100dvh / 720, 1px); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; cursor: pointer; }
@@ -2191,7 +2194,7 @@
     .tip-say ul { display: grid; gap: 0.5rem; margin: 0; padding: 0.8rem 0.9rem; list-style: none; border-radius: 1.1rem; background: #e2bd96; font-weight: 600; }
     .tip-say li { display: grid; grid-template-columns: auto 1fr; gap: 0.55rem; }
     .tip-say li::before { content: "★"; color: #2f8fe0; -webkit-text-stroke: 0.5px #17558f; }
-    .tip-say span { animation: tipFade 0.2s ease both; }
+    .tip-say p, .tip-say li { animation: tipFade 0.35s ease both; }
     .tip-btns { display: grid; grid-template-columns: 1.45fr 1fr; gap: 0.7rem; animation: tipSay 0.4s ease-out 0.6s both; }
     .tip-btns button {
       min-height: 3rem; padding: 0.45rem 0.8rem; border: 0; border-radius: 999px; background: linear-gradient(#ffc84a, #f59a1c); box-shadow: inset 0 -3px 0 #d97a10, 0 4px 0 #fff4df; color: #3b1f08; font: inherit; font-weight: 800; font-size: 0.95rem; line-height: 1.2; cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease;
@@ -3664,20 +3667,6 @@
       </div>
 
       <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
-      <!-- Nhân vật chỉ dẫn (xem TIPS trong script) -->
-      <dialog class="tip" id="tipBox" aria-labelledby="tipHi" aria-describedby="tipList">
-        <div class="tip-stage" dir="ltr">
-          <div class="tip-who" aria-hidden="true">
-            <div class="tip-body"><img id="tipOpen" alt=""><img class="shut" id="tipShut" alt=""></div>
-            <div class="tip-name" id="tipName"></div>
-          </div>
-          <div class="tip-col">
-            <div class="tip-say" id="tipSay"><div class="tip-scroll"><p id="tipHi"></p><ul id="tipList"></ul></div></div>
-            <div class="tip-btns" id="tipBtns"><button type="button" id="tipMute"></button><button type="button" id="tipOk"></button></div>
-          </div>
-        </div>
-      </dialog>
-
       <dialog class="auto-modal" id="autoModal" aria-labelledby="autoTitle">
         <button type="button" class="auto-x" id="autoClose">✕</button>
         <h3 id="autoTitle"></h3>
@@ -3698,6 +3687,19 @@
       <button type="button" class="auto-ghost rv-more" id="rvMore" hidden></button>
     </section>
   </main>
+  <!-- Nhân vật chỉ dẫn (xem TIPS trong script) -->
+  <dialog class="tip" id="tipBox" aria-labelledby="tipHi" aria-describedby="tipList">
+    <div class="tip-stage" dir="ltr">
+      <div class="tip-who" aria-hidden="true">
+        <div class="tip-body"><img id="tipOpen" alt=""><img class="shut" id="tipShut" alt=""></div>
+        <div class="tip-name" id="tipName"></div>
+      </div>
+      <div class="tip-col">
+        <div class="tip-say" id="tipSay"><div class="tip-scroll"><p id="tipHi"></p><ul id="tipList"></ul></div></div>
+        <div class="tip-btns" id="tipBtns"><button type="button" id="tipMute"></button><button type="button" id="tipOk"></button></div>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="site-footer reveal">
     <div class="container footer-grid">
@@ -9245,13 +9247,6 @@
     let tipBusy = false, tipOff = false, tipRulesSeen = false, tipSeen = [];
     try { tipOff = localStorage.getItem(TIPS_OFF_KEY) === "1"; tipSeen = JSON.parse(sessionStorage.getItem(TIPS_SEEN_KEY)) || []; } catch { /* chế độ ẩn danh: nhớ tới khi đóng tab */ }
 
-    // Chữ hiện dần từng từ. Chỉ đổi độ mờ nên ô chữ không nhảy, tiếng Thái / Khmer / Ả Rập không vỡ chữ.
-    function tipWords(el, text, at, gap) {
-      const parts = window.Intl?.Segmenter ? [...new Intl.Segmenter(selectedLang, { granularity: "word" }).segment(text)].map(x => x.segment) : text.split(/( )/);
-      el.replaceChildren(...parts.map((w, i) => { const s = document.createElement("span"); s.textContent = w; s.style.animationDelay = Math.round(at + i * gap) + "ms"; return s; }));
-      return at + parts.length * gap;
-    }
-
     async function showTip(kind) {
       const tip = TIPS[kind];
       if (!tip || tipOff || tipBusy || isPreview || isAdminRoute || tipSeen.includes(kind) || document.hidden) return;
@@ -9269,12 +9264,13 @@
         tipEl("Name").textContent = name;
         tipEl("Mute").textContent = t.mute; tipEl("Ok").textContent = t.ok;
         tipEl("Say").dir = tipEl("Btns").dir = selectedLang === "ar" ? "rtl" : "ltr";
-        const gap = Math.min(42, 5200 / hi.concat(...list).length);
-        let at = tipWords(tipEl("Hi"), hi, 850, gap);
-        tipEl("List").replaceChildren(...list.map(s => { const li = document.createElement("li"), d = document.createElement("div"); at = tipWords(d, s, at + 90, gap); li.append(d); return li; }));
+        // Chữ hiện từng dòng: mỗi phần đang mờ dần là một lớp hình, từng từ thì tới 60 lớp, điện thoại giật.
+        tipEl("Hi").textContent = hi; tipEl("Hi").style.animationDelay = "750ms";
+        tipEl("List").replaceChildren(...list.map((s, i) => { const li = document.createElement("li"), d = document.createElement("div"); d.textContent = s; li.style.animationDelay = 1050 + i * 350 + "ms"; li.append(d); return li; }));
         tipBox.classList.remove("bye"); tipBox.classList.add("talking");
         clearTimeout(tipBox.talk);
-        tipBox.talk = setTimeout(() => tipBox.classList.remove("talking"), at);
+        tipBox.talk = setTimeout(() => tipBox.classList.remove("talking"), 1000 + Math.min(5000, hi.concat(...list).length * 40));
+        document.documentElement.classList.add("fx-on");
         tipBox.showModal();
         tipEl("Ok").focus({ preventScroll: true });
       } catch { /* thiếu hình thì thôi, web vẫn dùng bình thường */ } finally { tipBusy = false; }
@@ -9282,7 +9278,7 @@
     function closeTip() {
       if (tipBox.classList.contains("bye")) return;
       tipBox.classList.add("bye");
-      setTimeout(() => tipBox.close(), 280);
+      setTimeout(() => { tipBox.close(); document.documentElement.classList.remove("fx-on"); }, 280);
     }
     tipBox.addEventListener("click", closeTip);
     tipBox.addEventListener("cancel", ev => { ev.preventDefault(); closeTip(); });
@@ -12070,8 +12066,8 @@
       const lift = () => {
         if (!farm) return setTimeout(greet, 900);
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          farm.classList.add("go");
-          flyCrow().onfinish = () => { farm.remove(); greet(); };
+          farm.classList.add("go"); document.documentElement.classList.add("fx-on");
+          flyCrow().onfinish = () => { farm.remove(); document.documentElement.classList.remove("fx-on"); greet(); };
         }));
       };
       const start = () => {
