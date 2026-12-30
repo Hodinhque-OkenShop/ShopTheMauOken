@@ -426,7 +426,7 @@ async function onOrderText(env, m, thread, text, inCh) {
 
 // Giữ open để saleTick còn thấy đơn và gỡ lệnh khỏi các máy, giống nút Hủy đơn trên web.
 async function cancelOrder(env, o, snap) {
-  await fb(env, "PUT", `orders/${o.id}/st`, "cancel");
+  await fbSwap(env, `orders/${o.id}/st`, st => ["done", "cancel", "expired"].includes(st) ? undefined : "cancel"); // vừa xong thì thôi
   if (o.tgm) await tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: o.tgm, text: tgOrderText({ ...o, st: "cancel", open: true }, snap) });
 }
 
@@ -837,6 +837,9 @@ async function reserveAmt(env, oid, base, now) {
   return 0;
 }
 
+// Khách gửi kèm giá đang thấy: khác giá thật (shop vừa đổi) thì không đặt; quên bảng giá đang nhớ để lần bấm sau đọc lại.
+const stalePrice = (saw, real) => { if (saw === undefined || saw === real) return false; pkgCache = null; return true; };
+
 // ---------- Khách tạo đơn ----------
 async function onOrder(request, env) {
   const b = (await request.json().catch(() => null)) || {};
@@ -850,12 +853,13 @@ async function onOrder(request, env) {
   if (!pkg) return jres({ err: "pkg" }, 400);
 
   const now = Date.now();
-  if (b.pay === "bal") return await orderByBalance(env, b.oid, { uid, email, tag, lang }, pkg, now);
+  if (b.pay === "bal") return await orderByBalance(env, b.oid, { uid, email, tag, lang }, pkg, now, b.price);
   const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
   // Khách có nhiều đơn được, nhưng mỗi lúc chỉ 1 đơn chờ chuyển tiền: còn đơn đó thì trả lại đơn đó.
   // Tìm trong các đơn đang mở: luật Firebase chỉ cho chính khách đọc ordu/<uid>, Worker không đọc được.
-  const waiting = open.find(o => o.uid === uid && o.st === "wait");
+  const waiting = open.find(o => o.uid === uid && o.st === "wait" && (o.cl || o.exp > now));
   if (waiting) { const { id, ...order } = waiting; return jres({ oid: id, order, existing: true }); }
+  if (stalePrice(b.price, pkg.usd)) return jres({ err: "price" }, 409);
   // Còn đủ thẻ không: thẻ sẵn sàng trên các máy đang Bật trừ phần các đơn khác còn đang chờ.
   if (!snap || sellable(snap, open, now) < goalOf(pkg)) return jres({ err: "stock" }, 409);
 
@@ -916,10 +920,12 @@ async function onOrderCheck(request, env) {
 async function onOrderCancel(request, env) {
   const { uid, oid } = await ownOrder(request);
   if (!uid || !oid) return jres({ err: "auth" }, 401);
-  const o = await fb(env, "GET", `orders/${oid}`);
+  // Tiền vừa tới đúng lúc bấm hủy: ghi có điều kiện, đơn đã trả tiền thì không hủy.
+  let o = null;
+  await fbSwap(env, `orders/${oid}`, cur => { o = cur; return cur && cur.uid === uid && cur.st === "wait" ? { ...cur, st: "cancel", open: null } : undefined; });
   if (!o || o.uid !== uid) return jres({ err: "notfound" }, 404);
   if (o.st !== "wait") return jres({ err: "state", order: o }, 409);
-  const upd = { [`orders/${oid}/st`]: "cancel", [`orders/${oid}/open`]: null, [`${NEAR}/${oid}`]: null };
+  const upd = { [`${NEAR}/${oid}`]: null };
   const p = await fb(env, "GET", `pay/m${o.amt}`);
   if (p && p.o === oid) upd[`pay/m${o.amt}`] = null;
   await fb(env, "PATCH", "", upd);
@@ -966,11 +972,11 @@ async function payCheck(env, waits, upd, now) {
   const used = new Set();
   const take = async (o, t, extra = {}) => {
     const tx = String(t.transactionId || "").replace(/[.#$\[\]\/]/g, "_").slice(0, 100);
-    if (!tx || !(await fbClaim(env, `paytx/${tx}`, o.id))) return;
+    if (!tx || !(await fbClaim(env, `paytx/${tx}`, o.id, cur => cur === o.id))) return; // của chính đơn này: lần trước đứt giữa chừng, làm nốt
     o.paid = true;
     used.add(t);
     Object.assign(upd, {
-      [`orders/${o.id}/st`]: "paid", [`orders/${o.id}/paidAt`]: now, [`orders/${o.id}/tx`]: tx,
+      [`orders/${o.id}/st`]: "paid", [`orders/${o.id}/open`]: true, [`orders/${o.id}/paidAt`]: now, [`orders/${o.id}/tx`]: tx,
       [`orders/${o.id}/payer`]: String((t.payerInfo && t.payerInfo.name) || "").slice(0, 60), [`pay/m${o.amt}`]: null, [`${NEAR}/${o.id}`]: null, ...extra
     });
   };
@@ -1035,6 +1041,11 @@ async function saleTick(env) {
       const busy = new Set();
       for (const o of work) runOrder(o, snap, now, busy, upd);
     }
+  }
+  // Shop bấm hủy trong lúc lượt này đang chạy: giữ lệnh hủy, phút sau gỡ lệnh khỏi máy và hoàn tiền.
+  if (work.length) {
+    const off = new Set((await openOrders(env)).filter(o => o.st === "cancel").map(o => o.id));
+    for (const o of work) if (off.has(o.id) && ["paid", "run", "pause"].includes(upd[`orders/${o.id}/st`])) { delete upd[`orders/${o.id}/st`]; o.st = "cancel"; }
   }
   await tgOrderTick(env, orders, snap, upd).catch(() => {});
   for (const o of work) if (["api", "bal"].includes(o.src) && o.st === "cancel" && upd[`orders/${o.id}/open`] === null) await refundOrder(env, o, upd);
@@ -1107,16 +1118,17 @@ function runOrder(o, snap, now, busy, upd) {
       left -= count;
     }
   }
-  const st = pause ? "pause" : out > 0 ? "run" : "paid";
-  Object.assign(upd, { [P + "jobs"]: jobs, [P + "st"]: st, [P + "sent"]: sent, [P + "full"]: full, [P + "pause"]: pause || null });
-  Object.assign(o, { st, sent, full, pause });
+  const st = pause ? "pause" : out > 0 ? "run" : "paid", idle = st === "paid" ? o.idle || now : null; // idle: từ lúc nào không máy nào làm đơn này
+  Object.assign(upd, { [P + "jobs"]: jobs, [P + "st"]: st, [P + "sent"]: sent, [P + "full"]: full, [P + "pause"]: pause || null, [P + "idle"]: idle });
+  Object.assign(o, { st, sent, full, pause, idle });
 }
 
 // Nhắn khách / báo chủ shop, mỗi việc 1 lần (đánh dấu trong đơn). Tối đa vài đơn mỗi phút cho vừa giới hạn của Cloudflare.
 async function saleNotify(env, orders, now) {
   let budget = 3;
+  const later = {}; // đơn xong mà lượt này hết phần nhắn: mở lại để phút sau nhắn, nhắn xong mới đóng
   for (const o of orders) {
-    if (budget <= 0) break;
+    if (budget <= 0) { if (o.st === "done" && !o.nDone) later[`orders/${o.id}/open`] = true; continue; }
     const P = `orders/${o.id}/`, mark = {}, m = SALE_MSG[o.lang] || SALE_MSG.vi;
     const say = async (text) => { if (o.uid) await sayToCustomer(env, o, text); };
     const paidAlert = () => shopAlert(env, o, `💰 Đơn tự động ${o.id}: ${o.cards} thẻ cho ${o.tag} (${o.email}). ${o.src === "bal" ? "Trả bằng số dư" : "Đã nhận"} ${money(o)}${o.payer ? " từ " + o.payer : ""}.`);
@@ -1148,20 +1160,25 @@ async function saleNotify(env, orders, now) {
       }
       if (o.st === "done" && !o.nDone) {
         mark.nDone = now;
+        mark.open = null;
         await say(m.done(o));
         await shopAlert(env, o, `✅ Xong đơn ${o.id}: add ${o.sent}/${goalOf(o)} thẻ cho ${o.tag} (gói ${o.cards} thẻ${o.rsn ? ", web bán lại " + o.rsn : ""})` + (o.full ? `, ${o.full} acc không add được vì khách để đầy 100 lời mời (đã tính vào đơn)` : "") + ".");
       }
-      if (o.st === "paid" && started(o, now) && (o.go || o.paidAt) < now - STUCK_MS && !o.nStuck && !Object.keys(o.jobs || {}).length) {
-        mark.nStuck = now;
-        await shopAlert(env, o, `⚠ Đơn ${o.id} (${o.cards} thẻ cho ${o.tag}) đã trả tiền hơn 10 phút mà chưa có máy rảnh để add. Bật thêm máy ở mục 📱 Máy.`);
+      if (o.st === "paid" && o.idle && o.idle < now - STUCK_MS && o.nStuck !== o.idle) {
+        mark.nStuck = o.idle;
+        await shopAlert(env, o, `⚠ Đơn ${o.id} (${o.cards} thẻ cho ${o.tag}) đã chờ hơn 10 phút mà chưa có máy rảnh để add${o.sent ? ` tiếp (đã add ${o.sent}/${goalOf(o)} thẻ)` : ""}. Bật thêm máy ở mục 📱 Máy.`);
       }
-    } finally {
-      if (Object.keys(mark).length) {
-        budget--;
-        await fb(env, "PATCH", P.slice(0, -1), mark).catch(() => {});
-      }
+    } catch (_) { // chưa nhắn được khách (Firebase lỗi): không đánh dấu, phút sau nhắn lại; không chặn các đơn khác
+      budget--;
+      if (o.st === "done") later[P + "open"] = true;
+      continue;
+    }
+    if (Object.keys(mark).length) {
+      budget--;
+      await fb(env, "PATCH", P.slice(0, -1), mark).catch(() => {});
     }
   }
+  if (Object.keys(later).length) await fb(env, "PATCH", "", later);
 }
 
 async function sayToCustomer(env, o, text) {
@@ -1377,13 +1394,18 @@ async function creditTopup(env, o) {
 
 // Shop hủy đơn của web bán lại hoặc đơn khách trả bằng số dư: trả lại tiền phần thẻ chưa add. Lỗi thì giữ đơn mở, phút sau làm lại.
 async function refundOrder(env, o, upd) {
-  const P = `orders/${o.id}/`, back = Math.round((o.vnd || o.amt) * Math.max(0, o.cards - upd[P + "sent"]) / o.cards);
-  const r = !back ? "" : await (o.src === "bal" ? moveWallet(env, o.uid, "b" + o.id, back, { k: "back", o: o.id })
-    : moveBal(env, `${RS}/${o.rs}/acc`, o.id, back, async () => (await fb(env, "GET", P + "back")) !== null)).catch(() => "busy");
-  if (r) { delete upd[P + "open"]; return; }
-  upd[P + "back"] = back;
-  if (o.src === "api") upd[`${RS}/${o.rs}/acc/p/${o.id}`] = null;
-  else if (back) await tellWallet(env, o.uid, "back", { id: o.id, vnd: back }, o);
+  const P = `orders/${o.id}/`, bal = o.src === "bal", A = bal ? `${WAL}/${o.uid}/` : `${RS}/${o.rs}/`, id = (bal ? "b" : "") + o.id;
+  try {
+    // Lần trước đứt giữa chừng thì tiền đã cộng rồi: giữ đúng số đã cộng, dù từ đó máy add thêm.
+    const had = (bal && await fb(env, "GET", `${A}log/${id}/d`)) || await fb(env, "GET", `${A}acc/p/${id}`);
+    const back = had > 0 ? had : Math.round((o.vnd || o.amt) * Math.max(0, o.cards - upd[P + "sent"]) / o.cards);
+    const bad = !back ? "" : bal ? await moveWallet(env, o.uid, id, back, { k: "back", o: o.id })
+      : await moveBal(env, A + "acc", id, back, async () => (await fb(env, "GET", P + "back")) !== null);
+    if (bad) throw new Error(bad);
+    upd[P + "back"] = back;
+    if (!bal) upd[`${A}acc/p/${id}`] = null;
+    else if (back) await tellWallet(env, o.uid, "back", { id: o.id, vnd: back }, o).catch(() => {});
+  } catch (_) { delete upd[P + "open"]; }
 }
 
 const apiHits = new Map(); // shortcut: đếm riêng ở mỗi bản Worker đang chạy, đủ chặn vòng lặp lỗi; cần chặn chặt thì dùng Rate Limiting của Cloudflare
@@ -1558,13 +1580,14 @@ async function tellWallet(env, uid, kind, o, who) {
 }
 
 // Đặt đơn bằng số dư. Mã đơn do máy khách sinh (có giờ ở đầu): rớt mạng gửi lại đúng mã đó thì nhận lại đơn cũ, không trừ tiền lần nữa.
-async function orderByBalance(env, oid, who, pkg, now) {
+async function orderByBalance(env, oid, who, pkg, now, saw) {
   if (!/^o[a-z0-9]{12}$/.test(oid || "") || Math.abs(parseInt(oid.slice(1, 9), 36) - now) > 15 * 60000) return jres({ err: "clock" }, 400);
   if (!pkg.vnd) return jres({ err: "pkg" }, 400);
   const [old, used, mark] = await Promise.all([fb(env, "GET", `orders/${oid}`), fb(env, "GET", `${WAL}/${who.uid}/log/${oid}`), fb(env, "GET", `${WAL}/${who.uid}/acc/p/${oid}`)]);
   if (old) return old.uid === who.uid ? jres({ oid, order: old, existing: true }) : jres({ err: "busy" }, 409);
   if (used) return jres({ err: "busy" }, 409); // mã đã dùng cho đơn bị xóa: không cho lấy đơn miễn phí
   if (mark === null) {
+    if (stalePrice(saw, pkg.vnd)) return jres({ err: "price" }, 409);
     const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
     if (!snap || sellable(snap, open, now) < goalOf(pkg)) return jres({ err: "stock" }, 409);
   } else if (-mark !== pkg.vnd) return jres({ err: "busy" }, 409);
@@ -1637,12 +1660,13 @@ const patchTopup = (env, uid, id, more) => fbSwap(env, `${TOPQ}/${uid}`, cur => 
 // Shop quyết định 1 yêu cầu (Telegram, trang admin): lần bấm đầu thắng. Trả về yêu cầu đã quyết, null = không còn.
 async function decideTopup(env, id, ok, amt) {
   const uid = Object.entries((await fb(env, "GET", TOPQ)) || {}).find(([, t]) => t && t.id === id)?.[0];
-  let t = null;
+  let t = null, mine = false;
   if (uid) await fbSwap(env, `${TOPQ}/${uid}`, cur => {
+    mine = Boolean(cur) && !cur.dec;
     t = cur && cur.id === id ? { ...cur, dec: cur.dec || { ok, amt: amt || cur.amt, at: Date.now() } } : null;
     return t && !cur.dec ? t : undefined;
   });
-  if (t) await finishTopup(env, uid, t);
+  if (t && (mine || t.dec.at < Date.now() - 60000)) await finishTopup(env, uid, t); // nơi bấm sau không làm (và nhắn khách) lần nữa
   return t;
 }
 

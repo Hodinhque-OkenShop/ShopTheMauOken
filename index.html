@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-GIIzblU2e9Ty5kPYdh9ok9R4wG2Bssw+/GfcVtS3JVg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-U1zHKG4cGVFbzisOMX5wMbbj+Vj4L4ZXUI0t4IYrWog='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -118,12 +118,12 @@
       animation: glowPulse 7s ease-in-out infinite;
     }
     @keyframes waveDrift {
-      0% { transform: translate3d(-2%, 0, 0) rotate(-1.5deg) scale(1); }
-      100% { transform: translate3d(2%, -2%, 0) rotate(1.5deg) scale(1.06); }
+      0% { transform: translate3d(-2.5%, 1%, 0); }
+      100% { transform: translate3d(2.5%, -2.5%, 0); }
     }
     @keyframes glowPulse {
-      0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.95); }
-      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
     }
 
     /* ===== 4 thẻ màu bay qua bay lại ===== */
@@ -141,7 +141,7 @@
       width: clamp(58px, 6.8vw, 96px);
       height: auto;
       border-radius: 18%;
-      filter: drop-shadow(0 0 16px rgba(192, 132, 252, 0.6)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+      box-shadow: 0 0 26px rgba(192, 132, 252, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
       will-change: transform;
       animation-timing-function: ease-in-out;
       animation-iteration-count: infinite;
@@ -150,7 +150,7 @@
     .voucher-sky .fly.far {
       width: clamp(34px, 3.6vw, 52px);
       opacity: 0.45;
-      filter: blur(1px) drop-shadow(0 0 10px rgba(192, 132, 252, 0.5));
+      box-shadow: 0 0 16px rgba(192, 132, 252, 0.45);
       animation-direction: alternate-reverse;
     }
     .fly-1 { animation-name: flyA; animation-duration: 26s; animation-delay: -3s; }
@@ -215,9 +215,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(12, 4, 30, 0.55);
-      backdrop-filter: blur(14px) saturate(1.2);
-      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      background: rgba(16, 6, 40, 0.93);
       border-bottom: 1px solid var(--line);
     }
     .container {
@@ -332,12 +330,10 @@
     /* ===== Khung chính dạng kính mờ ===== */
     .card {
       position: relative;
-      background: linear-gradient(160deg, rgba(46, 18, 96, 0.72) 0%, rgba(16, 6, 40, 0.82) 100%);
+      background: linear-gradient(160deg, rgba(43, 17, 90, 0.9) 0%, rgba(17, 6, 42, 0.93) 100%); /* không dùng kính mờ: rất nặng khi cuộn */
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       padding: var(--card-pad);
-      backdrop-filter: blur(16px) saturate(1.2);
-      -webkit-backdrop-filter: blur(16px) saturate(1.2);
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .card::before {
@@ -1286,6 +1282,7 @@
     .auto-row { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; font-weight: 700; }
     .auto-qr { width: 9.5rem; height: auto; border-radius: 0.6rem; background: #ffffff; }
     .auto-small { font-size: 0.8rem !important; color: var(--text-soft); }
+    .auto-wait { text-align: center; font-size: 2rem; }
     .auto-err { color: #fca5a5; font-weight: 700; }
     .auto-bar { display: block; height: 0.55rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 0.6rem; }
     .auto-bar i { display: block; height: 100%; background: #4ade80; }
@@ -2158,7 +2155,7 @@
     @keyframes fiWingR { from { transform: rotate(-72deg) scaleX(1.03) rotate(72deg); } to { transform: rotate(9deg) rotate(-72deg) scaleX(0.74) rotate(72deg); } }
 
     /* Mây / nhân vật đang chạy: tuyết, sóng, thẻ bay phía sau đứng yên, bỏ kính mờ, để máy yếu không giật. */
-    .fx-on body > :not(.farm-in):not(.tip):not(.splash), .fx-on body > :not(.farm-in):not(.tip):not(.splash) *, .fx-on body > :not(.farm-in):not(.tip):not(.splash) *::before, .fx-on body > :not(.farm-in):not(.tip):not(.splash) *::after { animation-play-state: paused !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    .fx-on body > :not(.farm-in):not(.tip):not(.splash), .fx-on body > :not(.farm-in):not(.tip):not(.splash) *, .fx-on body > :not(.farm-in):not(.tip):not(.splash) *::before, .fx-on body > :not(.farm-in):not(.tip):not(.splash) *::after { animation-play-state: paused !important; }
 
     /* ==================== NHÂN VẬT CHỈ DẪN (Greg, Joan, Tilly, Mike) ==================== */
     /* --u = 1 điểm ảnh của màn hình game 1558 x 720; mọi số đo nhân vật lấy đúng từ clip. */
@@ -2257,14 +2254,13 @@
       width: 45%;
       height: 100%;
       background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.38), transparent);
-      transform: skewX(-20deg);
       animation: shineSweep 3.8s ease-in-out infinite;
       pointer-events: none;
       z-index: 1;
     }
     @keyframes shineSweep {
-      0%, 55% { left: -70%; }
-      85%, 100% { left: 130%; }
+      0%, 55% { transform: skewX(-20deg); }
+      85%, 100% { transform: translateX(445%) skewX(-20deg); }
     }
 
     /* ==================== KHUNG MỞ ĐẦU ==================== */
@@ -2502,12 +2498,12 @@
     .stock-fill::after {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: 0 0 0 -22.6px;
       background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px);
       animation: stockStripes 1.2s linear infinite;
     }
     @keyframes stockStripes {
-      to { background-position: 22.6px 0; }
+      to { transform: translateX(22.6px); }
     }
     .stock-meter.mid .stock-fill {
       background: linear-gradient(90deg, #f59e0b, #fbbf24);
@@ -2519,7 +2515,7 @@
       animation: stockPulse 1.2s ease-in-out infinite;
     }
     @keyframes stockPulse {
-      50% { filter: brightness(1.35); }
+      50% { opacity: 0.72; }
     }
     .stock-meter-note {
       margin-top: 0.4rem;
@@ -2642,8 +2638,6 @@
       padding: 2rem 0 1.4rem;
       border-top: 1px solid var(--line);
       background: linear-gradient(180deg, rgba(12, 4, 30, 0.35), rgba(7, 3, 15, 0.85));
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
     }
     .footer-grid {
       display: grid;
@@ -2751,9 +2745,7 @@
       padding: 0.6rem 0.6rem 0.6rem 1rem;
       border-radius: 1.1rem;
       border: 1px solid var(--line-strong);
-      background: rgba(20, 8, 48, 0.9);
-      backdrop-filter: blur(16px) saturate(1.3);
-      -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      background: rgba(20, 8, 48, 0.96);
       box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(168, 85, 247, 0.3);
       transform: translateY(140%);
       transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -2823,9 +2815,8 @@
       width: var(--s);
       height: var(--s);
       border-radius: 50%;
-      background: #ffffff;
+      background: radial-gradient(closest-side, #ffffff calc(92% - var(--b) * 35), transparent);
       opacity: var(--o);
-      filter: blur(var(--b));
       animation: flakeFall var(--d) linear var(--delay) infinite;
     }
     .season-layer .petal {
@@ -2868,18 +2859,18 @@
     }
     .theme-tet .bg-scene svg { filter: hue-rotate(100deg) saturate(1.2); }
     .theme-tet .bg-glow { filter: hue-rotate(100deg); }
-    .theme-tet header { background: rgba(40, 6, 6, 0.6); }
+    .theme-tet header { background: rgba(40, 6, 6, 0.93); }
     .theme-tet .card {
-      background: linear-gradient(160deg, rgba(110, 20, 20, 0.7) 0%, rgba(40, 8, 8, 0.85) 100%);
+      background: linear-gradient(160deg, rgba(100, 18, 18, 0.9) 0%, rgba(40, 8, 8, 0.94) 100%);
     }
     .theme-tet .cust-chat-head { background: linear-gradient(135deg, #b91c1c, #c2410c); }
     .theme-tet .cust-chat-window { background: linear-gradient(180deg, #3b0a0a 0%, #1a0505 100%); }
     .theme-tet .hero-kicker { background: rgba(239, 68, 68, 0.18); color: #fde68a; }
     .theme-tet .hc img:not(.santa-hat) { box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(253, 224, 71, 0.4), 0 0 26px rgba(251, 191, 36, 0.55); }
     .theme-tet .hero-glow { background: radial-gradient(circle, rgba(251, 191, 36, 0.4), rgba(239, 68, 68, 0) 70%); }
-    .theme-tet .voucher-sky .fly { filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.55)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45)); }
+    .theme-tet .voucher-sky .fly { box-shadow: none; }
     .theme-tet .site-footer { background: linear-gradient(180deg, rgba(40, 6, 6, 0.4), rgba(15, 3, 3, 0.9)); }
-    .theme-tet .sticky-bar { background: rgba(48, 8, 8, 0.92); }
+    .theme-tet .sticky-bar { background: rgba(48, 8, 8, 0.96); }
     .theme-noel .hero-kicker { border-color: rgba(134, 239, 172, 0.55); }
     .theme-noel .hero-kicker .ico { color: #86efac; }
 
@@ -2936,7 +2927,7 @@
       display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center;
       position: sticky; top: 3.9rem; z-index: 6; padding: 0.5rem;
       border: 1px solid var(--line); border-radius: 1rem;
-      background: rgba(14, 6, 36, 0.94); backdrop-filter: blur(10px);
+      background: rgba(14, 6, 36, 0.97);
     }
     .adm-tab {
       border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--text-soft);
@@ -5930,6 +5921,9 @@
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val || "").trim());
     }
 
+    // Mạng yếu treo giữa chừng: quá 30 giây thì bỏ, báo lỗi để khách bấm lại (không có thì nút mờ mãi). Trình duyệt cũ thì thôi.
+    const netWait = () => (AbortSignal.timeout ? { signal: AbortSignal.timeout(30000) } : {});
+
     // ---------- Đăng nhập Firebase qua REST API (không cần thư viện ngoài) ----------
     // Mỗi phiên lưu idToken (hết hạn sau 1 giờ) và refreshToken (dùng để lấy idToken mới).
     function createFirebaseSession(storageKey) {
@@ -5957,11 +5951,19 @@
         try { localStorage.removeItem(storageKey); } catch (_) {}
       }
 
+      // Tab khác đăng nhập / đăng xuất: theo phiên mới. Không theo thì lúc tab này làm mới phiên sẽ ghi đè, khách bị đăng xuất.
+      window.addEventListener("storage", e => {
+        if (e.key !== storageKey) return;
+        const was = session;
+        try { session = JSON.parse(e.newValue || "null"); } catch (_) { session = null; }
+        if (was && !isAdminRoute && (was.uid !== session?.uid || was.email !== session?.email)) location.reload();
+      });
+
       async function callAuth(url, body, isForm) {
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": isForm ? "application/x-www-form-urlencoded" : "application/json" },
-          body: isForm ? body : JSON.stringify(body)
+          body: isForm ? body : JSON.stringify(body), ...netWait()
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -6032,7 +6034,7 @@
         const token = await fbSession.getIdToken(forceRefresh);
         const sep = path.includes("?") ? "&" : "?";
         return fetch(`${FIREBASE_DB_URL}/${path}${sep}auth=${encodeURIComponent(token)}`, {
-          cache: "no-store",
+          cache: "no-store", ...netWait(),
           ...options
         });
       };
@@ -6784,8 +6786,10 @@
         && prevKeys.length <= keys.length
         && prevKeys.every((k, i) => k === keys[i]);
 
-      const wasAtBottom = custMessages.scrollHeight - custMessages.scrollTop - custMessages.clientHeight < 40;
-      const prevScrollTop = custMessages.scrollTop;
+      // Khung chat đang đóng thì không đo: đo là bắt trình duyệt dựng lại cả trang. Lúc mở khung tự cuộn xuống cuối.
+      const chatOpen = custChatWindow.classList.contains("open");
+      const wasAtBottom = chatOpen && custMessages.scrollHeight - custMessages.scrollTop - custMessages.clientHeight < 40;
+      const prevScrollTop = chatOpen ? custMessages.scrollTop : 0;
 
       if (!canAppend) {
         custMessages.innerHTML = "";
@@ -6834,6 +6838,7 @@
 
       noteAdminReply(latestAdminTs);
 
+      if (!chatOpen) return;
       if (wasAtBottom || entries.length <= 2) {
         custMessages.scrollTop = custMessages.scrollHeight;
       } else if (!canAppend) {
@@ -7341,24 +7346,27 @@
     }
     const threadMsgs = id => Object.entries(allThreadsCache[id]?.messages || {}).filter(([, m]) => m && typeof m === "object" && (m.text || m.media)).sort(byServerOrder);
     const lastCustAt = id => threadMsgs(id).reduce((n, [k, m]) => (m.sender === "customer" ? Math.max(n, msgAt(k, m)) : n), 0);
-    function unreadCount(id) {
+    function unreadCount(id, msgs = threadMsgs(id)) {
       const read = Number(allThreadsCache[id]?.meta?.adminReadTs) || 0;
-      return threadMsgs(id).filter(([k, m]) => m.sender === "customer" && msgAt(k, m) > read).length;
+      return msgs.filter(([k, m]) => m.sender === "customer" && msgAt(k, m) > read).length;
     }
 
     const ORDER_PAID = ["paid", "run", "pause", "done"];
-    function ordersOf(id) {
-      return Object.entries({ ...care.orders, ...ordState.list }).filter(([, o]) => o && o.uid === id).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+    // Đơn xếp sẵn theo khách, mới nhất trước: { uid: [[mã đơn, đơn], …] }.
+    function ordersByUid() {
+      const by = {};
+      for (const x of Object.entries({ ...care.orders, ...ordState.list }).sort((a, b) => (a[0] < b[0] ? 1 : -1))) if (x[1]?.uid) (by[x[1].uid] ||= []).push(x);
+      return by;
     }
-    function person(id) {
-      const meta = allThreadsCache[id]?.meta || {}, acc = care.acc[id], msgs = threadMsgs(id), last = msgs[msgs.length - 1], orders = ordersOf(id);
+    function person(id, by = ordersByUid()) {
+      const meta = allThreadsCache[id]?.meta || {}, acc = care.acc[id], msgs = threadMsgs(id), last = msgs[msgs.length - 1], orders = by[id] || [];
       return {
         id, acc, orders, last,
         // Email của tài khoản là thật (Firebase giữ); email trong chat là khách tự gõ.
         email: acc?.email || getThreadEmail(meta, id),
         lang: acc?.lang || orders.find(([, o]) => o.lang)?.[1].lang || "",
         at: last ? msgAt(last[0], last[1]) : acc ? Number(acc.at) || 0 : Math.min(Number(meta.updatedAt) || 0, Date.now()),
-        unread: unreadCount(id),
+        unread: unreadCount(id, msgs),
         cps: Object.keys(care.cp).filter(oid => care.cp[oid]?.uid === id),
         bought: orders.some(([, o]) => ORDER_PAID.includes(o.st))
       };
@@ -7378,16 +7386,18 @@
 
     // Kênh ảo "🛒 Tạo đơn" (Worker chép tin tạo đơn qua Telegram vào đây): luôn ở đầu, chỉ để xem.
     const ORD_CH = "tgorders";
+    // Giống hệt thì không vẽ lại: danh sách dài không giật, và không nuốt mất cú bấm đang dở.
+    const setHtml = (el, html) => { if (el.mxHtml !== html || !el.firstChild) el.innerHTML = el.mxHtml = html; };
     function renderAdminChatUI() {
       if (!isAdminMode) return;
-      const people = [...new Set([...Object.keys(allThreadsCache), ...Object.keys(care.acc)])].map(person)
+      const by = ordersByUid(), people = [...new Set([...Object.keys(allThreadsCache), ...Object.keys(care.acc)])].map(id => person(id, by))
         .sort((a, b) => (b.id === ORD_CH) - (a.id === ORD_CH) || b.at - a.at);
       const customers = people.filter(p => p.id !== ORD_CH);
 
-      mxEl.Filters.innerHTML = MX_FILTERS.map(([k, label, f]) => {
+      setHtml(mxEl.Filters, MX_FILTERS.map(([k, label, f]) => {
         const n = customers.filter(f).length;
         return `<button type="button" class="mx-chip${care.filter === k ? " on" : ""}${k !== "all" && k !== "acc" && k !== "buy" && n ? " hot" : ""}" data-f="${k}" aria-pressed="${care.filter === k}">${label} <b>${n}</b></button>`;
-      }).join("");
+      }).join(""));
 
       if (!activeAdminThreadId || !people.some(p => p.id === activeAdminThreadId)) {
         activeAdminThreadId = (customers.find(p => p.last) || people[0])?.id || null;
@@ -7397,7 +7407,7 @@
       const q = care.q.trim().toLowerCase(), f = MX_FILTERS.find(x => x[0] === care.filter)[2];
       const shown = people.filter(p => p.id === ORD_CH ? care.filter === "all" && !q : f(p) && (!q || p.id === care.codeUid
         || [p.email, care.nt[p.id], ...p.orders.map(([oid, o]) => `${oid} ${o.tag || ""}`), ...threadMsgs(p.id).map(([, m]) => m.text)].join("\n").toLowerCase().includes(q)));
-      adminThreadList.innerHTML = shown.map(p => {
+      setHtml(adminThreadList, shown.map(p => {
         const meta = allThreadsCache[p.id]?.meta || {}, active = p.id === activeAdminThreadId, unread = p.unread && !active;
         const preview = p.id === ORD_CH ? meta.lastMessage : p.last ? (p.last[1].sender === "admin" ? "Bạn: " : "") + (viCache.get(p.last[1].text) || p.last[1].text) : p.acc ? "Đã đăng ký, chưa nhắn tin" : "Chưa nhắn tin";
         return `<button type="button" class="admin-thread-item${active ? " active" : ""}${unread ? " unread" : ""}${p.id === ORD_CH ? " ord-ch" : ""}" data-id="${escapeHtml(p.id)}"${active ? ' aria-current="true"' : ""}>
@@ -7406,7 +7416,7 @@
             <span class="thread-name"><span>${escapeHtml(p.email)}</span>${p.id === ORD_CH ? "" : `<time>${escapeHtml(mxTime(p.at))}</time>`}</span>
             <span class="thread-preview"><span>${p.cps.length ? "⚠ " : ""}${escapeHtml(preview || "")}</span>${unread ? `<span class="unread-badge" aria-label="${p.unread} tin chưa đọc">${p.unread}</span>` : ""}</span>
           </span></button>`;
-      }).join("") || `<div class="admin-thread-empty">${q ? "Không tìm thấy ai." : care.filter === "all" ? "Chưa có khách nhắn tin..." : "Không có khách nào ở mục này."}</div>`;
+      }).join("") || `<div class="admin-thread-empty">${q ? "Không tìm thấy ai." : care.filter === "all" ? "Chưa có khách nhắn tin..." : "Không có khách nào ở mục này."}</div>`);
       updateChatTabBadge();
       renderMxChat(people.find(p => p.id === activeAdminThreadId));
     }
@@ -8408,6 +8418,7 @@
         canceled: "Đơn đã hủy.", newOrder: "Tạo đơn mới", chat: "Chat với shop",
         errStock: "Shop đang không đủ thẻ cho gói này. Chọn gói nhỏ hơn hoặc chat với shop.",
         errBusy: "Đang có nhiều người mua gói này cùng lúc, thử lại sau 1 phút.",
+        errPrice: "Shop vừa đổi bảng giá. Bạn xem lại gói và giá rồi bấm lại nhé (chưa được thì đợi 1 phút).", hasWait: "Bạn còn đơn này chưa trả tiền. Trả tiền hoặc hủy đơn này trước rồi mới tạo đơn mới được.",
         errTag: "Mã tag không đúng (ví dụ #9Y8U7I6O).", errEmail: "Email không đúng.", errNet: "Lỗi kết nối, bạn thử lại nhé.",
         binErr: "Shop chưa đọc được Binance lúc này; shop xem lại mỗi phút, bạn không cần làm gì thêm.",
         resume: "Đơn của bạn:", rWait: "chờ chuyển tiền", rRun: "đang add {sent}/{cards} thẻ", rPause: "tạm dừng tới {time}", rDone: "xong {sent} thẻ",
@@ -8433,6 +8444,7 @@
         canceled: "The order was cancelled.", newOrder: "New order", chat: "Chat with the shop",
         errStock: "The shop doesn't have enough vouchers for this package right now. Pick a smaller package or chat with the shop.",
         errBusy: "Many people are buying this package right now. Try again in 1 minute.",
+        errPrice: "The shop just changed its prices. Check the package and price, then try again (if it still fails, wait 1 minute).", hasWait: "You still have this unpaid order. Pay for it or cancel it before creating a new one.",
         errTag: "That farm tag doesn't look right (e.g. #9Y8U7I6O).", errEmail: "That email doesn't look right.", errNet: "Connection error, please try again.",
         binErr: "The shop can't read Binance right now; we check again every minute, nothing else to do.",
         resume: "Your instant order:", rWait: "waiting for payment", rRun: "adding {sent}/{cards}", rPause: "paused until {time}", rDone: "done, {sent} vouchers",
@@ -8458,6 +8470,7 @@
         canceled: "ยกเลิกออเดอร์แล้ว", newOrder: "สร้างออเดอร์ใหม่", chat: "แชทกับร้าน",
         errStock: "ตอนนี้ร้านมี vouchers ไม่พอสำหรับแพ็กนี้ เลือกแพ็กที่เล็กลงหรือแชทกับร้าน",
         errBusy: "มีคนซื้อแพ็กนี้พร้อมกันหลายคน ลองใหม่ใน 1 นาที",
+        errPrice: "ร้านเพิ่งเปลี่ยนราคา ตรวจสอบแพ็กและราคาแล้วลองกดใหม่ (ถ้ายังไม่ได้ให้รอ 1 นาที)", hasWait: "คุณยังมีออเดอร์นี้ที่ยังไม่ได้จ่าย กรุณาจ่ายหรือยกเลิกก่อนสร้างออเดอร์ใหม่",
         errTag: "แท็กฟาร์มไม่ถูกต้อง (เช่น #9Y8U7I6O)", errEmail: "อีเมลไม่ถูกต้อง", errNet: "เชื่อมต่อไม่ได้ ลองอีกครั้งนะ",
         binErr: "ร้านยังอ่าน Binance ไม่ได้ตอนนี้ จะตรวจใหม่ทุกนาที คุณไม่ต้องทำอะไรเพิ่ม",
         resume: "ออเดอร์ของคุณ:", rWait: "รอโอนเงิน", rRun: "กำลังแอด {sent}/{cards}", rPause: "หยุดถึง {time}", rDone: "เสร็จ {sent} vouchers",
@@ -8483,6 +8496,7 @@
         canceled: "تم إلغاء الطلب.", newOrder: "طلب جديد", chat: "تحدّث مع المتجر",
         errStock: "لا يملك المتجر ما يكفي من الـ vouchers لهذه الباقة الآن. اختر باقة أصغر أو تحدّث مع المتجر.",
         errBusy: "كثيرون يشترون هذه الباقة الآن. حاول بعد دقيقة.",
+        errPrice: "غيّر المتجر الأسعار للتو. راجع الباقة والسعر ثم حاول مجددًا (إن لم ينجح فانتظر دقيقة).", hasWait: "لديك هذا الطلب غير المدفوع. ادفعه أو ألغِه قبل إنشاء طلب جديد.",
         errTag: "وسم المزرعة غير صحيح (مثال #9Y8U7I6O).", errEmail: "البريد الإلكتروني غير صحيح.", errNet: "خطأ في الاتصال، حاول مرة أخرى.",
         binErr: "لا يستطيع المتجر قراءة Binance الآن؛ سنتحقق مجددًا كل دقيقة، لا داعي لفعل شيء.",
         resume: "طلبك الفوري:", rWait: "بانتظار الدفع", rRun: "جارٍ الإضافة {sent}/{cards}", rPause: "متوقف حتى {time}", rDone: "تم، {sent} vouchers",
@@ -8508,6 +8522,7 @@
         canceled: "បានបោះបង់ការបញ្ជាទិញ។", newOrder: "ការបញ្ជាទិញថ្មី", chat: "ឆាតជាមួយហាង",
         errStock: "ហាងមិនមាន vouchers គ្រប់សម្រាប់កញ្ចប់នេះទេឥឡូវ។ ជ្រើសកញ្ចប់តូចជាង ឬឆាតជាមួយហាង។",
         errBusy: "មានមនុស្សច្រើនកំពុងទិញកញ្ចប់នេះ។ សាកម្ដងទៀតក្នុង 1 នាទី។",
+        errPrice: "ហាងទើបតែប្ដូរតម្លៃ។ សូមពិនិត្យកញ្ចប់ និងតម្លៃ រួចចុចម្ដងទៀត (បើនៅមិនបាន សូមរង់ចាំ 1 នាទី)។", hasWait: "អ្នកនៅមានការបញ្ជាទិញនេះដែលមិនទាន់បង់ប្រាក់។ សូមបង់ប្រាក់ ឬបោះបង់វាសិន មុនបង្កើតថ្មី។",
         errTag: "ស្លាកកសិដ្ឋានមិនត្រឹមត្រូវ (ឧ. #9Y8U7I6O)។", errEmail: "អ៊ីមែលមិនត្រឹមត្រូវ។", errNet: "បញ្ហាការតភ្ជាប់ សូមសាកម្ដងទៀត។",
         binErr: "ហាងមិនទាន់អាន Binance បានទេឥឡូវ ហាងពិនិត្យរៀងរាល់នាទី អ្នកមិនបាច់ធ្វើអ្វីទេ។",
         resume: "ការបញ្ជាទិញរបស់អ្នក៖", rWait: "រង់ចាំបង់ប្រាក់", rRun: "កំពុងបន្ថែម {sent}/{cards}", rPause: "ផ្អាករហូតដល់ {time}", rDone: "រួច {sent} vouchers",
@@ -8533,6 +8548,7 @@
         canceled: "Pesanan dibatalkan.", newOrder: "Pesanan baru", chat: "Chat dengan toko",
         errStock: "Toko sedang tidak punya cukup vouchers untuk paket ini. Pilih paket lebih kecil atau chat dengan toko.",
         errBusy: "Banyak orang membeli paket ini bersamaan. Coba lagi dalam 1 menit.",
+        errPrice: "Toko baru saja mengubah harga. Periksa paket dan harganya, lalu coba lagi (jika masih gagal, tunggu 1 menit).", hasWait: "Kamu masih punya pesanan ini yang belum dibayar. Bayar atau batalkan dulu sebelum membuat pesanan baru.",
         errTag: "Tag farm tidak valid (contoh #9Y8U7I6O).", errEmail: "Email tidak valid.", errNet: "Kesalahan koneksi, coba lagi ya.",
         binErr: "Toko belum bisa membaca Binance saat ini; kami memeriksa ulang setiap menit, kamu tidak perlu melakukan apa-apa.",
         resume: "Pesananmu:", rWait: "menunggu pembayaran", rRun: "menambahkan {sent}/{cards}", rPause: "dijeda sampai {time}", rDone: "selesai, {sent} vouchers",
@@ -8558,6 +8574,7 @@
         canceled: "Nakansela ang order.", newOrder: "Bagong order", chat: "Mag-chat sa shop",
         errStock: "Kulang ang vouchers ng shop para sa package na ito ngayon. Pumili ng mas maliit na package o mag-chat sa shop.",
         errBusy: "Maraming bumibili ng package na ito ngayon. Subukan ulit pagkalipas ng 1 minuto.",
+        errPrice: "Kakabago lang ng presyo ng shop. Tingnan muli ang package at presyo, saka subukan ulit (kung ayaw pa rin, maghintay ng 1 minuto).", hasWait: "May order ka pang hindi bayad. Bayaran o kanselahin muna ito bago gumawa ng bago.",
         errTag: "Mali ang farm tag (hal. #9Y8U7I6O).", errEmail: "Mali ang email.", errNet: "May problema sa koneksyon, subukan ulit.",
         binErr: "Hindi pa mabasa ng shop ang Binance ngayon; susuriin ulit namin bawat minuto, wala ka nang kailangang gawin.",
         resume: "Ang instant order mo:", rWait: "naghihintay ng bayad", rRun: "nagdadagdag {sent}/{cards}", rPause: "naka-pause hanggang {time}", rDone: "tapos, {sent} vouchers",
@@ -8583,6 +8600,7 @@
         canceled: "订单已取消。", newOrder: "新订单", chat: "联系店铺",
         errStock: "店铺目前的礼券不够这个套餐。请选择较小的套餐，或联系店铺。",
         errBusy: "现在有很多人在购买这个套餐，请 1 分钟后再试。",
+        errPrice: "店铺刚刚调整了价格。请确认套餐和价格后再试（如仍不行，请等 1 分钟）。", hasWait: "您还有这个订单未付款。请先付款或取消，再创建新订单。",
         errTag: "农场标签不正确（例如 #9Y8U7I6O）。", errEmail: "邮箱不正确。", errNet: "网络错误，请重试。",
         binErr: "店铺暂时无法读取 Binance；我们每分钟会再检查一次，您不需要做任何事。",
         resume: "您的订单：", rWait: "等待付款", rRun: "正在添加 {sent}/{cards} 张", rPause: "暂停至 {time}", rDone: "已完成 {sent} 张",
@@ -8608,6 +8626,7 @@
         canceled: "訂單已取消。", newOrder: "新訂單", chat: "聯絡店家",
         errStock: "店家目前的禮券不夠這個方案。請選擇較小的方案，或聯絡店家。",
         errBusy: "現在有很多人在購買這個方案，請 1 分鐘後再試。",
+        errPrice: "店家剛剛調整了價格。請確認方案和價格後再試（如仍不行，請等 1 分鐘）。", hasWait: "您還有這個訂單未付款。請先付款或取消，再建立新訂單。",
         errTag: "農場標籤不正確（例如 #9Y8U7I6O）。", errEmail: "Email 不正確。", errNet: "網路錯誤，請重試。",
         binErr: "店家暫時無法讀取 Binance；我們每分鐘會再檢查一次，您不需要做任何事。",
         resume: "您的訂單：", rWait: "等待付款", rRun: "正在新增 {sent}/{cards} 張", rPause: "暫停至 {time}", rDone: "已完成 {sent} 張",
@@ -9378,13 +9397,13 @@
       pin4: false, oldPin: "", // khách còn mã 4 số; mã 4 số vừa gõ lúc đăng nhập (khỏi hỏi lại khi đổi)
       err: "", note: "", busy: false, timer: 0, clock: 0,
       rp: { oid: "", kind: "", text: "" }, rv: { stars: 0, text: "" }, next: "", // khiếu nại, đánh giá đang viết; màn hình mở sau khi đăng nhập
-      w: null, pay: "", amt: 0, via: "momo", plain: false, from: "", boid: "", // số dư (null: chưa đọc được), cách trả khách chọn, số tiền nạp, mã đơn đang gửi
+      w: null, pay: "", amt: 0, via: "momo", plain: false, from: "", boid: "", seen: null, // số dư (null: chưa đọc được), cách trả khách chọn, số tiền nạp, mã đơn đang gửi
       reset: urlParams.get("mode") === "signIn" ? String(urlParams.get("oobCode") || "") : ""
     };
     // Quên PIN = gửi link đăng nhập về email: Firebase khóa sửa mẫu thư "đặt lại mật khẩu" của dự án này,
     // nên link đó không trỏ về shop được; link đăng nhập thì quay về đúng trang này rồi đặt PIN mới.
     const RESET_EMAIL_KEY = "hayday_pin_reset_email";
-    const AUTO_FORMS = ["login", "reset", "pin6", "new", "report", "review", "wallet"]; // màn hình có ô nhập: không tự vẽ lại lúc khách đang gõ
+    const AUTO_FORMS = ["wait", "login", "reset", "pin6", "new", "report", "review", "wallet"]; // màn hình có ô nhập: không tự vẽ lại lúc khách đang gõ
     // Máy này đã từng đăng nhập: lần sau mở thẳng tab Đăng nhập, máy mới thì mở tab Đăng ký.
     const HAS_ACC_KEY = "hayday_has_account";
     const autoNewHere = () => { try { return !localStorage.getItem(HAS_ACC_KEY); } catch { return true; } };
@@ -9401,7 +9420,7 @@
     const ordEach = per => Math.ceil(per / 3) * 3;
     const ordGoal = o => (o.m && o.per ? Math.max(Number(o.cards) || 0, o.m * ordEach(o.per)) : Number(o.cards) || 0);
     // Giống Worker (started): bot chia máy khi khách bấm "Tôi đã đọc, bắt đầu" hoặc 10 phút sau khi nhận tiền.
-    const autoStarted = o => o.src === "admin" || Boolean(o.go) || Date.now() > (Number(o.paidAt) || 0) + 10 * 60000 || Object.keys(o.jobs || {}).length > 0;
+    const autoStarted = o => o.src === "admin" || Boolean(o.go) || realNow() > (Number(o.paidAt) || 0) + 10 * 60000 || Object.keys(o.jobs || {}).length > 0;
     const autoIds = () => Object.keys(auto.orders).sort().reverse();
     const autoTo = o => o.tag || o.note || "";
     // Khiếu nại được mọi đơn, trừ đơn chưa trả tiền (đang chờ, khách tự hủy).
@@ -9421,7 +9440,7 @@
     // Thanh nhỏ dưới đáy: đơn chưa xong mới nhất (hoặc đơn vừa xong trong 1 giờ), bấm để xem.
     function renderAutoBar() {
       const ids = autoIds();
-      const id = ids.find(i => auto.orders[i].open) || ids.find(i => auto.orders[i].st === "done" && Date.now() - (auto.orders[i].doneAt || 0) < 3600e3);
+      const id = ids.find(i => auto.orders[i].open) || ids.find(i => auto.orders[i].st === "done" && realNow() - (auto.orders[i].doneAt || 0) < 3600e3);
       autoResume.hidden = !id || isAdminRoute || !autoUser();
       if (autoResume.hidden) return;
       const o = auto.orders[id];
@@ -9443,11 +9462,28 @@
       document.getElementById("wayAutoPrice").textContent = low ? autoFill(t.p1Price, { cards: formatCards(low.cards), price: formatUsd(low.usd) }) : "";
       renderAutoBar();
       if (autoModal.open && !AUTO_FORMS.includes(auto.view)) autoRender();
+      autoPrices();
+    }
+
+    // Bảng giá đổi lúc khách đang mua dở: giữ đúng gói khách chọn (không phải thứ tự trong danh sách), đổi giá thì báo.
+    function autoPrices() {
+      const was = auto.seen, list = autoPkgs();
+      if (!was || JSON.stringify(was) === JSON.stringify(list)) return;
+      auto.seen = list;
+      const p = was[auto.pick];
+      if (p) auto.pick = list.findIndex(x => x.cards === p.cards);
+      const q = list[auto.pick], tagEl = document.getElementById("autoTag"), typing = tagEl && document.activeElement === tagEl;
+      if (p && (!q || q.usd !== p.usd || q.vnd !== p.vnd)) auto.err = autoT().errPrice;
+      if (auto.view !== "new" || !autoModal.open) return;
+      if (tagEl) auto.tag = tagEl.value;
+      autoRender();
+      if (typing) document.getElementById("autoTag")?.focus();
     }
 
     async function autoApi(route, body) {
-      const token = await customerAuth.getIdToken();
-      const res = await fetch(SHOP_NOTIFY_URL + route, { method: "POST", body: JSON.stringify({ token, ...body }) });
+      const run = async fresh => fetch(SHOP_NOTIFY_URL + route, { method: "POST", ...netWait(), body: JSON.stringify({ token: await customerAuth.getIdToken(fresh), ...body }) });
+      let res = await run(false);
+      if (res.status === 401) res = await run(true); // đồng hồ máy khách từng chạy sai: tưởng phiên còn hạn
       return { status: res.status, data: await res.json().catch(() => ({})) };
     }
 
@@ -9465,15 +9501,18 @@
     async function autoLoad() {
       try {
         if (!autoUser()) return;
-        const res = await firebaseDbFetch(customerAuth, `ordu/${encodeURIComponent(customerAuth.uid)}.json`);
+        const uid = customerAuth.uid, got = {};
+        const res = await firebaseDbFetch(customerAuth, `ordu/${encodeURIComponent(uid)}.json`);
         if (!res.ok) return;
         const idx = await res.json();
         const ids = (typeof idx === "string" ? [idx] : Object.keys(idx || {})).sort().slice(-50);
         await Promise.all(ids.filter(id => !auto.orders[id] || auto.orders[id].open || (auto.orders[id].cp && !auto.orders[id].cp.ok)).map(async id => {
           const r = await firebaseDbFetch(customerAuth, `orders/${id}.json`);
           const o = r.ok ? await r.json() : null;
-          if (o) auto.orders[id] = o;
+          if (o) got[id] = o;
         }));
+        if (uid !== customerAuth.uid) return; // vừa đăng xuất / đổi tài khoản: bỏ đơn của người trước
+        Object.assign(auto.orders, got);
         auto.loaded = true;
         renderAutoBar();
         if (autoModal.open && !AUTO_FORMS.includes(auto.view)) autoRender();
@@ -9520,8 +9559,8 @@
     async function walletLoad() {
       try {
         if (!autoUser() || auto.busy) return;
-        const was = JSON.stringify(auto.w), r = await autoApi("wallet", {});
-        if (!Array.isArray(r.data.log) || auto.busy) return;
+        const uid = customerAuth.uid, was = JSON.stringify(auto.w), r = await autoApi("wallet", {});
+        if (!Array.isArray(r.data.log) || auto.busy || uid !== customerAuth.uid) return;
         walletTake(r.data);
         if (!autoModal.open || was === JSON.stringify(auto.w) || !["wallet", "new", "list"].includes(auto.view)) return;
         const typing = document.activeElement?.matches("#autoTag, #walAmt") && document.activeElement;
@@ -9589,7 +9628,7 @@
     function autoErrText(x) {
       const t = autoT(), c = String(x?.message || x || "");
       if (/TOO_MANY/.test(c)) return t.errMany;
-      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail, login: t.loginNote, bal: walT().errBal }[c] || t.errNet;
+      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail, login: t.loginNote, bal: walT().errBal, price: t.errPrice, pkg: t.errPrice }[c] || t.errNet;
     }
 
     // ==================== NHÂN VẬT CHỈ DẪN ====================
@@ -9754,10 +9793,10 @@
             return `<div class="auto-item"><button type="button" class="auto-ord${o.open ? " open" : ""}" data-a="open" data-v="${e(id)}">
               <span class="auto-ord-head"><b>${e(formatCards(o.cards))} ${e(unit)} → ${e(autoTo(o))}</b><span>${e(autoWhen(o.at || 0))}</span></span>
               <span class="auto-ord-st">${e(autoState(o))} · ${e(id)}</span>${running ? autoBarHtml(o) : ""}</button>${report(id, o)}</div>`;
-          }).join("") : `<p>${e(t.empty)}</p>`}</div>
+          }).join("") : `<p>${e(auto.loaded ? t.empty : t.errNet)}</p>`}</div>
           ${note}${err}<div class="auto-actions">${btn("new", t.add)}${chat}</div>`;
       } else if (auto.view === "new") {
-        const list = autoPkgs(), p = list[auto.pick], pay = p && payOf(p), lack = p && pay === "bal" && auto.w.bal < p.vnd;
+        const list = auto.seen = autoPkgs(), p = list[auto.pick], pay = p && payOf(p), lack = p && pay === "bal" && auto.w.bal < p.vnd;
         const way = (k, name, price, sub) => `<button type="button" class="auto-pkg${pay === k ? " on" : ""}" role="radio" aria-checked="${pay === k}" data-a="pay" data-v="${k}"><b>${e(name)}</b><em dir="ltr">${e(price)}</em>${sub ? `<span>${e(sub)}</span>` : ""}</button>`;
         // Tài khoản mới chưa có đơn vào thẳng đây: vẫn cần nút Đăng xuất cho máy dùng chung.
         html = pin4 + (Object.keys(auto.orders).length ? "" : who) + walBar + note + (!list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
@@ -9823,7 +9862,15 @@
 
     async function autoOpen(oid, view) {
       auto.err = ""; auto.note = "";
-      if (autoUser()) await Promise.all([auto.loaded || autoLoad(), walletLoad()]);
+      if (autoUser() && !auto.loaded) {
+        // Mạng chậm: mở cửa sổ ngay cho khách thấy đang tải.
+        auto.view = "wait";
+        document.getElementById("autoTitle").textContent = autoT().mine;
+        autoBody.innerHTML = `<p class="auto-wait" role="status">⏳</p>`;
+        if (!autoModal.open) autoModal.showModal();
+        await Promise.all([autoLoad(), walletLoad()]);
+        if (!autoModal.open) return; // khách đóng trong lúc chờ
+      } else walletLoad();
       if (auto.reset) auto.view = "reset";
       else if (!autoUser()) { auto.view = "login"; auto.signup = !view && autoNewHere(); auto.next = view || ""; if (view === "review") auto.note = careT().vNeed; }
       else if (view) { auto.view = view; auto.pick = -1; }
@@ -9965,7 +10012,7 @@
         const p = autoPkgs()[auto.pick], bal = payOf(p) === "bal";
         // Mã đơn do máy này đặt và giữ tới khi có trả lời: rớt mạng bấm lại thì không bị trừ tiền 2 lần.
         if (bal && !auto.boid) auto.boid = "o" + Math.round(realNow()).toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
-        const r = await autoApi("order", { cards: p.cards, tag, lang: selectedLang, ...(bal ? { pay: "bal", oid: auto.boid } : {}) });
+        const r = await autoApi("order", { cards: p.cards, price: bal ? p.vnd : p.usd, tag, lang: selectedLang, ...(bal ? { pay: "bal", oid: auto.boid } : {}) });
         if (r.data.order || r.data.err) auto.boid = "";
         if (bal) autoApi("wallet", {}).then(x => { if (Array.isArray(x.data.log)) auto.w = x.data; }).catch(() => {});
         if (!r.data.order) {
@@ -9975,6 +10022,7 @@
         }
         auto.orders[r.data.oid] = r.data.order;
         Object.assign(auto, { oid: r.data.oid, view: "order", tag: "", pick: -1, pay: "", from: "" });
+        if (!bal && (r.data.order.cards !== p.cards || r.data.order.tag !== tag)) auto.note = t.hasWait; // còn đơn khác chưa trả: shop trả về đơn đó
       } else if (["topup", "claim", "untop"].includes(a)) {
         const r = await autoApi("wallet/" + { topup: "top", claim: "claim", untop: "cancel" }[a], { amt: auto.amt, via: auto.via, lang: selectedLang });
         if (Array.isArray(r.data.log)) { if (a === "untop") auto.w = r.data; else walletTake(r.data); }
@@ -10882,7 +10930,7 @@
     }
     function observeReveal(nodes) {
       nodes.forEach(n => { if (!n.classList.contains("in")) revealPending.add(n); });
-      checkReveal();
+      requestAnimationFrame(checkReveal);
     }
     document.documentElement.classList.add("js-reveal");
     window.addEventListener("scroll", checkReveal, { passive: true });
@@ -12141,13 +12189,18 @@
       b.disabled = true;
       try {
         // Giữ open để Worker còn thấy đơn và gỡ lệnh khỏi các máy; Worker tự đóng đơn sau đó.
-        await botFetch(`orders/${oid}/st.json`, { method: "PUT", body: JSON.stringify("cancel") });
-        o.st = "cancel";
+        // Danh sách có thể cũ tới 30 giây: đơn vừa xong thì không hủy nữa.
+        const cur = await orderNow(oid);
+        if (cur.open && cur.st !== "cancel") await botFetch(`orders/${oid}/st.json`, { method: "PUT", body: JSON.stringify("cancel") });
+        else adminSay("Đơn này vừa xong hoặc đã đóng, không hủy nữa.", true);
+        ordState.list[oid] = cur.open ? { ...cur, st: "cancel" } : cur;
       } catch (err) {
-        fleetSay(botErrorText(err));
+        adminSay(botErrorText(err), true);
       }
       renderOrders();
     });
+
+    const orderNow = async oid => (await (await botFetch(`orders/${oid}.json`)).json()) || {};
 
     function renderOrdPlan() {
       const cards = Number(ordCards.value), m = Number(ordM.value), per = Number(ordPer.value);
@@ -12160,7 +12213,7 @@
       renderOrdPlan();
     }
     // Đơn tạo từ khung chat thì gắn với tài khoản khách: khách xem tiến độ, khiếu nại, đánh giá được.
-    let ordFor = null;
+    let ordFor = null, ordTry = {}; // ordTry: đơn đang tạo dở (rớt mạng thì bấm lại dùng đúng mã đơn đó)
     const ordForBox = document.getElementById("ordFor");
     function setOrdFor(p) {
       ordFor = p ? { id: p.id, email: p.email, lang: p.lang } : null;
@@ -12192,13 +12245,17 @@
       if (!Number.isInteger(per) || per < 3 || per > 30000) return say("Thẻ mỗi máy phải từ 3 đến 30000.");
       if (!confirm(`Tạo đơn ${formatCards(cards)} thẻ cho ${tag}?\n\n${autoPlanText(cards, m, per)}`)) return;
       const now = Date.now();
-      const oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6);
-      const who = ordFor;
+      const who = ordFor, sig = [tag, cards, m, per, who?.id].join("|"), again = ordTry.sig === sig;
+      if (!again) ordTry = { sig, oid: "o" + now.toString(36) + Math.random().toString(36).slice(2, 6) };
+      const oid = ordTry.oid;
       const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
       ordGo.disabled = true;
       try {
-        await botFetch(`orders/${oid}.json`, { method: "PUT", body: JSON.stringify(order) });
-        ordState.list[oid] = order;
+        // Lần trước rớt mạng, bấm lại: đơn đó có thể đã tạo rồi thì không tạo thêm.
+        const had = again ? await orderNow(oid) : {};
+        if (!had.at) await botFetch(`orders/${oid}.json`, { method: "PUT", body: JSON.stringify(order) });
+        ordState.list[oid] = had.at ? had : order;
+        ordTry = {};
         ordTag.value = "";
         // Đơn hiện trong "Đơn hàng đã mua" của khách; hỏng bước này thì đơn vẫn chạy.
         if (who) await botFetch(`ordu/${encodeURIComponent(who.id)}/${oid}.json`, { method: "PUT", body: JSON.stringify(now) }).catch(() => {});
@@ -12480,6 +12537,8 @@
       b.disabled = true;
       const now = Date.now();
       try {
+        // Tiền có thể vừa tới và đơn đã tự chạy trong lúc mục này chưa kịp cập nhật.
+        if ((await orderNow(id)).st !== "held") { adminSay("Đơn này vừa được xử lý rồi (tiền vừa khớp hoặc bạn làm ở nơi khác)."); return void loadHeld(); }
         await botFetch(`orders/${id}.json`, { method: "PATCH", body: JSON.stringify(act === "paid" ? { st: "paid", paidAt: now, go: now } : { st: "handled", open: null, doneAt: now }) });
         delete heldState.list[id];
         botFetch(`salestat/_near/${id}.json`, { method: "DELETE" }).catch(() => {});
@@ -12537,7 +12596,7 @@
           f.className = "flake";
           const size = rand(2.5, 7);
           f.style.cssText = `--x:${rand(0, 100).toFixed(1)}vw;--s:${size.toFixed(1)}px;--o:${rand(0.35, 0.9).toFixed(2)};`
-            + `--b:${size > 5.5 ? 1 : 0}px;--d:${rand(9, 20).toFixed(1)}s;--delay:${(-rand(0, 20)).toFixed(1)}s;--sway:${rand(-40, 40).toFixed(0)}px`;
+            + `--b:${size > 5.5 ? "1%" : "0%"};--d:${rand(9, 20).toFixed(1)}s;--delay:${(-rand(0, 20)).toFixed(1)}s;--sway:${rand(-40, 40).toFixed(0)}px`;
           frag.appendChild(f);
         }
       } else if (theme === "tet") {
