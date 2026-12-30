@@ -838,7 +838,7 @@ async function reserveAmt(env, oid, base, now) {
 }
 
 // Khách gửi kèm giá đang thấy: khác giá thật (shop vừa đổi) thì không đặt; quên bảng giá đang nhớ để lần bấm sau đọc lại.
-const stalePrice = (saw, real) => { if (saw === undefined || saw === real) return false; pkgCache = null; return true; };
+const stalePrice = (saw, real) => { if (saw === undefined || Math.abs(saw - real) < 0.006) return false; pkgCache = null; return true; }; // web làm tròn giá $ tới 2 số lẻ
 
 // ---------- Khách tạo đơn ----------
 async function onOrder(request, env) {
