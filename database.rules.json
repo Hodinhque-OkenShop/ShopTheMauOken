@@ -12,7 +12,8 @@
           "name": { ".validate": "newData.isString() && newData.val().length <= 200" },
           "lastMessage": { ".validate": "newData.isString() && newData.val().length <= 2100" },
           "lastCustomerTs": { ".validate": "newData.isNumber()" },
-          "adminReadTs": { ".validate": "newData.isNumber()" },
+          "adminReadTs": { ".validate": "newData.isNumber() && (auth.uid !== $custId || newData.val() === data.val())" },
+          "custReadTs": { ".validate": "newData.isNumber() && newData.val() <= now + 86400000" },
           "updatedAt": { ".validate": "newData.isNumber()" },
           "$other": { ".validate": false }
         },
@@ -20,7 +21,7 @@
           ".read": "auth != null && auth.uid === $custId",
           "$msgId": {
             ".write": "auth != null && (auth.uid === $custId || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2') && !data.exists()",
-            ".validate": "newData.hasChildren(['sender', 'text', 'ts']) && (newData.child('sender').val() === 'customer' || (newData.child('sender').val() === 'admin' && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')))",
+            ".validate": "$msgId.matches(/^-[A-Za-z0-9_-]{19}$/) && newData.hasChildren(['sender', 'text', 'ts']) && (newData.child('sender').val() === 'customer' || (newData.child('sender').val() === 'admin' && (auth.uid === 'ABnJva4WlvWNLsdnzfTtmaZeNou2' || auth.uid === '1eZkhCuxsIROKPvQwDduhnxJPmO2')))",
             "sender": { ".validate": "newData.isString()" },
             "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000" },
             "email": { ".validate": "newData.isString() && newData.val().length <= 200" },

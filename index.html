@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OP+L/8ji83oUtCdGgvBvAYER4Xv9nS+BGRsfgs6BgFw=' 'sha256-qKQKlqh0sRs6iNOIUs+6jc+t/kKJ44+q4uPfakSVZPI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -199,7 +200,7 @@
       .voucher-sky .fly,
       .status-dot,
       .cust-chat-launcher::after,
-      .admin-thread-item.unread {
+      .admin-chat-main {
         animation: none !important;
       }
       .fly-1 { transform: translate(3vw, 16vh) rotate(-12deg); }
@@ -634,209 +635,138 @@
     .toggle-status-btn:hover:not(:disabled) { filter: brightness(1.08); }
     .toggle-status-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
+    /* Hộp thư: danh sách khách · tin nhắn · thông tin khách */
     .admin-chat-box {
-      border-top: 1px solid var(--line);
-      padding-top: 0.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      position: relative;
+      position: relative; display: grid; grid-template-columns: 19rem minmax(0, 1fr) 18.5rem; height: min(80vh, 50rem); min-height: 30rem;
+      overflow: hidden; border: 1px solid var(--line-strong); border-radius: 1rem; background: #110727;
     }
-    .admin-chat-box.fullscreen {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      border-top: none;
-      border-radius: 0;
-      background: #0d0524;
-      padding: 1rem;
-      gap: 0.75rem;
+    .admin-chat-box.fullscreen { position: fixed; inset: 0; z-index: 120; height: 100dvh; border: 0; border-radius: 0; }
+    .mx-side { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); background: #170b35; }
+    .admin-chat-header { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap; padding: 0.8rem 0.8rem 0.5rem; }
+    .admin-chat-title { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .admin-chat-actions { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .sound-test-btn, .expand-chat-btn {
+      padding: 0.3rem 0.55rem; border: 1px solid var(--line-strong); border-radius: 0.55rem; background: rgba(255, 255, 255, 0.06);
+      color: var(--text-soft); font: inherit; font-weight: 700; font-size: 0.72rem; cursor: pointer;
     }
-    .admin-chat-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 2;
-    }
-    .admin-chat-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--violet-soft);
-    }
-    .admin-chat-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-    }
-    .sound-test-btn {
-      padding: 0.32rem 0.65rem;
-      border: 1px solid #f87171;
-      border-radius: 0.55rem;
-      background: rgba(239, 68, 68, 0.12);
-      color: #fecaca;
-      font: inherit;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .sound-test-btn.ready { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.06); color: var(--text-soft); }
-    .expand-chat-btn {
-      padding: 0.42rem 0.75rem;
-      border: 1px solid var(--line-strong);
-      border-radius: 0.55rem;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      font: inherit;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
+    .sound-test-btn:not(.ready) { border-color: #f87171; background: rgba(239, 68, 68, 0.12); color: #fecaca; }
     .expand-chat-btn:hover { background: rgba(168, 85, 247, 0.2); }
-    .admin-chat-layout {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 0.6rem;
-      min-height: 280px;
-      position: relative;
-      z-index: 2;
+    .admin-panel .mx-search { margin: 0 0.8rem; padding: 0.55rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--text); font: inherit; font-size: 0.85rem; }
+    .mx-filters { display: flex; gap: 0.35rem; padding: 0.6rem 0.8rem; overflow-x: auto; scrollbar-width: none; }
+    .mx-chip {
+      flex: none; padding: 0.3rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.05);
+      color: var(--text-soft); font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .admin-chat-box.fullscreen .admin-chat-layout {
-      flex: 1;
-      min-height: 0;
-      grid-template-columns: 270px 1fr;
-    }
-    @media (max-width: 640px) {
-      .admin-chat-layout,
-      .admin-chat-box.fullscreen .admin-chat-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-    .admin-thread-list {
-      background: rgba(26, 11, 61, 0.9);
-      border: 1px solid var(--line);
-      border-radius: 0.65rem;
-      padding: 0.4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      max-height: 300px;
-      overflow-y: auto;
-    }
-    .admin-chat-box.fullscreen .admin-thread-list {
-      max-height: none;
-      height: 100%;
-    }
-    .admin-thread-empty {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      padding: 0.4rem;
-    }
+    .mx-chip:hover { border-color: var(--line-strong); }
+    .mx-chip b { opacity: 0.75; }
+    .mx-chip.hot b { color: #fda4af; opacity: 1; }
+    .mx-chip.on { background: #e9d5ff; border-color: #e9d5ff; color: #3b0764; }
+    .mx-chip.on b { color: inherit; }
+    .admin-thread-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0.4rem 0.5rem; }
+    .admin-thread-empty { padding: 1.5rem 0.8rem; font-size: 0.85rem; text-align: center; color: var(--text-muted); }
     .admin-thread-item {
-      text-align: left;
-      background: rgba(10, 4, 28, 0.8);
-      border: 1px solid var(--line);
-      color: var(--text);
-      border-radius: 0.55rem;
-      padding: 0.5rem 0.6rem;
-      cursor: pointer;
-      font: inherit;
-      font-size: 0.82rem;
-      position: relative;
+      display: flex; align-items: center; gap: 0.65rem; width: 100%; padding: 0.6rem; border: 0; border-radius: 0.8rem;
+      background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
     }
-    .admin-thread-item.active {
-      border-color: var(--violet-soft);
-      background: rgba(168, 85, 247, 0.22);
+    .admin-thread-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .admin-thread-item.active { background: rgba(168, 85, 247, 0.28); }
+    .mx-ava {
+      flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%;
+      background: hsl(var(--h) 55% 42%); color: #ffffff; font-size: 1.05rem; font-weight: 800;
     }
-    .admin-thread-item.ord-ch { border-style: dashed; border-color: rgba(251, 191, 36, 0.55); }
-    .admin-thread-item.ord-ch.active { background: rgba(251, 191, 36, 0.16); }
-    .ord-ch-hint { margin: 0.4rem 0.6rem; position: relative; }
-    .admin-thread-item.unread {
-      border-color: #f43f5e;
-      animation: pulseAlert 1.2s infinite;
+    .mx-ava.big { width: 3.6rem; height: 3.6rem; font-size: 1.5rem; }
+    .mx-row { flex: 1; min-width: 0; display: grid; gap: 0.1rem; }
+    .thread-name, .thread-preview { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-width: 0; }
+    .thread-name { font-size: 0.88rem; font-weight: 700; }
+    .thread-name span, .thread-preview > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .thread-name time { flex: none; font-size: 0.7rem; font-weight: 500; color: var(--text-muted); }
+    .thread-preview { font-size: 0.8rem; color: var(--text-muted); }
+    .admin-thread-item.unread .thread-name { font-weight: 900; }
+    .admin-thread-item.unread .thread-preview { color: var(--text); font-weight: 700; }
+    .unread-badge { flex: none; min-width: 1.25rem; padding: 0.05rem 0.35rem; border-radius: 999px; background: #f43f5e; color: #ffffff; font-size: 0.72rem; font-weight: 800; text-align: center; }
+
+    .admin-chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .admin-chat-topbar { display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--line); background: #170b35; }
+    .mx-title { flex: 1; min-width: 0; display: grid; font-size: 0.95rem; font-weight: 800; }
+    .mx-title > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mx-title small { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
+    .mx-title small:empty { display: none; }
+    .admin-thread-btns { display: flex; gap: 0.2rem; }
+    .mx-icon { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%; background: transparent; color: var(--text); font: inherit; font-size: 1.05rem; cursor: pointer; }
+    .mx-icon:hover, .mx-icon[aria-expanded="true"] { background: rgba(255, 255, 255, 0.12); }
+    .mx-icon:disabled { opacity: 0.4; cursor: wait; }
+    .mx-back, .mx-info-btn { display: none; }
+    .admin-messages { flex: 1; min-height: 0; overflow-y: auto; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .admin-messages > :first-child { margin-top: auto; }
+    .mx-empty { margin: auto; max-width: 26rem; font-size: 0.88rem; line-height: 1.6; text-align: center; color: var(--text-muted); }
+    .chat-row { display: flex; flex-direction: column; align-items: flex-start; }
+    .chat-row.admin { align-items: flex-end; }
+    .chat-row.joined { margin-top: -0.42rem; }
+    .chat-msg {
+      max-width: min(82%, 34rem); padding: 0.55rem 0.85rem; border-radius: 1.1rem; font-size: 0.92rem; line-height: 1.45;
+      word-break: break-word; white-space: pre-wrap;
     }
-    @keyframes pulseAlert {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
-      50% { box-shadow: 0 0 0 5px rgba(244, 63, 94, 0); }
+    .chat-msg.customer { background: #2b1b52; border-bottom-left-radius: 0.3rem; }
+    .chat-msg.admin { background: #7c3aed; color: #ffffff; border-bottom-right-radius: 0.3rem; }
+    .chat-msg.is-cp { background: rgba(251, 191, 36, 0.14); box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.6); }
+    .chat-msg-time { display: block; margin-top: 0.15rem; font-size: 0.68rem; opacity: 0.75; }
+    .chat-msg-time a { color: inherit; font-weight: 700; }
+    .mx-seen { align-self: flex-end; margin-top: -0.35rem; font-size: 0.7rem; color: var(--text-muted); }
+    .ord-ch-hint { margin: 0; padding: 0.7rem 1rem; }
+    .mx-suggest { display: flex; gap: 0.4rem; padding: 0 0.9rem 0.5rem; overflow-x: auto; scrollbar-width: none; }
+    .mx-suggest:empty, .mx-quick[hidden] { display: none; }
+    .mx-quick { display: grid; gap: 0.3rem; max-height: 15rem; margin: 0 0.9rem 0.5rem; padding: 0.5rem; overflow-y: auto; border: 1px solid var(--line-strong); border-radius: 0.9rem; background: #1e1042; }
+    .mx-q { display: flex; border-radius: 0.6rem; }
+    .mx-q:hover { background: rgba(255, 255, 255, 0.08); }
+    .mx-q button { padding: 0.5rem 0.65rem; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
+    .mx-q button:first-child { flex: 1; }
+    .mx-q .mx-q-x { color: var(--text-muted); }
+    .admin-reply-bar { display: flex; align-items: flex-end; gap: 0.3rem; padding: 0.6rem 0.8rem; border-top: 1px solid var(--line); background: #170b35; }
+    .admin-panel .admin-reply-input { flex: 1; width: auto; max-height: 9rem; padding: 0.6rem 0.95rem; border-radius: 1.2rem; font-size: 0.95rem; }
+    .admin-reply-btn { min-height: 2.4rem; padding: 0.45rem 1.1rem; border: 0; border-radius: 999px; background: #7c3aed; color: #ffffff; font: inherit; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .admin-reply-btn:hover { background: #8b5cf6; }
+    .admin-reply-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .mx-info { display: flex; flex-direction: column; gap: 0.7rem; min-height: 0; padding: 1rem 0.9rem; overflow-y: auto; border-left: 1px solid var(--line); background: #170b35; font-size: 0.84rem; }
+    .mx-info h4 { margin: 0.4rem 0 -0.25rem; font-size: 0.82rem; color: var(--violet-soft); }
+    .mx-info h4 small { font-weight: 500; color: var(--text-muted); }
+    .mx-info > * { flex: none; }
+    .mx-who { display: grid; justify-items: center; gap: 0.3rem; text-align: center; }
+    .mx-who b { font-size: 0.95rem; overflow-wrap: anywhere; }
+    .mx-who span:last-child { font-size: 0.76rem; color: var(--text-muted); }
+    .mx-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.8rem; margin: 0; }
+    .mx-facts dt { color: var(--text-muted); }
+    .mx-facts dd { margin: 0; text-align: right; font-weight: 700; }
+    .mx-cp { display: grid; gap: 0.3rem; padding: 0.7rem; border: 1px solid rgba(251, 191, 36, 0.6); border-radius: 0.8rem; background: rgba(251, 191, 36, 0.1); overflow-wrap: anywhere; }
+    .mx-cp b { color: #fde68a; }
+    .mx-btns, .mx-sold { display: grid; gap: 0.4rem; }
+    .mx-btns .adm-btn { white-space: normal; }
+    .mx-sold[hidden], .mx-for[hidden] { display: none; }
+    .mx-sold label { display: grid; gap: 0.2rem; color: var(--text-soft); }
+    .admin-panel .mx-info input, .admin-panel .mx-info textarea { width: 100%; min-width: 0; padding: 0.5rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 0.6rem; background: var(--field-bg); color: var(--text); font: inherit; font-size: 0.85rem; }
+    .mx-ord { display: grid; gap: 0.15rem; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 0.7rem; overflow-wrap: anywhere; }
+    .mx-ord.open { border-color: rgba(250, 204, 21, 0.55); }
+    .mx-ord span { color: var(--text-soft); font-size: 0.78rem; }
+    .mx-ord small { color: var(--text-muted); font-size: 0.72rem; }
+    .mx-for { margin: 0; font-size: 0.88rem; }
+
+    @media (max-width: 1180px) {
+      .admin-chat-box { grid-template-columns: 17rem minmax(0, 1fr); }
+      .mx-info-btn { display: grid; }
+      .mx-info { position: absolute; inset: 0 0 0 auto; z-index: 3; width: min(21rem, 100%); transform: translateX(102%); visibility: hidden; box-shadow: -12px 0 30px rgba(0, 0, 0, 0.45); transition: transform 0.2s ease, visibility 0.2s; }
+      .show-info .mx-info { transform: none; visibility: visible; top: 3.7rem; }
     }
-    .thread-name {
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.3rem;
-      word-break: break-all;
-    }
-    .unread-badge {
-      background: #f43f5e;
-      color: #ffffff;
-      font-size: 0.68rem;
-      padding: 0.08rem 0.4rem;
-      border-radius: 999px;
-      font-weight: 900;
-      flex-shrink: 0;
-    }
-    .thread-preview {
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 0.15rem;
-    }
-    .admin-chat-main {
-      background: rgba(26, 11, 61, 0.9);
-      border: 1px solid var(--line);
-      border-radius: 0.65rem;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-    }
-    .admin-chat-box.fullscreen .admin-chat-main { height: 100%; }
-    .admin-chat-topbar {
-      padding: 0.45rem 0.7rem;
-      background: rgba(10, 4, 28, 0.85);
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-      font-size: 0.82rem;
-      font-weight: 700;
-      position: relative;
-      z-index: 2;
-    }
-    .admin-thread-btns {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .copy-email-btn {
-      border: 1px solid var(--violet-soft);
-      background: rgba(192, 132, 252, 0.16);
-      color: #e9d5ff;
-      border-radius: 0.45rem;
-      padding: 0.22rem 0.55rem;
-      font: inherit;
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .copy-email-btn:hover { background: rgba(192, 132, 252, 0.3); }
-    .delete-thread-btn {
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      background: transparent;
-      color: #fca5a5;
-      border-radius: 0.45rem;
-      padding: 0.22rem 0.5rem;
-      font: inherit;
-      font-size: 0.74rem;
-      cursor: pointer;
+    /* Điện thoại: danh sách và khung chat là 2 màn hình, như Messenger. */
+    @media (max-width: 760px) {
+      .admin-chat-box { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 8rem); }
+      .admin-chat-box:not(.in-chat) .admin-chat-main, .admin-chat-box.in-chat .mx-side { display: none; }
+      .admin-chat-box.in-chat { position: fixed; inset: 0; z-index: 120; height: 100dvh; border: 0; border-radius: 0; }
+      .admin-messages { overscroll-behavior: contain; }
+      .mx-side { border-right: 0; }
+      .mx-back { display: grid; }
+      .admin-chat-topbar { padding: 0.5rem; gap: 0.4rem; }
+      .admin-panel .admin-reply-input, .admin-panel .mx-search { font-size: 1rem; }
+      .adm-page[data-page="chat"] > .adm-guide { display: none; }
     }
 
     /* Nền 4 thẻ màu mờ bên trong vùng chat */
@@ -860,74 +790,6 @@
     .chat-voucher-bg .cv-3 { bottom: 14px; left: 16px; transform: rotate(10deg); }
     .chat-voucher-bg .cv-4 { bottom: 12px; right: 16px; transform: rotate(-12deg); }
 
-    .admin-messages {
-      flex: 1;
-      padding: 0.65rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      max-height: 215px;
-      min-height: 190px;
-      overflow-y: auto;
-      position: relative;
-      z-index: 1;
-    }
-    .admin-chat-box.fullscreen .admin-messages {
-      max-height: none;
-      flex: 1;
-    }
-    .chat-msg {
-      max-width: 82%;
-      padding: 0.48rem 0.72rem;
-      border-radius: 0.75rem;
-      font-size: 0.85rem;
-      line-height: 1.4;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-    .chat-msg.customer {
-      align-self: flex-start;
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text);
-    }
-    .chat-msg.admin {
-      align-self: flex-end;
-      background: var(--grad-main);
-      color: #ffffff;
-    }
-    .chat-msg-time {
-      display: block;
-      font-size: 0.68rem;
-      opacity: 0.75;
-      margin-top: 0.15rem;
-    }
-    .admin-reply-bar {
-      display: flex;
-      gap: 0.4rem;
-      padding: 0.45rem;
-      border-top: 1px solid var(--line);
-      background: rgba(10, 4, 28, 0.85);
-      position: relative;
-      z-index: 2;
-    }
-    .admin-panel .admin-reply-input {
-      flex: 1;
-      width: auto;
-      padding: 0.45rem 0.65rem;
-      font-size: 0.86rem;
-      border-radius: 0.5rem;
-    }
-    .admin-reply-btn {
-      padding: 0.45rem 0.85rem;
-      border: none;
-      border-radius: 0.5rem;
-      background: #22c55e;
-      color: #052e16;
-      font: inherit;
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
 
     /* ===== Form đặt đơn ===== */
     .order-heading {
@@ -1429,6 +1291,51 @@
       color: var(--text-soft); font: inherit; font-weight: 700; cursor: pointer;
     }
     .auto-ghost.small { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+    /* Đơn đã mua, khiếu nại */
+    .my-orders-btn {
+      display: block; width: 100%; margin: -0.4rem 0 1.2rem; padding: 0.8rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.05); color: var(--text); font: inherit; font-weight: 800; cursor: pointer;
+    }
+    .my-orders-btn:hover { background: rgba(168, 85, 247, 0.2); }
+    /* Nút khiếu nại nằm trong cùng thẻ với đơn, khỏi nhầm sang đơn kế bên. */
+    .auto-item { display: grid; border: 1px solid var(--line); border-radius: 0.8rem; background: rgba(255, 255, 255, 0.04); }
+    .auto-item .auto-ord { border: 0; background: none; }
+    .auto-item:has(.auto-ord.open) { border-color: rgba(240, 185, 11, 0.6); }
+    .auto-item .auto-report, .auto-item .auto-small { margin: 0 0.8rem 0.7rem; }
+    .auto-report { justify-self: start; padding: 0.4rem 0.7rem; border: 1px solid rgba(251, 191, 36, 0.55); border-radius: 0.65rem; background: rgba(251, 191, 36, 0.1); color: #fde68a; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .auto-actions .auto-report { justify-self: stretch; padding: 0.55rem 0.9rem; font-size: inherit; }
+    .auto-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin: 0 0 0.8rem; padding: 0; border: 0; }
+    .auto-kinds legend { margin-bottom: 0.45rem; padding: 0; font-weight: 800; font-size: 0.9rem; }
+    .auto-modal .auto-kinds label { display: flex; align-items: center; gap: 0.45rem; margin: 0; padding: 0.6rem 0.65rem; border: 1px solid var(--line); border-radius: 0.7rem; cursor: pointer; color: var(--text); }
+    .auto-modal .auto-kinds label:has(:checked) { border-color: #fbbf24; background: rgba(251, 191, 36, 0.14); }
+    .auto-modal .auto-kinds input { width: auto; accent-color: #fbbf24; }
+    .auto-modal textarea {
+      width: 100%; min-height: 5rem; resize: vertical; padding: 0.6rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 0.65rem;
+      background: rgba(255, 255, 255, 0.07); color: var(--text); font: inherit; font-size: 1rem;
+    }
+    .auto-notes { display: grid; gap: 0.45rem; margin: 0 0 0.8rem; padding: 0.75rem 0.85rem; list-style: none; border-radius: 0.8rem; background: rgba(251, 191, 36, 0.1); font-size: 0.85rem; line-height: 1.5; }
+    .cust-lang-note { padding: 0.35rem 0.9rem; font-size: 0.76rem; font-weight: 600; color: #fde68a; background: rgba(251, 191, 36, 0.1); }
+    /* Đánh giá */
+    .rv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .rv-head .order-heading { margin: 0 0 0.3rem; text-align: start; }
+    .rv-sum { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--text-soft); }
+    .rv-sum b { font-size: 1.6rem; color: var(--gold); }
+    .rv-stars { color: var(--gold); letter-spacing: 0.08em; white-space: nowrap; }
+    .rv-stars i { font-style: normal; color: rgba(255, 255, 255, 0.22); }
+    .rv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 0.75rem; }
+    .rv { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.04); font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .rv-text { white-space: pre-line; }
+    .rv-by { margin-top: auto; font-size: 0.78rem; color: var(--text-muted); }
+    .rv-reply { padding: 0.55rem 0.7rem; border-radius: 0.6rem; background: rgba(168, 85, 247, 0.16); font-size: 0.85rem; white-space: pre-line; }
+    .rv-reply b { display: block; font-size: 0.76rem; color: var(--violet-soft); }
+    .rv-more { display: block; margin: 0.9rem auto 0; }
+    .rv-more[hidden] { display: none; }
+    .rv-pick { display: flex; justify-content: center; gap: 0.2rem; margin: 0 0 0.9rem; padding: 0; border: 0; }
+    .rv-pick legend { width: 100%; margin-bottom: 0.3rem; text-align: center; font-weight: 800; }
+    .auto-modal .rv-pick label { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0; font-size: 2.2rem; line-height: 1; color: rgba(255, 255, 255, 0.25); cursor: pointer; }
+    .auto-modal .rv-pick label.on { color: var(--gold); }
+    .auto-modal .rv-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .auto-modal .rv-pick label:has(:focus-visible) { outline: 2px solid var(--gold); border-radius: 0.5rem; }
 
     .status-toast {
       margin-top: 0.8rem;
@@ -1685,6 +1592,8 @@
       flex-direction: row-reverse;
     }
     .cust-msg-row.shop { align-self: flex-start; }
+    /* Tin đầu tiên của mỗi ngày: dòng ngày nằm giữa phía trên. */
+    .chat-day { align-self: center; margin: 0.4rem 0 0.1rem; padding: 0.15rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--text-muted); font-size: 0.72rem; font-weight: 700; }
     .shop-chat-avatar {
       width: 28px;
       height: 28px;
@@ -2916,6 +2825,7 @@
     body.is-admin-route .admin-app { display: block; padding: 1rem 0 2.5rem; }
     body.is-admin-route main.container { max-width: 106rem; }
     body.is-admin-route #order,
+    body.is-admin-route #reviews,
     body.is-admin-route .site-footer,
     body.is-admin-route .cust-chat-launcher,
     body.is-admin-route .cust-chat-window,
@@ -2946,6 +2856,11 @@
     }
     .adm-tab-badge[hidden] { display: none; }
     .adm-logout { margin-left: auto; }
+    @media (max-width: 760px) {
+      .adm-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .adm-tabs > * { flex: none; }
+      .adm-tab { padding: 0.5rem 0.75rem; }
+    }
     .adm-page { display: none; flex-direction: column; gap: 0.8rem; min-width: 0; }
     .adm-page.active { display: flex; }
     .adm-guide { margin: 0; font-size: 0.9rem; color: var(--text-soft); }
@@ -2971,6 +2886,16 @@
     .adm-toast {
       padding: 0.55rem 0.8rem; border-radius: 0.7rem; font-size: 0.86rem; font-weight: 600;
       background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.45); color: #bbf7d0;
+    }
+    /* Thanh tên shop nằm lớp trên, che mất nút quay lại khi chat toàn màn hình. */
+    body:has(.admin-chat-box.fullscreen) > header { visibility: hidden; }
+    /* Chat đang toàn màn hình: lời báo nổi lên trên ô nhập, bấm vào để tắt. */
+    body:has(.admin-chat-box.fullscreen) #adminToast { position: fixed; z-index: 130; inset: auto 1rem 5rem; background: #14532d; }
+    body:has(.admin-chat-box.fullscreen) #adminToast.warn { background: #54400a; }
+    @media (max-width: 760px) {
+      body:has(.admin-chat-box.in-chat) > header { visibility: hidden; }
+      body:has(.admin-chat-box.in-chat) #adminToast { position: fixed; z-index: 130; inset: auto 1rem 5rem; background: #14532d; }
+      body:has(.admin-chat-box.in-chat) #adminToast.warn { background: #54400a; }
     }
     .adm-toast.warn { background: rgba(250, 204, 21, 0.1); border-color: rgba(250, 204, 21, 0.5); color: #fde68a; }
     .adm-toast:empty { display: none; }
@@ -3063,7 +2988,7 @@
     .ord-head .fleet-id { margin-left: auto; }
     .ord-st { font-size: 0.86rem; color: #fde68a; }
     .ord-line { font-size: 0.8rem; color: var(--text-muted); overflow-wrap: anywhere; }
-    .ord-done-btn { justify-self: start; }
+    .ord-done-btn { justify-self: start; max-width: 100%; white-space: normal; text-align: left; }
     /* Góc nhìn của khách */
     .adm-right {
       flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.8rem;
@@ -3126,6 +3051,8 @@
     </div>
   </div>
   <script>
+    // Trang bị web khác nhúng vào khung (để lừa bấm): không hiện gì. Khung xem trước trong trang admin cùng địa chỉ nên vẫn chạy.
+    try { void window.top.location.href; } catch (e) { document.documentElement.style.display = "none"; }
     try {
       if (sessionStorage.getItem("okenshop_splash_seen") || /[?&](admin|preview)/.test(location.search)) {
         document.getElementById("splash").remove();
@@ -3301,6 +3228,12 @@
 
               </div>
 
+              <div class="adm-card">
+                <div class="adm-card-title">⭐ Đánh giá của khách <span class="adm-count" id="rvAdmCount"></span></div>
+                <p class="adm-hint">Khách đã đăng nhập và có đơn hoàn thành thì đánh giá được, mỗi khách 1 đánh giá. Đánh giá hiện ở gần cuối trang bán hàng, email được che bớt. <b>Ẩn</b> dùng cho đánh giá phá hoại, chửi tục; đánh giá chê thì nên <b>Trả lời</b>.</p>
+                <div class="ord-list" id="rvAdmList"></div>
+              </div>
+
               <div class="adm-card" id="rsCard">
                 <div class="adm-card-title">🤝 Web bán lại (API) <span class="adm-count" id="rsCount"></span></div>
                 <p class="adm-hint">Cho web khác bán thẻ của shop. Họ nạp tiền Binance trước, mỗi đơn tự trừ theo giá sỉ, hết tiền thì đơn mới bị từ chối. Bán được các gói Tự help có cài bán tự động. Hướng dẫn cho họ: <a href="api.html" target="_blank" rel="noopener">trang API (tiếng Anh)</a>.</p>
@@ -3419,7 +3352,7 @@
             </div>
 
             <div class="adm-page active" data-page="chat">
-              <p class="adm-guide">Tin nhắn của khách. Khách nhắn lúc bạn đang ở mục khác thì nút <b>Chat và tạo đơn</b> hiện số khách có tin mới. Khách trả tiền qua chat thì tạo đơn ở ô <b>➕ Tạo đơn</b> dưới khung chat.</p>
+              <p class="adm-guide">Mọi khách đã nhắn tin và mọi tài khoản đã đăng ký đều ở đây: bấm vào ai cũng nhắn được. Đơn bị khiếu nại nằm ở nút lọc <b>⚠ Khiếu nại</b>. Khách trả tiền qua chat thì bấm <b>➕ Tạo đơn cho khách này</b>.</p>
               <div class="adm-card held-card" id="heldCard" hidden>
                 <div class="adm-card-title">🧊 Đơn bị ngâm <span class="adm-count" id="heldCount"></span></div>
                 <p class="adm-hint">Khách bấm “Tôi đã thanh toán” mà 5 phút chưa thấy đúng số tiền (hay chuyển sai số lẻ). Dưới mỗi đơn là các khoản USDT shop nhận quanh lúc đó để dò. Nhận đủ tiền thì bấm <b>▶ Đã nhận tiền, cho máy add</b>; xử lý cách khác xong (hoàn tiền, tạo đơn tay…) thì tick <b>Đã xử lý xong</b> để xóa khỏi đây.</p>
@@ -3427,39 +3360,43 @@
               </div>
               <!-- Hộp thư Chat trực tuyến trong Admin -->
               <div class="admin-chat-box" id="adminChatBox">
-                <div class="admin-chat-header">
-                  <span class="admin-chat-title">💬 Chat trực tuyến với khách hàng</span>
-                  <div class="admin-chat-actions">
-                    <button type="button" class="sound-test-btn" id="soundTestBtn">🔕 Bấm để bật chuông</button>
-                    <button type="button" class="expand-chat-btn" id="adminExpandBtn">⛶ Toàn màn hình</button>
-                  </div>
-                </div>
-                <div class="admin-chat-layout">
-                  <div class="admin-thread-list" id="adminThreadList">
-                    <div class="admin-thread-empty">Chưa có khách nhắn tin...</div>
-                  </div>
-                  <div class="admin-chat-main">
-                    <div class="chat-voucher-bg" aria-hidden="true">
-                      <img class="cv-1" src="assets/voucher-purple.png" alt="">
-                      <img class="cv-2" src="assets/voucher-gold.png" alt="">
-                      <img class="cv-3" src="assets/voucher-blue.png" alt="">
-                      <img class="cv-4" src="assets/voucher-green.png" alt="">
+                <aside class="mx-side" aria-label="Danh sách khách">
+                  <div class="admin-chat-header">
+                    <span class="admin-chat-title">Tin nhắn</span>
+                    <div class="admin-chat-actions">
+                      <button type="button" class="sound-test-btn" id="soundTestBtn">🔕 Bấm để bật chuông</button>
+                      <button type="button" class="expand-chat-btn" id="adminExpandBtn">⛶ Toàn màn hình</button>
                     </div>
-                    <div class="admin-chat-topbar">
-                      <span id="adminActiveCustomerTitle">Chọn khách bên trái để chat</span>
-                      <div class="admin-thread-btns">
-                        <button type="button" class="copy-email-btn" id="adminCopyEmailBtn" style="display:none;">📋 Copy email</button>
-                        <button type="button" class="delete-thread-btn" id="deleteThreadBtn" style="display:none;">Xóa chat</button>
-                      </div>
-                    </div>
-                    <div class="admin-messages" id="adminMessages"></div>
-                    <p class="adm-hint ord-ch-hint" id="adminOrdChHint" hidden>Kênh này chỉ để xem. Tạo đơn bằng cách nhắn cho bot Telegram trong chủ đề <b>🛒 Tạo đơn</b>, ví dụ <b>#9RRU0ULC0 1000</b> (gõ <b>help</b> để xem cách gõ), hoặc dùng ô <b>➕ Tạo đơn</b> bên dưới.</p>
-                    <form class="admin-reply-bar" id="adminReplyForm">
-                      <textarea class="admin-reply-input chat-textarea" id="adminReplyInput" dir="auto" rows="1" placeholder="Nhập tin nhắn trả lời khách... (Shift+Enter để xuống dòng)" maxlength="2000"></textarea>
-                      <button type="submit" class="admin-reply-btn">Gửi</button>
-                    </form>
                   </div>
+                  <input type="search" class="mx-search" id="mxSearch" placeholder="🔍 Tìm email, mã tag, mã đơn, nội dung" aria-label="Tìm khách" autocomplete="off">
+                  <div class="mx-filters" id="mxFilters" role="group" aria-label="Lọc khách"></div>
+                  <div class="admin-thread-list" id="adminThreadList"><div class="admin-thread-empty">Chưa có khách nhắn tin...</div></div>
+                </aside>
+                <div class="admin-chat-main">
+                  <div class="admin-chat-topbar">
+                    <button type="button" class="mx-icon mx-back" id="mxBack" aria-label="Về danh sách khách">←</button>
+                    <span id="mxAvatar"></span>
+                    <div class="mx-title"><span id="adminActiveCustomerTitle">Chọn khách bên trái để chat</span><small id="mxSub"></small></div>
+                    <div class="admin-thread-btns">
+                      <button type="button" class="mx-icon" id="adminCopyEmailBtn" title="Copy email" aria-label="Copy email" style="display:none;">📋</button>
+                      <button type="button" class="mx-icon" id="mxUnreadBtn" title="Đánh dấu chưa đọc" aria-label="Đánh dấu chưa đọc" style="display:none;">📩</button>
+                      <button type="button" class="mx-icon" id="deleteThreadBtn" title="Xóa chat" aria-label="Xóa chat" style="display:none;">🗑</button>
+                      <button type="button" class="mx-icon mx-info-btn" id="mxInfoBtn" title="Thông tin khách" aria-label="Thông tin khách" aria-expanded="false" style="display:none;">ℹ️</button>
+                    </div>
+                  </div>
+                  <div class="admin-messages" id="adminMessages" role="log" aria-label="Tin nhắn"></div>
+                  <p class="adm-hint ord-ch-hint" id="adminOrdChHint" hidden>Kênh này chỉ để xem. Tạo đơn bằng cách nhắn cho bot Telegram trong chủ đề <b>🛒 Tạo đơn</b>, ví dụ <b>#9RRU0ULC0 1000</b> (gõ <b>help</b> để xem cách gõ), hoặc dùng ô <b>➕ Tạo đơn</b> bên dưới.</p>
+                  <div class="mx-suggest" id="mxSuggest"></div>
+                  <div class="mx-quick" id="mxQuick" hidden></div>
+                  <form class="admin-reply-bar" id="adminReplyForm">
+                    <button type="button" class="mx-icon" id="mxQuickBtn" title="Tin mẫu" aria-label="Tin mẫu" aria-expanded="false" aria-controls="mxQuick">⚡</button>
+                    <button type="button" class="mx-icon" id="mxAttach" title="Gửi ảnh, video" aria-label="Gửi ảnh, video">📎</button>
+                    <input type="file" id="mxFile" accept="image/*,video/*" multiple hidden>
+                    <textarea class="admin-reply-input chat-textarea" id="adminReplyInput" dir="auto" rows="1" placeholder="Nhập tin nhắn…" title="Enter gửi, Shift+Enter xuống dòng" aria-label="Tin nhắn cho khách" maxlength="2000"></textarea>
+                    <button type="submit" class="admin-reply-btn" id="mxSend">Gửi</button>
+                  </form>
                 </div>
+                <aside class="mx-info" id="mxInfo" aria-label="Thông tin khách"></aside>
               </div>
 
               <div class="adm-card">
@@ -3472,6 +3409,7 @@
                   <label class="bot-field">Thẻ mỗi máy<input type="number" id="ordPer" min="3" max="30000" step="1" value="250"></label>
                   <button type="submit" class="save-token-btn" id="ordGo">Tạo đơn</button>
                 </form>
+                <p class="mx-for" id="ordFor" hidden>Đơn cho khách: <b></b> <button type="button" class="adm-btn ghost">✕ Bỏ gắn</button></p>
                 <p class="adm-hint auto-plan" id="ordPlan"></p>
                 <p class="fleet-warn" id="ordMsg" role="status"></p>
               </div>
@@ -3551,6 +3489,7 @@
           <span class="way-sub" id="wayChatSub"></span>
         </button>
       </div>
+      <button type="button" class="my-orders-btn" id="myOrdersBtn"></button>
 
       <div class="part2" id="part2" hidden>
       <span class="section-label" id="labelChooseSection">1. Chọn hạng mục:</span>
@@ -3622,6 +3561,19 @@
         <div id="autoBody" aria-live="polite"></div>
       </dialog>
     </section>
+
+    <!-- Đánh giá của khách đã mua (Worker /reviews; chỉ khách có đơn đã xong mới viết được) -->
+    <section class="card reviews reveal" id="reviews" aria-labelledby="rvTitle">
+      <div class="rv-head">
+        <div>
+          <h2 class="order-heading" id="rvTitle"></h2>
+          <div class="rv-sum" id="rvSum"></div>
+        </div>
+        <button type="button" class="hero-btn ghost" id="rvWrite"></button>
+      </div>
+      <div class="rv-list" id="rvList"></div>
+      <button type="button" class="auto-ghost rv-more" id="rvMore" hidden></button>
+    </section>
   </main>
 
   <footer class="site-footer reveal">
@@ -3689,6 +3641,7 @@
       </div>
     </div>
 
+    <div class="cust-lang-note" id="custLangNote"></div>
     <div class="cust-email-gate">
       <label for="custEmailInput" class="cust-email-label" id="custEmailLabel">Tên hiển thị bắt buộc bằng Email của bạn:</label>
       <div class="cust-email-row">
@@ -3920,7 +3873,8 @@
           "Bạn chấp nhận hết các acc mình add tới rồi mới bắt đầu tiến hành help đơn xe lấy thẻ, bạn <strong>không xóa bất kì bạn bè nào</strong> trong lúc đang làm nhé, nếu không sẽ bị thiếu thẻ khi xong việc, shop không hỗ trợ add lại trong trường hợp này.",
           "Bạn sẽ chấp nhận liên tục, <strong>không để full 100 lời mời</strong> giúp mình nha, để full 100 lời mời shop không add được, cũng bị sót thẻ, shop cũng không hỗ trợ add lại trong trường hợp này.",
           "<strong>Nhắc lần 2</strong>, shop không add lại nếu bạn để full 100 lời mời nên bạn hãy chấp nhận liên tục nha.",
-          "Thời gian help <strong>tối đa 5 tiếng</strong> nha."
+          "Thời gian help <strong>tối đa 5 tiếng</strong> nha.",
+          "Nếu có vấn đề phát sinh, bạn vui lòng <strong>chụp ảnh màn hình hoặc quay video bằng chứng</strong> gửi cho shop để shop xử lý nhé."
         ],
         cat2RulesTitle: "Lưu ý cho Hạng mục 2 (Thẻ màu giao acc shop làm full):",
         cat2RulesBody: "Bạn hãy dọn kho trống 200 nhé ạ, thời gian làm 1000 thẻ sẽ là 90 phút, bạn vui lòng kiên nhẫn không vào acc đợi shop làm xong sẽ thoát acc và gửi video thoát acc cho bạn nhé",
@@ -4025,7 +3979,8 @@
           "Please accept all of the accounts we're adding you, do not start the process while we're still adding you. If you have deleted the friends, we will take no responsibility if you haven't recieve enough vouchers at the end of the process",
           "<strong>PLEASE ACCEPT CONTINUOUSLY, DO NOT LET FULL 100 INCOMING REQUESTS.</strong> If you let full 100 request, we will not add again in this case either",
           "<strong>REMIND:</strong> DO NOT LET FULL 100 INCOMING REQUESTS, PLEASE ACCEPT CONTINUOUSLY",
-          "Limit time to finish the order is <strong>5 hours</strong> (1000 vouchers)"
+          "Limit time to finish the order is <strong>5 hours</strong> (1000 vouchers)",
+          "If any problem comes up, please <strong>take a screenshot or record a video as proof</strong> and send it to the shop so we can solve it."
         ],
         cat2RulesTitle: "Important notice for Section 2 (Via Login - We will do all for you)",
         cat2RulesBody: "Please clear up 200 slots in your barn inventory. It will take 90 minutes to process 1,000 vouchers. We kindly ask for your patience—please do not log into the account while we work. Once finished, we will log out and send you a video confirming that we have exited the account.",
@@ -4202,7 +4157,8 @@
         "กรุณากดยอมรับบัญชีที่ร้านแอดไปให้ครบก่อน แล้วจึงเริ่มช่วยออเดอร์รถบรรทุกเพื่อรับ vouchers <strong>ห้ามลบเพื่อนคนใดระหว่างทำ</strong> มิฉะนั้น vouchers จะไม่ครบเมื่อเสร็จงาน และร้านจะไม่แอดให้ใหม่ในกรณีนี้",
         "<strong>กรุณากดยอมรับอย่างต่อเนื่อง อย่าปล่อยให้คำขอเป็นเพื่อนเต็ม 100</strong> ถ้าคำขอเต็ม 100 ร้านจะแอดไม่ได้และ vouchers จะขาด ร้านจะไม่แอดให้ใหม่ในกรณีนี้",
         "<strong>ย้ำอีกครั้ง</strong> ร้านจะไม่แอดให้ใหม่ถ้าคุณปล่อยให้คำขอเต็ม 100 กรุณากดยอมรับอย่างต่อเนื่อง",
-        "เวลาช่วยสูงสุด <strong>5 ชั่วโมง</strong>"
+        "เวลาช่วยสูงสุด <strong>5 ชั่วโมง</strong>",
+        "หากมีปัญหาเกิดขึ้น กรุณา<strong>แคปหน้าจอหรืออัดวิดีโอเป็นหลักฐาน</strong>แล้วส่งให้ร้าน เพื่อให้ร้านแก้ไขให้"
       ],
       cat2RulesTitle: "ข้อควรทราบสำหรับประเภท 2 (ล็อกอินบัญชี - ร้านทำให้ทั้งหมด):",
       cat2RulesBody: "กรุณาเคลียร์ยุ้งฉางให้ว่าง 200 ช่อง ใช้เวลาประมาณ 90 นาทีต่อ 1,000 vouchers ระหว่างที่ร้านทำ กรุณาอย่าเข้าบัญชี เมื่อเสร็จแล้วร้านจะออกจากระบบและส่งวิดีโอยืนยันการออกจากบัญชีให้คุณ",
@@ -4331,7 +4287,8 @@
         "اقبل أولًا جميع الحسابات التي نضيفها، ثم ابدأ بمساعدة طلبات الشاحنة للحصول على vouchers. <strong>لا تحذف أي صديق</strong> أثناء العمل، وإلا ستنقص vouchers عند الانتهاء، ولن نعيد الإضافة في هذه الحالة.",
         "<strong>اقبل طلبات الصداقة باستمرار، ولا تترك الطلبات تصل إلى 100.</strong> إذا وصلت إلى 100 طلب فلن نتمكن من الإضافة وستنقص vouchers، ولن نعيد الإضافة في هذه الحالة.",
         "<strong>تذكير مرة أخرى:</strong> لن نعيد الإضافة إذا تركت الطلبات تصل إلى 100، لذا اقبلها باستمرار.",
-        "مدة المساعدة <strong>5 ساعات كحد أقصى</strong>."
+        "مدة المساعدة <strong>5 ساعات كحد أقصى</strong>.",
+        "إذا حدثت أي مشكلة، يُرجى <strong>التقاط صورة للشاشة أو تسجيل فيديو كدليل</strong> وإرساله إلى المتجر ليحلها."
       ],
       cat2RulesTitle: "ملاحظات مهمة للفئة 2 (عبر تسجيل الدخول - نقوم بكل شيء):",
       cat2RulesBody: "يُرجى إفراغ 200 خانة في الحظيرة. تستغرق معالجة 1,000 vouchers حوالي 90 دقيقة. نرجو منك الصبر وعدم الدخول إلى الحساب أثناء عملنا. عند الانتهاء سنسجّل الخروج ونرسل لك فيديو يثبت خروجنا من الحساب.",
@@ -4435,7 +4392,8 @@
         "សូមទទួលយកគណនីទាំងអស់ដែលហាងបន្ថែមទៅឱ្យហើយសិន ទើបចាប់ផ្តើមជួយការបញ្ជាទិញឡានដឹកទំនិញ ដើម្បីទទួល vouchers។ <strong>កុំលុបមិត្តភក្តិណាម្នាក់</strong> ក្នុងពេលកំពុងធ្វើ បើមិនដូច្នោះទេ vouchers នឹងខ្វះពេលបញ្ចប់ ហើយហាងនឹងមិនបន្ថែមឡើងវិញក្នុងករណីនេះទេ។",
         "<strong>សូមទទួលយកជាបន្តបន្ទាប់ កុំទុកឱ្យសំណើមិត្តភក្តិពេញ 100។</strong> បើពេញ 100 ហាងនឹងមិនអាចបន្ថែមបាន ហើយ vouchers នឹងខ្វះ ហាងក៏មិនបន្ថែមឡើងវិញក្នុងករណីនេះដែរ។",
         "<strong>រំលឹកម្តងទៀត៖</strong> ហាងនឹងមិនបន្ថែមឡើងវិញទេ បើអ្នកទុកឱ្យសំណើពេញ 100 ដូច្នេះសូមទទួលយកជាបន្តបន្ទាប់។",
-        "រយៈពេលជួយ <strong>យូរបំផុត 5 ម៉ោង</strong>។"
+        "រយៈពេលជួយ <strong>យូរបំផុត 5 ម៉ោង</strong>។",
+        "បើមានបញ្ហាកើតឡើង សូម<strong>ថតអេក្រង់ ឬថតវីដេអូជាភស្តុតាង</strong> ហើយផ្ញើទៅហាង ដើម្បីឱ្យហាងដោះស្រាយ។"
       ],
       cat2RulesTitle: "ចំណាំសំខាន់សម្រាប់ប្រភេទ 2 (ចូលគណនី - ហាងធ្វើឱ្យទាំងអស់)៖",
       cat2RulesBody: "សូមសម្អាតជង្រុកឱ្យទំនេរ 200 កន្លែង។ ការធ្វើ 1,000 vouchers ចំណាយពេលប្រហែល 90 នាទី។ សូមអត់ធ្មត់ ហើយកុំចូលគណនីខណៈពេលហាងកំពុងធ្វើ។ ពេលរួចរាល់ ហាងនឹងចាកចេញពីគណនី ហើយផ្ញើវីដេអូបញ្ជាក់ការចាកចេញជូនអ្នក។",
@@ -4538,7 +4496,8 @@
         "Terima dulu semua akun yang kami tambahkan, baru mulai membantu pesanan truk untuk mendapatkan vouchers. <strong>Jangan menghapus teman mana pun</strong> selama proses, kalau tidak vouchers akan kurang saat selesai dan toko tidak akan menambahkan ulang dalam kasus ini.",
         "<strong>Terima permintaan pertemanan terus-menerus, jangan biarkan sampai penuh 100 permintaan.</strong> Kalau penuh 100, toko tidak bisa menambahkan dan vouchers akan kurang, toko juga tidak akan menambahkan ulang dalam kasus ini.",
         "<strong>Pengingat kedua:</strong> toko tidak akan menambahkan ulang kalau kamu membiarkan permintaan penuh 100, jadi terima terus-menerus ya.",
-        "Waktu pengerjaan <strong>maksimal 5 jam</strong>."
+        "Waktu pengerjaan <strong>maksimal 5 jam</strong>.",
+        "Kalau ada masalah, mohon <strong>ambil screenshot atau rekam video sebagai bukti</strong> dan kirim ke toko supaya bisa kami selesaikan."
       ],
       cat2RulesTitle: "Catatan penting untuk Kategori 2 (via login - toko mengerjakan semuanya):",
       cat2RulesBody: "Kosongkan 200 slot di lumbung kamu. Pengerjaan 1.000 vouchers memakan waktu sekitar 90 menit. Mohon bersabar dan jangan masuk ke akun selama kami bekerja. Setelah selesai, kami akan keluar dari akun dan mengirimkan video bukti keluar akun kepadamu.",
@@ -4641,7 +4600,8 @@
         "Tanggapin muna ang lahat ng account na ina-add namin bago simulan ang pag-help sa truck orders para makuha ang vouchers. <strong>Huwag magbura ng kahit sinong kaibigan</strong> habang ginagawa, kung hindi ay kukulangin ang vouchers pagkatapos at hindi na kami mag-a-add ulit sa ganitong kaso.",
         "<strong>Tuloy-tuloy na tanggapin ang requests, huwag hayaang mapuno ang 100 friend requests.</strong> Kapag umabot sa 100, hindi na kami makaka-add at kukulangin ang vouchers, at hindi na kami mag-a-add ulit sa ganitong kaso.",
         "<strong>Paalala ulit:</strong> hindi na kami mag-a-add ulit kung hinayaan mong mapuno ang 100 requests, kaya tuloy-tuloy na tanggapin.",
-        "Ang pag-help ay tatagal nang <strong>hanggang 5 oras</strong>."
+        "Ang pag-help ay tatagal nang <strong>hanggang 5 oras</strong>.",
+        "Kung may problema, <strong>kumuha ng screenshot o mag-record ng video bilang patunay</strong> at ipadala sa shop para maayos namin."
       ],
       cat2RulesTitle: "Mahalagang paalala para sa Kategorya 2 (via login - kami ang gagawa ng lahat):",
       cat2RulesBody: "Paki-bakante ang 200 slots sa barn mo. Mga 90 minuto ang pagproseso ng 1,000 vouchers. Pakihintay at huwag mag-log in sa account habang ginagawa namin. Pagkatapos, magla-log out kami at magpapadala ng video bilang patunay na nakalabas na kami sa account.",
@@ -4747,7 +4707,8 @@
         "请先接受我们添加的所有账号，再开始帮助卡车订单领取礼券。过程中<strong>不要删除任何好友</strong>，否则最后礼券会不够，这种情况我们不会补加。",
         "<strong>请不断接受好友请求，不要让请求达到 100 个。</strong>达到 100 个后我们就无法添加，礼券会不够，这种情况也不会补加。",
         "<strong>再次提醒：</strong>请求满 100 个导致的缺少，我们不会补加，请不断接受请求。",
-        "请在 <strong>5 小时</strong>内完成帮助订单。"
+        "请在 <strong>5 小时</strong>内完成帮助订单。",
+        "如果出现问题，请<strong>截图或录制视频作为证据</strong>发给店铺，方便店铺处理。"
       ],
       cat2RulesTitle: "类别 2（登录代做，全部由本店完成）重要说明：",
       cat2RulesBody: "请在仓库中腾出 200 个空位。每 1,000 张礼券大约需要 90 分钟。请耐心等待，处理期间不要登录账号。完成后我们会退出账号，并发送视频证明已经退出。",
@@ -4856,7 +4817,8 @@
         "請先接受我們新增的所有帳號，再開始幫助卡車訂單領取禮券。過程中<strong>不要刪除任何好友</strong>，否則最後禮券會不夠，這種情況我們不會補加。",
         "<strong>請不斷接受好友請求，不要讓請求達到 100 個。</strong>達到 100 個後我們就無法新增，禮券會不夠，這種情況也不會補加。",
         "<strong>再次提醒：</strong>請求滿 100 個導致的缺少，我們不會補加，請不斷接受請求。",
-        "請在 <strong>5 小時</strong>內完成幫助訂單。"
+        "請在 <strong>5 小時</strong>內完成幫助訂單。",
+        "如果出現問題，請<strong>截圖或錄製影片作為證據</strong>傳給店家，方便店家處理。"
       ],
       cat2RulesTitle: "類別 2（登入代做，全部由本店完成）重要說明：",
       cat2RulesBody: "請在倉庫中騰出 200 個空位。每 1,000 張禮券大約需要 90 分鐘。請耐心等待，處理期間不要登入帳號。完成後我們會登出帳號，並傳送影片證明已經登出。",
@@ -6121,7 +6083,6 @@
       });
     }
 
-    let lastKnownAdminReplyTs = 0;
     let verifiedCustomerEmail = "";
 
     try {
@@ -6244,8 +6205,7 @@
     function buildChatMediaNode(media, label, forAdmin) {
       if (!media || !isTrustedMediaUrl(media.url)) return null;
       const url = media.url;
-      // Khung chat admin thấp (~215px) nên ảnh/video bên admin nhỏ hơn; bấm ảnh để xem lớn.
-      const box = forAdmin ? fitMediaBox(media.w, media.h, 220, 190) : fitMediaBox(media.w, media.h, 240, 300);
+      const box = forAdmin ? fitMediaBox(media.w, media.h, 260, 280) : fitMediaBox(media.w, media.h, 240, 300);
       const wrap = document.createElement("div");
       wrap.className = "chat-media";
 
@@ -6717,7 +6677,16 @@
             if (row.dataset.pendingTs === String(m.ts)) removePendingRow(row);
           });
         }
-        custMessages.insertBefore(buildCustomerMsgRow(m), custMessages.querySelector(".cust-msg-row.pending"));
+        const row = buildCustomerMsgRow(m), day = msgDay(m.ts);
+        // Dòng ngày nằm chung một phần tử với tin (display: contents) để vẫn đếm 1 tin = 1 phần tử.
+        if (day && day !== msgDay(entries[i - 1]?.[1].ts)) {
+          const wrap = document.createElement("div"), sep = document.createElement("div");
+          wrap.style.display = "contents";
+          sep.className = "chat-day";
+          sep.textContent = dayLabel(m.ts);
+          wrap.append(sep, row);
+          custMessages.insertBefore(wrap, custMessages.querySelector(".cust-msg-row.pending"));
+        } else custMessages.insertBefore(row, custMessages.querySelector(".cust-msg-row.pending"));
         added++;
       }
       custRenderState.keys = keys;
@@ -6730,12 +6699,7 @@
         }
       });
 
-      if (latestAdminTs > lastKnownAdminReplyTs) {
-        if (lastKnownAdminReplyTs !== 0 && !custChatWindow.classList.contains("open")) {
-          custUnreadDot.classList.add("show");
-        }
-        lastKnownAdminReplyTs = latestAdminTs;
-      }
+      noteAdminReply(latestAdminTs);
 
       if (wasAtBottom || entries.length <= 2) {
         custMessages.scrollTop = custMessages.scrollHeight;
@@ -6743,6 +6707,34 @@
         custMessages.scrollTop = prevScrollTop;
       }
     }
+
+    const msgDay = ts => (ts ? new Date(ts).toDateString() : "");
+    function dayLabel(ts) {
+      const day = msgDay(ts), t = careT();
+      return day === msgDay(Date.now()) ? t.today : day === msgDay(Date.now() - 864e5) ? t.yday
+        : new Date(ts).toLocaleDateString(I18N[selectedLang].htmlLang, { day: "numeric", month: "long" });
+    }
+
+    // Tin của shop khách chưa xem: hiện chấm đỏ, kể cả khi tin tới lúc khách đã đóng web (nhớ lần xem cuối trên máy).
+    // Đang mở khung chat thì coi như đã xem và báo cho shop ("Đã xem"; cần luật Firebase mới, chưa có thì thôi).
+    const SEEN_KEY = "hayday_chat_seen_v1";
+    let custReadOff = false;
+    function noteAdminReply(ts) {
+      let seen = {};
+      try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch (_) {}
+      const uid = customerAuth.uid;
+      if (!uid || ts <= (Number(seen[uid]) || 0)) return;
+      if (!custChatWindow.classList.contains("open") ) { custUnreadDot.classList.add("show"); return; }
+      if (document.hidden) return; // khách đang ở tab khác: chờ họ quay lại (visibilitychange bên dưới)
+      try { localStorage.setItem(SEEN_KEY, JSON.stringify({ [uid]: ts })); } catch (_) {}
+      if (custReadOff) return;
+      firebaseDbFetch(customerAuth, `chats/${encodeURIComponent(uid)}/meta/custReadTs.json`, { method: "PUT", body: JSON.stringify(Math.round(realNow())) })
+        .then(res => { custReadOff = !res.ok; }).catch(() => {});
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && custMsgCache && custChatWindow.classList.contains("open")) renderCustomerMessages(custMsgCache);
+    });
 
     async function pollCustomerChat() {
       if (isAdminRoute || !customerAuth.signedIn) return;
@@ -6794,11 +6786,7 @@
         const data = (await res.json()) || {};
         Object.values(data).forEach(m => {
           if (!m || m.sender !== "admin") return;
-          const ts = Number(m.ts) || 0;
-          if (ts > lastKnownAdminReplyTs) {
-            if (lastKnownAdminReplyTs !== 0) custUnreadDot.classList.add("show");
-            lastKnownAdminReplyTs = ts;
-          }
+          noteAdminReply(Number(m.ts) || 0);
         });
       } catch (_) {}
     }
@@ -7056,6 +7044,7 @@
       }
       custChatWindow.classList.add("open");
       custUnreadDot.classList.remove("show");
+      document.getElementById("custLangNote").textContent = careT().rLang;
       updateCustomerEmailLockUI();
       syncCustomerChat();
 
@@ -7098,7 +7087,7 @@
     function setupChatTextarea(ta, form) {
       const grow = () => {
         ta.style.height = "auto";
-        ta.style.height = `${ta.scrollHeight + 2}px`;
+        if (ta.scrollHeight) ta.style.height = `${ta.scrollHeight + 2}px`; // đang ẩn thì đo ra 0
       };
       ta.addEventListener("input", grow);
       ta.addEventListener("keydown", (e) => {
@@ -7176,11 +7165,71 @@
     });
 
     // ==================== HỘP THƯ CHAT PHÍA ADMIN ====================
+    // 3 cột: danh sách khách (tìm, lọc) · tin nhắn · thông tin khách (đơn, khiếu nại, ghi chú).
+    // Danh sách gồm mọi người đã nhắn tin VÀ mọi tài khoản đã đăng ký (salestat/_acc), kể cả người chưa nhắn gì.
     let allThreadsCache = {};
     let activeAdminThreadId = null;
     const seenCustomerTsMap = {};
     let isFirstAdminLoad = true;
     const adminRenderState = { threadId: null, keys: [] };
+    const mxEl = Object.fromEntries(["Filters", "Search", "Info", "Avatar", "Sub", "Suggest", "Quick", "QuickBtn", "Attach", "File", "Back", "InfoBtn", "UnreadBtn", "Send"].map(k => [k, document.getElementById("mx" + k)]));
+    const care = { acc: {}, cp: {}, rv: {}, nt: {}, qr: null, orders: {}, gotOrders: false, timer: 0, filter: "all", q: "", drafts: {}, sending: false };
+    const LANG_NAMES = { vi: "Tiếng Việt", en: "Tiếng Anh", th: "Tiếng Thái", ar: "Tiếng Ả Rập", km: "Tiếng Khmer", id: "Tiếng Indonesia", fil: "Tiếng Philippines", "zh-CN": "Tiếng Trung", "zh-TW": "Tiếng Trung (Đài Loan)" };
+    const CP_NAMES = { missing: "Thiếu thẻ", late: "Chưa được add", tag: "Sai mã tag", pay: "Vấn đề thanh toán", other: "Vấn đề khác" };
+
+    // Tài khoản, khiếu nại, ghi chú, đánh giá, tin mẫu nằm ở salestat/_…; đơn thì tải 500 đơn gần nhất một lần, sau đó ghép với ordState (30 giây / lần).
+    async function loadCare() {
+      try {
+        const [x, o] = await Promise.all([
+          botFetch(`salestat.json?orderBy="$key"&startAt="_"&endAt="_z"`).then(r => r.json()),
+          care.gotOrders ? null : botFetch(`orders.json?orderBy="$key"&limitToLast=500`).then(r => r.json())
+        ]);
+        Object.assign(care, { acc: x?._acc || {}, cp: x?._cp || {}, rv: x?._rv || {}, nt: x?._nt || {}, qr: x?._qr || null });
+        if (!care.gotOrders) Object.assign(care, { orders: o || {}, gotOrders: true });
+      } catch (_) { return; }
+      renderAdminChatUI();
+      renderRvAdmin();
+    }
+    function carePoll(on) {
+      clearInterval(care.timer);
+      care.timer = on ? setInterval(() => { if (!document.hidden) loadCare(); }, 60000) : 0;
+      if (on) loadCare();
+      else Object.assign(care, { acc: {}, cp: {}, rv: {}, nt: {}, qr: null, orders: {}, gotOrders: false, drafts: {} });
+    }
+
+    // Giờ của tin: lấy trong mã tin (do máy chủ Firebase đặt). ts là đồng hồ máy khách, có thể lệch hoặc bị sửa.
+    const PUSH_ABC = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+    function msgAt(key, m) {
+      if (/^-[\w-]{19}$/.test(key)) {
+        const t = [...key.slice(0, 8)].reduce((n, c) => n * 64 + PUSH_ABC.indexOf(c), 0);
+        if (t > 15e11 && t < Date.now() + 864e5) return t;
+      }
+      return Math.min(Number(m.ts) || 0, Date.now());
+    }
+    const threadMsgs = id => Object.entries(allThreadsCache[id]?.messages || {}).filter(([, m]) => m && typeof m === "object" && (m.text || m.media)).sort(byServerOrder);
+    const lastCustAt = id => threadMsgs(id).reduce((n, [k, m]) => (m.sender === "customer" ? Math.max(n, msgAt(k, m)) : n), 0);
+    function unreadCount(id) {
+      const read = Number(allThreadsCache[id]?.meta?.adminReadTs) || 0;
+      return threadMsgs(id).filter(([k, m]) => m.sender === "customer" && msgAt(k, m) > read).length;
+    }
+
+    const ORDER_PAID = ["paid", "run", "pause", "done"];
+    function ordersOf(id) {
+      return Object.entries({ ...care.orders, ...ordState.list }).filter(([, o]) => o && o.uid === id).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+    }
+    function person(id) {
+      const meta = allThreadsCache[id]?.meta || {}, acc = care.acc[id], msgs = threadMsgs(id), last = msgs[msgs.length - 1], orders = ordersOf(id);
+      return {
+        id, acc, orders, last,
+        // Email của tài khoản là thật (Firebase giữ); email trong chat là khách tự gõ.
+        email: acc?.email || getThreadEmail(meta, id),
+        lang: acc?.lang || orders.find(([, o]) => o.lang)?.[1].lang || "",
+        at: last ? msgAt(last[0], last[1]) : acc ? Number(acc.at) || 0 : Math.min(Number(meta.updatedAt) || 0, Date.now()),
+        unread: unreadCount(id),
+        cps: Object.keys(care.cp).filter(oid => care.cp[oid]?.uid === id),
+        bought: orders.some(([, o]) => ORDER_PAID.includes(o.st))
+      };
+    }
 
     function getThreadEmail(meta, fallbackId) {
       if (meta?.email && isValidEmail(meta.email)) return meta.email.trim();
@@ -7188,101 +7237,99 @@
       return meta?.name || fallbackId || "";
     }
 
+    const MX_FILTERS = [["all", "Tất cả", () => true], ["unread", "Chưa đọc", p => p.unread > 0], ["cp", "⚠ Khiếu nại", p => p.cps.length > 0], ["buy", "Đã mua", p => p.bought], ["acc", "Tài khoản", p => Boolean(p.acc)]];
+    const mxTime = ts => !ts ? "" : msgDay(ts) === msgDay(Date.now()) ? formatChatTime(ts) : msgDay(ts) === msgDay(Date.now() - 864e5) ? "Hôm qua" : new Date(ts).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+    const mxHue = id => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
+    const avatarHtml = (p, cls = "mx-ava") => `<span class="${cls}" style="--h:${mxHue(p.id)}" aria-hidden="true">${p.id === ORD_CH ? "🛒" : escapeHtml((p.email[0] || "?").toUpperCase())}</span>`;
+    const isPhoneMx = () => window.matchMedia("(max-width: 760px)").matches;
+
     // Kênh ảo "🛒 Tạo đơn" (Worker chép tin tạo đơn qua Telegram vào đây): luôn ở đầu, chỉ để xem.
     const ORD_CH = "tgorders";
     function renderAdminChatUI() {
       if (!isAdminMode) return;
-      const threadIds = Object.keys(allThreadsCache).sort((a, b) => {
-        const ta = allThreadsCache[a]?.meta?.updatedAt || 0;
-        const tb = allThreadsCache[b]?.meta?.updatedAt || 0;
-        return (b === ORD_CH) - (a === ORD_CH) || tb - ta;
-      });
+      const people = [...new Set([...Object.keys(allThreadsCache), ...Object.keys(care.acc)])].map(person)
+        .sort((a, b) => (b.id === ORD_CH) - (a.id === ORD_CH) || b.at - a.at);
+      const customers = people.filter(p => p.id !== ORD_CH);
 
-      if (threadIds.length === 0) {
-        adminThreadList.innerHTML = `<div style="font-size:0.8rem;color:#94a3b8;padding:0.4rem;">Chưa có khách nhắn tin...</div>`;
-        adminActiveCustomerTitle.textContent = "Chưa có cuộc trò chuyện nào";
-        adminCopyEmailBtn.style.display = "none";
-        deleteThreadBtn.style.display = "none";
-        adminMessages.innerHTML = "";
-        return;
+      mxEl.Filters.innerHTML = MX_FILTERS.map(([k, label, f]) => {
+        const n = customers.filter(f).length;
+        return `<button type="button" class="mx-chip${care.filter === k ? " on" : ""}${k !== "all" && k !== "acc" && k !== "buy" && n ? " hot" : ""}" data-f="${k}" aria-pressed="${care.filter === k}">${label} <b>${n}</b></button>`;
+      }).join("");
+
+      if (!activeAdminThreadId || !people.some(p => p.id === activeAdminThreadId)) {
+        activeAdminThreadId = (customers.find(p => p.last) || people[0])?.id || null;
+        adminReplyInput.value = care.drafts[activeAdminThreadId] || "";
       }
 
-      if (!activeAdminThreadId || !allThreadsCache[activeAdminThreadId]) {
-        activeAdminThreadId = threadIds.find(id => id !== ORD_CH) || threadIds[0];
-      }
-
-      adminThreadList.innerHTML = "";
-      threadIds.forEach(id => {
-        const thread = allThreadsCache[id] || {};
-        const meta = thread.meta || {};
-        const lastCustTs = Number(meta.lastCustomerTs) || 0;
-        const lastReadTs = Number(meta.adminReadTs) || 0;
-        const isUnread = lastCustTs > lastReadTs && id !== activeAdminThreadId;
-        const labelText = getThreadEmail(meta, id);
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `admin-thread-item${id === activeAdminThreadId ? " active" : ""}${isUnread ? " unread" : ""}${id === ORD_CH ? " ord-ch" : ""}`;
-        btn.innerHTML = `
-          <div class="thread-name">
-            <span>${escapeHtml(labelText)}</span>
-            ${isUnread ? '<span class="unread-badge">MỚI</span>' : ""}
-          </div>
-          <div class="thread-preview">${escapeHtml(meta.lastMessage || "")}</div>
-        `;
-        btn.addEventListener("click", () => {
-          activeAdminThreadId = id;
-          markThreadAsReadByAdmin(id);
-          renderAdminChatUI();
-        });
-        adminThreadList.appendChild(btn);
-      });
+      const q = care.q.trim().toLowerCase(), f = MX_FILTERS.find(x => x[0] === care.filter)[2];
+      const shown = people.filter(p => p.id === ORD_CH ? care.filter === "all" && !q : f(p) && (!q
+        || [p.email, care.nt[p.id], ...p.orders.map(([oid, o]) => `${oid} ${o.tag || ""}`), ...threadMsgs(p.id).map(([, m]) => m.text)].join("\n").toLowerCase().includes(q)));
+      adminThreadList.innerHTML = shown.map(p => {
+        const meta = allThreadsCache[p.id]?.meta || {}, active = p.id === activeAdminThreadId, unread = p.unread && !active;
+        const preview = p.id === ORD_CH ? meta.lastMessage : p.last ? (p.last[1].sender === "admin" ? "Bạn: " : "") + p.last[1].text : p.acc ? "Đã đăng ký, chưa nhắn tin" : "Chưa nhắn tin";
+        return `<button type="button" class="admin-thread-item${active ? " active" : ""}${unread ? " unread" : ""}${p.id === ORD_CH ? " ord-ch" : ""}" data-id="${escapeHtml(p.id)}"${active ? ' aria-current="true"' : ""}>
+          ${avatarHtml(p)}
+          <span class="mx-row">
+            <span class="thread-name"><span>${escapeHtml(p.email)}</span>${p.id === ORD_CH ? "" : `<time>${escapeHtml(mxTime(p.at))}</time>`}</span>
+            <span class="thread-preview"><span>${p.cps.length ? "⚠ " : ""}${escapeHtml(preview || "")}</span>${unread ? `<span class="unread-badge" aria-label="${p.unread} tin chưa đọc">${p.unread}</span>` : ""}</span>
+          </span></button>`;
+      }).join("") || `<div class="admin-thread-empty">${q ? "Không tìm thấy ai." : care.filter === "all" ? "Chưa có khách nhắn tin..." : "Không có khách nào ở mục này."}</div>`;
       updateChatTabBadge();
-
-      const activeThread = allThreadsCache[activeAdminThreadId];
-      const activeMeta = activeThread?.meta || {};
-      const activeEmailLabel = getThreadEmail(activeMeta, activeAdminThreadId);
-
-      const isOrdCh = activeAdminThreadId === ORD_CH;
-      adminActiveCustomerTitle.textContent = isOrdCh ? activeEmailLabel : `Đang chat: ${activeEmailLabel}`;
-      adminReplyForm.style.display = isOrdCh ? "none" : "";
-      adminOrdChHint.hidden = !isOrdCh;
-      adminCopyEmailBtn.style.display = isOrdCh ? "none" : "inline-block";
-      adminCopyEmailBtn.textContent = "📋 Copy email";
-      deleteThreadBtn.style.display = "inline-block";
-
-      const msgEntries = activeThread?.messages
-        ? Object.entries(activeThread.messages).filter(([, m]) => m && typeof m === "object" && (m.text || m.media))
-        : [];
-      msgEntries.sort(byServerOrder);
-      const keys = msgEntries.map(([k, m]) => (m.media ? k : `${k}#`));
-
-      // Cùng cuộc trò chuyện thì chỉ vẽ thêm tin mới, để video khách gửi đang xem không bị tải lại.
-      const prevKeys = adminRenderState.keys;
-      const canAppend = adminRenderState.threadId === activeAdminThreadId
-        && adminMessages.childElementCount === prevKeys.length
-        && prevKeys.length <= keys.length
-        && prevKeys.every((k, i) => k === keys[i]);
-
-      const wasBottom = adminMessages.scrollHeight - adminMessages.scrollTop - adminMessages.clientHeight < 45;
-      if (!canAppend) {
-        adminMessages.innerHTML = "";
-      }
-
-      for (let i = canAppend ? prevKeys.length : 0; i < msgEntries.length; i++) {
-        adminMessages.appendChild(buildAdminMsgNode(msgEntries[i][1]));
-      }
-      adminRenderState.threadId = activeAdminThreadId;
-      adminRenderState.keys = keys;
-
-      if (wasBottom || !canAppend) {
-        adminMessages.scrollTop = adminMessages.scrollHeight;
-      }
+      renderMxChat(people.find(p => p.id === activeAdminThreadId));
     }
 
-    function buildAdminMsgNode(m) {
+    function renderMxChat(p) {
+      const isOrdCh = p?.id === ORD_CH;
+      adminActiveCustomerTitle.textContent = p ? p.email : "Chưa có cuộc trò chuyện nào";
+      mxEl.Avatar.innerHTML = p ? avatarHtml(p) : "";
+      mxEl.Sub.textContent = !p || isOrdCh ? "" : [p.acc ? "✔ Tài khoản đã đăng ký" : "Chưa đăng ký · email khách tự gõ", LANG_NAMES[p.lang], p.lang && p.lang !== "vi" ? "trả lời bằng tiếng Anh" : ""].filter(Boolean).join(" · ");
+      adminReplyForm.style.display = !p || isOrdCh ? "none" : "";
+      adminOrdChHint.hidden = !isOrdCh;
+      const tools = !p || isOrdCh ? "none" : "";
+      [adminCopyEmailBtn, mxEl.InfoBtn, mxEl.UnreadBtn].forEach(b => { b.style.display = tools; });
+      deleteThreadBtn.style.display = p && allThreadsCache[p.id] ? "" : "none";
+      renderSuggest(p);
+      renderMxInfo(p);
+      if (!p) { adminMessages.innerHTML = ""; adminRenderState.keys = []; return; }
+
+      const entries = threadMsgs(p.id), keys = entries.map(([k, m]) => (m.media ? k : `${k}#`));
+      // Cùng cuộc trò chuyện thì chỉ vẽ thêm tin mới, để video khách gửi đang xem không bị tải lại.
+      const prevKeys = adminRenderState.keys;
+      const canAppend = adminRenderState.threadId === p.id
+        && adminMessages.querySelectorAll(".chat-row").length === prevKeys.length
+        && prevKeys.length <= keys.length
+        && prevKeys.every((k, i) => k === keys[i]);
+      const wasBottom = adminMessages.scrollHeight - adminMessages.scrollTop - adminMessages.clientHeight < 60;
+      adminMessages.querySelector(".mx-empty")?.remove();
+      if (!canAppend) adminMessages.innerHTML = "";
+      for (let i = canAppend ? prevKeys.length : 0; i < entries.length; i++) adminMessages.appendChild(buildAdminMsgNode(entries[i], entries[i - 1], p));
+      if (!entries.length) adminMessages.innerHTML = `<div class="mx-empty">${escapeHtml(p.email)} chưa nhắn tin nào.<br>Bạn nhắn trước được: khách thấy chấm đỏ ở nút chat khi mở lại web${p.acc ? ", hoặc nhận thông báo nếu đã bật" : ""}.</div>`;
+      Object.assign(adminRenderState, { threadId: p.id, keys });
+
+      // Dưới tin cuối của shop: khách đã xem chưa (khách mở khung chat thì web của khách tự báo).
+      adminMessages.querySelector(".mx-seen")?.remove();
+      const mine = entries.map((x, i) => [x, i]).filter(([[, m]]) => m.sender === "admin").pop();
+      if (mine && mine[1] === entries.length - 1 && !isOrdCh) {
+        const read = Number(allThreadsCache[p.id]?.meta?.custReadTs) || 0, el = document.createElement("div");
+        el.className = "mx-seen";
+        el.textContent = read >= msgAt(mine[0][0], mine[0][1]) - 5000 && read <= Date.now() + 6e5 ? `Đã xem ${mxTime(read)}` : "Đã gửi";
+        adminMessages.appendChild(el);
+      }
+      if (wasBottom || !canAppend) adminMessages.scrollTop = adminMessages.scrollHeight;
+    }
+
+    // Một tin = một .chat-row; tin đầu ngày kèm dòng ngày, tin cùng người gửi trong 5 phút thì dính nhau.
+    function buildAdminMsgNode([key, m], prev, p) {
+      const at = msgAt(key, m), prevAt = prev ? msgAt(prev[0], prev[1]) : 0, row = document.createElement("div");
+      row.className = `chat-row ${m.sender === "admin" ? "admin" : "customer"}${prev && prev[1].sender === m.sender && at - prevAt < 3e5 ? " joined" : ""}`;
+      if (msgDay(at) !== msgDay(prevAt)) {
+        const d = document.createElement("div");
+        d.className = "chat-day";
+        d.textContent = msgDay(at) === msgDay(Date.now()) ? "Hôm nay" : msgDay(at) === msgDay(Date.now() - 864e5) ? "Hôm qua" : new Date(at).toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+        row.appendChild(d);
+      }
       const div = document.createElement("div");
-      div.className = `chat-msg ${m.sender === "admin" ? "admin" : "customer"}`;
+      div.className = `chat-msg ${m.sender === "admin" ? "admin" : "customer"}${/^⚠️ KHIẾU NẠI/.test(m.text || "") ? " is-cp" : ""}`;
       div.dir = "auto";
       const mediaNode = m.media ? buildChatMediaNode(m.media, m.text, true) : null;
       if (mediaNode) {
@@ -7291,25 +7338,228 @@
       } else {
         div.textContent = m.text;
       }
-      if (m.ts) {
-        const sp = document.createElement("span");
-        sp.className = "chat-msg-time";
-        sp.textContent = formatChatTime(m.ts);
-        div.appendChild(sp);
+      const foot = document.createElement("span");
+      foot.className = "chat-msg-time";
+      foot.textContent = formatChatTime(at);
+      // Khách nước ngoài: mở Google Dịch với tin này (chỉ gửi đi khi bạn bấm).
+      if (m.sender === "customer" && !m.media && p.id !== ORD_CH && p.lang !== "vi") {
+        const a = document.createElement("a");
+        a.href = `https://translate.google.com/?sl=auto&tl=vi&op=translate&text=${encodeURIComponent(m.text)}`;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Dịch";
+        foot.append(" · ", a);
       }
-      return div;
+      div.appendChild(foot);
+      row.appendChild(div);
+      return row;
     }
+
+    // ---------- Gợi ý theo tình huống + tin mẫu ----------
+    const QUICK_DEFAULT = [
+      "Chào bạn, shop nghe đây ạ. Bạn cần shop giúp gì?",
+      "Bạn gửi giúp shop mã tag nông trại (bắt đầu bằng dấu #) nhé.",
+      "Bạn chụp ảnh màn hình hoặc quay video phần bị lỗi rồi gửi vào đây giúp shop nhé.",
+      "Bạn vào Hay Day chấp nhận hết lời mời kết bạn giúp shop, đừng để đầy 100 lời mời nhé.",
+      "Shop đang kiểm tra đơn của bạn, bạn chờ shop một chút nhé.",
+      "Shop đã xử lý xong. Bạn kiểm tra lại giúp shop, còn thiếu gì thì nhắn shop nhé.",
+      "Hi, this is the shop. How can I help you?",
+      "Please send me your farm tag (it starts with #).",
+      "Please send a screenshot or a video of the problem here.",
+      "Please open Hay Day and accept all friend requests. Don't let them reach 100.",
+      "I'm checking your order now, please wait a moment.",
+      "It's solved now. Please check again and tell me if anything is still missing."
+    ];
+    const quickList = () => Array.isArray(care.qr) ? care.qr.filter(x => typeof x === "string") : QUICK_DEFAULT;
+    // Khách nhắn mã tag thì gợi ý tạo đơn luôn, kèm số thẻ nếu có viết trong tin.
+    function findOrderHint(p) {
+      for (const [, m] of threadMsgs(p.id).slice(-12).reverse()) {
+        if (m.sender !== "customer" || /^⚠️ KHIẾU NẠI/.test(m.text || "")) continue;
+        const tag = /#([0289PYLQGRJCUV]{6,12})(?![0-9A-Z])/i.exec(m.text || "");
+        if (!tag) continue;
+        const n = /(\d{1,3}(?:[.,]\d{3})+|\d{2,6})\s*(?:thẻ|vouchers?|张|張)/i.exec(m.text);
+        return { tag: "#" + tag[1].toUpperCase(), cards: n ? Number(n[1].replace(/[.,]/g, "")) : 0 };
+      }
+      return null;
+    }
+    function renderSuggest(p) {
+      if (!p || p.id === ORD_CH) { mxEl.Suggest.innerHTML = ""; return; }
+      const vi = !p.lang || p.lang === "vi", say = i => QUICK_DEFAULT[vi ? i : i + 6], out = [];
+      const hint = findOrderHint(p), running = p.orders.some(([, o]) => ["run", "pause"].includes(o.st));
+      if (hint && !p.orders.some(([, o]) => o.tag === hint.tag && (o.open || Date.now() - (o.doneAt || o.at || 0) < 864e5))) out.push(["order", `➕ Tạo đơn ${hint.cards ? formatCards(hint.cards) + " thẻ " : ""}cho ${hint.tag}`, ""]);
+      if (p.cps.length) out.push(["text", vi ? "Xin bằng chứng" : "Ask for proof", say(2)], ["text", vi ? "Đang kiểm tra" : "Checking", say(4)]);
+      else if (running) out.push(["text", vi ? "Nhắc nhận lời mời" : "Accept requests", say(3)]);
+      else if (!p.last || p.last[1].sender === "customer") out.push(["text", vi ? "Chào khách" : "Say hi", say(0)]);
+      mxEl.Suggest.innerHTML = out.map(([k, label, text]) => `<button type="button" class="mx-chip" data-s="${k}" data-t="${escapeHtml(text)}">${escapeHtml(label)}</button>`).join("");
+    }
+    mxEl.Suggest.addEventListener("click", e => {
+      const b = e.target.closest("[data-s]");
+      if (!b) return;
+      if (b.dataset.s === "order") { const p = person(activeAdminThreadId), h = findOrderHint(p); if (h) orderFor(p, h.tag, h.cards); return; }
+      fillReply(b.dataset.t);
+    });
+    function fillReply(text) {
+      adminReplyInput.value = adminReplyInput.value.trim() ? `${adminReplyInput.value.trim()}\n${text}` : text;
+      adminReplyInput.dispatchEvent(new Event("input"));
+      adminReplyInput.focus();
+    }
+    function renderQuick() {
+      mxEl.Quick.innerHTML = quickList().map((x, i) => `<div class="mx-q"><button type="button" data-q="${i}">${escapeHtml(x)}</button><button type="button" class="mx-q-x" data-qx="${i}" aria-label="Xóa tin mẫu">✕</button></div>`).join("")
+        + `<button type="button" class="adm-btn ghost" data-q="add">＋ Lưu tin đang gõ thành tin mẫu</button>`;
+    }
+    const saveQuick = async list => {
+      care.qr = list;
+      renderQuick();
+      try { await botFetch("salestat/_qr.json", { method: "PUT", body: JSON.stringify(list) }); } catch (err) { adminSay(botErrorText(err), true); }
+    };
+    mxEl.QuickBtn.addEventListener("click", () => {
+      mxEl.Quick.hidden = !mxEl.Quick.hidden;
+      mxEl.QuickBtn.setAttribute("aria-expanded", String(!mxEl.Quick.hidden));
+      if (!mxEl.Quick.hidden) renderQuick();
+    });
+    mxEl.Quick.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.qx) return void (confirm("Xóa tin mẫu này?") && saveQuick(quickList().filter((_, i) => i !== Number(b.dataset.qx))));
+      if (b.dataset.q === "add") {
+        const x = adminReplyInput.value.trim();
+        return x ? void saveQuick([x, ...quickList().filter(y => y !== x)].slice(0, 40)) : adminSay("Gõ tin vào ô nhắn tin trước, rồi bấm Lưu.", true);
+      }
+      fillReply(quickList()[Number(b.dataset.q)]);
+      mxEl.Quick.hidden = true;
+      mxEl.QuickBtn.setAttribute("aria-expanded", "false");
+    });
+
+    // ---------- Cột phải: khách này là ai, đã mua gì, đang khiếu nại gì ----------
+    let mxInfoHtml = "";
+    function renderMxInfo(p) {
+      const e = escapeHtml, box = mxEl.Info;
+      if (!p || p.id === ORD_CH) { box.innerHTML = mxInfoHtml = ""; return; }
+      const paid = p.orders.filter(([, o]) => ORDER_PAID.includes(o.st)), cards = paid.reduce((n, [, o]) => n + (Number(o.cards) || 0), 0), rv = care.rv[p.id];
+      const html = `
+        <div class="mx-who">${avatarHtml(p, "mx-ava big")}<b>${e(p.email)}</b><span>${p.acc ? "✔ Tài khoản đã đăng ký" : "⚠ Chưa đăng ký: email do khách tự gõ, chưa chắc của họ"}</span></div>
+        <dl class="mx-facts">
+          ${p.acc ? `<dt>Đăng ký</dt><dd>${e(fleetTime(p.acc.at || 0))}</dd><dt>Vào web gần nhất</dt><dd>${e(fleetTime(p.acc.seen || 0))}</dd>` : ""}
+          ${p.lang ? `<dt>Ngôn ngữ</dt><dd>${e(LANG_NAMES[p.lang] || p.lang)}</dd>` : ""}
+          <dt>Đã mua</dt><dd>${paid.length} đơn · ${formatCards(cards)} thẻ</dd>
+          ${rv ? `<dt>Đánh giá</dt><dd>${"★".repeat(Number(rv.s) || 0)} (${e(rv.s)}/5)</dd>` : ""}
+        </dl>
+        ${p.cps.map(oid => {
+          const o = p.orders.find(x => x[0] === oid)?.[1], c = o?.cp || care.cp[oid];
+          return `<div class="mx-cp"><b>⚠ Khiếu nại đơn ${e(oid)}</b><span>${o ? `${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(autoTo(o))} · ` : ""}${e(fleetTime(c.at || 0))}</span><span>${e(CP_NAMES[c.k] || c.k)}${c.t ? `: “${e(c.t)}”` : ""}</span>
+            <button type="button" class="adm-btn" data-m="fixed" data-id="${e(oid)}">✅ Đã giải quyết xong</button></div>`;
+        }).join("")}
+        <div class="mx-btns"><button type="button" class="adm-btn" data-m="order">➕ Tạo đơn cho khách này</button><button type="button" class="adm-btn ghost" data-m="sold" aria-expanded="false">📝 Lưu đơn đã bán</button></div>
+        <form class="mx-sold" id="mxSold" hidden>
+          <p class="adm-hint">Khách mua qua chat hay Facebook: lưu lại để khách thấy trong “Đơn hàng đã mua”, khiếu nại và đánh giá được. Máy không add gì.</p>
+          <label>Số thẻ<input type="number" id="soldCards" min="1" max="1000000" step="1" value="1000" required></label>
+          <label>Mã tag, hoặc ghi chú (vd: giao acc)<input type="text" id="soldNote" maxlength="60" required></label>
+          <button type="submit" class="save-token-btn">Lưu đơn</button>
+        </form>
+        <h4>Đơn hàng (${p.orders.length})</h4>
+        ${p.orders.slice(0, 15).map(([oid, o]) => `<div class="mx-ord${o.open ? " open" : ""}"><b>${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(autoTo(o))}</b><span>${e(ordStatus(o))}</span><small>${e(oid)} · ${e(fleetTime(o.at || 0))}${o.cp?.ok ? " · khiếu nại đã giải quyết" : ""}</small></div>`).join("") || `<p class="adm-hint">Chưa có đơn nào.</p>`}
+        <h4>Ghi chú riêng <small>(khách không thấy)</small></h4>
+        <textarea id="mxNote" maxlength="1000" rows="3" placeholder="Ví dụ: khách quen, hay mua cuối tuần…">${e(care.nt[p.id] || "")}</textarea>`;
+      // Đang gõ ghi chú / đơn đã bán thì không vẽ lại, khỏi mất chữ.
+      const typing = box.contains(document.activeElement) && document.activeElement.matches("input, textarea") || box.querySelector("#mxSold:not([hidden])");
+      if (html === mxInfoHtml || (typing && box.dataset.id === p.id)) return;
+      box.innerHTML = mxInfoHtml = html;
+      box.dataset.id = p.id;
+    }
+    mxEl.Info.addEventListener("change", async e => {
+      if (e.target.id !== "mxNote") return;
+      const id = mxEl.Info.dataset.id, x = e.target.value.trim();
+      try {
+        await botFetch(`salestat/_nt/${encodeURIComponent(id)}.json`, x ? { method: "PUT", body: JSON.stringify(x) } : { method: "DELETE" });
+        care.nt[id] = x;
+        adminSay("Đã lưu ghi chú.");
+      } catch (err) { adminSay(botErrorText(err), true); }
+    });
+    mxEl.Info.addEventListener("click", async e => {
+      const b = e.target.closest("[data-m]");
+      if (!b) return;
+      const p = person(mxEl.Info.dataset.id);
+      if (b.dataset.m === "order") return orderFor(p, p.orders.find(([, o]) => o.tag)?.[1].tag || findOrderHint(p)?.tag || "", 0);
+      if (b.dataset.m === "sold") {
+        const f = document.getElementById("mxSold");
+        f.hidden = !f.hidden;
+        b.setAttribute("aria-expanded", String(!f.hidden));
+        return;
+      }
+      if (b.dataset.m === "fixed") {
+        const oid = b.dataset.id;
+        b.disabled = true;
+        try {
+          await botFetch(`orders/${oid}/cp/ok.json`, { method: "PUT", body: JSON.stringify(Date.now()) });
+          await botFetch(`salestat/_cp/${oid}.json`, { method: "DELETE" });
+          delete care.cp[oid];
+          for (const o of [care.orders[oid], ordState.list[oid]]) if (o?.cp) o.cp.ok = Date.now();
+          adminSay("Đã đánh dấu giải quyết xong. Khách thấy điều này ở đơn của họ; bạn nhắn khách một câu nhé.");
+        } catch (err) { adminSay(botErrorText(err), true); b.disabled = false; }
+        renderAdminChatUI();
+      }
+    });
+    mxEl.Info.addEventListener("submit", async e => {
+      e.preventDefault();
+      const p = person(mxEl.Info.dataset.id), cards = Number(document.getElementById("soldCards").value), x = document.getElementById("soldNote").value.trim();
+      if (!Number.isInteger(cards) || cards < 1 || !x) return;
+      const now = Date.now(), oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0"), tag = x.toUpperCase();
+      const order = { uid: p.id, email: p.email, ...(/^#[0-9A-Z]{3,15}$/.test(tag) ? { tag } : { note: x }), cards, st: "done", src: "admin", hand: true, at: now, doneAt: now, sent: cards, ...(p.lang ? { lang: p.lang } : {}) };
+      const btn = e.target.querySelector("button");
+      btn.disabled = true;
+      try {
+        await botFetch(`orders/${oid}.json`, { method: "PUT", body: JSON.stringify(order) });
+        await botFetch(`ordu/${encodeURIComponent(p.id)}/${oid}.json`, { method: "PUT", body: JSON.stringify(now) });
+        care.orders[oid] = order;
+        e.target.hidden = true;
+        adminSay(`Đã lưu đơn ${formatCards(cards)} thẻ cho ${p.email}.`);
+      } catch (err) { adminSay(botErrorText(err), true); btn.disabled = false; }
+      document.activeElement?.blur();
+      renderAdminChatUI();
+    });
+
+    // ---------- Chọn khách, tìm, lọc ----------
+    function openThread(id) {
+      adminChatBox.classList.add("in-chat");
+      if (activeAdminThreadId && activeAdminThreadId !== id) care.drafts[activeAdminThreadId] = adminReplyInput.value;
+      if (activeAdminThreadId !== id) {
+        adminReplyInput.value = care.drafts[id] || "";
+        adminReplyInput.dispatchEvent(new Event("input"));
+      }
+      activeAdminThreadId = id;
+      mxEl.Quick.hidden = true;
+      if (allThreadsCache[id]) markThreadAsReadByAdmin(id);
+      renderAdminChatUI();
+      if (!isPhoneMx()) adminReplyInput.focus({ preventScroll: true });
+    }
+    adminThreadList.addEventListener("click", e => {
+      const b = e.target.closest(".admin-thread-item");
+      if (b) openThread(b.dataset.id);
+    });
+    mxEl.Filters.addEventListener("click", e => {
+      const b = e.target.closest("[data-f]");
+      if (b) { care.filter = b.dataset.f; renderAdminChatUI(); }
+    });
+    mxEl.Search.addEventListener("input", () => { care.q = mxEl.Search.value; renderAdminChatUI(); });
+    mxEl.Back.addEventListener("click", () => adminChatBox.classList.remove("in-chat", "show-info"));
+    mxEl.InfoBtn.addEventListener("click", () => {
+      const on = adminChatBox.classList.toggle("show-info");
+      mxEl.InfoBtn.setAttribute("aria-expanded", String(on));
+    });
+    mxEl.UnreadBtn.addEventListener("click", async () => {
+      const id = activeAdminThreadId, at = lastCustAt(id);
+      if (!at) return adminSay("Khách này chưa nhắn tin nào.", true);
+      allThreadsCache[id].meta.adminReadTs = at - 1;
+      activeAdminThreadId = ORD_CH in allThreadsCache ? ORD_CH : null;
+      adminChatBox.classList.remove("in-chat", "show-info");
+      renderAdminChatUI();
+      try { await botFetch(`chats/${encodeURIComponent(id)}/meta/adminReadTs.json`, { method: "PUT", body: JSON.stringify(at - 1) }); } catch (err) { adminSay(botErrorText(err), true); }
+    });
 
     adminCopyEmailBtn.addEventListener("click", async () => {
       if (!activeAdminThreadId) return;
-      const meta = allThreadsCache[activeAdminThreadId]?.meta || {};
-      const emailToCopy = getThreadEmail(meta, activeAdminThreadId);
-      if (!emailToCopy) return;
-      const ok = await copyTextToClipboard(emailToCopy);
-      adminCopyEmailBtn.textContent = ok ? "✅ Đã copy" : emailToCopy;
-      setTimeout(() => {
-        adminCopyEmailBtn.textContent = "📋 Copy email";
-      }, 1500);
+      const ok = await copyTextToClipboard(person(activeAdminThreadId).email);
+      adminSay(ok ? "Đã copy email." : "Không copy được.", !ok);
     });
 
     adminExpandBtn.addEventListener("click", () => {
@@ -7325,7 +7575,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     async function markThreadAsReadByAdmin(custId) {
@@ -7335,7 +7586,7 @@
         allThreadsCache[custId].meta.adminReadTs = now;
       }
       try {
-        await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(custId)}/meta.json`, {
+        if (allThreadsCache[custId]) await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(custId)}/meta.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ adminReadTs: now })
@@ -7395,9 +7646,10 @@
       if (!isAdminMode) return;
       try {
         let hasNewCustomerMessage = false;
+        allThreadsCache = data;
 
         Object.keys(data).forEach(custId => {
-          const lastCustTs = Number(data[custId]?.meta?.lastCustomerTs) || 0;
+          const lastCustTs = lastCustAt(custId);
           const prevSeen = Number(seenCustomerTsMap[custId]) || 0;
 
           if (!isFirstAdminLoad && lastCustTs > prevSeen) {
@@ -7408,13 +7660,14 @@
           }
         });
 
-        allThreadsCache = data;
         isFirstAdminLoad = false;
         renderAdminChatUI();
 
         if (hasNewCustomerMessage) {
           playLoudAdminAlert();
-          if (admTab === "chat" && activeAdminThreadId && data[activeAdminThreadId]) {
+          loadCare(); // có thể là khiếu nại hoặc khách mới đăng ký
+          // Chỉ coi là đã đọc khi bạn đang nhìn đúng khung chat đó.
+          if (admTab === "chat" && !document.hidden && activeAdminThreadId && data[activeAdminThreadId] && (!isPhoneMx() || adminChatBox.classList.contains("in-chat"))) {
             markThreadAsReadByAdmin(activeAdminThreadId);
           }
         }
@@ -7441,6 +7694,7 @@
       showAdminTab(admTab); // bắt đầu đọc máy + đơn cho tab đang mở (mặc định là Chat và tạo đơn)
       loadBotData();
       heldPoll(true);
+      carePoll(true);
       if (canStreamFirebase) {
         startAdminStream();
       } else {
@@ -7456,15 +7710,17 @@
       adminAuth.signOut();
       stopAdminStream();
       heldPoll(false);
+      carePoll(false);
       if (adminPollTimer) {
         clearInterval(adminPollTimer);
         adminPollTimer = null;
       }
       allThreadsCache = {};
       activeAdminThreadId = null;
-      adminThreadList.innerHTML = "";
-      adminMessages.innerHTML = "";
-      adminChatBox.classList.remove("fullscreen");
+      [adminThreadList, adminMessages, mxEl.Info, mxEl.Suggest, mxEl.Filters].forEach(x => { x.innerHTML = ""; });
+      mxInfoHtml = "";
+      adminReplyInput.value = "";
+      adminChatBox.classList.remove("fullscreen", "in-chat", "show-info");
       adminPanel.classList.remove("visible");
       resetBotData();
       showAdminLogin(message);
@@ -7520,40 +7776,73 @@
       exitAdminMode("Đã đăng xuất.");
     });
 
+    // Gửi tin của shop. Chỉ báo đã gửi khi Firebase nhận; lỗi thì ném ra để nơi gọi giữ lại chữ.
+    async function sendAdminMessage(custId, text, media) {
+      const now = Date.now(), p = person(custId);
+      const res = await botFetch(`chats/${encodeURIComponent(custId)}/messages.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sender: "admin", text, ts: now, ...(media ? { media } : {}) })
+      });
+      notifyWorker("push", adminAuth, custId, res);
+      await botFetch(`chats/${encodeURIComponent(custId)}/meta.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lastMessage: "Shop: " + text, adminReadTs: now, updatedAt: now,
+          // Tài khoản chưa nhắn tin lần nào: tạo luôn cuộc trò chuyện mang email của họ.
+          ...(allThreadsCache[custId]?.meta?.email || !p.acc ? {} : { customerId: custId, email: p.email, name: p.email })
+        })
+      }).catch(() => {});
+      if (!adminStream) pollAdminChats();
+    }
+
+    function adminBusy(on, text) {
+      care.sending = on;
+      mxEl.Send.disabled = mxEl.Attach.disabled = on;
+      mxEl.Send.textContent = on ? text || "Đang gửi…" : "Gửi";
+    }
+
     adminReplyForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!activeAdminThreadId) return;
-      const text = (adminReplyInput.value || "").trim();
-      if (!text) return;
-      adminReplyInput.value = "";
-      const now = Date.now();
-
+      const custId = activeAdminThreadId, text = (adminReplyInput.value || "").trim();
+      if (!custId || !text || care.sending) return;
+      adminBusy(true);
       try {
-        const custId = activeAdminThreadId;
-        const res = await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(custId)}/messages.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            sender: "admin",
-            text,
-            ts: now
-          })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        notifyWorker("push", adminAuth, custId, res);
+        await sendAdminMessage(custId, text);
+        delete care.drafts[custId];
+        // Bạn có thể đã chuyển sang khách khác trong lúc gửi: chỉ xóa ô nhập của đúng khách này.
+        if (activeAdminThreadId === custId && adminReplyInput.value.trim() === text) adminReplyInput.value = "";
+        adminReplyInput.dispatchEvent(new Event("input"));
+      } catch (err) {
+        adminSay(`Chưa gửi được, chữ vẫn còn trong ô nhập: bấm Gửi lại. ${botErrorText(err)}`, true);
+      }
+      adminBusy(false);
+      if (!isPhoneMx()) adminReplyInput.focus({ preventScroll: true });
+    });
 
-        await firebaseDbFetch(adminAuth, `chats/${encodeURIComponent(activeAdminThreadId)}/meta.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            lastMessage: "Shop: " + text,
-            adminReadTs: now,
-            updatedAt: now
-          })
-        });
-
-        if (!adminStream) pollAdminChats();
-      } catch (_) {}
+    async function sendAdminFiles(files) {
+      const custId = activeAdminThreadId;
+      if (!custId || custId === ORD_CH || care.sending) return;
+      const list = Array.from(files || []).filter(f => getChatMediaKind(f)).slice(0, CHAT_MEDIA_MAX_FILES);
+      if (!list.length) return adminSay("Chỉ gửi được ảnh hoặc video.", true);
+      try {
+        for (const [i, file] of list.entries()) {
+          const kind = getChatMediaKind(file), up = kind === "image" ? await shrinkChatImage(file) : file;
+          if (up.size > (kind === "video" ? CHAT_MEDIA_MAX_VIDEO_BYTES : CHAT_MEDIA_MAX_IMAGE_BYTES)) throw new Error(kind === "video" ? "video quá 100 MB" : "ảnh quá 10 MB");
+          adminBusy(true, "0%");
+          const d = await uploadToCloudinary(up, kind, x => { mxEl.Send.textContent = `${list.length > 1 ? `${i + 1}/${list.length} · ` : ""}${Math.round(x * 100)}%`; }).promise;
+          const w = Math.round(Number(d.width) || 0), h = Math.round(Number(d.height) || 0);
+          await sendAdminMessage(custId, CHAT_MEDIA_LABEL[kind], { url: d.secure_url, kind, ...(w > 0 && h > 0 ? { w, h } : {}) });
+        }
+      } catch (err) { adminSay(`Chưa gửi được ảnh / video: ${err.message}.`, true); }
+      adminBusy(false);
+    }
+    mxEl.Attach.addEventListener("click", () => mxEl.File.click());
+    mxEl.File.addEventListener("change", () => { const f = Array.from(mxEl.File.files); mxEl.File.value = ""; sendAdminFiles(f); });
+    adminReplyInput.addEventListener("paste", e => {
+      const f = Array.from(e.clipboardData?.files || []).filter(x => getChatMediaKind(x));
+      if (f.length) { e.preventDefault(); sendAdminFiles(f); }
     });
 
     // ==================== DỌN ẢNH/VIDEO TRÊN CLOUDINARY (chỉ admin) ====================
@@ -8524,6 +8813,110 @@
     };
     Object.keys(AUTO_MORE).forEach(l => Object.assign(AUTO_I18N[l], AUTO_MORE[l]));
 
+    // Đơn đã mua, khiếu nại, đánh giá ({unit} = chữ "thẻ" của từng tiếng).
+    const CARE_I18N = {
+      vi: {
+        orders: "🧾 Đơn hàng đã mua và khiếu nại", report: "⚠️ Gặp vấn đề? Khiếu nại với shop", rTitle: "Khiếu nại đơn hàng", rAsk: "Bạn gặp vấn đề gì?",
+        kinds: { missing: "Thiếu thẻ", late: "Chưa được add", tag: "Sai mã tag", pay: "Vấn đề thanh toán", other: "Vấn đề khác" },
+        rMore: "Kể rõ hơn cho shop (không bắt buộc)", rProof: "📸 Chụp ảnh màn hình hoặc quay video làm bằng chứng. Gửi khiếu nại xong, khung chat mở ra để bạn gửi ảnh, video cho shop.",
+        rLang: "💬 Shop chỉ chat được bằng tiếng Việt hoặc tiếng Anh.", rWait: "⏳ Bạn kiên nhẫn chờ shop trả lời nhé.", rSend: "Gửi khiếu nại cho shop", rSending: "Đang gửi…",
+        rSent: "Đã gửi khiếu nại lúc {time}. Bạn kiên nhẫn chờ shop trả lời trong khung chat nhé.", rOpen: "💬 Mở chat với shop", rFixed: "✅ Shop đã giải quyết khiếu nại này.",
+        vTitle: "Khách hàng đánh giá", vCount: "{n} đánh giá từ khách đã mua", vNone: "Chưa có đánh giá nào. Mua xong, bạn là người đầu tiên nhé!", vWrite: "⭐ Đánh giá shop",
+        vNeed: "Chỉ khách đã đăng nhập và có đơn hoàn thành mới đánh giá được.", vAsk: "Bạn thấy shop thế nào?", vStar: "{n} sao", vText: "Chia sẻ cảm nhận của bạn (không bắt buộc)", vPub: "Mọi người xem được đánh giá. Email của bạn được che bớt.",
+        vSend: "Gửi đánh giá", vThanks: "Cảm ơn bạn đã đánh giá shop! Đánh giá hiện trên trang sau khoảng 1 phút.", vPick: "Bạn chọn số sao trước nhé.", vLink: "Đánh giá không được có đường link.", vBought: "Đã mua {cards} {unit}", vShop: "Shop trả lời", vMore: "Xem thêm đánh giá",
+        today: "Hôm nay", yday: "Hôm qua"
+      },
+      en: {
+        orders: "🧾 My past orders and complaints", report: "⚠️ Problem? Report it to the shop", rTitle: "Report a problem", rAsk: "What went wrong?",
+        kinds: { missing: "Missing vouchers", late: "Not added yet", tag: "Wrong farm tag", pay: "Payment problem", other: "Something else" },
+        rMore: "Tell the shop more (optional)", rProof: "📸 Take a screenshot or record a video as proof. After you send this report, the chat opens so you can send it to the shop.",
+        rLang: "💬 The shop can only chat in Vietnamese or English.", rWait: "⏳ Please be patient while you wait for the shop's reply.", rSend: "Send report to the shop", rSending: "Sending…",
+        rSent: "Report sent at {time}. Please wait patiently, the shop will answer in the chat.", rOpen: "💬 Open chat with the shop", rFixed: "✅ The shop has resolved this report.",
+        vTitle: "Customer reviews", vCount: "{n} reviews from real buyers", vNone: "No reviews yet. Buy and be the first to write one!", vWrite: "⭐ Rate the shop",
+        vNeed: "Only customers who are logged in and have a completed order can write a review.", vAsk: "How was the shop?", vStar: "{n} stars", vText: "Share your experience (optional)", vPub: "Everyone can see your review. Your email is partly hidden.",
+        vSend: "Send review", vThanks: "Thank you for your review! It appears on the page in about 1 minute.", vPick: "Please choose the number of stars first.", vLink: "Reviews cannot contain links.", vBought: "Bought {cards} {unit}", vShop: "Shop's reply", vMore: "Show more reviews",
+        today: "Today", yday: "Yesterday"
+      },
+      th: {
+        orders: "🧾 ออเดอร์ที่ซื้อแล้วและแจ้งปัญหา", report: "⚠️ มีปัญหา? แจ้งร้าน", rTitle: "แจ้งปัญหาออเดอร์", rAsk: "เกิดปัญหาอะไรขึ้น?",
+        kinds: { missing: "ได้ vouchers ไม่ครบ", late: "ยังไม่ได้ถูกแอด", tag: "แท็กฟาร์มผิด", pay: "ปัญหาการชำระเงิน", other: "ปัญหาอื่น" },
+        rMore: "เล่ารายละเอียดเพิ่มเติม (ไม่บังคับ)", rProof: "📸 กรุณาแคปหน้าจอหรืออัดวิดีโอเป็นหลักฐาน เมื่อส่งเรื่องแล้ว แชทจะเปิดขึ้นเพื่อให้คุณส่งภาพหรือวิดีโอให้ร้าน",
+        rLang: "💬 ร้านแชทได้เฉพาะภาษาเวียดนามหรือภาษาอังกฤษ", rWait: "⏳ กรุณารอร้านตอบกลับอย่างใจเย็น", rSend: "ส่งเรื่องให้ร้าน", rSending: "กำลังส่ง…",
+        rSent: "ส่งเรื่องแล้วเมื่อ {time} กรุณารอ ร้านจะตอบในแชท", rOpen: "💬 เปิดแชทกับร้าน", rFixed: "✅ ร้านแก้ไขปัญหานี้แล้ว",
+        vTitle: "รีวิวจากลูกค้า", vCount: "{n} รีวิวจากผู้ซื้อจริง", vNone: "ยังไม่มีรีวิว ซื้อแล้วมาเป็นคนแรกที่รีวิวได้เลย!", vWrite: "⭐ รีวิวร้าน",
+        vNeed: "เฉพาะลูกค้าที่เข้าสู่ระบบและมีออเดอร์ที่เสร็จแล้วเท่านั้นที่รีวิวได้", vAsk: "คุณรู้สึกอย่างไรกับร้าน?", vStar: "{n} ดาว", vText: "แบ่งปันความรู้สึกของคุณ (ไม่บังคับ)", vPub: "ทุกคนเห็นรีวิวของคุณได้ อีเมลจะถูกปิดบางส่วน",
+        vSend: "ส่งรีวิว", vThanks: "ขอบคุณสำหรับรีวิว! รีวิวจะแสดงบนหน้าเว็บในประมาณ 1 นาที", vPick: "กรุณาเลือกจำนวนดาวก่อน", vLink: "รีวิวต้องไม่มีลิงก์", vBought: "ซื้อแล้ว {cards} {unit}", vShop: "ร้านตอบกลับ", vMore: "ดูรีวิวเพิ่มเติม",
+        today: "วันนี้", yday: "เมื่อวาน"
+      },
+      ar: {
+        orders: "🧾 طلباتي السابقة والشكاوى", report: "⚠️ لديك مشكلة؟ أبلغ المتجر", rTitle: "الإبلاغ عن مشكلة", rAsk: "ما المشكلة؟",
+        kinds: { missing: "vouchers ناقصة", late: "لم تتم الإضافة بعد", tag: "رمز المزرعة خاطئ", pay: "مشكلة في الدفع", other: "مشكلة أخرى" },
+        rMore: "اشرح المشكلة أكثر (اختياري)", rProof: "📸 التقط صورة للشاشة أو سجّل فيديو كدليل. بعد إرسال الشكوى تُفتح الدردشة لترسل الصورة أو الفيديو إلى المتجر.",
+        rLang: "💬 يمكن للمتجر الدردشة بالفيتنامية أو الإنجليزية فقط.", rWait: "⏳ يُرجى الانتظار بصبر حتى يرد المتجر.", rSend: "إرسال الشكوى إلى المتجر", rSending: "جارٍ الإرسال…",
+        rSent: "تم إرسال الشكوى في {time}. يُرجى الانتظار بصبر، سيرد المتجر في الدردشة.", rOpen: "💬 فتح الدردشة مع المتجر", rFixed: "✅ حلّ المتجر هذه الشكوى.",
+        vTitle: "آراء العملاء", vCount: "{n} تقييمًا من مشترين حقيقيين", vNone: "لا توجد تقييمات بعد. اشترِ وكن أول من يكتب تقييمًا!", vWrite: "⭐ قيّم المتجر",
+        vNeed: "يمكن فقط للعملاء المسجلين الذين لديهم طلب مكتمل كتابة تقييم.", vAsk: "ما رأيك في المتجر؟", vStar: "{n} نجوم", vText: "شاركنا تجربتك (اختياري)", vPub: "يمكن للجميع رؤية تقييمك. يتم إخفاء جزء من بريدك الإلكتروني.",
+        vSend: "إرسال التقييم", vThanks: "شكرًا على تقييمك! سيظهر في الصفحة خلال دقيقة تقريبًا.", vPick: "يُرجى اختيار عدد النجوم أولًا.", vLink: "لا يمكن أن يحتوي التقييم على روابط.", vBought: "اشترى {cards} {unit}", vShop: "رد المتجر", vMore: "عرض المزيد من التقييمات",
+        today: "اليوم", yday: "أمس"
+      },
+      km: {
+        orders: "🧾 ការបញ្ជាទិញចាស់ៗ និងពាក្យបណ្តឹង", report: "⚠️ មានបញ្ហា? ប្រាប់ហាង", rTitle: "រាយការណ៍បញ្ហា", rAsk: "មានបញ្ហាអ្វី?",
+        kinds: { missing: "ខ្វះ vouchers", late: "មិនទាន់បានបន្ថែម", tag: "Tag កសិដ្ឋានខុស", pay: "បញ្ហាការបង់ប្រាក់", other: "បញ្ហាផ្សេង" },
+        rMore: "ប្រាប់ហាងឱ្យលម្អិត (មិនចាំបាច់)", rProof: "📸 សូមថតអេក្រង់ ឬថតវីដេអូជាភស្តុតាង។ ក្រោយផ្ញើរួច ការជជែកនឹងបើក ដើម្បីឱ្យអ្នកផ្ញើរូប ឬវីដេអូទៅហាង។",
+        rLang: "💬 ហាងអាចជជែកបានតែភាសាវៀតណាម ឬភាសាអង់គ្លេស។", rWait: "⏳ សូមអត់ធ្មត់រង់ចាំហាងឆ្លើយតប។", rSend: "ផ្ញើពាក្យបណ្តឹងទៅហាង", rSending: "កំពុងផ្ញើ…",
+        rSent: "បានផ្ញើនៅម៉ោង {time}។ សូមអត់ធ្មត់រង់ចាំ ហាងនឹងឆ្លើយក្នុងការជជែក។", rOpen: "💬 បើកការជជែកជាមួយហាង", rFixed: "✅ ហាងបានដោះស្រាយបញ្ហានេះហើយ។",
+        vTitle: "ការវាយតម្លៃរបស់អតិថិជន", vCount: "ការវាយតម្លៃ {n} ពីអ្នកទិញពិតប្រាកដ", vNone: "មិនទាន់មានការវាយតម្លៃទេ។ ទិញហើយធ្វើជាអ្នកដំបូង!", vWrite: "⭐ វាយតម្លៃហាង",
+        vNeed: "មានតែអតិថិជនដែលបានចូលគណនី និងមានការបញ្ជាទិញបានបញ្ចប់ ទើបអាចវាយតម្លៃបាន។", vAsk: "តើអ្នកគិតយ៉ាងណាចំពោះហាង?", vStar: "ផ្កាយ {n}", vText: "ចែករំលែកបទពិសោធន៍របស់អ្នក (មិនចាំបាច់)", vPub: "គ្រប់គ្នាអាចឃើញការវាយតម្លៃរបស់អ្នក។ អ៊ីមែលត្រូវបានលាក់មួយផ្នែក។",
+        vSend: "ផ្ញើការវាយតម្លៃ", vThanks: "អរគុណសម្រាប់ការវាយតម្លៃ! វានឹងបង្ហាញលើទំព័រក្នុងប្រហែល 1 នាទី។", vPick: "សូមជ្រើសរើសចំនួនផ្កាយជាមុនសិន។", vLink: "ការវាយតម្លៃមិនអាចមានតំណភ្ជាប់ទេ។", vBought: "បានទិញ {cards} {unit}", vShop: "ហាងឆ្លើយតប", vMore: "មើលការវាយតម្លៃបន្ថែម",
+        today: "ថ្ងៃនេះ", yday: "ម្សិលមិញ"
+      },
+      id: {
+        orders: "🧾 Pesanan yang sudah dibeli dan keluhan", report: "⚠️ Ada masalah? Laporkan ke toko", rTitle: "Laporkan masalah", rAsk: "Apa masalahnya?",
+        kinds: { missing: "Vouchers kurang", late: "Belum ditambahkan", tag: "Tag farm salah", pay: "Masalah pembayaran", other: "Masalah lain" },
+        rMore: "Ceritakan lebih lanjut (opsional)", rProof: "📸 Ambil screenshot atau rekam video sebagai bukti. Setelah laporan terkirim, chat terbuka supaya kamu bisa mengirimnya ke toko.",
+        rLang: "💬 Toko hanya bisa chat dalam bahasa Vietnam atau Inggris.", rWait: "⏳ Mohon sabar menunggu balasan toko.", rSend: "Kirim laporan ke toko", rSending: "Mengirim…",
+        rSent: "Laporan terkirim pukul {time}. Mohon sabar menunggu, toko akan membalas di chat.", rOpen: "💬 Buka chat dengan toko", rFixed: "✅ Toko sudah menyelesaikan laporan ini.",
+        vTitle: "Ulasan pelanggan", vCount: "{n} ulasan dari pembeli asli", vNone: "Belum ada ulasan. Beli dan jadilah yang pertama!", vWrite: "⭐ Beri nilai toko",
+        vNeed: "Hanya pelanggan yang sudah masuk dan punya pesanan selesai yang bisa menulis ulasan.", vAsk: "Bagaimana toko ini menurutmu?", vStar: "{n} bintang", vText: "Bagikan pengalamanmu (opsional)", vPub: "Semua orang bisa melihat ulasanmu. Email kamu disembunyikan sebagian.",
+        vSend: "Kirim ulasan", vThanks: "Terima kasih atas ulasanmu! Ulasan muncul di halaman sekitar 1 menit lagi.", vPick: "Pilih jumlah bintang dulu ya.", vLink: "Ulasan tidak boleh berisi tautan.", vBought: "Membeli {cards} {unit}", vShop: "Balasan toko", vMore: "Lihat ulasan lainnya",
+        today: "Hari ini", yday: "Kemarin"
+      },
+      fil: {
+        orders: "🧾 Mga nabili kong order at reklamo", report: "⚠️ May problema? I-report sa shop", rTitle: "Mag-report ng problema", rAsk: "Ano ang problema?",
+        kinds: { missing: "Kulang ang vouchers", late: "Hindi pa na-a-add", tag: "Maling farm tag", pay: "Problema sa bayad", other: "Iba pang problema" },
+        rMore: "Ikuwento pa sa shop (opsyonal)", rProof: "📸 Kumuha ng screenshot o mag-record ng video bilang patunay. Pagka-send ng report, magbubukas ang chat para maipadala mo ito sa shop.",
+        rLang: "💬 Vietnamese o English lang ang kayang i-chat ng shop.", rWait: "⏳ Pakihintay lang ang sagot ng shop.", rSend: "Ipadala ang report sa shop", rSending: "Ipinapadala…",
+        rSent: "Naipadala ang report noong {time}. Pakihintay lang, sasagot ang shop sa chat.", rOpen: "💬 Buksan ang chat sa shop", rFixed: "✅ Naayos na ng shop ang report na ito.",
+        vTitle: "Mga review ng customer", vCount: "{n} review mula sa totoong bumili", vNone: "Wala pang review. Bumili at ikaw ang mauna!", vWrite: "⭐ I-rate ang shop",
+        vNeed: "Ang mga naka-log in lang na may natapos na order ang puwedeng mag-review.", vAsk: "Kumusta ang shop para sa iyo?", vStar: "{n} star", vText: "Ibahagi ang karanasan mo (opsyonal)", vPub: "Makikita ng lahat ang review mo. Bahagyang nakatago ang email mo.",
+        vSend: "Ipadala ang review", vThanks: "Salamat sa review mo! Lalabas ito sa page pagkalipas ng mga 1 minuto.", vPick: "Pumili muna ng bilang ng star.", vLink: "Bawal ang link sa review.", vBought: "Bumili ng {cards} {unit}", vShop: "Sagot ng shop", vMore: "Tingnan ang iba pang review",
+        today: "Ngayon", yday: "Kahapon"
+      },
+      "zh-CN": {
+        orders: "🧾 已购买的订单和投诉", report: "⚠️ 遇到问题？向店铺投诉", rTitle: "投诉订单", rAsk: "您遇到了什么问题？",
+        kinds: { missing: "礼券数量不够", late: "还没有添加", tag: "农场标签错误", pay: "付款问题", other: "其他问题" },
+        rMore: "向店铺详细说明（选填）", rProof: "📸 请截图或录制视频作为证据。发送投诉后会打开聊天，您可以把图片或视频发给店铺。",
+        rLang: "💬 店铺只能用越南语或英语聊天。", rWait: "⏳ 请耐心等待店铺回复。", rSend: "向店铺发送投诉", rSending: "正在发送…",
+        rSent: "投诉已在 {time} 发送。请耐心等待，店铺会在聊天中回复您。", rOpen: "💬 打开与店铺的聊天", rFixed: "✅ 店铺已解决这个投诉。",
+        vTitle: "顾客评价", vCount: "{n} 条来自真实买家的评价", vNone: "还没有评价。购买后来写第一条吧！", vWrite: "⭐ 评价店铺",
+        vNeed: "只有已登录并且有已完成订单的顾客才能评价。", vAsk: "您觉得店铺怎么样？", vStar: "{n} 星", vText: "分享您的感受（选填）", vPub: "所有人都能看到您的评价。您的邮箱会隐藏一部分。",
+        vSend: "发送评价", vThanks: "感谢您的评价！大约 1 分钟后会显示在页面上。", vPick: "请先选择星数。", vLink: "评价中不能包含链接。", vBought: "已购买 {cards} {unit}", vShop: "店铺回复", vMore: "查看更多评价",
+        today: "今天", yday: "昨天"
+      },
+      "zh-TW": {
+        orders: "🧾 已購買的訂單和客訴", report: "⚠️ 遇到問題？向店家反映", rTitle: "反映訂單問題", rAsk: "您遇到了什麼問題？",
+        kinds: { missing: "禮券數量不夠", late: "還沒有加入", tag: "農場標籤錯誤", pay: "付款問題", other: "其他問題" },
+        rMore: "向店家詳細說明（選填）", rProof: "📸 請截圖或錄製影片作為證據。送出後會開啟聊天，您可以把圖片或影片傳給店家。",
+        rLang: "💬 店家只能用越南文或英文聊天。", rWait: "⏳ 請耐心等候店家回覆。", rSend: "送出給店家", rSending: "正在傳送…",
+        rSent: "已在 {time} 送出。請耐心等候，店家會在聊天中回覆您。", rOpen: "💬 開啟與店家的聊天", rFixed: "✅ 店家已解決這個問題。",
+        vTitle: "顧客評價", vCount: "{n} 則來自真實買家的評價", vNone: "還沒有評價。購買後來寫第一則吧！", vWrite: "⭐ 評價店家",
+        vNeed: "只有已登入並且有已完成訂單的顧客才能評價。", vAsk: "您覺得店家怎麼樣？", vStar: "{n} 顆星", vText: "分享您的感受（選填）", vPub: "所有人都能看到您的評價。您的 Email 會隱藏一部分。",
+        vSend: "送出評價", vThanks: "感謝您的評價！大約 1 分鐘後會顯示在頁面上。", vPick: "請先選擇星數。", vLink: "評價中不能包含連結。", vBought: "已購買 {cards} {unit}", vShop: "店家回覆", vMore: "查看更多評價",
+        today: "今天", yday: "昨天"
+      }
+    };
+    const careT = () => CARE_I18N[selectedLang] || CARE_I18N.en;
+
     const autoResume = document.getElementById("autoResume");
     const autoModal = document.getElementById("autoModal");
     const autoBody = document.getElementById("autoBody");
@@ -8537,11 +8930,13 @@
     const auto = {
       view: "", oid: "", orders: {}, loaded: false, pick: -1, tag: "", email: "", signup: false, guide: false, keepPin: "",
       err: "", note: "", busy: false, timer: 0, clock: 0,
+      rp: { oid: "", kind: "", text: "" }, rv: { stars: 0, text: "" }, next: "", // khiếu nại, đánh giá đang viết; màn hình mở sau khi đăng nhập
       reset: urlParams.get("mode") === "signIn" ? String(urlParams.get("oobCode") || "") : ""
     };
     // Quên PIN = gửi link đăng nhập về email: Firebase khóa sửa mẫu thư "đặt lại mật khẩu" của dự án này,
     // nên link đó không trỏ về shop được; link đăng nhập thì quay về đúng trang này rồi đặt PIN mới.
     const RESET_EMAIL_KEY = "hayday_pin_reset_email";
+    const AUTO_FORMS = ["login", "reset", "new", "report", "review"]; // màn hình có ô nhập: không tự vẽ lại lúc khách đang gõ
     // Máy này đã từng đăng nhập: lần sau mở thẳng tab Đăng nhập, máy mới thì mở tab Đăng ký.
     const HAS_ACC_KEY = "hayday_has_account";
     const autoNewHere = () => { try { return !localStorage.getItem(HAS_ACC_KEY); } catch { return true; } };
@@ -8560,6 +8955,10 @@
     // Giống Worker (started): bot chia máy khi khách bấm "Tôi đã đọc, bắt đầu" hoặc 10 phút sau khi nhận tiền.
     const autoStarted = o => o.src === "admin" || Boolean(o.go) || Date.now() > (Number(o.paidAt) || 0) + 10 * 60000 || Object.keys(o.jobs || {}).length > 0;
     const autoIds = () => Object.keys(auto.orders).sort().reverse();
+    const autoTo = o => o.tag || o.note || "";
+    // Khiếu nại được mọi đơn, trừ đơn chưa trả tiền (đang chờ, khách tự hủy).
+    const canReport = o => o.st !== "wait" && !(o.st === "cancel" && !o.paidAt);
+    const doneId = () => autoIds().find(id => auto.orders[id].st === "done");
     const autoPct = o => Math.min(100, Math.round(100 * (Number(o.sent) || 0) / (ordGoal(o) || 1)));
     const autoBarHtml = o => `<span class="auto-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${autoPct(o)}"><i style="width:${autoPct(o)}%"></i></span>`;
 
@@ -8595,7 +8994,7 @@
       const low = autoPkgs().slice().sort((x, y) => x.usd - y.usd)[0];
       document.getElementById("wayAutoPrice").textContent = low ? autoFill(t.p1Price, { cards: formatCards(low.cards), price: formatUsd(low.usd) }) : "";
       renderAutoBar();
-      if (autoModal.open && !["login", "reset", "new"].includes(auto.view)) autoRender();
+      if (autoModal.open && !AUTO_FORMS.includes(auto.view)) autoRender();
     }
 
     async function autoApi(route, body) {
@@ -8621,15 +9020,15 @@
         const res = await firebaseDbFetch(customerAuth, `ordu/${encodeURIComponent(customerAuth.uid)}.json`);
         if (!res.ok) return;
         const idx = await res.json();
-        const ids = (typeof idx === "string" ? [idx] : Object.keys(idx || {})).sort().slice(-20);
-        await Promise.all(ids.filter(id => !auto.orders[id] || auto.orders[id].open).map(async id => {
+        const ids = (typeof idx === "string" ? [idx] : Object.keys(idx || {})).sort().slice(-50);
+        await Promise.all(ids.filter(id => !auto.orders[id] || auto.orders[id].open || (auto.orders[id].cp && !auto.orders[id].cp.ok)).map(async id => {
           const r = await firebaseDbFetch(customerAuth, `orders/${id}.json`);
           const o = r.ok ? await r.json() : null;
           if (o) auto.orders[id] = o;
         }));
         auto.loaded = true;
         renderAutoBar();
-        if (autoModal.open && !["login", "reset", "new"].includes(auto.view)) autoRender();
+        if (autoModal.open && !AUTO_FORMS.includes(auto.view)) autoRender();
       } catch (_) {
       } finally {
         autoPoll();
@@ -8666,7 +9065,8 @@
 
     function autoRender() {
       const t = autoT(), e = escapeHtml, unit = I18N[selectedLang].cardUnit;
-      document.getElementById("autoTitle").textContent = { reset: t.resetTitle, list: t.mine, new: t.add.replace(/^➕\s*/, "") }[auto.view] || t.title;
+      const ct = careT();
+      document.getElementById("autoTitle").textContent = { report: ct.rTitle, review: ct.vWrite, reset: t.resetTitle, list: t.mine, new: t.add.replace(/^➕\s*/, "") }[auto.view] || t.title;
       autoModal.querySelector(".auto-x").setAttribute("aria-label", t.close);
       const err = auto.err ? `<p class="auto-err" role="alert">${e(auto.err)}</p>` : "";
       const note = auto.note ? `<p class="auto-small" role="status">${e(auto.note)}</p>` : "";
@@ -8675,9 +9075,25 @@
       const back = btn("list", t.back, "auto-ghost"), chat = btn("chat", t.chat, "auto-ghost");
       const who = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>`;
       const steps = list => `<ol class="auto-steps">${list.map(x => `<li>${e(autoFill(x, { up: t.upBtn, in: t.tabIn, forgot: t.forgot, create: t.create, paid: t.paidBtn, read: t.readBtn, mine: t.mine, tagWhere: t.tagWhere }))}</li>`).join("")}</ol>`;
+      const report = (id, o) => !canReport(o) ? "" : o.cp && !o.cp.ok
+        ? `<p class="auto-small">${e(autoFill(ct.rSent, { time: autoWhen(o.cp.at) }))}</p><button type="button" class="auto-report" data-a="chat">${e(ct.rOpen)}</button>`
+        : `${o.cp ? `<p class="auto-small">${e(ct.rFixed)}</p>` : ""}<button type="button" class="auto-report" data-a="report" data-v="${e(id)}">${e(ct.report)}</button>`;
       const guide = `<details class="auto-guide"${auto.guide ? " open" : ""}><summary>${e(t.guideT)}</summary>${steps(t.guide)}</details>`;
       let html;
-      if (auto.view === "reset") {
+      if (auto.view === "report") {
+        const o = auto.orders[auto.rp.oid];
+        if (!o) { auto.view = "list"; return autoRender(); }
+        html = `<p class="auto-small"><b>${e(formatCards(o.cards))} ${e(unit)} → ${e(autoTo(o))}</b> · ${e(auto.rp.oid)}</p>
+          <fieldset class="auto-kinds"><legend>${e(ct.rAsk)}</legend>${Object.entries(ct.kinds).map(([k, x]) => `<label><input type="radio" name="rpKind" value="${k}"${auto.rp.kind === k ? " checked" : ""}>${e(x)}</label>`).join("")}</fieldset>
+          <label>${e(ct.rMore)}<textarea id="rpText" dir="auto" maxlength="1000">${e(auto.rp.text)}</textarea></label>
+          <ul class="auto-notes"><li>${e(ct.rProof)}</li><li>${e(ct.rLang)}</li><li>${e(ct.rWait)}</li></ul>
+          ${err}<div class="auto-actions">${btn("sendReport", auto.busy ? ct.rSending : ct.rSend)}${back}</div>`;
+      } else if (auto.view === "review") {
+        html = !doneId() ? `<p>${e(ct.vNeed)}</p><div class="auto-actions">${btn("new", t.add)}${back}</div>`
+          : `<fieldset class="rv-pick"><legend>${e(ct.vAsk)}</legend>${[1, 2, 3, 4, 5].map(n => `<label class="${n <= auto.rv.stars ? "on" : ""}">★<input type="radio" name="rvStar" value="${n}" aria-label="${e(autoFill(ct.vStar, { n }))}"${n === auto.rv.stars ? " checked" : ""}></label>`).join("")}</fieldset>
+          <label>${e(ct.vText)}<textarea id="rvText" dir="auto" maxlength="500">${e(auto.rv.text)}</textarea></label>
+          <p class="auto-small">${e(ct.vPub)}</p>${err}<div class="auto-actions">${btn("sendReview", auto.busy ? ct.rSending : ct.vSend)}${back}</div>`;
+      } else if (auto.view === "reset") {
         html = `<label>${e(t.emailL)}<input type="email" id="autoEmail" dir="ltr" autocomplete="email" maxlength="120" placeholder="ten@gmail.com" value="${e(auto.email)}"></label>`
           + pinInput("autoPin", t.resetPinL, "new-password") + pinInput("autoPin2", t.pin2L, "new-password")
           + `${err}<div class="auto-actions">${btn("reset", auto.busy ? t.signing : t.resetBtn)}</div>`;
@@ -8696,11 +9112,11 @@
         html = `${who}${push}
           <div class="auto-orders">${ids.length ? ids.map(id => {
             const o = auto.orders[id], running = ["paid", "run", "pause"].includes(o.st) && autoStarted(o);
-            return `<button type="button" class="auto-ord${o.open ? " open" : ""}" data-a="open" data-v="${e(id)}">
-              <span class="auto-ord-head"><b>${e(formatCards(o.cards))} ${e(unit)} → ${e(o.tag)}</b><span>${e(autoWhen(o.at || 0))}</span></span>
-              <span class="auto-ord-st">${e(autoState(o))}</span>${running ? autoBarHtml(o) : ""}</button>`;
+            return `<div class="auto-item"><button type="button" class="auto-ord${o.open ? " open" : ""}" data-a="open" data-v="${e(id)}">
+              <span class="auto-ord-head"><b>${e(formatCards(o.cards))} ${e(unit)} → ${e(autoTo(o))}</b><span>${e(autoWhen(o.at || 0))}</span></span>
+              <span class="auto-ord-st">${e(autoState(o))} · ${e(id)}</span>${running ? autoBarHtml(o) : ""}</button>${report(id, o)}</div>`;
           }).join("") : `<p>${e(t.empty)}</p>`}</div>
-          ${err}<div class="auto-actions">${btn("new", t.add)}${chat}</div>`;
+          ${note}${err}<div class="auto-actions">${btn("new", t.add)}${chat}</div>`;
       } else if (auto.view === "new") {
         const list = autoPkgs(), p = list[auto.pick];
         // Tài khoản mới chưa có đơn vào thẳng đây: vẫn cần nút Đăng xuất cho máy dùng chung.
@@ -8715,8 +9131,8 @@
       } else {
         const o = auto.orders[auto.oid];
         if (!o) { auto.view = "list"; return autoRender(); }
-        const v = { tag: o.tag, sent: formatCards(Number(o.sent) || 0), cards: formatCards(ordGoal(o)), time: autoClock(o.pause || 0), n: o.full || 0, amt: autoAmount(o) };
-        const head = `<p class="auto-small"><b>${e(autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd || 0) }))}</b> → ${e(o.tag)}</p>`;
+        const v = { tag: autoTo(o), sent: formatCards(Number(o.sent) || 0), cards: formatCards(ordGoal(o)), time: autoClock(o.pause || 0), n: o.full || 0, amt: autoAmount(o) };
+        const head = `<p class="auto-small"><b>${e(o.usd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }) : `${formatCards(o.cards)} ${unit}`)}</b> → ${e(autoTo(o))} · ${e(auto.oid)}</p>`;
         if (o.st === "wait") {
           html = head + `<p>${e(t.payTitle)}</p>
             <div class="auto-pay">
@@ -8729,20 +9145,20 @@
             + (o.cl ? `<p class="auto-small" id="autoHold">${e(autoFill(t.claimed, { t: autoMMSS(o.cl + 5 * 60000 - realNow()) }))}</p>` : "")
             + `${err}${note}<div class="auto-actions">${btn("paid", auto.busy ? t.checking : o.cl ? t.recheck : t.paidBtn)}${o.cl ? "" : btn("cancel", t.cancelBtn, "auto-ghost")}${back}</div>${guide}`;
         } else if (o.st === "held") {
-          html = head + `<p>${e(autoFill(t.held, v))}</p>${err}<div class="auto-actions">${btn("chat", t.chat)}${back}</div>`;
+          html = head + `<p>${e(autoFill(t.held, v))}</p>${err}<div class="auto-actions">${btn("chat", t.chat)}${report(auto.oid, o)}${back}</div>`;
         } else if (o.st === "paid" && !autoStarted(o)) {
           html = head + `<p><b>${e(t.readTitle)}</b></p><ul class="auto-rules">${I18N[selectedLang].cat1Rules.map(r => `<li>${r}</li>`).join("")}</ul>
             <p class="auto-small">${e(autoFill(t.autoStart, { time: autoClock((o.paidAt || 0) + 10 * 60000) }))}</p>${err}
             <div class="auto-actions">${btn("go", t.readBtn)}${back}</div>`;
         } else if (["expired", "cancel", "handled"].includes(o.st)) {
-          html = head + `<p>${e(o.st === "expired" ? t.expired : o.st === "cancel" ? t.canceled : t.rHandled)}</p><div class="auto-actions">${btn("new", t.add)}${chat}${back}</div>`;
+          html = head + `<p>${e(o.st === "expired" ? t.expired : o.st === "cancel" ? t.canceled : t.rHandled)}</p><div class="auto-actions">${btn("new", t.add)}${report(auto.oid, o) || chat}${back}</div>`;
         } else {
           const top = o.st === "done" ? t.done : o.st === "pause" ? t.pause
             : Number(o.sent) > 0 ? t.running : o.go && realNow() - o.go < 120000 ? t.starting : t.waitPhone;
           html = head + `<p>${e(autoFill(top, v))}</p>${autoBarHtml(o)}`
             + (o.full ? `<p class="auto-small">${e(autoFill(t.fullNote, v))}</p>` : "")
             + (o.st === "done" ? "" : `<p class="auto-small">${e(t.acceptTip)}</p>`)
-            + `${err}<div class="auto-actions">${o.st === "done" ? btn("new", t.add) : ""}${chat}${back}</div>`;
+            + `${err}${note}<div class="auto-actions">${o.st === "done" ? btn("new", t.add) + btn("review", ct.vWrite, "auto-ghost") : ""}${report(auto.oid, o)}${back}</div>`;
         }
       }
       autoBody.innerHTML = html;
@@ -8762,11 +9178,12 @@
       if (hold) hold.textContent = autoFill(t.claimed, { t: autoMMSS((o.cl || 0) + 5 * 60000 - realNow()) });
     }
 
-    async function autoOpen(oid) {
+    async function autoOpen(oid, view) {
       auto.err = ""; auto.note = "";
       if (autoUser() && !auto.loaded) await autoLoad();
       if (auto.reset) auto.view = "reset";
-      else if (!autoUser()) { auto.view = "login"; auto.signup = autoNewHere(); }
+      else if (!autoUser()) { auto.view = "login"; auto.signup = !view && autoNewHere(); auto.next = view || ""; if (view === "review") auto.note = careT().vNeed; }
+      else if (view) { auto.view = view; auto.pick = -1; }
       else if (oid && auto.orders[oid]) { auto.view = "order"; auto.oid = oid; }
       else { auto.view = Object.keys(auto.orders).length ? "list" : "new"; auto.pick = -1; auto.tag = ""; }
       autoRender();
@@ -8785,7 +9202,17 @@
       auto.orders = {}; auto.loaded = false; auto.pick = -1; auto.tag = "";
       try { localStorage.setItem(HAS_ACC_KEY, "1"); } catch { /* chế độ ẩn danh: lần sau mở tab Đăng ký, không sao */ }
       await autoLoad();
-      auto.view = Object.keys(auto.orders).length ? "list" : "new";
+      auto.view = auto.next || (Object.keys(auto.orders).length ? "list" : "new");
+      auto.next = ""; auto.note = "";
+      syncAccount();
+    }
+
+    // Ghi tài khoản vào danh sách của shop (shop thấy và nhắn được cho khách). Mở lại web thì cập nhật mỗi 12 giờ.
+    const ACC_KEY = "hayday_acc_sync_v1";
+    function syncAccount() {
+      const mark = `${customerAuth.uid}|${selectedLang}|${Math.floor(Date.now() / 432e5)}`;
+      try { if (localStorage.getItem(ACC_KEY) === mark) return; } catch (_) {}
+      autoApi("acc", { lang: selectedLang }).then(r => { if (r.data.ok) try { localStorage.setItem(ACC_KEY, mark); } catch (_) {} }).catch(() => {});
     }
 
     async function autoAction(a, f) {
@@ -8833,6 +9260,22 @@
         auto.reset = "";
         history.replaceState(null, "", location.pathname);
         auto.view = "login"; auto.signup = false;
+      } else if (a === "sendReport") {
+        const { oid, kind, text } = auto.rp;
+        if (!kind) { auto.err = careT().rAsk; return; }
+        const r = await autoApi("complain", { oid, kind, text, lang: selectedLang });
+        if (!r.data.ok) { auto.err = r.status === 429 ? t.errMany : r.data.err === "login" ? t.loginNote : t.errNet; return; }
+        auto.orders[oid].cp = r.data.cp;
+        auto.rp = { oid: "", kind: "", text: "" };
+        auto.view = "list";
+        autoModal.close();
+        openCustomerChatWindow(autoUser(), true);
+      } else if (a === "sendReview") {
+        if (!auto.rv.stars) { auto.err = careT().vPick; return; }
+        const r = await autoApi("review", { oid: doneId(), stars: auto.rv.stars, text: auto.rv.text });
+        if (!r.data.ok) { auto.err = r.status === 429 ? t.errMany : { link: careT().vLink, notfound: careT().vNeed, login: t.loginNote }[r.data.err] || t.errNet; return; }
+        Object.assign(auto, { rv: { stars: 0, text: "" }, view: "list", note: careT().vThanks });
+        setTimeout(loadReviews, 62000);
       } else if (a === "create") {
         const tag = "#" + f.tag.trim().toUpperCase().replace(/^#+/, "");
         if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return; }
@@ -8860,6 +9303,10 @@
       if (isPreview) { statusToast.textContent = "Xem trước: khách bấm nút này để đăng nhập email + mã PIN rồi mua bằng Binance."; return; }
       autoOpen();
     });
+    document.getElementById("myOrdersBtn").addEventListener("click", () => {
+      if (isPreview) { statusToast.textContent = "Xem trước: khách bấm nút này để xem đơn đã mua và khiếu nại từng đơn."; return; }
+      autoOpen("", "list");
+    });
     wayChat.addEventListener("click", () => {
       part2.hidden = !part2.hidden;
       wayChat.classList.toggle("active", !part2.hidden);
@@ -8869,6 +9316,18 @@
     });
     // Cửa sổ vẽ lại mỗi 10 giây: nhớ khách đang mở hướng dẫn (sự kiện toggle không nổi lên nên nghe ở pha capture).
     autoBody.addEventListener("toggle", ev => { if (ev.target.isConnected) auto.guide = ev.target.open; }, true);
+    // Khiếu nại, đánh giá: giữ những gì khách đang chọn / gõ (cửa sổ vẽ lại khi bấm gửi, báo lỗi).
+    autoBody.addEventListener("input", ev => {
+      const x = ev.target;
+      if (x.name === "rpKind") auto.rp.kind = x.value;
+      if (x.id === "rpText") auto.rp.text = x.value;
+      if (x.id === "rvText") auto.rv.text = x.value;
+      if (x.name === "rvStar") {
+        auto.rv.stars = Number(x.value);
+        autoBody.querySelectorAll(".rv-pick label").forEach((l, i) => l.classList.toggle("on", i < auto.rv.stars));
+      }
+      if (auto.err && x.type === "radio") { auto.err = ""; autoBody.querySelector(".auto-err")?.remove(); }
+    });
     // Enter trong ô nhập = bấm nút chính.
     autoBody.addEventListener("keydown", ev => {
       if (ev.key !== "Enter" || !ev.target.matches("input")) return;
@@ -8882,6 +9341,8 @@
       const t = autoT(), a = b.dataset.a, val = id => (document.getElementById(id)?.value || "").trim();
       const f = { email: val("autoEmail"), pin: val("autoPin"), pin2: val("autoPin2"), tag: val("autoTag") };
       if (document.getElementById("autoTag")) auto.tag = f.tag;
+      if (a === "report") { Object.assign(auto, { view: "report", rp: { oid: b.dataset.v, kind: "", text: "" }, err: "", note: "" }); autoRender(); return; }
+      if (a === "review") { Object.assign(auto, { view: "review", err: "", note: "" }); autoRender(); return; }
       if (a === "copy") {
         if (await copyTextToClipboard(b.dataset.v)) { b.textContent = t.copied; setTimeout(() => { b.textContent = t.copy; }, 1500); }
         return;
@@ -8919,8 +9380,37 @@
       if (auto.reset) {
         try { auto.email = localStorage.getItem(RESET_EMAIL_KEY) || ""; } catch { /* nhập tay */ }
         autoOpen();
-      } else if (autoUser()) autoLoad();
+      } else if (autoUser()) { autoLoad(); syncAccount(); }
     }
+
+    // ---------- Đánh giá của khách (cuối trang) ----------
+    const rvState = { d: null, all: false };
+    const starsHtml = n => `<span class="rv-stars" role="img" aria-label="${escapeHtml(autoFill(careT().vStar, { n }))}">${"★".repeat(Math.round(n))}<i>${"★".repeat(5 - Math.round(n))}</i></span>`;
+    function renderReviews() {
+      const t = careT(), e = escapeHtml, d = rvState.d, list = d?.list || [], unit = I18N[selectedLang].cardUnit;
+      document.getElementById("myOrdersBtn").textContent = t.orders;
+      document.getElementById("rvTitle").textContent = t.vTitle;
+      document.getElementById("rvWrite").textContent = t.vWrite;
+      document.getElementById("rvSum").innerHTML = d?.n ? `<b>${d.avg.toFixed(1)}</b>${starsHtml(d.avg)}<span>${e(autoFill(t.vCount, { n: d.n }))}</span>` : e(t.vNone);
+      document.getElementById("rvList").innerHTML = list.slice(0, rvState.all ? 60 : 6).map(r => `<article class="rv">
+        ${starsHtml(Number(r.s) || 0)}${r.t ? `<div class="rv-text" dir="auto">${e(r.t)}</div>` : ""}
+        ${r.r ? `<div class="rv-reply" dir="auto"><b>${e(t.vShop)}</b>${e(r.r)}</div>` : ""}
+        <div class="rv-by"><bdi>${e(r.n)}</bdi> · ${e(new Date(r.at).toLocaleDateString(I18N[selectedLang].htmlLang))}${r.c ? ` · ${e(autoFill(t.vBought, { cards: formatCards(Number(r.c)), unit }))}` : ""}</div></article>`).join("");
+      const more = document.getElementById("rvMore");
+      more.hidden = rvState.all || list.length <= 6;
+      more.textContent = t.vMore;
+    }
+    async function loadReviews() {
+      try {
+        const r = await fetch(SHOP_NOTIFY_URL + "reviews");
+        if (r.ok) rvState.d = await r.json();
+      } catch (_) {}
+      renderReviews();
+    }
+    document.getElementById("rvMore").addEventListener("click", () => { rvState.all = true; renderReviews(); });
+    document.getElementById("rvWrite").addEventListener("click", () => {
+      if (!isPreview) autoOpen("", "review");
+    });
 
     // ==================== TẠO MÃ QR (byte mode, mức sửa lỗi M) ====================
     // Tự tạo QR ngay trên trình duyệt, không gọi dịch vụ ngoài, để ra ảnh PNG khách lưu được.
@@ -9611,6 +10101,7 @@
       stickyTotalLabel.textContent = t.stickyTotal;
       stickyChatText.textContent = t.stickyChat;
       renderStickyTotal();
+      renderReviews();
     }
 
     function renderStickyTotal() {
@@ -9750,6 +10241,8 @@
       if (text && !warn) adminToastTimer = setTimeout(() => { adminToast.textContent = ""; }, 7000);
     }
 
+    adminToast.addEventListener("click", () => { adminToast.textContent = ""; });
+
     const admTabs = Array.from(document.querySelectorAll(".adm-tab"));
     const admPages = Array.from(document.querySelectorAll(".adm-page"));
     const admGrid = document.querySelector(".adm-grid");
@@ -9776,11 +10269,8 @@
     // Số khách có tin chưa đọc + số đơn bị ngâm, hiện trên nút Chat khi bạn đang ở mục khác.
     function updateChatTabBadge() {
       const badge = document.getElementById("chatTabBadge");
-      const n = Object.keys(allThreadsCache).filter(id => {
-        const m = allThreadsCache[id]?.meta || {};
-        return (Number(m.lastCustomerTs) || 0) > (Number(m.adminReadTs) || 0)
-          && !(admTab === "chat" && id === activeAdminThreadId);
-      }).length + Object.keys(heldState.list).length;
+      const n = Object.keys(allThreadsCache).filter(id => unreadCount(id) && !(admTab === "chat" && id === activeAdminThreadId)).length + Object.keys(heldState.list).length;
+      if (isAdminMode) document.title = `${n ? `(${n}) ` : ""}Quản trị shop`;
       badge.hidden = n === 0;
       badge.textContent = String(n);
     }
@@ -10841,17 +11331,19 @@
       try {
         const since = "o" + (Date.now() - 2 * 86400e3).toString(36); // mã đơn = "o" + thời điểm tạo: lấy theo mã là lấy theo ngày
         const [recent, open, stat] = await Promise.all([
-          `orders.json?orderBy="$key"&startAt="${since}"`, `orders.json?orderBy="open"&equalTo=true`, "salestat.json"
+          `orders.json?orderBy="$key"&startAt="${since}"`, `orders.json?orderBy="open"&equalTo=true`, `salestat.json?orderBy="$key"&startAt="a"`
         ].map(async path => (await botFetch(path)).json()));
         Object.assign(ordState, { list: { ...(recent || {}), ...(open || {}) }, stat: stat || {}, loaded: true, err: "" });
       } catch (err) {
         ordState.err = err?.message === "rules" ? "Firebase chưa cho đọc đơn: cần dán luật Firebase mới (database.rules.json) một lần." : botErrorText(err);
       }
       renderOrders();
+      if (admTab === "chat") renderAdminChatUI(); // tiến độ đơn ở cột thông tin khách
     }
 
     function ordStatus(o) {
       const sent = Number(o.sent) || 0, t = fleetTime;
+      if (o.hand && o.src === "admin") return "Đơn bạn lưu tay (bán qua chat)";
       if (o.src === "topup" && o.st === "done") return `Đã cộng ${ordUsdt(o.amt)} USDT vào số dư lúc ${t(o.doneAt || o.at)}`;
       switch (o.st) {
         case "wait": return `Chờ khách chuyển ${ordUsdt(o.amt)} USDT, hết hạn lúc ${t(o.exp)}`;
@@ -10870,7 +11362,7 @@
 
     function ordRow([oid, o]) {
       const e = escapeHtml;
-      const who = o.src === "admin" ? (o.via === "tg" ? "Đơn bạn tạo qua Telegram" : "Đơn bạn tạo")
+      const who = o.src === "admin" ? (o.via === "tg" ? "Đơn bạn tạo qua Telegram" : "Đơn bạn tạo") + (o.email ? ` cho ${o.email}` : "")
         : o.src === "topup" ? `Web bán lại ${o.rsn}` + (o.hand ? " · bạn cộng / trừ tay" : o.payer ? ` · trả từ Binance "${o.payer}"` : "")
         : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "")
         + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
@@ -10880,7 +11372,7 @@
       });
       return `
         <div class="ord${o.open ? " open" : ""}">
-          <div class="ord-head"><span>${o.src === "topup" ? "💵 Nạp tiền web bán lại" : `${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(o.tag || "")}`}</span><span class="fleet-id">${e(oid)} · ${e(fleetTime(o.at || 0))}</span></div>
+          <div class="ord-head"><span>${o.src === "topup" ? "💵 Nạp tiền web bán lại" : `${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(autoTo(o))}`}</span><span class="fleet-id">${e(oid)} · ${e(fleetTime(o.at || 0))}</span></div>
           <div class="ord-st">${e(ordStatus(o))}</div>
           <div class="ord-line">${e(who)}${o.m ? ` · ${o.m} máy × ${ordEach(o.per)} thẻ = ${formatCards(ordGoal(o))} thẻ` : ""}</div>
           ${jobs.map(x => `<div class="ord-line">• ${e(x)}</div>`).join("")}
@@ -10945,6 +11437,25 @@
       if (p) { ordM.value = p.auto.m; ordPer.value = p.auto.per; }
       renderOrdPlan();
     }
+    // Đơn tạo từ khung chat thì gắn với tài khoản khách: khách xem tiến độ, khiếu nại, đánh giá được.
+    let ordFor = null;
+    const ordForBox = document.getElementById("ordFor");
+    function setOrdFor(p) {
+      ordFor = p ? { id: p.id, email: p.email, lang: p.lang } : null;
+      ordForBox.hidden = !p;
+      ordForBox.querySelector("b").textContent = p ? p.email : "";
+    }
+    ordForBox.querySelector("button").addEventListener("click", () => setOrdFor(null));
+    function orderFor(p, tag, cards) {
+      setOrdFor(p);
+      ordTag.value = tag || "";
+      if (cards >= 3) ordCards.value = cards;
+      ordFromPackage();
+      adminChatBox.classList.remove("fullscreen", "in-chat", "show-info");
+      adminExpandBtn.textContent = "⛶ Toàn màn hình";
+      ordForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      (tag ? ordGo : ordTag).focus({ preventScroll: true });
+    }
     ordCards.addEventListener("input", ordFromPackage);
     [ordM, ordPer].forEach(x => x.addEventListener("input", renderOrdPlan));
 
@@ -10960,12 +11471,16 @@
       if (!confirm(`Tạo đơn ${formatCards(cards)} thẻ cho ${tag}?\n\n${autoPlanText(cards, m, per)}`)) return;
       const now = Date.now();
       const oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6);
-      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per };
+      const who = ordFor;
+      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
       ordGo.disabled = true;
       try {
         await botFetch(`orders/${oid}.json`, { method: "PUT", body: JSON.stringify(order) });
         ordState.list[oid] = order;
         ordTag.value = "";
+        // Đơn hiện trong "Đơn hàng đã mua" của khách; hỏng bước này thì đơn vẫn chạy.
+        if (who) await botFetch(`ordu/${encodeURIComponent(who.id)}/${oid}.json`, { method: "PUT", body: JSON.stringify(now) }).catch(() => {});
+        setOrdFor(null);
         say("Đã tạo đơn. Trong khoảng 1 phút web giao lệnh cho các máy đang Bật; tiến độ xem ở ô 📋 Lệnh đang chạy ngay dưới.");
       } catch (err) {
         say(err?.message === "rules" ? "Firebase chưa cho tạo đơn: cần dán luật Firebase mới (database.rules.json) một lần." : botErrorText(err));
@@ -11096,6 +11611,35 @@
       } catch (err) { rsSay(err.message); b.disabled = false; }
     });
 
+    // ==================== ĐÁNH GIÁ CỦA KHÁCH (admin: trả lời, ẩn, xóa) ====================
+    const rvAdmList = document.getElementById("rvAdmList");
+    function renderRvAdmin() {
+      const e = escapeHtml, list = Object.entries(care.rv).sort((a, b) => b[1].at - a[1].at), show = list.filter(([, r]) => !r.hide);
+      document.getElementById("rvAdmCount").textContent = list.length ? `(${list.length} · trung bình ${show.length ? (show.reduce((n, [, r]) => n + r.s, 0) / show.length).toFixed(1) : "-"} sao)` : "";
+      rvAdmList.innerHTML = list.map(([id, r]) => `<div class="ord${r.hide ? "" : " open"}">
+        <div class="ord-head"><span>${"★".repeat(Number(r.s) || 0)} ${e(care.acc[id]?.email || r.n)}${r.hide ? " · đang ẩn" : ""}</span><span class="fleet-id">${e(fleetTime(r.at || 0))}</span></div>
+        ${r.t ? `<div class="ord-st">${e(r.t)}</div>` : ""}${r.r ? `<div class="ord-line">Bạn trả lời: ${e(r.r)}</div>` : ""}
+        <div class="fleet-tools"><span class="fleet-meta"></span>${[["chat", "💬 Chat"], ["reply", r.r ? "Sửa trả lời" : "Trả lời"], ["hide", r.hide ? "Hiện lại" : "Ẩn"], ["del", "Xóa"]].map(([k, t]) => `<button type="button" class="adm-btn ghost${k === "del" ? " danger" : ""}" data-rv="${k}" data-id="${e(id)}">${t}</button>`).join("")}</div></div>`).join("")
+        || `<p class="adm-hint">Chưa có đánh giá nào.</p>`;
+    }
+    rvAdmList.addEventListener("click", async ev => {
+      const b = ev.target.closest("[data-rv]"), id = b?.dataset.id, r = id && care.rv[id], act = b?.dataset.rv;
+      if (!r) return;
+      if (act === "chat") { showAdminTab("chat"); openThread(id); return; }
+      const path = `salestat/_rv/${encodeURIComponent(id)}`;
+      let run;
+      if (act === "reply") {
+        const x = prompt("Trả lời hiện công khai dưới đánh giá này (để trống thì xóa câu trả lời):", r.r || "");
+        if (x === null) return;
+        run = () => botFetch(`${path}/r.json`, { method: "PUT", body: JSON.stringify(x.trim().slice(0, 500) || null) });
+      } else if (act === "hide") run = () => botFetch(`${path}/hide.json`, { method: "PUT", body: JSON.stringify(r.hide ? null : true) });
+      else if (confirm("Xóa hẳn đánh giá này? Khách vẫn gửi đánh giá mới được.")) run = () => botFetch(`${path}.json`, { method: "DELETE" });
+      if (!run) return;
+      b.disabled = true;
+      try { await run(); adminSay("Xong. Trang khách cập nhật sau khoảng 1 phút."); } catch (err) { adminSay(botErrorText(err), true); }
+      await loadCare();
+    });
+
     // ==================== ĐƠN BỊ NGÂM (khách bấm "Tôi đã thanh toán" mà 5 phút chưa thấy đúng số tiền) ====================
     const heldCard = document.getElementById("heldCard");
     const heldList = document.getElementById("heldList");
@@ -11103,7 +11647,9 @@
     async function loadHeld() {
       try {
         const open = (await (await botFetch(`orders.json?orderBy="open"&equalTo=true`)).json()) || {};
-        heldState.list = Object.fromEntries(Object.entries(open).filter(([, o]) => o && o.st === "held"));
+        const held = Object.entries(open).filter(([, o]) => o && o.st === "held");
+        const near = held.length ? (await (await botFetch("salestat/_near.json")).json()) || {} : {};
+        heldState.list = Object.fromEntries(held.map(([id, o]) => [id, { ...o, near: near[id] || o.near }]));
       } catch (_) { return; }
       const ids = Object.keys(heldState.list);
       // Có đơn ngâm mới (không tính lần tải đầu): kêu chuông như có tin nhắn mới.
@@ -11147,9 +11693,8 @@
       const id = b.dataset.id, o = heldState.list[id], act = b.dataset.held;
       if (!o) return;
       if (act === "chat") {
-        activeAdminThreadId = o.uid;
-        markThreadAsReadByAdmin(o.uid);
-        renderAdminChatUI();
+        care.filter = "all"; care.q = mxEl.Search.value = "";
+        openThread(o.uid);
         adminChatBox.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
@@ -11160,6 +11705,7 @@
       try {
         await botFetch(`orders/${id}.json`, { method: "PATCH", body: JSON.stringify(act === "paid" ? { st: "paid", paidAt: now, go: now } : { st: "handled", open: null, doneAt: now }) });
         delete heldState.list[id];
+        botFetch(`salestat/_near/${id}.json`, { method: "DELETE" }).catch(() => {});
       } catch (err) {
         adminSay(botErrorText(err), true);
         b.disabled = false;
@@ -11301,6 +11847,7 @@
 
     // Đồng bộ chat: admin nghe thay đổi theo thời gian thực sau khi đăng nhập;
     // khách chỉ nghe khi mở khung chat, đóng chat thì 30 giây xem tin mới nhất 1 lần.
+    if (!isAdminRoute) loadReviews();
     if (isAdminRoute) {
       custChatLauncher.style.display = "none";
       if (adminAuth.signedIn) {

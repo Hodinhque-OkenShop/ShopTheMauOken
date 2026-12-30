@@ -29,14 +29,21 @@ export default {
       await runTick(env);
       return OK();
     }
+    // Chặn gọi dồn dập (rate limit của Cloudflare, khai báo trong wrangler.jsonc) và thân tin quá lớn.
+    if (Number(request.headers.get("content-length")) > 20000) return jres({ err: "big" }, 413);
+    if (request.method !== "OPTIONS" && !["/stock", "/reviews"].includes(url.pathname) && await limited(env, "RL_IP", request.headers.get("cf-connecting-ip") || "?")) return jres({ err: "many" }, 429);
     if (url.pathname === "/setup") return Response.json(await setup(url, env));
     if (url.pathname === "/stock") return await onStock(env).catch(() => jres({ err: "stock" }, 503));
+    if (url.pathname === "/reviews") return await onReviews(env).catch(() => jres({ err: "reviews" }, 503));
     if (url.pathname.startsWith("/api/")) return await onApi(request, env, url).then(r => new Response(r.body, { status: r.status, headers: { ...API_CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } })).catch(() => apiErr("busy"));
     if (request.method !== "POST") return new Response("OK", { headers: CORS });
     try {
       if (url.pathname === "/push") return await onAdminReply(request, env);
       if (url.pathname === "/x") return await onTransfer(request, env);
       if (url.pathname === "/rs") return await onResellers(request, env);
+      if (url.pathname === "/acc") return await onAcc(request, env);
+      if (url.pathname === "/complain") return await onComplain(request, env);
+      if (url.pathname === "/review") return await onReview(request, env);
       if (url.pathname === "/order") return await onOrder(request, env);
       if (url.pathname === "/order/check") return await onOrderCheck(request, env);
       if (url.pathname === "/order/cancel") return await onOrderCancel(request, env);
@@ -57,6 +64,11 @@ export default {
   }
 };
 
+// true = gọi quá nhiều. Chưa khai báo giới hạn (chạy thử) hoặc Cloudflare lỗi thì cho qua.
+const limited = async (env, name, key) => {
+  try { return env[name] ? !(await env[name].limit({ key })).success : false; } catch (_) { return false; }
+};
+
 const tickError = (env, e) => fb(env, "PATCH", "salestat", { tick: String(e.message).slice(0, 300), tickAt: Date.now() }).catch(() => {});
 const runTick = env => saleTick(env).catch(e => tickError(env, e));
 
@@ -68,15 +80,23 @@ async function readMessage(request) {
     typeof token === "string" && token.length < 4096;
   if (!valid) return { bad: new Response("bad request", { status: 400, headers: CORS }) };
   const res = await fetch(`${DB}/chats/${uid}/messages/${key}.json?auth=${encodeURIComponent(token)}`);
-  return { uid, msg: res.ok ? await res.json() : null };
+  return { uid, key, msg: res.ok ? await res.json() : null };
 }
+const told = new Set();
+// 8 ký tự đầu của mã tin là thời điểm máy chủ Firebase nhận tin (push id của Firebase).
+const PUSH_ABC = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+const keyTime = (key) => [...key.slice(0, 8)].reduce((n, c) => n * 64 + PUSH_ABC.indexOf(c), 0);
 
 // ---------- Khách nhắn trên web -> chủ đề của khách trên Telegram ----------
 async function onCustomerMessage(request, env) {
-  const { bad, uid, msg } = await readMessage(request);
+  const { bad, uid, key, msg } = await readMessage(request);
   if (bad) return bad;
-  // shortcut: khách gọi lặp lại được cho tin của chính mình (spam thông báo); nếu bị lạm dụng thì chặn tin cũ theo thời gian trong key.
   if (!msg || msg.sender !== "customer") return new Response("forbidden", { status: 403, headers: CORS });
+  // Mỗi tin chỉ báo Telegram 1 lần, tin cũ thì thôi, mỗi khách tối đa 20 tin / phút: không ai làm ngập Telegram của shop được.
+  // shortcut: danh sách tin đã báo nằm trong bộ nhớ từng bản Worker; lặp lại ở bản khác vẫn bị chặn bởi 2 điều kiện còn lại.
+  if (told.has(key) || Math.abs(Date.now() - keyTime(key)) > 10 * 60000 || await limited(env, "RL_USER", "msg:" + uid)) return new Response("skipped", { headers: CORS });
+  told.add(key);
+  if (told.size > 500) told.delete(told.values().next().value);
 
   const text = [`💬 ${msg.email || "Khách"}`, msg.text, msg.media && msg.media.url].filter(Boolean).join("\n");
   const r = await sendToTopic(env, uid, msg.email, text);
@@ -564,7 +584,8 @@ async function setup(url, env) {
   const had = await fb(env, "GET", `tg/u/${ORD_CH}`).catch(() => null);
   const orderTopic = await topicFor(env, ORD_CH, ORD_NAME, false).catch(e => "lỗi: " + e.message);
   if (typeof had !== "number" && typeof orderTopic === "number") await tg(env, "sendMessage", { chat_id: env.CHAT_ID, message_thread_id: orderTopic, text: ORD_GUIDE });
-  return { settings, webhook, orderTopic, me: await tg(env, "getMe", {}), hook: await tg(env, "getWebhookInfo", {}) };
+  // Ai cũng mở được địa chỉ này nên chỉ trả lời được / chưa được, không lộ thông tin bot.
+  return { topics: settings.ok === true, webhook: webhook.ok === true, orderTopic: typeof orderTopic === "number" };
 }
 
 // ==================== BÁN TỰ ĐỘNG (thẻ màu tự help, trả bằng Binance) ====================
@@ -663,7 +684,7 @@ async function tokenUser(token) {
   const d = await r.json().catch(() => ({}));
   const u = (r.ok && d.users && d.users[0]) || {};
   if (typeof u.localId !== "string" || !/^[A-Za-z0-9]{1,128}$/.test(u.localId)) return { uid: "" };
-  return { uid: u.localId, email: typeof u.email === "string" ? u.email : "" };
+  return { uid: u.localId, email: typeof u.email === "string" ? u.email : "", at: Number(u.createdAt) || 0 };
 }
 
 // Gói Tự help có cài "Bán tự động" (status.json do admin lưu): giá $ và cách chia máy.
@@ -771,10 +792,14 @@ async function onOrder(request, env) {
   // Còn đủ thẻ không: thẻ sẵn sàng trên các máy đang Bật trừ phần các đơn khác còn đang chờ.
   if (!snap || sellable(snap, open, now) < goalOf(pkg)) return jres({ err: "stock" }, 409);
 
+  // Một chỗ (IP) tối đa 3 đơn chưa trả tiền cùng lúc: không ai giữ hết thẻ của shop bằng đơn ảo được.
+  const ip = (await sha256(`ip:${env.BOT_TOKEN}:${request.headers.get("cf-connecting-ip") || uid}`)).slice(0, 12);
+  if (open.filter(o => o.ip === ip && ["wait", "held"].includes(o.st)).length >= 3) return jres({ err: "busy" }, 429);
+
   const oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6);
   const amt = await reserveAmt(env, oid, Math.round(pkg.usd * 1000), now);
   if (!amt) return jres({ err: "busy" }, 503);
-  const order = { uid, email, tag, cards: pkg.cards, usd: pkg.usd, amt, lang, at: now, exp: now + PAY_MS, st: "wait", open: true, src: "binance", m: pkg.m, per: pkg.per };
+  const order = { uid, email, tag, cards: pkg.cards, usd: pkg.usd, amt, lang, at: now, exp: now + PAY_MS, st: "wait", open: true, src: "binance", m: pkg.m, per: pkg.per, ip };
   await fb(env, "PATCH", "", { [`orders/${oid}`]: order });
   // Danh sách đơn của khách (Đơn của tôi). Luật Firebase cũ chỉ cho 1 mã đơn: khi đó ghi kiểu cũ.
   await fb(env, "PATCH", `ordu/${uid}`, { [oid]: now }).catch(() => fb(env, "PUT", `ordu/${uid}`, oid));
@@ -827,7 +852,7 @@ async function onOrderCancel(request, env) {
   const o = await fb(env, "GET", `orders/${oid}`);
   if (!o || o.uid !== uid) return jres({ err: "notfound" }, 404);
   if (o.st !== "wait") return jres({ err: "state", order: o }, 409);
-  const upd = { [`orders/${oid}/st`]: "cancel", [`orders/${oid}/open`]: null };
+  const upd = { [`orders/${oid}/st`]: "cancel", [`orders/${oid}/open`]: null, [`${NEAR}/${oid}`]: null };
   const p = await fb(env, "GET", `pay/m${o.amt}`);
   if (p && p.o === oid) upd[`pay/m${o.amt}`] = null;
   await fb(env, "PATCH", "", upd);
@@ -857,6 +882,7 @@ async function binancePays(env, since) {
 
 // Khớp tiền cho các đơn chờ: đúng USDT, đúng số tiền tới phần nghìn, chuyển trong lúc đơn còn hạn; mỗi giao dịch dùng 1 lần.
 // Trả về lỗi Binance (nếu có) để báo admin; các thay đổi ghi vào upd.
+const NEAR = "salestat/_near";
 async function payCheck(env, waits, upd, now) {
   if (!waits.length) return "";
   let txs;
@@ -878,7 +904,7 @@ async function payCheck(env, waits, upd, now) {
     used.add(t);
     Object.assign(upd, {
       [`orders/${o.id}/st`]: "paid", [`orders/${o.id}/paidAt`]: now, [`orders/${o.id}/tx`]: tx,
-      [`orders/${o.id}/payer`]: String((t.payerInfo && t.payerInfo.name) || "").slice(0, 60), [`pay/m${o.amt}`]: null, ...extra
+      [`orders/${o.id}/payer`]: String((t.payerInfo && t.payerInfo.name) || "").slice(0, 60), [`pay/m${o.amt}`]: null, [`${NEAR}/${o.id}`]: null, ...extra
     });
   };
   for (const t of usdt) {
@@ -902,7 +928,8 @@ async function payCheck(env, waits, upd, now) {
     if (!w.cl || w.paid) continue;
     const near = usdt.filter(t => !used.has(t) && t.transactionTime >= w.at - 120000 && t.transactionTime <= w.cl + 10 * 60000).slice(0, 8)
       .map(t => ({ a: String(t.amount).slice(0, 20), t: Number(t.transactionTime) || 0, n: String((t.payerInfo && t.payerInfo.name) || "").slice(0, 60) }));
-    if (JSON.stringify(near) !== JSON.stringify(w.near || [])) upd[`orders/${w.id}/near`] = near.length ? near : null;
+    // Có tên người chuyển khác nên không ghi trong đơn (khách đọc được đơn của mình): để ở chỗ chỉ shop đọc được.
+    upd[`${NEAR}/${w.id}`] = near.length ? near : null;
   }
   return "";
 }
@@ -1040,8 +1067,8 @@ async function saleNotify(env, orders, now) {
       }
       if (["paid", "run", "pause", "done"].includes(o.st) && started(o, now) && !o.nPaid) {
         mark.nPaid = now;
-        await say(m.paid(o));
-        if (o.uid && !o.nRead) await paidAlert(); // đơn web bán lại: chỉ báo khi xong cho đỡ nhiều tin
+        if (o.amt) await say(m.paid(o)); // đơn shop tạo cho khách: tiền trả qua chat, không nhắn "đã nhận USDT"
+        if (o.amt && o.uid && !o.nRead) await paidAlert(); // đơn web bán lại: chỉ báo khi xong cho đỡ nhiều tin
       }
       if (o.via === "tg" && ["run", "pause", "done"].includes(o.st) && !o.nStart && Object.keys(o.jobs || {}).length) {
         mark.nStart = now;
@@ -1084,6 +1111,103 @@ async function shopAlert(env, o, text) {
   if (o.via === "tg") return orderSay(env, o.tgt || null, text, o.tgm ? { reply_parameters: { message_id: o.tgm, allow_sending_without_reply: true } } : {}).catch(() => {});
   return tg(env, "sendMessage", { chat_id: env.CHAT_ID, text }).catch(() => {});
 }
+
+// ==================== TÀI KHOẢN, KHIẾU NẠI, ĐÁNH GIÁ ====================
+// Để trong salestat/ (luật Firebase: chỉ shop và bot đọc / ghi). Tên bắt đầu bằng "_" để trang admin tải số liệu mỗi 30 giây không kéo theo.
+// _acc/<uid> = { email, lang, at (lúc đăng ký), seen }     tài khoản đã đăng ký
+// _cp/<đơn>  = { uid, at, k }                              khiếu nại chưa giải quyết (admin bấm xong thì xóa)
+// _rv/<uid>  = { s (1-5 sao), t, n (tên che bớt), c (số thẻ), at, r (shop trả lời), hide }   mỗi khách 1 đánh giá
+const ACC = "salestat/_acc", CP = "salestat/_cp", RV = "salestat/_rv";
+const pickLang = (l) => LANGS.includes(l) ? l : "vi";
+
+// Khách đăng ký / mở lại web khi đã đăng nhập: ghi tên vào danh sách để shop thấy và nhắn được, kể cả khi họ chưa nhắn gì.
+async function onAcc(request, env) {
+  const b = (await request.json().catch(() => null)) || {};
+  const u = await tokenUser(b.token), now = Date.now();
+  if (!u.uid || !u.email) return jres({ err: "login" }, 401);
+  if (u.uid !== ADMIN_UID) await fb(env, "PATCH", `${ACC}/${u.uid}`, { email: u.email, lang: pickLang(b.lang), at: u.at || now, seen: now });
+  return jres({ ok: true });
+}
+
+const CP_KINDS = {
+  missing: "Thiếu thẻ / Missing vouchers",
+  late: "Chưa được add / Not added yet",
+  tag: "Sai mã tag / Wrong farm tag",
+  pay: "Vấn đề thanh toán / Payment problem",
+  other: "Vấn đề khác / Something else"
+};
+const CP_REPLY = {
+  vi: (id) => `Shop đã nhận khiếu nại đơn ${id}. Bạn kiên nhẫn chờ nhé, shop sẽ trả lời ngay trong khung chat này. Trong lúc chờ, bạn gửi ảnh chụp màn hình hoặc video làm bằng chứng ở đây để shop xử lý nhanh hơn. Shop chỉ chat được bằng tiếng Việt hoặc tiếng Anh.`,
+  en: (id) => `The shop received your report about order ${id}. Please be patient, the shop will answer right here in this chat. Meanwhile, send a screenshot or a screen recording as proof so the shop can solve it faster. The shop can only chat in Vietnamese or English.`,
+  th: (id) => `ร้านได้รับเรื่องร้องเรียนของออเดอร์ ${id} แล้ว กรุณารอสักครู่ ร้านจะตอบในแชทนี้ ระหว่างรอ กรุณาส่งภาพหน้าจอหรือวิดีโอเป็นหลักฐาน เพื่อให้ร้านแก้ไขได้เร็วขึ้น ร้านแชทได้เฉพาะภาษาเวียดนามหรือภาษาอังกฤษเท่านั้น`,
+  ar: (id) => `استلم المتجر شكواك بخصوص الطلب ${id}. يُرجى الانتظار بصبر، سيرد المتجر هنا في هذه المحادثة. في هذه الأثناء أرسل لقطة شاشة أو فيديو كدليل ليحل المتجر المشكلة بسرعة. يمكن للمتجر الدردشة بالفيتنامية أو الإنجليزية فقط.`,
+  km: (id) => `ហាងបានទទួលពាក្យបណ្តឹងអំពីការបញ្ជាទិញ ${id} ហើយ។ សូមអត់ធ្មត់រង់ចាំ ហាងនឹងឆ្លើយតបនៅក្នុងការជជែកនេះ។ ពេលរង់ចាំ សូមផ្ញើរូបថតអេក្រង់ ឬវីដេអូជាភស្តុតាង ដើម្បីឱ្យហាងដោះស្រាយបានលឿន។ ហាងអាចជជែកបានតែភាសាវៀតណាម ឬភាសាអង់គ្លេសប៉ុណ្ណោះ។`,
+  id: (id) => `Toko sudah menerima keluhanmu tentang pesanan ${id}. Mohon sabar menunggu, toko akan membalas langsung di chat ini. Sambil menunggu, kirim screenshot atau rekaman layar sebagai bukti supaya toko bisa menyelesaikannya lebih cepat. Toko hanya bisa chat dalam bahasa Vietnam atau Inggris.`,
+  fil: (id) => `Natanggap na ng shop ang reklamo mo tungkol sa order ${id}. Pakihintay lang, sasagot ang shop dito mismo sa chat. Habang naghihintay, magpadala ng screenshot o screen recording bilang patunay para mas mabilis itong maayos. Vietnamese o English lang ang kayang i-chat ng shop.`,
+  "zh-CN": (id) => `店铺已收到您对订单 ${id} 的投诉。请耐心等待，店铺会直接在这个聊天中回复您。等待期间，请在这里发送截图或录屏作为证据，方便店铺更快处理。店铺只能用越南语或英语聊天。`,
+  "zh-TW": (id) => `店家已收到您對訂單 ${id} 的客訴。請耐心等候，店家會直接在這個聊天中回覆您。等候期間，請在這裡傳送截圖或螢幕錄影作為證據，方便店家更快處理。店家只能用越南文或英文聊天。`
+};
+
+// ---------- Khách khiếu nại một đơn: vào khung chat của khách (web) và chủ đề của khách (Telegram), kèm mã đơn ----------
+async function onComplain(request, env) {
+  const b = (await request.json().catch(() => null)) || {};
+  const { uid, email } = await tokenUser(b.token);
+  if (!uid) return jres({ err: "login" }, 401);
+  const oid = typeof b.oid === "string" && /^o[a-z0-9]{6,20}$/.test(b.oid) ? b.oid : "";
+  const kind = Object.hasOwn(CP_KINDS, b.kind) ? b.kind : "";
+  if (!oid || !kind) return jres({ err: "input" }, 400);
+  const o = await fb(env, "GET", `orders/${oid}`);
+  if (!o || o.uid !== uid) return jres({ err: "notfound" }, 404);
+  const now = Date.now();
+  // Vừa khiếu nại đơn này rồi (bấm lại, tải lại trang): không gửi thêm lần nữa, khách nhắn tiếp trong chat.
+  if (o.cp && !o.cp.ok && o.cp.at > now - 10 * 60000) return jres({ ok: true, again: true, cp: o.cp });
+  if (await limited(env, "RL_USER", "cp:" + uid)) return jres({ err: "many" }, 429);
+
+  const said = String(b.text || "").trim().slice(0, 1000), mail = email || o.email || "";
+  const line = `${fmtN(o.cards)} → ${o.tag || o.note || "?"} · ${vnTime(o.at)} ${vnDay(o.at).split("-").reverse().slice(0, 2).join("/")}`;
+  const text = [`⚠️ KHIẾU NẠI / COMPLAINT`, `Đơn / Order: ${oid}`, line, CP_KINDS[kind], said].filter(Boolean).join("\n");
+  const cp = { at: now, k: kind, ...(said ? { t: said } : {}) };
+  await fb(env, "PATCH", "", { [`orders/${oid}/cp`]: cp, [`${CP}/${oid}`]: { uid, at: now, k: kind } });
+  await fb(env, "POST", `chats/${uid}/messages`, { sender: "customer", text, ts: now, ...(mail ? { email: mail } : {}) });
+  await fb(env, "POST", `chats/${uid}/messages`, { sender: "admin", text: CP_REPLY[pickLang(b.lang)](oid), ts: now + 1 }).catch(() => {});
+  // Không ghi adminReadTs: khách này phải hiện "chưa đọc" ở trang admin.
+  await fb(env, "PATCH", `chats/${uid}/meta`, { customerId: uid, ...(mail ? { email: mail, name: mail } : {}), lastMessage: `⚠️ Khiếu nại đơn ${oid}`, lastCustomerTs: now, updatedAt: now }).catch(() => {});
+  await sendToTopic(env, uid, mail, `🚨 KHIẾU NẠI đơn ${oid}\nKhách: ${mail || "?"}\n${line}\n${CP_KINDS[kind].split(" / ")[0]}${said ? `\n“${said}”` : ""}\n\nTrả lời ngay trong chủ đề này, khách thấy trên web. Khách đã được báo: shop chỉ chat tiếng Việt / tiếng Anh, gửi ảnh hoặc video bằng chứng.`).catch(() => {});
+  return jres({ ok: true, cp });
+}
+
+// ---------- Đánh giá: chỉ khách đã đăng nhập và có đơn đã xong ----------
+const maskName = (email) => { const n = email.split("@")[0]; return n.length > 3 ? `${n.slice(0, 2)}***${n.slice(-1)}` : `${n.slice(0, 1)}***`; };
+const LINKY = /https?:|www\.|\b[a-z0-9-]+\.(com|net|org|vn|io|shop|store|xyz|me|ru|cn|info|top|site|online|club|link|gg|ly)\b/i;
+async function onReview(request, env) {
+  const b = (await request.json().catch(() => null)) || {};
+  const { uid, email } = await tokenUser(b.token);
+  if (!uid || !email) return jres({ err: "login" }, 401);
+  const oid = typeof b.oid === "string" && /^o[a-z0-9]{6,20}$/.test(b.oid) ? b.oid : "";
+  const t = String(b.text || "").trim().replace(/\n{3,}/g, "\n\n").slice(0, 500);
+  if (!oid || !Number.isInteger(b.stars) || b.stars < 1 || b.stars > 5) return jres({ err: "input" }, 400);
+  if (LINKY.test(t)) return jres({ err: "link" }, 400);
+  const o = await fb(env, "GET", `orders/${oid}`);
+  if (!o || o.uid !== uid || o.st !== "done") return jres({ err: "notfound" }, 404);
+  if (await limited(env, "RL_USER", "rv:" + uid)) return jres({ err: "many" }, 429);
+  const old = await fb(env, "GET", `${RV}/${uid}`);
+  // Gửi lại thì thay đánh giá cũ; ẩn / câu trả lời của shop giữ nguyên.
+  await fb(env, "PATCH", `${RV}/${uid}`, { s: b.stars, t: t || null, n: maskName(email), c: Number(o.cards) || 0, at: Date.now() });
+  rvCache = null;
+  await tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: `${"⭐".repeat(b.stars)} ${old ? "Khách sửa đánh giá" : "Đánh giá mới"} từ ${email}${t ? `:\n${t}` : ""}\n\nXem, trả lời hoặc ẩn: trang admin → tab Shop → Đánh giá của khách.` }).catch(() => {});
+  return jres({ ok: true });
+}
+
+// Ai cũng xem được: không có email, không có uid. Mỗi bản Worker nhớ 1 phút.
+let rvCache = null;
+async function onReviews(env) {
+  if (!rvCache || Date.now() - rvCache.at > 60000) {
+    const all = Object.values((await fb(env, "GET", RV)) || {}).filter(r => r && !r.hide && r.s >= 1 && r.s <= 5).sort((a, b) => b.at - a.at);
+    rvCache = { at: Date.now(), v: { n: all.length, avg: all.length ? Math.round(all.reduce((x, r) => x + r.s, 0) / all.length * 10) / 10 : 0, list: all.slice(0, 60).map(({ s, t, n, c, at, r }) => ({ s, t, n, c, at, r })) } };
+  }
+  return jres(rvCache.v);
+}
+
 
 // ==================== WEB BÁN LẠI (API) ====================
 // Web khác bán thẻ của shop: họ nạp tiền trước (số dư), mỗi đơn trừ dần theo giá sỉ, hết tiền thì từ chối. Hướng dẫn cho họ: api.html.
