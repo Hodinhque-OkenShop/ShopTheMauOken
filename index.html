@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OP+L/8ji83oUtCdGgvBvAYER4Xv9nS+BGRsfgs6BgFw=' 'sha256-bLWGRbVGTcOzcioEsPG7QHcgjjSOJewKCswL+5Q1pWw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cL0KcOPmDzOi6v1vU3A3k4iZ30Gv9cbS1MS8miDhHDw=' 'sha256-/6d5etm7dnHs4Qx9RBym3ABAcYmeTnAqz9VDHMivpVg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -2136,6 +2136,104 @@
       letter-spacing: 0.04em;
     }
 
+    /* ==================== VÀO FARM: mây bay lên + quạ lượn qua ==================== */
+    .farm-in { --w: max(100vw, 82vh); position: fixed; inset: 0; z-index: 299; overflow: hidden; pointer-events: none; animation: splashAutoOut 0.3s 9s forwards; }
+    .fi { position: absolute; left: 0; width: 100%; will-change: transform; }
+    .fi svg { position: absolute; display: block; }
+    .fi svg.flip { transform: scaleX(-1); }
+    .fi-sheet { top: -8vh; height: 118vh; background: #edecfd; --to: calc(-126vh - var(--w) * 0.2); }
+    .fi-sheet .c1 { width: var(--w); left: calc(50% - var(--w) * 0.7); top: 7vh; }
+    .fi-sheet .c2 { width: calc(var(--w) * 0.9); left: calc(50% - var(--w) * 0.12); top: 34vh; }
+    .fi-sheet .c5 { width: calc(var(--w) * 0.8); left: calc(50% - var(--w) * 0.5); top: 63vh; }
+    .fi-sheet .c3, .fi-sheet .c4 { width: calc(var(--w) * 0.66); top: calc(100% - var(--w) * 0.66 * 0.467 * 0.66); }
+    .fi-sheet .c3 { left: calc(50% - var(--w) * 0.6); }
+    .fi-sheet .c4 { left: calc(50% - var(--w) * 0.06); }
+    .fi-r { top: 94vh; --to: calc(-100vh - var(--w) * 0.42); }
+    .fi-r svg { width: calc(var(--w) * 0.82); left: calc(50% - var(--w) * 0.24); }
+    .fi-l { top: 116vh; --to: calc(-122vh - var(--w) * 0.24); }
+    .fi-l svg { width: calc(var(--w) * 0.56); left: calc(50% - var(--w) * 0.56); }
+    .farm-in.go .fi { animation: fiUp 1.55s cubic-bezier(0.42, 0.02, 0.72, 0.88) forwards; }
+    .farm-in.go .fi-r { animation-duration: 1.85s; }
+    .farm-in.go .fi-l { animation-duration: 2.15s; }
+    @keyframes fiUp { to { transform: translate3d(0, var(--to), 0); } }
+    .fi-crow { position: absolute; left: 0; top: 0; width: calc(var(--w) * 0.66); aspect-ratio: 530 / 514; visibility: hidden; will-change: transform; }
+    .fi-crow i { position: absolute; inset: 0; background: url("assets/fx/crow.webp") center / 100% 100% no-repeat; }
+    .fi-crow .l { clip-path: polygon(0 72%, 50% 60%, 61% 58%, 64% 72%, 55% 81%, 10% 94%); transform-origin: 58% 65%; animation: fiWingL 0.36s ease-in-out infinite alternate; }
+    .fi-crow .r { clip-path: polygon(62% 58%, 84% 0, 100% 0, 100% 47%, 84% 58%, 72% 66%); transform-origin: 72% 60%; animation: fiWingR 0.36s ease-in-out infinite alternate; }
+    .fi-crow .b { clip-path: polygon(50% 50%, 72% 52%, 76% 58%, 100% 60%, 100% 100%, 58% 100%, 57% 78%, 49% 74%, 50% 64%); }
+    @keyframes fiWingL { from { transform: rotate(161deg) scaleX(1.03) rotate(-161deg); } to { transform: rotate(-9deg) rotate(161deg) scaleX(0.74) rotate(-161deg); } }
+    @keyframes fiWingR { from { transform: rotate(-72deg) scaleX(1.03) rotate(72deg); } to { transform: rotate(9deg) rotate(-72deg) scaleX(0.74) rotate(72deg); } }
+
+    /* ==================== NHÂN VẬT CHỈ DẪN (Greg, Joan, Tilly, Mike) ==================== */
+    /* --u = 1 điểm ảnh của màn hình game 1558 x 720; mọi số đo nhân vật lấy đúng từ clip. */
+    .tip { --u: min(100vw / 1558, 100dvh / 720, 1px); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; cursor: pointer; }
+    .tip::backdrop { background: rgba(14, 9, 26, 0.74); animation: tipFade 0.32s ease both; transition: opacity 0.26s ease; }
+    .tip-stage { position: absolute; inset: 0 auto 0 50%; width: min(100%, var(--u) * 1558); transform: translateX(-50%); }
+    .tip-who { position: absolute; bottom: -6px; left: calc(var(--x) * var(--u)); width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); transform-origin: 50% 100%; animation: tipPop 0.62s both; will-change: transform; }
+    .tip-body { position: absolute; inset: 0; transform-origin: 50% 100%; animation: tipBreath 1.5s ease-in-out 0.62s infinite alternate; }
+    .talking .tip-body { animation: tipTalk 0.24s ease-in-out 0.5s infinite alternate; }
+    .tip-body img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .tip-body .shut { opacity: 0; animation: tipBlink 3.1s 0.9s infinite; }
+    .tip-name {
+      position: absolute; left: calc((12 - var(--x)) * var(--u)); bottom: calc(42 * var(--u) + 6px); width: calc(426 * var(--u)); height: calc(90 * var(--u));
+      display: grid; place-items: center; padding-left: calc(70 * var(--u)); background: linear-gradient(#5fe37f, #35cf6e 82%, #1ea457 82%);
+      clip-path: polygon(0 3%, 101% 0, 97% 50%, 99% 100%, 0 100%); color: #ffffff; font-size: calc(46 * var(--u)); font-weight: 800; line-height: 1; text-shadow: 0 0.06em 0 #14532d, 0 0 0.12em #14532d;
+      animation: tipName 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) 0.2s both;
+    }
+    .tip-col { position: absolute; left: calc(694 * var(--u)); bottom: calc(44 * var(--u)); width: max(calc(618 * var(--u)), 21rem); max-width: calc(100% - 694 * var(--u) - 0.75rem); display: grid; gap: calc(26 * var(--u)); }
+    .tip-say {
+      position: relative; padding: 1.1rem 1.15rem; border-radius: 1.6rem; background: linear-gradient(#f3e8d8, #efe0c8); color: #4a2c17; box-shadow: inset 0 -4px 0 #e7cf9f, 0 10px 26px rgba(0, 0, 0, 0.35);
+      font-size: 1rem; line-height: 1.5; transform-origin: 0 78%; animation: tipSay 0.36s cubic-bezier(0.2, 1.35, 0.4, 1) 0.24s both; will-change: transform, opacity;
+    }
+    .tip-say::before { content: ""; position: absolute; left: -1.55rem; bottom: 22%; width: 1.7rem; height: 1.9rem; background: #efe2cc; clip-path: path("M27 0 C24 14 14 25 0 28 C10 31 20 31 27 30 Z"); }
+    .tip-scroll { max-height: calc(100dvh - 170 * var(--u) - 4.5rem); overflow-y: auto; }
+    .tip-say p { margin: 0 0 0.7rem; font-weight: 800; font-size: 1.12em; text-align: center; text-wrap: balance; }
+    .tip-say ul { display: grid; gap: 0.5rem; margin: 0; padding: 0.8rem 0.9rem; list-style: none; border-radius: 1.1rem; background: #e2bd96; font-weight: 600; }
+    .tip-say li { display: grid; grid-template-columns: auto 1fr; gap: 0.55rem; }
+    .tip-say li::before { content: "★"; color: #2f8fe0; -webkit-text-stroke: 0.5px #17558f; }
+    .tip-say span { animation: tipFade 0.2s ease both; }
+    .tip-btns { display: grid; grid-template-columns: 1.45fr 1fr; gap: 0.7rem; animation: tipSay 0.32s ease-out 0.36s both; }
+    .tip-btns button {
+      min-height: 3rem; padding: 0.45rem 0.8rem; border: 0; border-radius: 999px; background: linear-gradient(#ffc84a, #f59a1c); box-shadow: inset 0 -3px 0 #d97a10, 0 4px 0 #fff4df; color: #3b1f08; font: inherit; font-weight: 800; font-size: 0.95rem; line-height: 1.2; cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .tip-btns #tipMute { background: linear-gradient(#f6ead7, #e6cfae); box-shadow: inset 0 -3px 0 #cba878, 0 4px 0 #fff4df; font-weight: 700; }
+    .tip-btns button:hover { filter: brightness(1.06); }
+    .tip-btns button:active { transform: translateY(3px) scale(0.98); }
+    .tip-btns button:focus-visible { outline: 3px solid #ffffff; outline-offset: 4px; }
+    .tip.bye::backdrop { opacity: 0; }
+    .tip.bye .tip-who { animation: tipDown 0.28s cubic-bezier(0.5, 0, 0.9, 0.5) both; }
+    .tip.bye .tip-say, .tip.bye .tip-btns { animation: tipOut 0.18s ease-in both; }
+    /* Màn hình dọc (điện thoại, máy tính bảng): ô chữ ở trên, nhân vật đứng dưới, nút nằm sát ngón tay cái. */
+    @media (max-aspect-ratio: 1/1) {
+      .tip { --u: min(100vw / 640, 100dvh / 1250, 1px); }
+      .tip-stage { inset: 0; width: auto; transform: none; display: flex; flex-direction: column; justify-content: flex-end; }
+      .tip-col { display: contents; }
+      .tip-say { order: 1; width: min(100% - 1.5rem, 38rem); margin: 0 auto calc(34 * var(--u)); transform-origin: calc(420 * var(--u)) 100%; }
+      .tip-say::before { left: calc(400 * var(--u)); bottom: -1.5rem; width: 1.9rem; height: 1.7rem; background: #ecd9b4; clip-path: path("M0 0 C2 12 0 20 -2 27 C14 22 26 12 30 0 Z"); }
+      .tip-who { order: 2; position: relative; flex: none; bottom: auto; left: auto; margin-left: calc((100% - min(100%, 40rem)) / 2 + var(--x) * var(--u)); }
+      .tip-btns { order: 3; position: relative; padding: 0.9rem max(0.75rem, calc((100% - 38rem) / 2)) calc(1.1rem + env(safe-area-inset-bottom)); background: #1d1033; box-shadow: 0 -3px 0 #3b2560; }
+      .tip-scroll { max-height: calc(100dvh - var(--ch) * var(--u) - 11rem); }
+    }
+    @media (min-width: 700px) and (min-height: 600px) { .tip-say { font-size: 1.2rem; padding: 1.4rem 1.5rem; } .tip-btns button { min-height: 3.3rem; font-size: 1.08rem; } }
+    @media (min-width: 1300px) and (min-height: 700px) { .tip-say { font-size: 1.32rem; } }
+    @media (max-height: 700px) and (max-aspect-ratio: 1/1) { .tip { --u: min(100vw / 640, 100dvh / 1650, 1px); } .tip-say { font-size: 0.9rem; line-height: 1.4; padding: 0.8rem 0.85rem; } .tip-say ul { gap: 0.35rem; padding: 0.6rem 0.75rem; } .tip-btns { padding-top: 0.7rem; } }
+    @media (max-height: 460px) and (min-aspect-ratio: 1/1) { .tip-say { font-size: 0.84rem; padding: 0.7rem 0.8rem; } .tip-say p { margin-bottom: 0.4rem; } .tip-say ul { gap: 0.25rem; padding: 0.5rem 0.7rem; } .tip-btns button { min-height: 2.75rem; font-size: 0.84rem; } }
+    @keyframes tipFade { from { opacity: 0; } }
+    @keyframes tipPop {
+      0% { transform: translate3d(0, 104%, 0) scale(1.04, 0.94); animation-timing-function: cubic-bezier(0.16, 0.8, 0.35, 1); }
+      52% { transform: translate3d(0, 0, 0) scale(0.955, 1.075); animation-timing-function: ease-in-out; }
+      76% { transform: scale(1.022, 0.972); animation-timing-function: ease-in-out; }
+      100% { transform: none; }
+    }
+    @keyframes tipDown { to { transform: translate3d(0, 108%, 0); } }
+    @keyframes tipBreath { to { transform: scale(0.996, 1.014); } }
+    @keyframes tipTalk { from { transform: rotate(-0.7deg) scale(1.004, 0.992); } to { transform: rotate(0.8deg) scale(0.997, 1.014); } }
+    @keyframes tipBlink { 0%, 92% { opacity: 0; } 93.5%, 97% { opacity: 1; } 98.5%, 100% { opacity: 0; } }
+    @keyframes tipName { from { transform: translate3d(-100%, 0, 0); } }
+    @keyframes tipSay { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.86); } }
+    @keyframes tipOut { to { opacity: 0; transform: scale(0.94); } }
+    @media (prefers-reduced-motion: reduce) { .tip *, .tip-say::before { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+
     /* ==================== HIỆN DẦN KHI CUỘN ==================== */
     .js-reveal .reveal {
       opacity: 0;
@@ -3050,6 +3148,14 @@
       <div class="splash-text">Đang tải · Loading · กำลังโหลด</div>
     </div>
   </div>
+  <!-- Vào farm: mây phủ kín rồi bay lên, quạ lượn qua. Hình mây vẽ lại theo clip game nên nét ở mọi cỡ màn hình. -->
+  <div class="farm-in" id="farmIn" aria-hidden="true">
+    <svg width="0" height="0" style="position:absolute"><symbol id="fiBig" viewBox="0 0 1494 698"><path fill="#fdfdff" d="M12 478C11 466 1 430 4 408C7 386 17 363 32 348C47 333 73 321 92 318C111 315 137 326 146 328C147 315 141 272 152 248C163 224 189 198 212 183C235 168 267 162 292 160C317 158 343 165 362 170C381 175 397 187 404 190C414 179 439 146 462 126C485 106 512 87 542 70C572 53 609 34 642 23C675 12 712 8 742 6C772 4 799 7 822 14C845 21 864 29 882 50C900 71 917 104 932 138C947 172 964 236 970 256C976 251 992 232 1007 224C1022 216 1042 209 1062 210C1082 211 1108 216 1127 228C1146 240 1163 258 1174 280C1185 302 1192 347 1195 360C1211 361 1259 359 1292 366C1325 373 1364 387 1392 402C1420 417 1444 442 1460 456C1476 470 1485 483 1490 488C1488 494 1485 513 1477 523C1469 533 1456 542 1442 550C1428 558 1414 565 1392 570C1370 575 1342 579 1312 578C1282 577 1229 566 1212 563C1202 568 1174 584 1152 590C1130 596 1102 597 1082 596C1062 595 1046 589 1032 584C1018 579 1003 571 997 568C994 576 994 600 982 614C970 628 949 642 927 652C905 662 876 671 852 674C828 677 803 675 782 670C761 665 736 647 727 642C718 646 691 660 672 668C653 676 634 686 612 690C590 694 564 697 542 692C520 687 494 674 477 662C460 650 452 632 440 618C428 604 408 583 402 576C394 580 372 597 352 600C332 603 304 601 282 596C260 591 232 573 222 568C210 572 177 589 152 590C127 591 93 584 72 574C51 564 34 544 24 528C14 512 14 486 12 478Z"/><path fill="#edecfd" d="M24 478C24 470 18 442 24 428C30 414 42 399 57 393C72 387 94 388 112 390C130 392 154 405 162 408C164 394 162 348 174 323C186 298 214 274 237 260C260 246 290 242 312 240C334 238 355 245 372 250C389 255 405 267 412 270C419 259 430 227 452 206C474 185 510 161 542 143C574 125 609 108 642 98C675 88 712 82 742 82C772 82 798 85 822 96C846 107 869 126 887 148C905 170 916 198 930 228C944 258 963 313 970 330C976 325 992 307 1007 300C1022 293 1042 286 1062 288C1082 290 1106 297 1124 310C1142 323 1158 347 1167 368C1176 389 1178 425 1180 436C1194 437 1233 440 1262 444C1291 448 1324 455 1352 460C1380 465 1409 469 1432 474C1455 479 1480 486 1490 488C1488 494 1485 513 1477 523C1469 533 1456 542 1442 550C1428 558 1414 565 1392 570C1370 575 1342 579 1312 578C1282 577 1229 566 1212 563C1202 568 1174 584 1152 590C1130 596 1102 597 1082 596C1062 595 1046 589 1032 584C1018 579 1003 571 997 568C994 576 994 600 982 614C970 628 949 642 927 652C905 662 876 671 852 674C828 677 803 675 782 670C761 665 736 647 727 642C718 646 691 660 672 668C653 676 634 686 612 690C590 694 564 697 542 692C520 687 494 674 477 662C460 650 452 632 440 618C428 604 408 583 402 576C394 580 372 597 352 600C332 603 304 601 282 596C260 591 232 573 222 568C210 572 177 589 152 590C127 591 93 584 72 574C51 564 34 544 24 528C14 512 14 486 12 478Z"/><path fill="#dddcfc" d="M12 498C22 497 50 487 72 490C94 493 130 513 142 518C152 507 179 469 202 454C225 439 259 432 282 430C305 428 325 435 342 440C359 445 370 454 382 462C394 470 409 482 414 486C427 471 464 425 492 398C520 371 552 342 582 323C612 304 644 291 672 283C700 275 725 272 752 274C779 276 808 282 832 296C856 310 879 332 897 356C915 380 934 426 942 440C949 432 967 403 982 393C997 383 1012 380 1032 380C1052 380 1075 386 1102 396C1129 406 1160 426 1192 438C1224 450 1259 461 1292 468C1325 475 1359 478 1392 481C1425 484 1474 487 1490 488C1488 494 1485 513 1477 523C1469 533 1456 542 1442 550C1428 558 1414 565 1392 570C1370 575 1342 579 1312 578C1282 577 1229 566 1212 563C1202 568 1174 584 1152 590C1130 596 1102 597 1082 596C1062 595 1046 589 1032 584C1018 579 1003 571 997 568C994 576 994 600 982 614C970 628 949 642 927 652C905 662 876 671 852 674C828 677 803 675 782 670C761 665 736 647 727 642C718 646 691 660 672 668C653 676 634 686 612 690C590 694 564 697 542 692C520 687 494 674 477 662C460 650 452 632 440 618C428 604 408 583 402 576C394 580 372 597 352 600C332 603 304 601 282 596C260 591 232 573 222 568C210 572 177 589 152 590C127 591 93 583 72 574C51 565 37 547 27 534C17 521 14 504 12 498Z"/></symbol><symbol id="fiSmall" viewBox="0 0 744 284"><path fill="#fdfdff" d="M4 182C5 176 3 157 12 147C21 137 41 127 57 124C73 121 92 125 107 128C122 131 143 138 150 140C154 134 160 117 172 104C184 91 199 74 222 60C245 46 283 26 312 17C341 8 375 4 397 4C419 4 431 11 442 18C453 25 459 40 462 44C470 39 490 22 507 16C524 10 548 5 567 6C586 7 610 13 624 22C638 31 648 46 654 60C660 74 661 97 662 104C669 105 693 105 704 112C715 119 724 133 730 147C736 161 738 189 739 197C738 203 738 222 734 232C730 242 720 250 712 254C704 258 695 258 687 257C679 256 666 249 662 247C656 251 640 266 627 270C614 274 598 275 582 274C566 273 545 267 532 264C519 261 507 258 502 257C490 259 457 264 432 268C407 272 378 280 352 280C326 280 304 276 277 267C250 258 202 235 187 229C178 231 151 240 132 242C113 244 91 243 72 238C53 233 31 223 20 214C9 205 7 187 4 182Z"/><path fill="#edecfd" d="M4 182C7 179 13 168 24 164C35 160 50 158 72 160C94 162 140 172 154 175C159 166 169 140 182 124C195 108 210 94 232 82C254 70 284 57 312 50C340 43 380 38 402 38C424 38 432 45 442 52C452 59 459 75 462 80C470 75 494 55 512 48C530 41 548 39 567 40C586 41 613 46 627 54C641 62 647 73 652 87C657 101 656 129 657 137C664 137 690 132 702 137C714 142 721 154 727 164C733 174 737 192 739 197C738 203 738 222 734 232C730 242 720 250 712 254C704 258 695 258 687 257C679 256 666 249 662 247C656 251 640 266 627 270C614 274 598 275 582 274C566 273 545 267 532 264C519 261 507 258 502 257C490 259 457 264 432 268C407 272 378 280 352 280C326 280 304 276 277 267C250 258 202 235 187 229C178 231 151 240 132 242C113 244 91 243 72 238C53 233 31 223 20 214C9 205 7 187 4 182Z"/><path fill="#dddcfc" d="M4 186C15 185 49 177 72 178C95 179 119 192 142 194C165 196 190 189 212 189C234 189 254 188 272 192C290 196 308 204 322 212C336 220 351 234 357 238C364 234 386 220 402 212C418 204 435 192 452 187C469 182 490 183 502 184C514 185 521 192 525 194C530 188 540 165 552 157C564 149 582 146 597 147C612 148 631 153 642 162C653 171 660 195 664 202C669 198 682 181 692 177C702 173 714 173 722 176C730 179 736 194 739 197C738 203 738 222 734 232C730 242 720 250 712 254C704 258 695 258 687 257C679 256 666 249 662 247C656 251 640 266 627 270C614 274 598 275 582 274C566 273 545 267 532 264C519 261 507 258 502 257C490 259 457 264 432 268C407 272 378 280 352 280C326 280 304 276 277 267C250 258 202 235 187 229C178 231 151 240 132 242C113 244 91 243 72 238C53 233 31 223 20 214C9 205 7 187 4 182Z"/></symbol></svg>
+    <div class="fi fi-sheet"><svg class="c1" viewBox="0 0 1494 698"><use href="#fiBig"/></svg><svg class="c2 flip" viewBox="0 0 1494 698"><use href="#fiBig"/></svg><svg class="c5" viewBox="0 0 1494 698"><use href="#fiBig"/></svg><svg class="c3" viewBox="0 0 1494 698"><use href="#fiBig"/></svg><svg class="c4 flip" viewBox="0 0 1494 698"><use href="#fiBig"/></svg></div>
+    <div class="fi fi-r"><svg class="flip" viewBox="0 0 1494 698"><use href="#fiBig"/></svg></div>
+    <div class="fi fi-l"><svg class="" viewBox="0 0 744 284"><use href="#fiSmall"/></svg></div>
+    <div class="fi-crow" id="fiCrow"><i class="l"></i><i class="r"></i><i class="b"></i></div>
+  </div>
   <script>
     // Trang bị web khác nhúng vào khung (để lừa bấm): không hiện gì. Khung xem trước trong trang admin cùng địa chỉ nên vẫn chạy.
     try { void window.top.location.href; } catch (e) { document.documentElement.style.display = "none"; }
@@ -3057,6 +3163,8 @@
       if (sessionStorage.getItem("okenshop_splash_seen") || /[?&](admin|preview)/.test(location.search)) {
         document.getElementById("splash").remove();
       }
+      // Trang quản trị, khung xem trước, link đặt lại PIN, máy bật "giảm chuyển động": vào thẳng, không mây.
+      if (/[?&](admin|preview|mode)\b/.test(location.search) || matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("farmIn").remove();
     } catch (e) {}
   </script>
 
@@ -3555,6 +3663,20 @@
       </div>
 
       <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+      <!-- Nhân vật chỉ dẫn (xem TIPS trong script) -->
+      <dialog class="tip" id="tipBox" aria-labelledby="tipHi" aria-describedby="tipList">
+        <div class="tip-stage" dir="ltr">
+          <div class="tip-who" aria-hidden="true">
+            <div class="tip-body"><img id="tipOpen" alt=""><img class="shut" id="tipShut" alt=""></div>
+            <div class="tip-name" id="tipName"></div>
+          </div>
+          <div class="tip-col">
+            <div class="tip-say" id="tipSay"><div class="tip-scroll"><p id="tipHi"></p><ul id="tipList"></ul></div></div>
+            <div class="tip-btns" id="tipBtns"><button type="button" id="tipMute"></button><button type="button" id="tipOk"></button></div>
+          </div>
+        </div>
+      </dialog>
+
       <dialog class="auto-modal" id="autoModal" aria-labelledby="autoTitle">
         <button type="button" class="auto-x" id="autoClose">✕</button>
         <h3 id="autoTitle"></h3>
@@ -9064,6 +9186,112 @@
       return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail, login: t.loginNote }[c] || t.errNet;
     }
 
+    // ==================== NHÂN VẬT CHỈ DẪN ====================
+    // Mỗi người lo một chỗ: Greg chào khách mới, Tilly lúc đăng ký, Mike lúc chuyển tiền, Joan lúc sắp nhận thẻ.
+    // "Biết rồi, không lặp lại" tắt hẳn trên máy này; "OK" hoặc bấm chỗ khác: chỗ đó không hiện lại trong lần ghé web này.
+    const TIP_I18N = {
+      vi: { ok: "OK", mute: "Biết rồi, không lặp lại", hi: "Chào bạn! Shop có 2 cách mua thẻ nè:",
+        up: ["Lần đầu mua hả? Tạo tài khoản nhanh lắm!", "Nhập email bạn đang dùng, gõ đúng từng chữ.", "Tự nghĩ ra mã PIN 4 số. Không có mã nào gửi về điện thoại.", "Đừng dùng mã PIN ngân hàng hay Binance nhé."],
+        pay: ["Chuyển tiền cẩn thận giúp mình nha!", "Chuyển đúng số tiền trên màn hình, kể cả số lẻ.", "Chuyển trong 30 phút, xong thì quay lại đây bấm “{paid}”."],
+        add: ["Muốn nhận đủ thẻ, bạn nhớ giúp mình:", "Xóa bớt bạn bè trong game, chừa lại khoảng 100/500.", "Chấp nhận lời mời kết bạn liên tục, đừng để đầy 100.", "Có vấn đề thì chụp màn hình hoặc quay video gửi cho shop."] },
+      en: { ok: "OK", mute: "Got it, don't show again", hi: "Hi there! There are 2 ways to buy vouchers:",
+        up: ["First time here? Signing up is quick!", "Enter an email you use and check the spelling.", "Make up your own 4-digit PIN. No code is sent to your phone.", "Don't use your bank or Binance PIN."],
+        pay: ["Please pay carefully!", "Send the exact amount on the screen, including the decimals.", "Pay within 30 minutes, then come back here and tap “{paid}”."],
+        add: ["To get all of your vouchers, please remember:", "Remove some in-game friends until you have about 100/500.", "Keep accepting friend requests. Don't let them reach 100.", "If there is a problem, send the shop a screenshot or a video."] },
+      th: { ok: "ตกลง", mute: "รู้แล้ว ไม่ต้องแสดงอีก", hi: "สวัสดี! ซื้อ vouchers ได้ 2 วิธี:",
+        up: ["มาครั้งแรกใช่ไหม? สมัครง่ายมาก!", "กรอกอีเมลที่ใช้อยู่ และตรวจตัวสะกดให้ถูกต้อง", "ตั้ง PIN 4 หลักเอง ไม่มีรหัสส่งไปที่โทรศัพท์", "อย่าใช้ PIN ของธนาคารหรือ Binance"],
+        pay: ["โอนเงินอย่างระวังนะ!", "โอนให้ตรงยอดบนหน้าจอ รวมทศนิยมด้วย", "โอนภายใน 30 นาที แล้วกลับมากด “{paid}”"],
+        add: ["อยากได้ vouchers ครบ อย่าลืมนะ:", "ลบเพื่อนในเกมให้เหลือประมาณ 100/500", "กดรับคำขอเป็นเพื่อนเรื่อย ๆ อย่าให้เต็ม 100", "ถ้ามีปัญหา ส่งภาพหน้าจอหรือวิดีโอให้ร้าน"] },
+      ar: { ok: "حسنًا", mute: "فهمت، لا تعرضها مجددًا", hi: "مرحبًا! توجد طريقتان لشراء الـ vouchers:",
+        up: ["أول مرة هنا؟ إنشاء الحساب سريع!", "أدخل بريدًا إلكترونيًا تستخدمه وتأكد من كتابته.", "اختر رمز PIN من 4 أرقام بنفسك. لا يُرسل أي رمز إلى هاتفك.", "لا تستخدم رمز PIN الخاص بالبنك أو Binance."],
+        pay: ["ادفع بعناية من فضلك!", "أرسل المبلغ الظاهر على الشاشة بالضبط، مع الكسور العشرية.", "ادفع خلال 30 دقيقة، ثم ارجع إلى هنا واضغط “{paid}”."],
+        add: ["لتستلم كل الـ vouchers، تذكّر:", "احذف بعض الأصدقاء في اللعبة حتى يبقى نحو 100/500.", "اقبل طلبات الصداقة باستمرار ولا تدعها تصل إلى 100.", "إن حدثت مشكلة، أرسل إلى المتجر لقطة شاشة أو فيديو."] },
+      km: { ok: "យល់ព្រម", mute: "ដឹងហើយ កុំបង្ហាញទៀត", hi: "សួស្តី! មាន 2 វិធីទិញ vouchers៖",
+        up: ["មកលើកដំបូងមែនទេ? ចុះឈ្មោះលឿនណាស់!", "បញ្ចូលអ៊ីមែលដែលអ្នកប្រើ ហើយពិនិត្យអក្ខរាវិរុទ្ធ។", "បង្កើត PIN 4 ខ្ទង់ដោយខ្លួនឯង។ គ្មានកូដផ្ញើទៅទូរស័ព្ទទេ។", "កុំប្រើ PIN ធនាគារ ឬ Binance។"],
+        pay: ["សូមបង់ប្រាក់ដោយប្រុងប្រយ័ត្ន!", "ផ្ញើចំនួនឱ្យត្រូវតាមអេក្រង់ រួមទាំងខ្ទង់ទសភាគ។", "បង់ក្នុង 30 នាទី រួចត្រឡប់មកចុច “{paid}”។"],
+        add: ["ដើម្បីទទួលបាន vouchers គ្រប់ សូមចាំ៖", "លុបមិត្តក្នុងហ្គេមខ្លះ ឱ្យនៅសល់ប្រហែល 100/500។", "ទទួលយកសំណើមិត្តជាបន្តបន្ទាប់ កុំឱ្យពេញ 100។", "បើមានបញ្ហា សូមផ្ញើរូបថតអេក្រង់ ឬវីដេអូទៅហាង។"] },
+      id: { ok: "OK", mute: "Sudah tahu, jangan tampilkan lagi", hi: "Halo! Ada 2 cara membeli vouchers:",
+        up: ["Baru pertama kali? Daftarnya cepat!", "Masukkan email yang kamu pakai dan periksa ejaannya.", "Buat sendiri PIN 4 digit. Tidak ada kode yang dikirim ke ponsel.", "Jangan pakai PIN bank atau Binance."],
+        pay: ["Bayar dengan teliti ya!", "Kirim nominal yang persis sama dengan di layar, termasuk angka desimalnya.", "Bayar dalam 30 menit, lalu kembali ke sini dan ketuk “{paid}”."],
+        add: ["Supaya vouchers diterima lengkap, ingat ya:", "Hapus sebagian teman di game sampai tersisa sekitar 100/500.", "Terus terima permintaan pertemanan, jangan sampai penuh 100.", "Kalau ada masalah, kirim screenshot atau video ke toko."] },
+      fil: { ok: "OK", mute: "Alam ko na, huwag nang ipakita", hi: "Hello! May 2 paraan para bumili ng vouchers:",
+        up: ["Unang beses mo ba? Mabilis lang mag-sign up!", "Ilagay ang email na ginagamit mo at tingnan ang spelling.", "Gumawa ng sarili mong 4-digit PIN. Walang code na ipapadala sa phone mo.", "Huwag gamitin ang PIN ng bangko o Binance mo."],
+        pay: ["Magbayad nang maingat ha!", "Ipadala ang eksaktong halaga sa screen, pati ang decimals.", "Magbayad sa loob ng 30 minuto, tapos bumalik dito at i-tap ang “{paid}”."],
+        add: ["Para makuha mo ang lahat ng vouchers, tandaan:", "Magbawas ng friends sa game hanggang mga 100/500 na lang.", "Tuloy-tuloy na tanggapin ang friend requests, huwag hayaang umabot sa 100.", "Kung may problema, magpadala ng screenshot o video sa shop."] },
+      "zh-CN": { ok: "好的", mute: "知道了，不再显示", hi: "您好！购买礼券有 2 种方式：",
+        up: ["第一次来吗？注册很快！", "输入您常用的邮箱，并检查拼写。", "自己设定 4 位 PIN 码，不会有验证码发到手机。", "请不要使用银行或 Binance 的 PIN 码。"],
+        pay: ["付款时请仔细核对！", "请按屏幕上的金额付款，小数也要一致。", "请在 30 分钟内付款，然后回到这里点击“{paid}”。"],
+        add: ["想收齐全部礼券，请记得：", "删除一些游戏好友，留下约 100/500。", "请不断接受好友请求，不要达到 100 个。", "如有问题，请把截图或视频发给店铺。"] },
+      "zh-TW": { ok: "好的", mute: "知道了，不再顯示", hi: "您好！購買禮券有 2 種方式：",
+        up: ["第一次來嗎？註冊很快！", "輸入您常用的電子郵件，並檢查拼字。", "自己設定 4 位數 PIN 碼，不會有驗證碼傳到手機。", "請不要使用銀行或 Binance 的 PIN 碼。"],
+        pay: ["付款時請仔細核對！", "請依畫面上的金額付款，小數也要一致。", "請在 30 分鐘內付款，然後回到這裡點擊「{paid}」。"],
+        add: ["想收齊全部禮券，請記得：", "刪除一些遊戲好友，留下約 100/500。", "請不斷接受好友請求，不要達到 100 個。", "如有問題，請把截圖或影片傳給店家。"] }
+    };
+    const TIPS_OFF_KEY = "hayday_tips_off", TIPS_SEEN_KEY = "okenshop_tips_seen";
+    // Vị trí và cỡ nhân vật trên màn hình game: [tên, x, rộng, cao].
+    const TIP_WHO = { greg: ["Greg", 166, 448, 498], joan: ["Joan", 304, 254, 534], tilly: ["Tilly", 272, 328, 550], mike: ["Mike", 230, 390, 416] };
+    const tipOrder = () => auto.orders[auto.oid] || {}, onOrder = () => autoModal.open && auto.view === "order";
+    const chatOpen = () => custChatWindow.classList.contains("open");
+    // when: lúc nhân vật sắp bật lên thì khách còn ở đúng chỗ đó không.
+    const TIPS = {
+      hi: { who: "greg", when: () => !autoModal.open && !chatOpen() && !wayAuto.hidden && !autoUser() && !auto.reset, text: t => [t.hi, autoT().heroAuto, autoT().p2Sub] },
+      up: { who: "tilly", when: () => autoModal.open && auto.view === "login" && auto.signup, text: t => t.up },
+      pay: { who: "mike", when: () => onOrder() && tipOrder().st === "wait" && !tipOrder().cl, text: t => t.pay },
+      add: { who: "joan", when: () => !autoModal.open && !chatOpen() && tipRulesSeen, text: t => t.add },
+      add2: { who: "joan", when: () => onOrder() && tipOrder().st === "paid" && !autoStarted(tipOrder()), text: t => t.add }
+    };
+    const tipBox = document.getElementById("tipBox"), tipEl = id => document.getElementById("tip" + id);
+    let tipBusy = false, tipOff = false, tipRulesSeen = false, tipSeen = [];
+    try { tipOff = localStorage.getItem(TIPS_OFF_KEY) === "1"; tipSeen = JSON.parse(sessionStorage.getItem(TIPS_SEEN_KEY)) || []; } catch { /* chế độ ẩn danh: nhớ tới khi đóng tab */ }
+
+    // Chữ hiện dần từng từ. Chỉ đổi độ mờ nên ô chữ không nhảy, tiếng Thái / Khmer / Ả Rập không vỡ chữ.
+    function tipWords(el, text, at, gap) {
+      const parts = window.Intl?.Segmenter ? [...new Intl.Segmenter(selectedLang, { granularity: "word" }).segment(text)].map(x => x.segment) : text.split(/( )/);
+      el.replaceChildren(...parts.map((w, i) => { const s = document.createElement("span"); s.textContent = w; s.style.animationDelay = Math.round(at + i * gap) + "ms"; return s; }));
+      return at + parts.length * gap;
+    }
+
+    async function showTip(kind) {
+      const tip = TIPS[kind];
+      if (!tip || tipOff || tipBusy || isPreview || isAdminRoute || tipSeen.includes(kind) || document.hidden) return;
+      tipBusy = true;
+      try {
+        const [name, x, w, h] = TIP_WHO[tip.who], open = tipEl("Open"), shut = tipEl("Shut");
+        open.src = `assets/fx/${tip.who}.webp`; shut.src = `assets/fx/${tip.who}-blink.webp`;
+        // Hình giải mã xong mới bật lên, không thì khựng.
+        await Promise.all([open.decode(), shut.decode(), new Promise(r => setTimeout(r, 380))]);
+        if (!tip.when() || tipBox.open || tipOff) return;
+        tipSeen.push(kind);
+        try { sessionStorage.setItem(TIPS_SEEN_KEY, JSON.stringify(tipSeen)); } catch { /* không sao */ }
+        const t = TIP_I18N[selectedLang] || TIP_I18N.en, [hi, ...list] = tip.text(t).map(s => autoFill(s, { paid: autoT().paidBtn }));
+        for (const [k, v] of [["--x", x], ["--cw", w], ["--ch", h]]) tipBox.style.setProperty(k, v);
+        tipEl("Name").textContent = name;
+        tipEl("Mute").textContent = t.mute; tipEl("Ok").textContent = t.ok;
+        tipEl("Say").dir = tipEl("Btns").dir = selectedLang === "ar" ? "rtl" : "ltr";
+        const gap = Math.min(42, 5200 / hi.concat(...list).length);
+        let at = tipWords(tipEl("Hi"), hi, 420, gap);
+        tipEl("List").replaceChildren(...list.map(s => { const li = document.createElement("li"), d = document.createElement("div"); at = tipWords(d, s, at + 90, gap); li.append(d); return li; }));
+        tipBox.classList.remove("bye"); tipBox.classList.add("talking");
+        clearTimeout(tipBox.talk);
+        tipBox.talk = setTimeout(() => tipBox.classList.remove("talking"), at);
+        tipBox.showModal();
+        tipEl("Ok").focus({ preventScroll: true });
+      } catch { /* thiếu hình thì thôi, web vẫn dùng bình thường */ } finally { tipBusy = false; }
+    }
+    function closeTip() {
+      if (tipBox.classList.contains("bye")) return;
+      tipBox.classList.add("bye");
+      setTimeout(() => tipBox.close(), 280);
+    }
+    tipBox.addEventListener("click", closeTip);
+    tipBox.addEventListener("cancel", ev => { ev.preventDefault(); closeTip(); });
+    tipEl("Mute").addEventListener("click", () => {
+      tipOff = true;
+      try { localStorage.setItem(TIPS_OFF_KEY, "1"); } catch { /* chế độ ẩn danh: tắt tới khi đóng tab */ }
+    });
+    // Joan: lúc khách cuộn tới ô "Lưu ý cho Hạng mục 1".
+    new IntersectionObserver(([x]) => { tipRulesSeen = x.isIntersecting; if (tipRulesSeen) showTip("add"); }, { threshold: 0.35 }).observe(document.getElementById("cat1Rules"));
+
     function autoRender() {
       const t = autoT(), e = escapeHtml, unit = I18N[selectedLang].cardUnit;
       const ct = careT();
@@ -9169,6 +9397,8 @@
       const pinEl = document.getElementById("autoPin");
       if (auto.keepPin && pinEl) { pinEl.value = auto.keepPin; if (auto.err === t.errPin2) document.getElementById("autoPin2").focus(); }
       auto.keepPin = "";
+      const o = tipOrder(), ord = auto.view === "order";
+      showTip(auto.view === "login" && auto.signup ? "up" : ord && o.st === "wait" && !o.cl ? "pay" : ord && o.st === "paid" && !autoStarted(o) ? "add2" : "");
     }
 
     function autoTick() {
@@ -11819,20 +12049,42 @@
     });
 
     // ==================== MÀN HÌNH CHỜ ====================
-    (function hideSplash() {
-      const splash = document.getElementById("splash");
-      if (!splash) return;
+    // Lần đầu trong phiên: màn hình chờ → mây. Tải lại trang: mây luôn.
+    (function enterFarm() {
+      const splash = document.getElementById("splash"), farm = document.getElementById("farmIn"), crow = document.getElementById("fiCrow");
       const shownAt = performance.now();
-      const done = () => {
-        const wait = Math.max(0, 1300 - (performance.now() - shownAt));
+      const greet = () => showTip("hi");
+      // Đường bay của quạ đo từ clip: [thời điểm, tâm x, tâm y, cỡ, góc]. Trình duyệt chạy bằng card hình nên không giật khi trang đang bận.
+      const flight = [[0, 0.1, 1.42, 1, 6], [0.2, 0.36, 1.02, 0.84, 1], [0.4, 0.62, 0.78, 0.6, -4], [0.6, 0.76, 0.56, 0.42, -4], [0.8, 0.72, 0.24, 0.31, 2], [1, 0.56, -0.3, 0.24, 8]];
+      const flyCrow = () => {
+        const W = innerWidth, H = innerHeight, w = crow.offsetWidth, h = crow.offsetHeight, n = flight.length - 1, frames = [];
+        for (let i = 0; i <= 48; i++) {
+          const p = i / 48 * n, k = Math.min(n - 1, Math.floor(p)), u = p - k, at = j => flight[Math.max(0, Math.min(n, j))];
+          const v = c => { const [a, b, d, e] = [at(k - 1)[c], at(k)[c], at(k + 1)[c], at(k + 2)[c]]; return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u ** 3); };
+          frames.push({ transform: `translate3d(${(v(1) * W - w / 2).toFixed(1)}px, ${(v(2) * H - h / 2).toFixed(1)}px, 0) rotate(${v(4).toFixed(2)}deg) scale(${v(3).toFixed(4)})` });
+        }
+        crow.style.visibility = "visible";
+        return crow.animate(frames, { duration: 3300, delay: 260, fill: "both" });
+      };
+      const lift = () => {
+        if (!farm) return setTimeout(greet, 900);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          farm.classList.add("go");
+          flyCrow().onfinish = () => { farm.remove(); greet(); };
+        }));
+      };
+      const start = () => {
+        if (!splash) return lift();
         setTimeout(() => {
           splash.classList.add("hide");
           try { sessionStorage.setItem("okenshop_splash_seen", "1"); } catch (_) {}
+          setTimeout(lift, 420);
           setTimeout(() => splash.remove(), 600);
-        }, wait);
+        }, Math.max(0, 1300 - (performance.now() - shownAt)));
       };
-      if (document.readyState === "complete") done();
-      else window.addEventListener("load", done, { once: true });
+      // Mạng chậm: không bắt khách nhìn mây chờ từng tấm hình.
+      const loaded = new Promise(r => { if (document.readyState === "complete") r(); else addEventListener("load", r, { once: true }); });
+      Promise.race([loaded, new Promise(r => setTimeout(r, splash ? 3000 : 1200))]).then(start);
     })();
 
     if (isAdminRoute) document.body.classList.add("is-admin-route");
