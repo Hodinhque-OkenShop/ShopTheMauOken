@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cL0KcOPmDzOi6v1vU3A3k4iZ30Gv9cbS1MS8miDhHDw=' 'sha256-/6d5etm7dnHs4Qx9RBym3ABAcYmeTnAqz9VDHMivpVg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cL0KcOPmDzOi6v1vU3A3k4iZ30Gv9cbS1MS8miDhHDw=' 'sha256-OohMZEmP6+qybh19o1NwGMQlA88m5ecBZLstrn5wBDs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -2167,23 +2167,23 @@
     /* ==================== NHÂN VẬT CHỈ DẪN (Greg, Joan, Tilly, Mike) ==================== */
     /* --u = 1 điểm ảnh của màn hình game 1558 x 720; mọi số đo nhân vật lấy đúng từ clip. */
     .tip { --u: min(100vw / 1558, 100dvh / 720, 1px); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; cursor: pointer; }
-    .tip::backdrop { background: rgba(14, 9, 26, 0.74); animation: tipFade 0.32s ease both; transition: opacity 0.26s ease; }
+    .tip::backdrop { background: rgba(14, 9, 26, 0.74); animation: tipFade 0.5s ease both; transition: opacity 0.26s ease; }
     .tip-stage { position: absolute; inset: 0 auto 0 50%; width: min(100%, var(--u) * 1558); transform: translateX(-50%); }
-    .tip-who { position: absolute; bottom: -6px; left: calc(var(--x) * var(--u)); width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); transform-origin: 50% 100%; animation: tipPop 0.62s both; will-change: transform; }
-    .tip-body { position: absolute; inset: 0; transform-origin: 50% 100%; animation: tipBreath 1.5s ease-in-out 0.62s infinite alternate; }
-    .talking .tip-body { animation: tipTalk 0.24s ease-in-out 0.5s infinite alternate; }
+    .tip-who { position: absolute; bottom: -6px; left: calc(var(--x) * var(--u)); width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); transform-origin: 50% 100%; animation: tipPop 1s both; will-change: transform; }
+    .tip-body { position: absolute; inset: 0; transform-origin: 50% 100%; animation: tipBreath 1.5s ease-in-out 1s infinite alternate; }
+    .talking .tip-body { animation: tipTalk 0.5s ease-in-out 1s infinite; }
     .tip-body img { position: absolute; inset: 0; width: 100%; height: 100%; }
     .tip-body .shut { opacity: 0; animation: tipBlink 3.1s 0.9s infinite; }
     .tip-name {
       position: absolute; left: calc((12 - var(--x)) * var(--u)); bottom: calc(42 * var(--u) + 6px); width: calc(426 * var(--u)); height: calc(90 * var(--u));
       display: grid; place-items: center; padding-left: calc(70 * var(--u)); background: linear-gradient(#5fe37f, #35cf6e 82%, #1ea457 82%);
       clip-path: polygon(0 3%, 101% 0, 97% 50%, 99% 100%, 0 100%); color: #ffffff; font-size: calc(46 * var(--u)); font-weight: 800; line-height: 1; text-shadow: 0 0.06em 0 #14532d, 0 0 0.12em #14532d;
-      animation: tipName 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) 0.2s both;
+      animation: tipName 0.4s cubic-bezier(0.3, 0.6, 0.3, 1) 0.55s both;
     }
     .tip-col { position: absolute; left: calc(694 * var(--u)); bottom: calc(44 * var(--u)); width: max(calc(618 * var(--u)), 21rem); max-width: calc(100% - 694 * var(--u) - 0.75rem); display: grid; gap: calc(26 * var(--u)); }
     .tip-say {
       position: relative; padding: 1.1rem 1.15rem; border-radius: 1.6rem; background: linear-gradient(#f3e8d8, #efe0c8); color: #4a2c17; box-shadow: inset 0 -4px 0 #e7cf9f, 0 10px 26px rgba(0, 0, 0, 0.35);
-      font-size: 1rem; line-height: 1.5; transform-origin: 0 78%; animation: tipSay 0.36s cubic-bezier(0.2, 1.35, 0.4, 1) 0.24s both; will-change: transform, opacity;
+      font-size: 1rem; line-height: 1.5; transform-origin: 0 78%; animation: tipSay 0.45s cubic-bezier(0.3, 1.15, 0.5, 1) 0.5s both; will-change: transform, opacity;
     }
     .tip-say::before { content: ""; position: absolute; left: -1.55rem; bottom: 22%; width: 1.7rem; height: 1.9rem; background: #efe2cc; clip-path: path("M27 0 C24 14 14 25 0 28 C10 31 20 31 27 30 Z"); }
     .tip-scroll { max-height: calc(100dvh - 170 * var(--u) - 4.5rem); overflow-y: auto; }
@@ -2192,7 +2192,7 @@
     .tip-say li { display: grid; grid-template-columns: auto 1fr; gap: 0.55rem; }
     .tip-say li::before { content: "★"; color: #2f8fe0; -webkit-text-stroke: 0.5px #17558f; }
     .tip-say span { animation: tipFade 0.2s ease both; }
-    .tip-btns { display: grid; grid-template-columns: 1.45fr 1fr; gap: 0.7rem; animation: tipSay 0.32s ease-out 0.36s both; }
+    .tip-btns { display: grid; grid-template-columns: 1.45fr 1fr; gap: 0.7rem; animation: tipSay 0.4s ease-out 0.6s both; }
     .tip-btns button {
       min-height: 3rem; padding: 0.45rem 0.8rem; border: 0; border-radius: 999px; background: linear-gradient(#ffc84a, #f59a1c); box-shadow: inset 0 -3px 0 #d97a10, 0 4px 0 #fff4df; color: #3b1f08; font: inherit; font-weight: 800; font-size: 0.95rem; line-height: 1.2; cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease;
     }
@@ -2211,7 +2211,7 @@
       .tip-say { order: 1; width: min(100% - 1.5rem, 38rem); margin: 0 auto calc(34 * var(--u)); transform-origin: calc(420 * var(--u)) 100%; }
       .tip-say::before { left: calc(400 * var(--u)); bottom: -1.5rem; width: 1.9rem; height: 1.7rem; background: #ecd9b4; clip-path: path("M0 0 C2 12 0 20 -2 27 C14 22 26 12 30 0 Z"); }
       .tip-who { order: 2; position: relative; flex: none; bottom: auto; left: auto; margin-left: calc((100% - min(100%, 40rem)) / 2 + var(--x) * var(--u)); }
-      .tip-btns { order: 3; position: relative; padding: 0.9rem max(0.75rem, calc((100% - 38rem) / 2)) calc(1.1rem + env(safe-area-inset-bottom)); background: #1d1033; box-shadow: 0 -3px 0 #3b2560; }
+      .tip-btns { order: 3; position: relative; animation: tipBar 0.3s ease-out both; padding: 0.9rem max(0.75rem, calc((100% - 38rem) / 2)) calc(1.1rem + env(safe-area-inset-bottom)); background: #1d1033; box-shadow: 0 -3px 0 #3b2560; }
       .tip-scroll { max-height: calc(100dvh - var(--ch) * var(--u) - 11rem); }
     }
     @media (min-width: 700px) and (min-height: 600px) { .tip-say { font-size: 1.2rem; padding: 1.4rem 1.5rem; } .tip-btns button { min-height: 3.3rem; font-size: 1.08rem; } }
@@ -2220,17 +2220,18 @@
     @media (max-height: 460px) and (min-aspect-ratio: 1/1) { .tip-say { font-size: 0.84rem; padding: 0.7rem 0.8rem; } .tip-say p { margin-bottom: 0.4rem; } .tip-say ul { gap: 0.25rem; padding: 0.5rem 0.7rem; } .tip-btns button { min-height: 2.75rem; font-size: 0.84rem; } }
     @keyframes tipFade { from { opacity: 0; } }
     @keyframes tipPop {
-      0% { transform: translate3d(0, 104%, 0) scale(1.04, 0.94); animation-timing-function: cubic-bezier(0.16, 0.8, 0.35, 1); }
-      52% { transform: translate3d(0, 0, 0) scale(0.955, 1.075); animation-timing-function: ease-in-out; }
-      76% { transform: scale(1.022, 0.972); animation-timing-function: ease-in-out; }
+      0% { transform: translate3d(0, 104%, 0) scale(1.02, 0.97); animation-timing-function: cubic-bezier(0.4, 0.1, 0.3, 1); }
+      66% { transform: translate3d(0, 0, 0) scale(0.975, 1.04); animation-timing-function: ease-in-out; }
+      84% { transform: translate3d(0, 0, 0) scale(1.01, 0.988); animation-timing-function: ease-in-out; }
       100% { transform: none; }
     }
     @keyframes tipDown { to { transform: translate3d(0, 108%, 0); } }
     @keyframes tipBreath { to { transform: scale(0.996, 1.014); } }
-    @keyframes tipTalk { from { transform: rotate(-0.7deg) scale(1.004, 0.992); } to { transform: rotate(0.8deg) scale(0.997, 1.014); } }
+    @keyframes tipTalk { 25% { transform: rotate(-0.7deg) scale(1.004, 0.992); } 75% { transform: rotate(0.8deg) scale(0.997, 1.014); } }
     @keyframes tipBlink { 0%, 92% { opacity: 0; } 93.5%, 97% { opacity: 1; } 98.5%, 100% { opacity: 0; } }
     @keyframes tipName { from { transform: translate3d(-100%, 0, 0); } }
     @keyframes tipSay { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.86); } }
+    @keyframes tipBar { from { transform: translate3d(0, 100%, 0); } }
     @keyframes tipOut { to { opacity: 0; transform: scale(0.94); } }
     @media (prefers-reduced-motion: reduce) { .tip *, .tip-say::before { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
 
@@ -9269,7 +9270,7 @@
         tipEl("Mute").textContent = t.mute; tipEl("Ok").textContent = t.ok;
         tipEl("Say").dir = tipEl("Btns").dir = selectedLang === "ar" ? "rtl" : "ltr";
         const gap = Math.min(42, 5200 / hi.concat(...list).length);
-        let at = tipWords(tipEl("Hi"), hi, 420, gap);
+        let at = tipWords(tipEl("Hi"), hi, 850, gap);
         tipEl("List").replaceChildren(...list.map(s => { const li = document.createElement("li"), d = document.createElement("div"); at = tipWords(d, s, at + 90, gap); li.append(d); return li; }));
         tipBox.classList.remove("bye"); tipBox.classList.add("talking");
         clearTimeout(tipBox.talk);
