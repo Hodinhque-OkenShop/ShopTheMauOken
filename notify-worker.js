@@ -583,51 +583,51 @@ const usdText = (milli) => (milli / 1000).toFixed(3);
 // Tin gửi khách (hiện trong chat của khách như shop nhắn).
 const SALE_MSG = {
   vi: {
-    paid: (o) => `✅ Đã nhận ${usdText(o.amt)} USDT. Bot bắt đầu add ${o.cards} thẻ cho ${o.tag}. Trong lúc add, bạn vào Hay Day chấp nhận lời mời kết bạn liên tục (để quá 100 lời mời chưa nhận thì bot không add được).`,
-    pause: () => "⏸ Bạn đang có 100 lời mời kết bạn chưa chấp nhận nên bot tạm dừng 5 phút. Vào Hay Day chấp nhận lời mời ngay. Sau 5 phút nếu vẫn đầy, các acc không add được vẫn tính vào đơn.",
-    read: (o) => `✅ Đã nhận ${usdText(o.amt)} USDT cho đơn ${o.cards} thẻ → ${o.tag}. Mở web, đọc lưu ý rồi bấm "Tôi đã đọc, bắt đầu" để bot add. Sau 10 phút bot tự bắt đầu.`,
+    paid: (o) => `✅ Đã nhận ${usdText(o.amt)} USDT. Shop bắt đầu add ${o.cards} thẻ cho ${o.tag}. Trong lúc add, bạn vào Hay Day chấp nhận lời mời kết bạn liên tục (để quá 100 lời mời chưa nhận thì shop không add được).`,
+    pause: () => "⏸ Bạn đang có 100 lời mời kết bạn chưa chấp nhận nên shop tạm dừng 5 phút. Vào Hay Day chấp nhận lời mời ngay. Sau 5 phút nếu vẫn đầy, các acc không add được vẫn tính vào đơn.",
+    read: (o) => `✅ Đã nhận ${usdText(o.amt)} USDT cho đơn ${o.cards} thẻ → ${o.tag}. Mở web, đọc lưu ý rồi bấm "Tôi đã đọc, bắt đầu" để shop add. Nếu bạn chưa bấm, 10 phút sau shop sẽ bắt đầu.`,
     held: (o) => `🧊 Chưa thấy khoản ${usdText(o.amt)} USDT đúng số lẻ cho đơn ${o.cards} thẻ → ${o.tag}. Đơn đã chuyển cho shop kiểm tra, shop sẽ trả lời bạn ngay trong khung chat này. Nếu bạn chuyển sai số tiền, gửi ảnh chụp giao dịch ở đây nhé.`,
     done: (o) => `🎉 Xong! Đã add ${o.sent} thẻ cho ${o.tag}. Bạn chấp nhận hết lời mời kết bạn rồi help đơn nhé.` + (o.full ? ` (${o.full} acc không add được vì bạn để đầy 100 lời mời, đã tính vào đơn.)` : "")
   },
   en: {
-    paid: (o) => `✅ Received ${usdText(o.amt)} USDT. The bot is now adding ${o.cards} vouchers to ${o.tag}. While it adds, keep accepting friend requests in Hay Day (with more than 100 pending requests the bot cannot add you).`,
-    pause: () => "⏸ You have 100 pending friend requests, so the bot pauses for 5 minutes. Accept the requests in Hay Day now. If your list is still full after 5 minutes, the accounts that cannot add you still count toward your order.",
-    read: (o) => `✅ Received ${usdText(o.amt)} USDT for ${o.cards} vouchers → ${o.tag}. Open the website, read the notes and tap "I've read it, start" so the bot starts adding. After 10 minutes the bot starts by itself.`,
+    paid: (o) => `✅ Received ${usdText(o.amt)} USDT. The shop is now adding ${o.cards} vouchers to ${o.tag}. While we add, keep accepting friend requests in Hay Day (with more than 100 pending requests we cannot add you).`,
+    pause: () => "⏸ You have 100 pending friend requests, so the shop pauses for 5 minutes. Accept the requests in Hay Day now. If your list is still full after 5 minutes, the accounts that cannot add you still count toward your order.",
+    read: (o) => `✅ Received ${usdText(o.amt)} USDT for ${o.cards} vouchers → ${o.tag}. Open the website, read the notes and tap "I've read it, start" so the shop starts adding. If you don't tap, the shop starts after 10 minutes.`,
     held: (o) => `🧊 We haven't found a payment of exactly ${usdText(o.amt)} USDT for ${o.cards} vouchers → ${o.tag}. Your order has been passed to the shop to check; the shop will reply right here in this chat. If you sent a different amount, please send a screenshot of the transaction here.`,
     done: (o) => `🎉 Done! ${o.sent} vouchers added to ${o.tag}. Accept all friend requests, then help the orders.` + (o.full ? ` (${o.full} accounts could not add you because your request list was full; they count toward the order.)` : "")
   },
   th: {
-    paid: (o) => `✅ ได้รับ ${usdText(o.amt)} USDT แล้ว บอทเริ่มแอด ${o.cards} vouchers ให้ ${o.tag} ระหว่างนี้กรุณากดยอมรับคำขอเป็นเพื่อนใน Hay Day อย่างต่อเนื่อง (ถ้ามีคำขอค้างเกิน 100 บอทจะแอดไม่ได้)`,
-    pause: () => "⏸ คุณมีคำขอเป็นเพื่อนค้างอยู่ 100 รายการ บอทจึงหยุด 5 นาที กรุณาเข้า Hay Day กดยอมรับคำขอตอนนี้ ถ้าครบ 5 นาทีแล้วยังเต็ม บัญชีที่แอดไม่ได้จะยังนับรวมในออเดอร์",
-    read: (o) => `✅ ได้รับ ${usdText(o.amt)} USDT สำหรับ ${o.cards} vouchers → ${o.tag} แล้ว เปิดเว็บ อ่านหมายเหตุ แล้วกด "อ่านแล้ว เริ่มเลย" เพื่อให้บอทเริ่มแอด ถ้าไม่กด บอทจะเริ่มเองหลัง 10 นาที`,
+    paid: (o) => `✅ ได้รับ ${usdText(o.amt)} USDT แล้ว ร้านเริ่มแอด ${o.cards} vouchers ให้ ${o.tag} ระหว่างนี้กรุณากดยอมรับคำขอเป็นเพื่อนใน Hay Day อย่างต่อเนื่อง (ถ้ามีคำขอค้างเกิน 100 ร้านจะแอดไม่ได้)`,
+    pause: () => "⏸ คุณมีคำขอเป็นเพื่อนค้างอยู่ 100 รายการ ร้านจึงหยุด 5 นาที กรุณาเข้า Hay Day กดยอมรับคำขอตอนนี้ ถ้าครบ 5 นาทีแล้วยังเต็ม บัญชีที่แอดไม่ได้จะยังนับรวมในออเดอร์",
+    read: (o) => `✅ ได้รับ ${usdText(o.amt)} USDT สำหรับ ${o.cards} vouchers → ${o.tag} แล้ว เปิดเว็บ อ่านหมายเหตุ แล้วกด "อ่านแล้ว เริ่มเลย" เพื่อให้ร้านเริ่มแอด ถ้าไม่กด ร้านจะเริ่มหลัง 10 นาที`,
     held: (o) => `🧊 ยังไม่พบยอด ${usdText(o.amt)} USDT ที่ตรงทุกหลักสำหรับ ${o.cards} vouchers → ${o.tag} ออเดอร์ของคุณถูกส่งให้ร้านตรวจสอบแล้ว ร้านจะตอบในแชทนี้ ถ้าคุณโอนยอดไม่ตรง กรุณาส่งภาพหน้าจอการโอนที่นี่`,
     done: (o) => `🎉 เสร็จแล้ว! แอด ${o.sent} vouchers ให้ ${o.tag} แล้ว กรุณายอมรับคำขอเป็นเพื่อนทั้งหมดแล้วช่วยออเดอร์ได้เลย` + (o.full ? ` (${o.full} บัญชีแอดไม่ได้เพราะคำขอของคุณเต็ม และนับรวมในออเดอร์แล้ว)` : "")
   },
   ar: {
-    paid: (o) => `✅ تم استلام ${usdText(o.amt)} USDT. بدأ البوت إضافة ${o.cards} vouchers إلى ${o.tag}. أثناء الإضافة استمر في قبول طلبات الصداقة في Hay Day (إذا تجاوزت الطلبات المعلقة 100 طلب لا يستطيع البوت إضافتك).`,
-    pause: () => "⏸ لديك 100 طلب صداقة معلّق، لذلك توقف البوت 5 دقائق. ادخل Hay Day واقبل الطلبات الآن. إذا بقيت القائمة ممتلئة بعد 5 دقائق تُحسب الحسابات التي لم تستطع إضافتك ضمن طلبك.",
-    read: (o) => `✅ تم استلام ${usdText(o.amt)} USDT مقابل ${o.cards} vouchers → ${o.tag}. افتح الموقع واقرأ الملاحظات ثم اضغط "قرأتها، ابدأ" ليبدأ البوت الإضافة. بعد 10 دقائق يبدأ البوت تلقائيًا.`,
+    paid: (o) => `✅ تم استلام ${usdText(o.amt)} USDT. بدأ المتجر إضافة ${o.cards} vouchers إلى ${o.tag}. أثناء الإضافة استمر في قبول طلبات الصداقة في Hay Day (إذا تجاوزت الطلبات المعلقة 100 طلب لا يستطيع المتجر إضافتك).`,
+    pause: () => "⏸ لديك 100 طلب صداقة معلّق، لذلك توقف المتجر 5 دقائق. ادخل Hay Day واقبل الطلبات الآن. إذا بقيت القائمة ممتلئة بعد 5 دقائق تُحسب الحسابات التي لم تستطع إضافتك ضمن طلبك.",
+    read: (o) => `✅ تم استلام ${usdText(o.amt)} USDT مقابل ${o.cards} vouchers → ${o.tag}. افتح الموقع واقرأ الملاحظات ثم اضغط "قرأتها، ابدأ" ليبدأ المتجر الإضافة. إن لم تضغط، يبدأ المتجر بعد 10 دقائق.`,
     held: (o) => `🧊 لم نجد دفعة بمبلغ ${usdText(o.amt)} USDT بالضبط مقابل ${o.cards} vouchers → ${o.tag}. حُوِّل طلبك إلى المتجر للتحقق، وسيرد عليك المتجر هنا في هذه الدردشة. إذا أرسلت مبلغًا مختلفًا فأرسل لقطة شاشة للمعاملة هنا.`,
     done: (o) => `🎉 تم! أُضيف ${o.sent} vouchers إلى ${o.tag}. اقبل كل طلبات الصداقة ثم ساعد في الطلبات.` + (o.full ? ` (${o.full} حسابًا لم يستطع إضافتك لأن قائمة طلباتك كانت ممتلئة، وقد حُسبت ضمن الطلب.)` : "")
   },
   km: {
-    paid: (o) => `✅ បានទទួល ${usdText(o.amt)} USDT ហើយ។ បូតចាប់ផ្តើមបន្ថែម ${o.cards} vouchers ទៅ ${o.tag}។ ពេលកំពុងបន្ថែម សូមចូល Hay Day ទទួលយកសំណើមិត្តជាបន្តបន្ទាប់ (បើមានសំណើរង់ចាំលើស 100 បូតមិនអាចបន្ថែមបានទេ)។`,
-    pause: () => "⏸ អ្នកមានសំណើមិត្ត 100 មិនទាន់ទទួលយក ដូច្នេះបូតឈប់ 5 នាទី។ សូមចូល Hay Day ទទួលយកសំណើឥឡូវនេះ។ បើក្រោយ 5 នាទីនៅតែពេញ គណនីដែលមិនអាចបន្ថែមបាននឹងនៅតែរាប់ក្នុងការបញ្ជាទិញ។",
-    read: (o) => `✅ បានទទួល ${usdText(o.amt)} USDT សម្រាប់ ${o.cards} vouchers → ${o.tag}។ សូមបើកគេហទំព័រ អានការណែនាំ រួចចុច "បានអានហើយ ចាប់ផ្តើម" ដើម្បីឱ្យបូតចាប់ផ្តើមបន្ថែម។ ក្រោយ 10 នាទី បូតនឹងចាប់ផ្តើមដោយខ្លួនឯង។`,
+    paid: (o) => `✅ បានទទួល ${usdText(o.amt)} USDT ហើយ។ ហាងចាប់ផ្តើមបន្ថែម ${o.cards} vouchers ទៅ ${o.tag}។ ពេលកំពុងបន្ថែម សូមចូល Hay Day ទទួលយកសំណើមិត្តជាបន្តបន្ទាប់ (បើមានសំណើរង់ចាំលើស 100 ហាងមិនអាចបន្ថែមបានទេ)។`,
+    pause: () => "⏸ អ្នកមានសំណើមិត្ត 100 មិនទាន់ទទួលយក ដូច្នេះហាងឈប់ 5 នាទី។ សូមចូល Hay Day ទទួលយកសំណើឥឡូវនេះ។ បើក្រោយ 5 នាទីនៅតែពេញ គណនីដែលមិនអាចបន្ថែមបាននឹងនៅតែរាប់ក្នុងការបញ្ជាទិញ។",
+    read: (o) => `✅ បានទទួល ${usdText(o.amt)} USDT សម្រាប់ ${o.cards} vouchers → ${o.tag}។ សូមបើកគេហទំព័រ អានការណែនាំ រួចចុច "បានអានហើយ ចាប់ផ្តើម" ដើម្បីឱ្យហាងចាប់ផ្តើមបន្ថែម។ បើមិនចុច ហាងនឹងចាប់ផ្តើមក្រោយ 10 នាទី។`,
     held: (o) => `🧊 មិនទាន់ឃើញការបង់ប្រាក់ ${usdText(o.amt)} USDT ត្រូវគ្រប់ខ្ទង់សម្រាប់ ${o.cards} vouchers → ${o.tag} ទេ។ ការបញ្ជាទិញរបស់អ្នកត្រូវបានបញ្ជូនទៅហាងពិនិត្យ ហាងនឹងឆ្លើយអ្នកនៅក្នុងឆាតនេះ។ ប្រសិនបើអ្នកផ្ញើចំនួនខុស សូមផ្ញើរូបថតប្រតិបត្តិការនៅទីនេះ។`,
     done: (o) => `🎉 រួចរាល់! បានបន្ថែម ${o.sent} vouchers ទៅ ${o.tag}។ សូមទទួលយកសំណើមិត្តទាំងអស់ រួចជួយការបញ្ជាទិញ។` + (o.full ? ` (${o.full} គណនីមិនអាចបន្ថែមបាន ព្រោះសំណើរបស់អ្នកពេញ ហើយត្រូវបានរាប់ក្នុងការបញ្ជាទិញ។)` : "")
   },
   id: {
-    paid: (o) => `✅ ${usdText(o.amt)} USDT sudah diterima. Bot mulai menambahkan ${o.cards} vouchers ke ${o.tag}. Selama proses, terus terima permintaan pertemanan di Hay Day (jika lebih dari 100 permintaan tertunda, bot tidak bisa menambahkanmu).`,
-    pause: () => "⏸ Kamu punya 100 permintaan pertemanan tertunda, jadi bot berhenti 5 menit. Masuk ke Hay Day dan terima permintaannya sekarang. Jika setelah 5 menit masih penuh, akun yang tidak bisa menambahkanmu tetap dihitung dalam pesanan.",
-    read: (o) => `✅ ${usdText(o.amt)} USDT untuk ${o.cards} vouchers → ${o.tag} sudah diterima. Buka website, baca catatannya, lalu ketuk "Sudah saya baca, mulai" agar bot mulai menambahkan. Setelah 10 menit bot mulai sendiri.`,
+    paid: (o) => `✅ ${usdText(o.amt)} USDT sudah diterima. Toko mulai menambahkan ${o.cards} vouchers ke ${o.tag}. Selama proses, terus terima permintaan pertemanan di Hay Day (jika lebih dari 100 permintaan tertunda, toko tidak bisa menambahkanmu).`,
+    pause: () => "⏸ Kamu punya 100 permintaan pertemanan tertunda, jadi toko berhenti 5 menit. Masuk ke Hay Day dan terima permintaannya sekarang. Jika setelah 5 menit masih penuh, akun yang tidak bisa menambahkanmu tetap dihitung dalam pesanan.",
+    read: (o) => `✅ ${usdText(o.amt)} USDT untuk ${o.cards} vouchers → ${o.tag} sudah diterima. Buka website, baca catatannya, lalu ketuk "Sudah saya baca, mulai" agar toko mulai menambahkan. Jika tidak diketuk, toko mulai setelah 10 menit.`,
     held: (o) => `🧊 Pembayaran tepat ${usdText(o.amt)} USDT untuk ${o.cards} vouchers → ${o.tag} belum ditemukan. Pesananmu diteruskan ke toko untuk dicek; toko akan membalas di chat ini. Jika kamu mengirim nominal berbeda, kirim tangkapan layar transaksinya di sini.`,
     done: (o) => `🎉 Selesai! ${o.sent} vouchers sudah ditambahkan ke ${o.tag}. Terima semua permintaan pertemanan lalu bantu pesanannya.` + (o.full ? ` (${o.full} akun tidak bisa menambahkanmu karena daftar permintaanmu penuh, dan sudah dihitung dalam pesanan.)` : "")
   },
   fil: {
-    paid: (o) => `✅ Natanggap na ang ${usdText(o.amt)} USDT. Sinimulan na ng bot ang pag-add ng ${o.cards} vouchers sa ${o.tag}. Habang nag-a-add, patuloy na tanggapin ang mga friend request sa Hay Day (kapag lumampas sa 100 ang nakabinbing request, hindi ka ma-a-add ng bot).`,
-    pause: () => "⏸ May 100 kang nakabinbing friend request kaya huminto ang bot nang 5 minuto. Pumasok sa Hay Day at tanggapin ang mga request ngayon. Kung puno pa rin pagkalipas ng 5 minuto, bibilangin pa rin sa order ang mga account na hindi ka ma-add.",
-    read: (o) => `✅ Natanggap ang ${usdText(o.amt)} USDT para sa ${o.cards} vouchers → ${o.tag}. Buksan ang website, basahin ang mga paalala, at i-tap ang "Nabasa ko na, simulan" para magsimula ang bot. Pagkalipas ng 10 minuto, kusang magsisimula ang bot.`,
+    paid: (o) => `✅ Natanggap na ang ${usdText(o.amt)} USDT. Sinimulan na ng shop ang pag-add ng ${o.cards} vouchers sa ${o.tag}. Habang nag-a-add, patuloy na tanggapin ang mga friend request sa Hay Day (kapag lumampas sa 100 ang nakabinbing request, hindi ka ma-a-add ng shop).`,
+    pause: () => "⏸ May 100 kang nakabinbing friend request kaya huminto ang shop nang 5 minuto. Pumasok sa Hay Day at tanggapin ang mga request ngayon. Kung puno pa rin pagkalipas ng 5 minuto, bibilangin pa rin sa order ang mga account na hindi ka ma-add.",
+    read: (o) => `✅ Natanggap ang ${usdText(o.amt)} USDT para sa ${o.cards} vouchers → ${o.tag}. Buksan ang website, basahin ang mga paalala, at i-tap ang "Nabasa ko na, simulan" para magsimula ang shop. Kung hindi mo i-tap, magsisimula ang shop pagkalipas ng 10 minuto.`,
     held: (o) => `🧊 Wala pang nakitang bayad na eksaktong ${usdText(o.amt)} USDT para sa ${o.cards} vouchers → ${o.tag}. Ipinasa ang order mo sa shop para suriin; sasagot ang shop dito mismo sa chat. Kung iba ang halagang naipadala mo, magpadala ng screenshot ng transaksyon dito.`,
     done: (o) => `🎉 Tapos na! Na-add ang ${o.sent} vouchers sa ${o.tag}. Tanggapin lahat ng friend request at saka i-help ang mga order.` + (o.full ? ` (${o.full} account ang hindi ka na-add dahil puno ang request list mo; kasama na ito sa order.)` : "")
   }
