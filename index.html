@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-DtlqDeX6Q+JQMVK3YQ8fX1s5NpRazxzjwktttcyPOkA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-GIIzblU2e9Ty5kPYdh9ok9R4wG2Bssw+/GfcVtS3JVg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -742,6 +742,8 @@
     .mx-cp { display: grid; gap: 0.3rem; padding: 0.7rem; border: 1px solid rgba(251, 191, 36, 0.6); border-radius: 0.8rem; background: rgba(251, 191, 36, 0.1); overflow-wrap: anywhere; }
     .mx-cp b { color: #fde68a; }
     .mx-btns, .mx-sold { display: grid; gap: 0.4rem; }
+    .mx-idle summary { padding: 0.4rem 0; color: var(--text-soft); font-size: 0.85rem; cursor: pointer; }
+    .held-tools input[data-amt] { padding: 0.3rem 0.5rem; border: 1px solid var(--line-strong); border-radius: 0.5rem; background: rgba(255, 255, 255, 0.07); color: var(--text); font: inherit; font-weight: 700; }
     .mx-btns .adm-btn { white-space: normal; }
     .mx-sold[hidden], .mx-for[hidden] { display: none; }
     .mx-sold label { display: grid; gap: 0.2rem; color: var(--text-soft); }
@@ -1293,6 +1295,28 @@
       color: var(--text-soft); font: inherit; font-weight: 700; cursor: pointer;
     }
     .auto-ghost.small { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+    /* Số dư: thanh trên cùng, chọn số tiền, màn hình chuyển khoản */
+    .wal-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.8rem; padding: 0.55rem 0.75rem; border: 1px solid rgba(74, 222, 128, 0.45); border-radius: 0.8rem; background: rgba(74, 222, 128, 0.1); font-size: 0.88rem; }
+    .wal-bar b { color: #86efac; font-size: 1.05rem; }
+    .wal-bar small { display: block; color: var(--text-soft); }
+    .wal-bar .auto-ghost { flex: none; border-color: rgba(74, 222, 128, 0.6); color: #bbf7d0; }
+    .auto-pkg small { font-size: 0.72rem; color: var(--text-soft); }
+    .wal-pay { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-bottom: 0.7rem; }
+    .wal-pay .auto-pkg { padding-inline: 0.35rem; overflow-wrap: anywhere; }
+    .wal-qr { width: min(13rem, 70%); height: auto; border-radius: 0.7rem; background: #ffffff; }
+    .wal-rows { display: grid; gap: 0.4rem; margin: 0 0 0.7rem; padding: 0; list-style: none; }
+    .wal-rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.45rem 0.65rem; border-radius: 0.7rem; background: rgba(255, 255, 255, 0.06); }
+    .wal-rows span { min-width: 0; font-size: 0.78rem; color: var(--text-soft); }
+    .wal-rows b { display: block; font-size: 1.05rem; color: var(--text); overflow-wrap: anywhere; }
+    .wal-rows .key { border: 1px solid #fde047; background: rgba(240, 185, 11, 0.14); }
+    .wal-rows .key b { color: #fde047; }
+    .wal-rows .auto-ghost { flex: none; }
+    .auto-actions + .auto-small { margin-top: 0.9rem; }
+    .wal-plain { padding: 0; border: 0; background: none; color: var(--text-soft); font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
+    .wal-log { display: grid; gap: 0.35rem; margin: 0 0.85rem 0.8rem; padding: 0; list-style: none; font-size: 0.82rem; }
+    .wal-log li { display: flex; justify-content: space-between; gap: 0.6rem; }
+    .wal-log small { display: block; color: var(--text-muted); }
+    .wal-log b.in { color: #86efac; }
     /* Đơn đã mua, khiếu nại */
     .my-orders-btn {
       display: block; width: 100%; margin: -0.4rem 0 1.2rem; padding: 0.8rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-md);
@@ -3442,6 +3466,11 @@
                 <p class="adm-hint">Khách bấm “Tôi đã thanh toán” mà 5 phút chưa thấy đúng số tiền (hay chuyển sai số lẻ). Dưới mỗi đơn là các khoản USDT shop nhận quanh lúc đó để dò. Nhận đủ tiền thì bấm <b>▶ Đã nhận tiền, cho máy add</b>; xử lý cách khác xong (hoàn tiền, tạo đơn tay…) thì tick <b>Đã xử lý xong</b> để xóa khỏi đây.</p>
                 <div class="ord-list" id="heldList"></div>
               </div>
+              <div class="adm-card held-card" id="topCard" hidden>
+                <div class="adm-card-title">💰 Khách nạp số dư <span class="adm-count" id="topCount"></span></div>
+                <p class="adm-hint">Mở MoMo tìm khoản có đúng số tiền và đúng nội dung NAP… rồi bấm Đồng ý. Khách chuyển số khác thì sửa ô số tiền thành số thật nhận trước khi bấm. Mỗi khoản chỉ cộng 1 lần, bấm ở đây hay ở Telegram đều được.</p>
+                <div class="ord-list" id="topList"></div>
+              </div>
               <!-- Hộp thư Chat trực tuyến trong Admin -->
               <div class="admin-chat-box" id="adminChatBox">
                 <aside class="mx-side" aria-label="Danh sách khách">
@@ -3452,7 +3481,7 @@
                       <button type="button" class="expand-chat-btn" id="adminExpandBtn">⛶ Toàn màn hình</button>
                     </div>
                   </div>
-                  <input type="search" class="mx-search" id="mxSearch" placeholder="🔍 Tìm email, mã tag, mã đơn, nội dung" aria-label="Tìm khách" autocomplete="off">
+                  <input type="search" class="mx-search" id="mxSearch" placeholder="🔍 Tìm email, mã tag, mã đơn, mã NAP, nội dung" aria-label="Tìm khách" autocomplete="off">
                   <div class="mx-filters" id="mxFilters" role="group" aria-label="Lọc khách"></div>
                   <div class="admin-thread-list" id="adminThreadList"><div class="admin-thread-empty">Chưa có khách nhắn tin...</div></div>
                 </aside>
@@ -7277,7 +7306,7 @@
     let isFirstAdminLoad = true;
     const adminRenderState = { threadId: null, keys: [] };
     const mxEl = Object.fromEntries(["Filters", "Search", "Info", "Avatar", "Sub", "Suggest", "Quick", "QuickBtn", "Attach", "File", "Back", "InfoBtn", "UnreadBtn", "Send"].map(k => [k, document.getElementById("mx" + k)]));
-    const care = { acc: {}, cp: {}, rv: {}, nt: {}, qr: null, orders: {}, gotOrders: false, timer: 0, filter: "all", q: "", drafts: {}, sending: false };
+    const care = { acc: {}, cp: {}, rv: {}, nt: {}, qr: null, wal: {}, codeUid: "", orders: {}, gotOrders: false, timer: 0, filter: "all", q: "", drafts: {}, sending: false };
     const LANG_NAMES = { vi: "Tiếng Việt", en: "Tiếng Anh", th: "Tiếng Thái", ar: "Tiếng Ả Rập", km: "Tiếng Khmer", id: "Tiếng Indonesia", fil: "Tiếng Philippines", "zh-CN": "Tiếng Trung", "zh-TW": "Tiếng Trung (Đài Loan)" };
     const CP_NAMES = { missing: "Thiếu thẻ", late: "Chưa được add", tag: "Sai mã tag", pay: "Vấn đề thanh toán", other: "Vấn đề khác" };
 
@@ -7298,7 +7327,7 @@
       clearInterval(care.timer);
       care.timer = on ? setInterval(() => { if (!document.hidden) loadCare(); }, 60000) : 0;
       if (on) loadCare();
-      else Object.assign(care, { acc: {}, cp: {}, rv: {}, nt: {}, qr: null, orders: {}, gotOrders: false, drafts: {} });
+      else Object.assign(care, { acc: {}, cp: {}, rv: {}, nt: {}, qr: null, wal: {}, codeUid: "", orders: {}, gotOrders: false, drafts: {} });
     }
 
     // Giờ của tin: lấy trong mã tin (do máy chủ Firebase đặt). ts là đồng hồ máy khách, có thể lệch hoặc bị sửa.
@@ -7366,7 +7395,7 @@
       }
 
       const q = care.q.trim().toLowerCase(), f = MX_FILTERS.find(x => x[0] === care.filter)[2];
-      const shown = people.filter(p => p.id === ORD_CH ? care.filter === "all" && !q : f(p) && (!q
+      const shown = people.filter(p => p.id === ORD_CH ? care.filter === "all" && !q : f(p) && (!q || p.id === care.codeUid
         || [p.email, care.nt[p.id], ...p.orders.map(([oid, o]) => `${oid} ${o.tag || ""}`), ...threadMsgs(p.id).map(([, m]) => m.text)].join("\n").toLowerCase().includes(q)));
       adminThreadList.innerHTML = shown.map(p => {
         const meta = allThreadsCache[p.id]?.meta || {}, active = p.id === activeAdminThreadId, unread = p.unread && !active;
@@ -7584,6 +7613,29 @@
 
     // ---------- Cột phải: khách này là ai, đã mua gì, đang khiếu nại gì ----------
     let mxInfoHtml = "";
+    const WAL_K = { top: "Nạp tiền", buy: "Đặt đơn", back: "Hoàn đơn hủy", hand: "Bạn cộng / trừ tay", no: "Từ chối nạp" };
+    // Số dư của khách đang xem: đọc khi mở khách, làm mới mỗi 30 giây.
+    async function loadWal(id) {
+      care.wal[id] = { ...care.wal[id], read: Date.now() };
+      try {
+        const w = await (await botFetch(`salestat/W/${encodeURIComponent(id)}.json`)).json();
+        care.wal[id] = { ...w, read: Date.now(), ok: true };
+        renderAdminChatUI();
+      } catch { /* phút sau đọc lại */ }
+    }
+    function walInfoHtml(p) {
+      const e = escapeHtml, w = care.wal[p.id];
+      if (!p.acc) return "";
+      if (!(w?.read > Date.now() - 30000)) loadWal(p.id);
+      if (!w?.ok) return `<h4>💰 Số dư</h4><p class="adm-hint">Đang đọc…</p>`;
+      const log = Object.entries(w.log || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 12);
+      return `<h4>💰 Số dư: ${e(vnd(w.acc?.bal))}${w.code ? ` <small>mã NAP${e(w.code)}</small>` : ""}</h4>
+        <form class="mx-sold" id="walForm" data-op="h${Date.now().toString(36)}">
+          <label>Cộng / trừ tay (đồng)<input type="text" inputmode="numeric" id="walHand" maxlength="10" placeholder="Ví dụ 50.000" autocomplete="off"></label>
+          <div class="fleet-tools"><button type="submit" class="adm-btn" value="1">➕ Cộng</button><button type="submit" class="adm-btn ghost danger" value="-1">➖ Trừ (đã trả lại khách)</button></div>
+        </form>
+        ${log.map(([id, x]) => `<div class="mx-ord"><b>${x.d ? `${x.d > 0 ? "+" : "−"}${e(vnd(Math.abs(x.d)))}` : e(vnd(x.amt))}</b><span>${e(WAL_K[x.k] || x.k)}${x.via === "bank" ? " qua ngân hàng" : x.via ? " qua MoMo" : ""}${id.startsWith("sp") ? " (SePay)" : ""}</span><small>${e(fleetTime(x.at))}${x.o ? ` · ${e(x.o)}` : ""}</small></div>`).join("") || `<p class="adm-hint">Khách chưa nạp lần nào.</p>`}`;
+    }
     function renderMxInfo(p) {
       const e = escapeHtml, box = mxEl.Info;
       if (!p || p.id === ORD_CH) { box.innerHTML = mxInfoHtml = ""; return; }
@@ -7608,13 +7660,15 @@
           <label>Mã tag, hoặc ghi chú (vd: giao acc)<input type="text" id="soldNote" maxlength="60" required></label>
           <button type="submit" class="save-token-btn">Lưu đơn</button>
         </form>
+        ${walInfoHtml(p)}
         <h4>Đơn hàng (${p.orders.length})</h4>
         ${p.orders.slice(0, 15).map(([oid, o]) => `<div class="mx-ord${o.open ? " open" : ""}"><b>${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(autoTo(o))}</b><span>${e(ordStatus(o))}</span><small>${e(oid)} · ${e(fleetTime(o.at || 0))}${o.cp?.ok ? " · khiếu nại đã giải quyết" : ""}</small></div>`).join("") || `<p class="adm-hint">Chưa có đơn nào.</p>`}
         <h4>Ghi chú riêng <small>(khách không thấy)</small></h4>
         <textarea id="mxNote" maxlength="1000" rows="3" placeholder="Ví dụ: khách quen, hay mua cuối tuần…">${e(care.nt[p.id] || "")}</textarea>`;
       // Đang gõ ghi chú / đơn đã bán thì không vẽ lại, khỏi mất chữ.
       const typing = box.contains(document.activeElement) && document.activeElement.matches("input, textarea") || box.querySelector("#mxSold:not([hidden])");
-      if (html === mxInfoHtml || (typing && box.dataset.id === p.id)) return;
+      const same = x => x.replace(/data-op="\w+"/, "");
+      if (same(html) === same(mxInfoHtml) || (typing && box.dataset.id === p.id)) return;
       box.innerHTML = mxInfoHtml = html;
       box.dataset.id = p.id;
     }
@@ -7653,6 +7707,22 @@
     });
     mxEl.Info.addEventListener("submit", async e => {
       e.preventDefault();
+      if (e.target.id === "walForm") {
+        const p = person(mxEl.Info.dataset.id), box = document.getElementById("walHand"), amt = walParse(box.value) * Number(e.submitter?.value || 1), b = e.submitter || e.target.querySelector("button");
+        if (!amt) return adminSay("Gõ số tiền trước, ví dụ 50.000.", true);
+        if (!confirm(`${amt > 0 ? "Cộng" : "Trừ"} ${vnd(Math.abs(amt))} ${amt > 0 ? "vào" : "khỏi"} số dư của ${p.email}? Khách được nhắn trong khung chat.`)) return;
+        b.disabled = true;
+        try {
+          // Cùng một mã lệnh: rớt mạng bấm lại không cộng / trừ 2 lần.
+          const r = await topupApi({ act: "hand", id: e.target.dataset.op, uid: p.id, amt });
+          adminSay(`Xong. Số dư của ${p.email}: ${vnd(r.bal)}.`);
+          box.value = "";
+          e.target.dataset.op = "h" + Date.now().toString(36);
+          document.activeElement?.blur();
+        } catch (err) { adminSay(err.message, true); }
+        b.disabled = false;
+        return void loadWal(p.id);
+      }
       const p = person(mxEl.Info.dataset.id), cards = Number(document.getElementById("soldCards").value), x = document.getElementById("soldNote").value.trim();
       if (!Number.isInteger(cards) || cards < 1 || !x) return;
       const now = Date.now(), oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0"), tag = x.toUpperCase();
@@ -7692,7 +7762,14 @@
       const b = e.target.closest("[data-f]");
       if (b) { care.filter = b.dataset.f; renderAdminChatUI(); }
     });
-    mxEl.Search.addEventListener("input", () => { care.q = mxEl.Search.value; renderAdminChatUI(); });
+    mxEl.Search.addEventListener("input", async () => {
+      care.q = mxEl.Search.value; care.codeUid = "";
+      renderAdminChatUI();
+      // Dán mã NAP48213 thấy trong MoMo: tìm ra khách của mã đó.
+      const m = /nap\s*(\d{5})\b/i.exec(care.q), q = care.q;
+      const uid = m && await botFetch(`salestat/WC/${m[1]}.json`).then(r => r.json()).catch(() => null);
+      if (uid && care.q === q) { care.codeUid = uid; renderAdminChatUI(); }
+    });
     mxEl.Back.addEventListener("click", () => adminChatBox.classList.remove("in-chat", "show-info"));
     mxEl.InfoBtn.addEventListener("click", () => {
       const on = adminChatBox.classList.toggle("show-info");
@@ -8312,8 +8389,7 @@
     // khách đọc lưu ý rồi bấm bắt đầu, Worker chia lệnh add cho các cloud phone. Bấm "đã thanh toán" 5 phút chưa thấy tiền thì ngâm đơn.
     const AUTO_I18N = {
       vi: {
-        buy: "⚡ Mua ngay bằng Binance", buyNote: "Trả USDT, Shop sẽ add đơn thẻ ngay",
-        title: "Mua ngay bằng Binance", pkg: "{cards} thẻ màu tự help · giá {price}",
+        pkg: "{cards} thẻ màu tự help · giá {price}",
         tagLabel: "Mã tag nông trại nhận thẻ", emailLabel: "Email của bạn (shop báo tiến độ đơn vào khung chat)",
         create: "Tạo đơn", creating: "Đang tạo đơn…",
         amountNote: "Mỗi đơn có một số tiền lẻ riêng, ít hơn giá một chút, để shop nhận ra đúng đơn của bạn.",
@@ -8338,8 +8414,7 @@
         view: "Xem đơn", close: "Đóng"
       },
       en: {
-        buy: "⚡ Buy instantly with Binance", buyNote: "Pay in USDT and the shop adds your vouchers right away",
-        title: "Buy instantly with Binance", pkg: "{cards} self service vouchers · price {price}",
+        pkg: "{cards} self service vouchers · price {price}",
         tagLabel: "Farm tag to receive the vouchers", emailLabel: "Your email (the shop posts order updates in the chat)",
         create: "Create order", creating: "Creating order…",
         amountNote: "Each order has its own odd amount, slightly below the price, so the shop can recognise your payment.",
@@ -8364,8 +8439,7 @@
         view: "View order", close: "Close"
       },
       th: {
-        buy: "⚡ ซื้อทันทีด้วย Binance", buyNote: "จ่ายด้วย USDT ร้านแอด vouchers ให้ทันที",
-        title: "ซื้อทันทีด้วย Binance", pkg: "{cards} vouchers ช่วยเอง · ราคา {price}",
+        pkg: "{cards} vouchers ช่วยเอง · ราคา {price}",
         tagLabel: "แท็กฟาร์มที่จะรับ vouchers", emailLabel: "อีเมลของคุณ (ร้านจะแจ้งความคืบหน้าในแชท)",
         create: "สร้างออเดอร์", creating: "กำลังสร้างออเดอร์…",
         amountNote: "แต่ละออเดอร์มียอดเศษไม่ซ้ำกัน ต่ำกว่าราคาเล็กน้อย เพื่อให้ร้านรู้ว่าเป็นเงินของคุณ",
@@ -8390,8 +8464,7 @@
         view: "ดูออเดอร์", close: "ปิด"
       },
       ar: {
-        buy: "⚡ اشترِ فورًا عبر Binance", buyNote: "ادفع بـ USDT ويضيف المتجر الـ vouchers فورًا",
-        title: "اشترِ فورًا عبر Binance", pkg: "{cards} vouchers خدمة ذاتية · السعر {price}",
+        pkg: "{cards} vouchers خدمة ذاتية · السعر {price}",
         tagLabel: "وسم المزرعة التي تستلم الـ vouchers", emailLabel: "بريدك الإلكتروني (يرسل المتجر تحديثات الطلب في الدردشة)",
         create: "إنشاء الطلب", creating: "جارٍ إنشاء الطلب…",
         amountNote: "لكل طلب مبلغ بكسور خاص به، أقل من السعر بقليل، ليتعرّف المتجر على دفعتك.",
@@ -8416,8 +8489,7 @@
         view: "عرض الطلب", close: "إغلاق"
       },
       km: {
-        buy: "⚡ ទិញភ្លាមៗតាម Binance", buyNote: "បង់ជា USDT ហាងបន្ថែម vouchers ភ្លាមៗ",
-        title: "ទិញភ្លាមៗតាម Binance", pkg: "{cards} vouchers ជួយខ្លួនឯង · តម្លៃ {price}",
+        pkg: "{cards} vouchers ជួយខ្លួនឯង · តម្លៃ {price}",
         tagLabel: "ស្លាកកសិដ្ឋានដែលទទួល vouchers", emailLabel: "អ៊ីមែលរបស់អ្នក (ហាងជូនដំណឹងវឌ្ឍនភាពក្នុងឆាត)",
         create: "បង្កើតការបញ្ជាទិញ", creating: "កំពុងបង្កើត…",
         amountNote: "ការបញ្ជាទិញនីមួយៗមានចំនួនទឹកប្រាក់ខ្ទង់ទសភាគផ្ទាល់ខ្លួន ទាបជាងតម្លៃបន្តិច ដើម្បីឱ្យហាងស្គាល់ការបង់ប្រាក់របស់អ្នក។",
@@ -8442,8 +8514,7 @@
         view: "មើលការបញ្ជាទិញ", close: "បិទ"
       },
       id: {
-        buy: "⚡ Beli langsung dengan Binance", buyNote: "Bayar dengan USDT, toko langsung menambahkan vouchers-mu",
-        title: "Beli langsung dengan Binance", pkg: "{cards} vouchers bantu sendiri · harga {price}",
+        pkg: "{cards} vouchers bantu sendiri · harga {price}",
         tagLabel: "Tag farm penerima vouchers", emailLabel: "Emailmu (toko mengirim kabar pesanan di chat)",
         create: "Buat pesanan", creating: "Membuat pesanan…",
         amountNote: "Setiap pesanan punya nominal pecahan sendiri, sedikit di bawah harga, agar toko mengenali pembayaranmu.",
@@ -8468,8 +8539,7 @@
         view: "Lihat pesanan", close: "Tutup"
       },
       fil: {
-        buy: "⚡ Bumili agad gamit ang Binance", buyNote: "Magbayad ng USDT at agad idadagdag ng shop ang vouchers mo",
-        title: "Bumili agad gamit ang Binance", pkg: "{cards} self service vouchers · presyo {price}",
+        pkg: "{cards} self service vouchers · presyo {price}",
         tagLabel: "Farm tag na tatanggap ng vouchers", emailLabel: "Email mo (ipapaalam ng shop ang progreso sa chat)",
         create: "Gumawa ng order", creating: "Ginagawa ang order…",
         amountNote: "May sariling baryang halaga ang bawat order, kaunti lang ang baba sa presyo, para makilala ng shop ang bayad mo.",
@@ -8494,8 +8564,7 @@
         view: "Tingnan ang order", close: "Isara"
       },
       "zh-CN": {
-        buy: "⚡ 用 Binance 立即购买", buyNote: "用 USDT 付款，店铺马上为您添加礼券",
-        title: "用 Binance 立即购买", pkg: "{cards} 张自助礼券 · 价格 {price}",
+        pkg: "{cards} 张自助礼券 · 价格 {price}",
         tagLabel: "接收礼券的农场标签", emailLabel: "您的邮箱（店铺会在聊天中通知订单进度）",
         create: "创建订单", creating: "正在创建订单…",
         amountNote: "每个订单都有自己的零头金额，比价格略低，方便店铺认出您的付款。",
@@ -8520,8 +8589,7 @@
         view: "查看订单", close: "关闭"
       },
       "zh-TW": {
-        buy: "⚡ 用 Binance 立即購買", buyNote: "用 USDT 付款，店家馬上為您新增禮券",
-        title: "用 Binance 立即購買", pkg: "{cards} 張自助禮券 · 價格 {price}",
+        pkg: "{cards} 張自助禮券 · 價格 {price}",
         tagLabel: "接收禮券的農場標籤", emailLabel: "您的 Email（店家會在聊天中通知訂單進度）",
         create: "建立訂單", creating: "正在建立訂單…",
         amountNote: "每個訂單都有自己的零頭金額，比價格略低，方便店家認出您的付款。",
@@ -8574,8 +8642,8 @@
           "Đọc lưu ý rồi bấm “{read}”. Trong lúc shop add, vào Hay Day chấp nhận lời mời kết bạn liên tục, đừng để đầy 100.",
           "Shop add xong thì bạn help đơn để lấy thẻ. Xem tiến độ ở “{mine}”. Cần giúp thì chat với shop."
         ],
-        p1Price: "{cards} thẻ chỉ {price} · add ngay 24/7", heroAuto: "Trả bằng Binance, Shop sẽ add đơn thẻ ngay, 24/7.",
-        ways: "Chọn cách mua:", p1Sub: "Trả USDT, Shop sẽ add đơn thẻ ngay. Xem tiến độ từng đơn, đặt thêm đơn dễ dàng.",
+        p1Price: "{cards} thẻ chỉ {price} · add ngay 24/7",
+        ways: "Chọn cách mua:",
         p2: "💬 Chọn gói và chat với shop", p2Sub: "Thẻ tự help hoặc giao acc. Trả MoMo, ngân hàng hoặc Binance, shop làm cho bạn.",
         loginNote: "Đăng nhập bằng email và mã PIN 6 số để xem lại đơn ở bất kỳ máy nào.", emailL: "Email", pinL: "Mã PIN 6 số", pin2L: "Nhập lại mã PIN",
         signing: "Đang đăng nhập…", forgot: "Quên mã PIN?",
@@ -8626,8 +8694,8 @@
           "Read the notes and tap “{read}”. While the shop is adding, keep accepting friend requests in Hay Day; don't let them reach 100.",
           "When the shop has finished, help the orders to get your vouchers. Follow progress in “{mine}”. Need help? Chat with the shop."
         ],
-        p1Price: "{cards} vouchers for just {price} · added 24/7", heroAuto: "Pay with Binance and the shop adds your vouchers instantly, 24/7.",
-        ways: "Choose how to buy:", p1Sub: "Pay in USDT and the shop adds your vouchers right away. Track every order and reorder easily.",
+        p1Price: "{cards} vouchers for just {price} · added 24/7",
+        ways: "Choose how to buy:",
         p2: "💬 Pick a package and chat with the shop", p2Sub: "Self service or Via Login vouchers. Pay with MoMo, bank or Binance and the shop does it for you.",
         loginNote: "Sign in with your email and a 6-digit PIN to see your orders on any device.", emailL: "Email", pinL: "6-digit PIN", pin2L: "Enter the PIN again",
         signing: "Signing in…", forgot: "Forgot PIN?",
@@ -8678,8 +8746,8 @@
           "อ่านหมายเหตุแล้วกด “{read}” ระหว่างที่ร้านแอด ให้กดยอมรับคำขอเป็นเพื่อนใน Hay Day เรื่อย ๆ อย่าให้เต็ม 100",
           "เมื่อร้านแอดเสร็จ ช่วยออเดอร์เพื่อรับ vouchers ดูความคืบหน้าได้ที่ “{mine}” ต้องการความช่วยเหลือให้แชทกับร้าน"
         ],
-        p1Price: "{cards} vouchers เพียง {price} · แอดทันที 24 ชม.", heroAuto: "จ่ายผ่าน Binance ร้านแอด vouchers ให้ทันที ตลอด 24 ชม.",
-        ways: "เลือกวิธีซื้อ:", p1Sub: "จ่ายด้วย USDT ร้านแอด vouchers ให้ทันที ดูความคืบหน้าทุกออเดอร์และสั่งเพิ่มได้ง่าย",
+        p1Price: "{cards} vouchers เพียง {price} · แอดทันที 24 ชม.",
+        ways: "เลือกวิธีซื้อ:",
         p2: "💬 เลือกแพ็กแล้วแชทกับร้าน", p2Sub: "vouchers ช่วยเอง หรือแบบส่งบัญชี จ่ายผ่าน MoMo ธนาคาร หรือ Binance ร้านจัดการให้",
         loginNote: "เข้าสู่ระบบด้วยอีเมลและ PIN 6 หลัก เพื่อดูออเดอร์ได้จากทุกเครื่อง", emailL: "อีเมล", pinL: "PIN 6 หลัก", pin2L: "ใส่ PIN อีกครั้ง",
         signing: "กำลังเข้าสู่ระบบ…", forgot: "ลืม PIN?",
@@ -8730,8 +8798,8 @@
           "اقرأ الملاحظات واضغط “{read}”. أثناء الإضافة استمر في قبول طلبات الصداقة في Hay Day ولا تدعها تصل إلى 100.",
           "عندما ينتهي المتجر ساعد في الطلبات لتحصل على الـ vouchers. تابع التقدم في “{mine}”. تحتاج مساعدة؟ تحدّث مع المتجر."
         ],
-        p1Price: "{cards} vouchers بـ \u2066{price}\u2069 فقط · إضافة فورية على مدار الساعة", heroAuto: "ادفع عبر Binance ويضيف المتجر الـ vouchers فورًا على مدار الساعة.",
-        ways: "اختر طريقة الشراء:", p1Sub: "ادفع بـ USDT ويضيف المتجر الـ vouchers فورًا. تابع كل طلب واطلب من جديد بسهولة.",
+        p1Price: "{cards} vouchers بـ \u2066{price}\u2069 فقط · إضافة فورية على مدار الساعة",
+        ways: "اختر طريقة الشراء:",
         p2: "💬 اختر باقة وتحدّث مع المتجر", p2Sub: "vouchers خدمة ذاتية أو عبر تسجيل الدخول. ادفع عبر MoMo أو البنك أو Binance والمتجر ينجزها لك.",
         loginNote: "سجّل الدخول ببريدك الإلكتروني ورمز PIN من 6 أرقام لترى طلباتك على أي جهاز.", emailL: "البريد الإلكتروني", pinL: "رمز PIN من 6 أرقام", pin2L: "أدخل رمز PIN مرة أخرى",
         signing: "جارٍ تسجيل الدخول…", forgot: "نسيت رمز PIN؟",
@@ -8782,8 +8850,8 @@
           "អានការណែនាំ រួចចុច “{read}”។ ពេលហាងកំពុងបន្ថែម សូមទទួលយកសំណើមិត្តក្នុង Hay Day ជាបន្តបន្ទាប់ កុំឱ្យពេញ 100។",
           "ពេលហាងបន្ថែមរួច ជួយការបញ្ជាទិញដើម្បីយក vouchers។ មើលវឌ្ឍនភាពនៅ “{mine}”។ ត្រូវការជំនួយ សូមឆាតជាមួយហាង។"
         ],
-        p1Price: "{cards} vouchers ត្រឹមតែ {price} · បន្ថែមភ្លាមៗ 24/7", heroAuto: "បង់តាម Binance ហាងបន្ថែម vouchers ភ្លាមៗ 24/7។",
-        ways: "ជ្រើសរបៀបទិញ៖", p1Sub: "បង់ជា USDT ហាងបន្ថែម vouchers ភ្លាមៗ។ តាមដានរាល់ការបញ្ជាទិញ និងបញ្ជាទិញថែមបានងាយ។",
+        p1Price: "{cards} vouchers ត្រឹមតែ {price} · បន្ថែមភ្លាមៗ 24/7",
+        ways: "ជ្រើសរបៀបទិញ៖",
         p2: "💬 ជ្រើសកញ្ចប់ ហើយឆាតជាមួយហាង", p2Sub: "vouchers ជួយខ្លួនឯង ឬប្រគល់គណនី។ បង់តាម MoMo ធនាគារ ឬ Binance ហាងធ្វើឱ្យអ្នក។",
         loginNote: "ចូលដោយអ៊ីមែល និង PIN 6 ខ្ទង់ ដើម្បីមើលការបញ្ជាទិញលើឧបករណ៍ណាក៏បាន។", emailL: "អ៊ីមែល", pinL: "PIN 6 ខ្ទង់", pin2L: "បញ្ចូល PIN ម្ដងទៀត",
         signing: "កំពុងចូល…", forgot: "ភ្លេច PIN?",
@@ -8834,8 +8902,8 @@
           "Baca catatannya lalu ketuk “{read}”. Selama toko menambahkan, terus terima permintaan pertemanan di Hay Day, jangan sampai penuh 100.",
           "Setelah toko selesai, bantu pesanannya untuk mendapat vouchers. Pantau di “{mine}”. Butuh bantuan? Chat dengan toko."
         ],
-        p1Price: "{cards} vouchers cuma {price} · langsung ditambahkan 24/7", heroAuto: "Bayar lewat Binance, toko langsung menambahkan vouchers, 24/7.",
-        ways: "Pilih cara membeli:", p1Sub: "Bayar dengan USDT, toko langsung menambahkan vouchers. Pantau setiap pesanan dan pesan lagi dengan mudah.",
+        p1Price: "{cards} vouchers cuma {price} · langsung ditambahkan 24/7",
+        ways: "Pilih cara membeli:",
         p2: "💬 Pilih paket dan chat dengan toko", p2Sub: "Vouchers bantu sendiri atau via login. Bayar lewat MoMo, bank, atau Binance, toko yang mengerjakan.",
         loginNote: "Masuk dengan email dan PIN 6 angka agar pesananmu bisa dilihat di perangkat mana pun.", emailL: "Email", pinL: "PIN 6 angka", pin2L: "Masukkan PIN lagi",
         signing: "Sedang masuk…", forgot: "Lupa PIN?",
@@ -8886,8 +8954,8 @@
           "Basahin ang mga paalala at i-tap ang “{read}”. Habang nag-a-add ang shop, patuloy na tanggapin ang mga friend request sa Hay Day; huwag hayaang umabot sa 100.",
           "Kapag tapos na ang shop, i-help ang mga order para makuha ang vouchers. Tingnan ang progress sa “{mine}”. Kailangan ng tulong? Mag-chat sa shop."
         ],
-        p1Price: "{cards} vouchers sa {price} lang · idinadagdag agad 24/7", heroAuto: "Magbayad sa Binance at agad idadagdag ng shop ang vouchers, 24/7.",
-        ways: "Piliin kung paano bibili:", p1Sub: "Magbayad ng USDT at agad idadagdag ng shop ang vouchers. Subaybayan ang bawat order at umorder ulit nang madali.",
+        p1Price: "{cards} vouchers sa {price} lang · idinadagdag agad 24/7",
+        ways: "Piliin kung paano bibili:",
         p2: "💬 Pumili ng package at mag-chat sa shop", p2Sub: "Self service o Via Login vouchers. Magbayad gamit ang MoMo, bangko o Binance at ang shop na ang bahala.",
         loginNote: "Mag-sign in gamit ang email at 6-digit PIN para makita ang mga order mo sa kahit anong device.", emailL: "Email", pinL: "6-digit PIN", pin2L: "Ilagay ulit ang PIN",
         signing: "Nagsa-sign in…", forgot: "Nakalimutan ang PIN?",
@@ -8938,8 +9006,8 @@
           "阅读注意事项，然后点击“{read}”。店铺添加时，请在游戏中不断接受好友请求，不要让请求达到 100 个。",
           "店铺添加完成后，帮助订单即可获得礼券。在“{mine}”中查看进度。需要帮忙请联系店铺。"
         ],
-        p1Price: "{cards} 张礼券只要 {price} · 24/7 马上添加", heroAuto: "用 Binance 付款，店铺马上为您添加礼券，24/7。",
-        ways: "选择购买方式：", p1Sub: "用 USDT 付款，店铺马上添加礼券。可以查看每个订单的进度，再次下单也很方便。",
+        p1Price: "{cards} 张礼券只要 {price} · 24/7 马上添加",
+        ways: "选择购买方式：",
         p2: "💬 选择套餐并与店铺聊天", p2Sub: "自助礼券或登录代做礼券。用 Binance 付款，其余由店铺为您处理。",
         loginNote: "用邮箱和 6 位数 PIN 码登录，在任何设备上都能查看您的订单。", emailL: "邮箱", pinL: "6 位数 PIN 码", pin2L: "再次输入 PIN 码",
         signing: "正在登录…", forgot: "忘记 PIN 码？",
@@ -8990,8 +9058,8 @@
           "閱讀注意事項，然後點擊「{read}」。店家新增時，請在遊戲中不斷接受好友請求，不要讓請求達到 100 個。",
           "店家新增完成後，幫助訂單即可獲得禮券。在「{mine}」中查看進度。需要幫忙請聯絡店家。"
         ],
-        p1Price: "{cards} 張禮券只要 {price} · 24/7 馬上新增", heroAuto: "用 Binance 付款，店家馬上為您新增禮券，24/7。",
-        ways: "選擇購買方式：", p1Sub: "用 USDT 付款，店家馬上新增禮券。可以查看每個訂單的進度，再次下單也很方便。",
+        p1Price: "{cards} 張禮券只要 {price} · 24/7 馬上新增",
+        ways: "選擇購買方式：",
         p2: "💬 選擇方案並與店家聊天", p2Sub: "自助禮券或登入代做禮券。用 Binance 付款，其餘由店家為您處理。",
         loginNote: "用 Email 和 6 位數 PIN 碼登入，在任何裝置上都能查看您的訂單。", emailL: "Email", pinL: "6 位數 PIN 碼", pin2L: "再次輸入 PIN 碼",
         signing: "正在登入…", forgot: "忘記 PIN 碼？",
@@ -9122,6 +9190,173 @@
       }
     };
     const careT = () => CARE_I18N[selectedLang] || CARE_I18N.en;
+    // Số dư của khách: nạp bằng MoMo (hoặc ngân hàng khi Worker có khóa SePay), dùng để đặt đơn thay cho Binance.
+    const WAL_I18N = {
+      vi: {
+        bal: "Số dư", top: "Nạp tiền", title: "Nạp số dư", see: "Xem",
+        intro: "Không có Binance? Nạp số dư bằng MoMo một lần, rồi dùng số dư đặt đơn lúc nào cũng được.",
+        steps: ["Chọn số tiền, bấm “{go}”.", "Mở app MoMo quét mã QR. Số tiền và nội dung có sẵn trong mã.", "Chuyển xong, quay lại đây bấm “{sent}”.", "Shop kiểm tra rồi cộng vào số dư, thường trong vài phút. Ban đêm có thể lâu hơn."],
+        ask: "Chọn số tiền muốn nạp", gets: "≈ {n} {unit}", other: "Số tiền khác (đồng)", via: "Chuyển bằng", bank: "Ngân hàng", bankSub: "cộng trong khoảng 1 phút", momoSub: "shop kiểm tra rồi cộng",
+        go: "Tiếp tục", payT: "Quét mã bằng app MoMo", payB: "Quét mã bằng app ngân hàng", rAmt: "Số tiền", rMomo: "Số MoMo", rBank: "Số tài khoản VietinBank", rName: "Tên người nhận", rMemo: "Nội dung chuyển khoản",
+        memo: "Giữ đúng nội dung này. Thiếu nội dung thì shop không biết tiền của ai.",
+        phone: "Đang dùng chính điện thoại này? Bấm “{save}”, mở app rồi quét mã từ thư viện ảnh. Hoặc copy từng dòng bên dưới.", save: "Lưu mã QR", plain: "Mã QR không quét được? Bấm để dùng mã QR gốc của shop (bạn tự nhập số tiền và nội dung).",
+        sent: "Tôi đã chuyển tiền", change: "Đổi số tiền", sentAsk: "Bạn đã chuyển {amt} với nội dung {memo} rồi chứ?",
+        wait: "⏳ Shop đang kiểm tra khoản {amt}. Cộng xong shop nhắn bạn trong khung chat. Bạn đóng cửa sổ này được.", waitB: "⏳ Đang chờ ngân hàng báo khoản {amt}, thường khoảng 1 phút. Bạn đóng cửa sổ này được.",
+        slow: "Chờ lâu? Gửi ảnh chụp giao dịch cho shop trong khung chat.", ok: "✅ Đã cộng {amt} vào số dư.", no: "Shop chưa thấy khoản {amt}. Nếu bạn đã chuyển, gửi ảnh chụp giao dịch cho shop trong khung chat.",
+        hist: "Lịch sử số dư", k: { top: "Nạp tiền", buy: "Đặt đơn", back: "Hoàn tiền đơn hủy", hand: "Shop điều chỉnh", no: "Chưa nhận được" },
+        mail: "Số dư thuộc tài khoản {email}. Quên mã PIN thì link đặt lại gửi vào email này, nên hãy chắc đây là email của bạn.", out: "Muốn rút số dư? Nhắn shop, shop chuyển lại qua MoMo cho bạn.",
+        pay: "3. Cách trả tiền", bin: "Binance", have: "đang có {bal}", lack: "Nạp thêm {amt}", use: "Dùng {amt} trong số dư để mua {cards} thẻ cho {tag}?", buy: "Đặt đơn · {amt}", next: "Đặt đơn tiếp",
+        errAmt: "Số tiền nạp từ {min} đến {max}, chẵn nghìn.", errBal: "Số dư không đủ. Bạn nạp thêm rồi đặt lại nhé.", p6: "Đổi sang mã PIN 6 số trước khi nạp tiền, để bảo vệ số dư của bạn.",
+        mBuy: "⚡ Mua ngay: Binance hoặc MoMo", mTitle: "Mua ngay", mSub: "Trả USDT, hoặc nạp số dư bằng MoMo rồi đặt đơn. Shop add thẻ ngay, xem tiến độ từng đơn.", mHero: "Trả bằng Binance hoặc MoMo, Shop sẽ add đơn thẻ ngay, 24/7.",
+        guide: "Không có Binance? Bấm “{top}”, chuyển MoMo cho shop. Có số dư rồi thì chọn trả bằng “{bal}”, bỏ qua bước 3 đến 5."
+      },
+      en: {
+        bal: "Balance", top: "Top up", title: "Top up your balance", see: "View",
+        intro: "No Binance? Top up your balance once with MoMo (Vietnamese e-wallet), then use it to order any time.",
+        steps: ["Choose an amount and tap “{go}”.", "Open the MoMo app and scan the QR code. The amount and message are already in the code.", "After paying, come back here and tap “{sent}”.", "The shop checks it and adds it to your balance, usually within a few minutes. It can take longer at night."],
+        ask: "Choose how much to top up", gets: "≈ {n} {unit}", other: "Other amount (VND)", via: "Pay with", bank: "Bank transfer", bankSub: "added in about 1 minute", momoSub: "added after the shop checks",
+        go: "Continue", payT: "Scan with the MoMo app", payB: "Scan with your banking app", rAmt: "Amount", rMomo: "MoMo number", rBank: "VietinBank account", rName: "Recipient name", rMemo: "Transfer message",
+        memo: "Keep this message exactly. Without it the shop can't tell who sent the money.",
+        phone: "Using this same phone? Tap “{save}”, open the app and scan the code from your photos. Or copy each line below.", save: "Save QR code", plain: "The QR code doesn't scan? Tap to use the shop's original QR code (you enter the amount and message yourself).",
+        sent: "I've sent the money", change: "Change amount", sentAsk: "Have you already sent {amt} with the message {memo}?",
+        wait: "⏳ The shop is checking your {amt} transfer. You'll get a chat message when it's added. You can close this window.", waitB: "⏳ Waiting for the bank to confirm {amt}, usually about 1 minute. You can close this window.",
+        slow: "Taking too long? Send the shop a screenshot of the transaction in the chat.", ok: "✅ {amt} was added to your balance.", no: "The shop hasn't found your {amt} transfer. If you did send it, send a screenshot of the transaction in the chat.",
+        hist: "Balance history", k: { top: "Top-up", buy: "Order", back: "Refund for cancelled order", hand: "Adjusted by the shop", no: "Not received" },
+        mail: "This balance belongs to {email}. If you forget your PIN, the reset link is sent to this email, so make sure it is yours.", out: "Want your balance back? Message the shop and we'll send it to your MoMo.",
+        pay: "3. How to pay", bin: "Binance", have: "you have {bal}", lack: "Top up {amt} more", use: "Use {amt} of your balance to buy {cards} vouchers for {tag}?", buy: "Place order · {amt}", next: "Continue my order",
+        errAmt: "Enter an amount from {min} to {max}, in whole thousands.", errBal: "Your balance is too low. Top up and order again.", p6: "Change to a 6-digit PIN before you top up, to protect your balance.",
+        mBuy: "⚡ Buy now: Binance or MoMo", mTitle: "Buy now", mSub: "Pay in USDT, or top up a balance with MoMo and order. The shop adds your vouchers right away.", mHero: "Pay with Binance or MoMo and the shop adds your vouchers instantly, 24/7.",
+        guide: "No Binance? Tap “{top}” and pay the shop with MoMo. Once you have a balance, pay with “{bal}” and skip steps 3 to 5."
+      },
+      th: {
+        bal: "ยอดเงิน", top: "เติมเงิน", title: "เติมยอดเงิน", see: "ดู",
+        intro: "ไม่มี Binance? เติมยอดเงินด้วย MoMo (อีวอลเล็ตของเวียดนาม) ครั้งเดียว แล้วใช้ยอดเงินสั่งซื้อได้ทุกเมื่อ",
+        steps: ["เลือกจำนวนเงิน แล้วกด “{go}”", "เปิดแอป MoMo สแกน QR จำนวนเงินและข้อความมีอยู่ในโค้ดแล้ว", "โอนเสร็จ กลับมาที่นี่แล้วกด “{sent}”", "ร้านตรวจสอบแล้วเพิ่มเข้ายอดเงิน ปกติไม่กี่นาที กลางคืนอาจนานกว่า"],
+        ask: "เลือกจำนวนเงินที่จะเติม", gets: "≈ {n} {unit}", other: "จำนวนอื่น (ดอง)", via: "โอนผ่าน", bank: "ธนาคาร", bankSub: "เข้าในประมาณ 1 นาที", momoSub: "ร้านตรวจแล้วเพิ่มให้",
+        go: "ต่อไป", payT: "สแกนด้วยแอป MoMo", payB: "สแกนด้วยแอปธนาคาร", rAmt: "จำนวนเงิน", rMomo: "เบอร์ MoMo", rBank: "เลขบัญชี VietinBank", rName: "ชื่อผู้รับ", rMemo: "ข้อความการโอน",
+        memo: "ใช้ข้อความนี้ให้ตรง ถ้าไม่มีข้อความ ร้านจะไม่รู้ว่าเงินเป็นของใคร",
+        phone: "ใช้มือถือเครื่องนี้อยู่? กด “{save}” เปิดแอปแล้วสแกนจากรูปในเครื่อง หรือคัดลอกทีละบรรทัดด้านล่าง", save: "บันทึก QR", plain: "สแกน QR ไม่ได้? กดเพื่อใช้ QR เดิมของร้าน (กรอกจำนวนเงินและข้อความเอง)",
+        sent: "ฉันโอนเงินแล้ว", change: "เปลี่ยนจำนวนเงิน", sentAsk: "คุณโอน {amt} พร้อมข้อความ {memo} แล้วใช่ไหม?",
+        wait: "⏳ ร้านกำลังตรวจสอบยอด {amt} เพิ่มแล้วร้านจะแจ้งในแชท คุณปิดหน้าต่างนี้ได้", waitB: "⏳ กำลังรอธนาคารยืนยันยอด {amt} ปกติประมาณ 1 นาที คุณปิดหน้าต่างนี้ได้",
+        slow: "รอนานไป? ส่งภาพหน้าจอการโอนให้ร้านในแชท", ok: "✅ เพิ่ม {amt} เข้ายอดเงินแล้ว", no: "ร้านยังไม่พบยอด {amt} ถ้าคุณโอนแล้ว ส่งภาพหน้าจอการโอนในแชท",
+        hist: "ประวัติยอดเงิน", k: { top: "เติมเงิน", buy: "สั่งซื้อ", back: "คืนเงินออเดอร์ที่ยกเลิก", hand: "ร้านปรับยอด", no: "ยังไม่ได้รับ" },
+        mail: "ยอดเงินนี้เป็นของบัญชี {email} ถ้าลืม PIN ลิงก์ตั้งใหม่จะส่งไปอีเมลนี้ โปรดแน่ใจว่าเป็นอีเมลของคุณ", out: "อยากถอนยอดเงิน? ทักร้าน ร้านจะโอนกลับไปที่ MoMo ของคุณ",
+        pay: "3. วิธีชำระเงิน", bin: "Binance", have: "มีอยู่ {bal}", lack: "เติมอีก {amt}", use: "ใช้ {amt} จากยอดเงินซื้อ {cards} vouchers ให้ {tag}?", buy: "สั่งซื้อ · {amt}", next: "สั่งซื้อต่อ",
+        errAmt: "จำนวนเงินต้องอยู่ระหว่าง {min} ถึง {max} และเป็นหลักพันเต็ม", errBal: "ยอดเงินไม่พอ เติมเงินแล้วสั่งใหม่", p6: "เปลี่ยนเป็น PIN 6 หลักก่อนเติมเงิน เพื่อปกป้องยอดเงินของคุณ",
+        mBuy: "⚡ ซื้อเลย: Binance หรือ MoMo", mTitle: "ซื้อเลย", mSub: "จ่ายด้วย USDT หรือเติมยอดเงินด้วย MoMo แล้วสั่งซื้อ ร้านแอด vouchers ให้ทันที", mHero: "จ่ายผ่าน Binance หรือ MoMo ร้านแอด vouchers ให้ทันที ตลอด 24 ชม.",
+        guide: "ไม่มี Binance? กด “{top}” แล้วโอน MoMo ให้ร้าน เมื่อมียอดเงินแล้ว เลือกจ่ายด้วย “{bal}” และข้ามขั้นตอน 3 ถึง 5"
+      },
+      ar: {
+        bal: "الرصيد", top: "شحن الرصيد", title: "شحن رصيدك", see: "عرض",
+        intro: "ليس لديك Binance؟ اشحن رصيدك مرة واحدة عبر MoMo (محفظة إلكترونية فيتنامية) ثم اطلب به في أي وقت.",
+        steps: ["اختر المبلغ ثم اضغط “{go}”.", "افتح تطبيق MoMo وامسح رمز QR. المبلغ والرسالة موجودان في الرمز.", "بعد الدفع ارجع إلى هنا واضغط “{sent}”.", "يتحقق المتجر ثم يضيف المبلغ إلى رصيدك، عادةً خلال دقائق. قد يستغرق وقتًا أطول ليلًا."],
+        ask: "اختر مبلغ الشحن", gets: "≈ {n} {unit}", other: "مبلغ آخر (دونغ)", via: "الدفع عبر", bank: "تحويل بنكي", bankSub: "يُضاف خلال دقيقة تقريبًا", momoSub: "يُضاف بعد تحقق المتجر",
+        go: "متابعة", payT: "امسح الرمز بتطبيق MoMo", payB: "امسح الرمز بتطبيق البنك", rAmt: "المبلغ", rMomo: "رقم MoMo", rBank: "حساب VietinBank", rName: "اسم المستلم", rMemo: "رسالة التحويل",
+        memo: "أبقِ هذه الرسالة كما هي. بدونها لا يعرف المتجر من أرسل المال.",
+        phone: "تستخدم هذا الهاتف نفسه؟ اضغط “{save}” وافتح التطبيق وامسح الرمز من صورك. أو انسخ كل سطر أدناه.", save: "حفظ رمز QR", plain: "الرمز لا يعمل؟ اضغط لاستخدام رمز QR الأصلي للمتجر (تُدخل المبلغ والرسالة بنفسك).",
+        sent: "لقد حوّلت المبلغ", change: "تغيير المبلغ", sentAsk: "هل حوّلت {amt} مع الرسالة {memo}؟",
+        wait: "⏳ المتجر يتحقق من تحويل {amt}. ستصلك رسالة في الدردشة عند إضافته. يمكنك إغلاق هذه النافذة.", waitB: "⏳ بانتظار تأكيد البنك لمبلغ {amt}، عادةً دقيقة تقريبًا. يمكنك إغلاق هذه النافذة.",
+        slow: "طال الانتظار؟ أرسل لقطة شاشة للمعاملة إلى المتجر في الدردشة.", ok: "✅ أُضيف {amt} إلى رصيدك.", no: "لم يجد المتجر تحويل {amt}. إذا كنت قد حوّلته فأرسل لقطة شاشة في الدردشة.",
+        hist: "سجل الرصيد", k: { top: "شحن", buy: "طلب", back: "استرداد طلب ملغى", hand: "تعديل من المتجر", no: "لم يصل" },
+        mail: "هذا الرصيد يخص الحساب {email}. إذا نسيت رمز PIN يُرسل رابط التعيين إلى هذا البريد، فتأكد أنه بريدك.", out: "تريد استرداد رصيدك؟ راسل المتجر وسيحوّله إلى MoMo الخاص بك.",
+        pay: "3. طريقة الدفع", bin: "Binance", have: "لديك {bal}", lack: "اشحن {amt} إضافية", use: "استخدام {amt} من رصيدك لشراء {cards} vouchers إلى {tag}؟", buy: "تأكيد الطلب · {amt}", next: "متابعة طلبي",
+        errAmt: "أدخل مبلغًا من {min} إلى {max} بالآلاف الكاملة.", errBal: "رصيدك غير كافٍ. اشحن ثم اطلب مرة أخرى.", p6: "غيّر إلى رمز PIN من 6 أرقام قبل الشحن لحماية رصيدك.",
+        mBuy: "⚡ اشترِ الآن: Binance أو MoMo", mTitle: "اشترِ الآن", mSub: "ادفع بـ USDT أو اشحن رصيدًا عبر MoMo ثم اطلب. يضيف المتجر الـ vouchers فورًا.", mHero: "ادفع عبر Binance أو MoMo ويضيف المتجر الـ vouchers فورًا على مدار الساعة.",
+        guide: "ليس لديك Binance؟ اضغط “{top}” وادفع للمتجر عبر MoMo. بعد وجود رصيد ادفع عبر “{bal}” وتجاوز الخطوات 3 إلى 5."
+      },
+      km: {
+        bal: "សមតុល្យ", top: "បញ្ចូលទឹកប្រាក់", title: "បញ្ចូលសមតុល្យ", see: "មើល",
+        intro: "គ្មាន Binance? បញ្ចូលសមតុល្យម្តងតាម MoMo (កាបូបអេឡិចត្រូនិចវៀតណាម) រួចប្រើវាបញ្ជាទិញពេលណាក៏បាន។",
+        steps: ["ជ្រើសចំនួនទឹកប្រាក់ រួចចុច “{go}”។", "បើកកម្មវិធី MoMo ស្កេន QR។ ចំនួន និងសារមានក្នុងកូដរួចហើយ។", "ផ្ទេររួច ត្រឡប់មកទីនេះចុច “{sent}”។", "ហាងពិនិត្យ រួចបន្ថែមទៅសមតុល្យ ជាធម្មតាក្នុងពីរបីនាទី។ ពេលយប់អាចយូរជាង។"],
+        ask: "ជ្រើសចំនួនដែលចង់បញ្ចូល", gets: "≈ {n} {unit}", other: "ចំនួនផ្សេង (ដុង)", via: "ផ្ទេរតាម", bank: "ធនាគារ", bankSub: "បញ្ចូលក្នុងប្រហែល 1 នាទី", momoSub: "ហាងពិនិត្យរួចបញ្ចូល",
+        go: "បន្ត", payT: "ស្កេនដោយកម្មវិធី MoMo", payB: "ស្កេនដោយកម្មវិធីធនាគារ", rAmt: "ចំនួនទឹកប្រាក់", rMomo: "លេខ MoMo", rBank: "គណនី VietinBank", rName: "ឈ្មោះអ្នកទទួល", rMemo: "សារផ្ទេរប្រាក់",
+        memo: "រក្សាសារនេះឱ្យត្រូវ។ បើគ្មានសារ ហាងមិនដឹងថាប្រាក់របស់អ្នកណាទេ។",
+        phone: "កំពុងប្រើទូរស័ព្ទនេះ? ចុច “{save}” បើកកម្មវិធី ហើយស្កេនពីរូបថត។ ឬចម្លងបន្ទាត់នីមួយៗខាងក្រោម។", save: "រក្សាទុក QR", plain: "ស្កេន QR មិនបាន? ចុចដើម្បីប្រើ QR ដើមរបស់ហាង (អ្នកបញ្ចូលចំនួន និងសារដោយខ្លួនឯង)។",
+        sent: "ខ្ញុំបានផ្ទេរប្រាក់ហើយ", change: "ប្តូរចំនួន", sentAsk: "អ្នកបានផ្ទេរ {amt} ជាមួយសារ {memo} ហើយមែនទេ?",
+        wait: "⏳ ហាងកំពុងពិនិត្យ {amt}។ បន្ថែមរួច ហាងនឹងផ្ញើសារក្នុងឆាត។ អ្នកអាចបិទផ្ទាំងនេះបាន។", waitB: "⏳ កំពុងរង់ចាំធនាគារបញ្ជាក់ {amt} ជាធម្មតាប្រហែល 1 នាទី។ អ្នកអាចបិទផ្ទាំងនេះបាន។",
+        slow: "រង់ចាំយូរ? ផ្ញើរូបថតប្រតិបត្តិការទៅហាងក្នុងឆាត។", ok: "✅ បានបន្ថែម {amt} ទៅសមតុល្យ។", no: "ហាងមិនទាន់ឃើញ {amt}។ បើអ្នកបានផ្ទេរហើយ សូមផ្ញើរូបថតប្រតិបត្តិការក្នុងឆាត។",
+        hist: "ប្រវត្តិសមតុល្យ", k: { top: "បញ្ចូល", buy: "បញ្ជាទិញ", back: "សងប្រាក់ការបញ្ជាទិញដែលបានលុប", hand: "ហាងកែសម្រួល", no: "មិនទាន់ទទួលបាន" },
+        mail: "សមតុល្យនេះជារបស់គណនី {email}។ បើភ្លេច PIN តំណកំណត់ឡើងវិញផ្ញើទៅអ៊ីមែលនេះ ដូច្នេះសូមប្រាកដថាជាអ៊ីមែលរបស់អ្នក។", out: "ចង់ដកសមតុល្យ? ផ្ញើសារទៅហាង ហាងនឹងផ្ទេរទៅ MoMo របស់អ្នកវិញ។",
+        pay: "3. របៀបបង់ប្រាក់", bin: "Binance", have: "មាន {bal}", lack: "បញ្ចូល {amt} ទៀត", use: "ប្រើ {amt} ពីសមតុល្យដើម្បីទិញ {cards} vouchers ឱ្យ {tag}?", buy: "បញ្ជាទិញ · {amt}", next: "បន្តបញ្ជាទិញ",
+        errAmt: "ចំនួនត្រូវពី {min} ដល់ {max} ជាខ្ទង់ពាន់គត់។", errBal: "សមតុល្យមិនគ្រប់។ សូមបញ្ចូលបន្ថែម រួចបញ្ជាទិញម្តងទៀត។", p6: "ប្តូរទៅ PIN 6 ខ្ទង់មុនបញ្ចូលទឹកប្រាក់ ដើម្បីការពារសមតុល្យរបស់អ្នក។",
+        mBuy: "⚡ ទិញឥឡូវ៖ Binance ឬ MoMo", mTitle: "ទិញឥឡូវ", mSub: "បង់ជា USDT ឬបញ្ចូលសមតុល្យតាម MoMo រួចបញ្ជាទិញ។ ហាងបន្ថែម vouchers ភ្លាមៗ។", mHero: "បង់តាម Binance ឬ MoMo ហាងបន្ថែម vouchers ភ្លាមៗ 24/7។",
+        guide: "គ្មាន Binance? ចុច “{top}” ហើយបង់ឱ្យហាងតាម MoMo។ ពេលមានសមតុល្យហើយ ជ្រើសបង់ដោយ “{bal}” ហើយរំលងជំហាន 3 ដល់ 5។"
+      },
+      id: {
+        bal: "Saldo", top: "Isi saldo", title: "Isi saldo", see: "Lihat",
+        intro: "Tidak punya Binance? Isi saldo sekali lewat MoMo (dompet digital Vietnam), lalu pakai untuk memesan kapan saja.",
+        steps: ["Pilih nominal, lalu ketuk “{go}”.", "Buka aplikasi MoMo dan pindai kode QR. Nominal dan pesan sudah ada di dalam kode.", "Setelah transfer, kembali ke sini dan ketuk “{sent}”.", "Toko mengecek lalu menambahkannya ke saldo, biasanya beberapa menit. Malam hari bisa lebih lama."],
+        ask: "Pilih nominal isi saldo", gets: "≈ {n} {unit}", other: "Nominal lain (VND)", via: "Bayar lewat", bank: "Transfer bank", bankSub: "masuk sekitar 1 menit", momoSub: "masuk setelah toko mengecek",
+        go: "Lanjut", payT: "Pindai dengan aplikasi MoMo", payB: "Pindai dengan aplikasi bank", rAmt: "Nominal", rMomo: "Nomor MoMo", rBank: "Rekening VietinBank", rName: "Nama penerima", rMemo: "Pesan transfer",
+        memo: "Jangan ubah pesan ini. Tanpa pesan ini toko tidak tahu siapa pengirimnya.",
+        phone: "Memakai ponsel ini juga? Ketuk “{save}”, buka aplikasinya lalu pindai kode dari galeri foto. Atau salin tiap baris di bawah.", save: "Simpan kode QR", plain: "Kode QR tidak bisa dipindai? Ketuk untuk memakai kode QR asli toko (isi nominal dan pesan sendiri).",
+        sent: "Saya sudah transfer", change: "Ubah nominal", sentAsk: "Sudah transfer {amt} dengan pesan {memo}?",
+        wait: "⏳ Toko sedang mengecek transfer {amt}. Kamu akan dikabari di chat setelah masuk. Jendela ini boleh ditutup.", waitB: "⏳ Menunggu konfirmasi bank untuk {amt}, biasanya sekitar 1 menit. Jendela ini boleh ditutup.",
+        slow: "Terlalu lama? Kirim tangkapan layar transaksi ke toko di chat.", ok: "✅ {amt} sudah masuk ke saldomu.", no: "Toko belum menemukan transfer {amt}. Jika sudah transfer, kirim tangkapan layar transaksinya di chat.",
+        hist: "Riwayat saldo", k: { top: "Isi saldo", buy: "Pesanan", back: "Pengembalian pesanan batal", hand: "Disesuaikan toko", no: "Belum diterima" },
+        mail: "Saldo ini milik akun {email}. Jika lupa PIN, tautan atur ulang dikirim ke email ini, jadi pastikan ini emailmu.", out: "Ingin menarik saldo? Hubungi toko, nanti dikirim ke MoMo kamu.",
+        pay: "3. Cara bayar", bin: "Binance", have: "ada {bal}", lack: "Isi {amt} lagi", use: "Pakai {amt} dari saldo untuk membeli {cards} vouchers ke {tag}?", buy: "Pesan · {amt}", next: "Lanjutkan pesanan",
+        errAmt: "Nominal dari {min} sampai {max}, kelipatan seribu.", errBal: "Saldo tidak cukup. Isi saldo lalu pesan lagi.", p6: "Ganti ke PIN 6 digit sebelum mengisi saldo, agar saldomu terlindungi.",
+        mBuy: "⚡ Beli sekarang: Binance atau MoMo", mTitle: "Beli sekarang", mSub: "Bayar dengan USDT, atau isi saldo lewat MoMo lalu pesan. Toko langsung menambahkan vouchers.", mHero: "Bayar lewat Binance atau MoMo, toko langsung menambahkan vouchers, 24/7.",
+        guide: "Tidak punya Binance? Ketuk “{top}” dan bayar toko lewat MoMo. Setelah ada saldo, pilih bayar dengan “{bal}” dan lewati langkah 3 sampai 5."
+      },
+      fil: {
+        bal: "Balance", top: "Mag-top up", title: "Mag-top up ng balance", see: "Tingnan",
+        intro: "Walang Binance? Mag-top up nang isang beses gamit ang MoMo (e-wallet sa Vietnam), tapos gamitin ang balance sa pag-order kahit kailan.",
+        steps: ["Pumili ng halaga at i-tap ang “{go}”.", "Buksan ang MoMo app at i-scan ang QR code. Nasa code na ang halaga at mensahe.", "Pagkabayad, bumalik dito at i-tap ang “{sent}”.", "Susuriin ito ng shop at idadagdag sa balance mo, karaniwang ilang minuto lang. Maaaring mas matagal sa gabi."],
+        ask: "Pumili ng halagang ito-top up", gets: "≈ {n} {unit}", other: "Ibang halaga (VND)", via: "Magbayad gamit ang", bank: "Bank transfer", bankSub: "pasok sa mga 1 minuto", momoSub: "pasok kapag nasuri ng shop",
+        go: "Magpatuloy", payT: "I-scan gamit ang MoMo app", payB: "I-scan gamit ang banking app", rAmt: "Halaga", rMomo: "MoMo number", rBank: "VietinBank account", rName: "Pangalan ng tatanggap", rMemo: "Mensahe ng transfer",
+        memo: "Huwag baguhin ang mensaheng ito. Kung wala ito, hindi malalaman ng shop kung kanino ang pera.",
+        phone: "Ito rin ang gamit mong phone? I-tap ang “{save}”, buksan ang app at i-scan ang code mula sa photos. O kopyahin ang bawat linya sa ibaba.", save: "I-save ang QR code", plain: "Ayaw ma-scan ang QR code? I-tap para gamitin ang orihinal na QR code ng shop (ikaw ang maglalagay ng halaga at mensahe).",
+        sent: "Naipadala ko na ang pera", change: "Palitan ang halaga", sentAsk: "Naipadala mo na ba ang {amt} na may mensaheng {memo}?",
+        wait: "⏳ Sinusuri ng shop ang {amt} mo. May mensahe sa chat kapag naidagdag na. Puwede mong isara ang window na ito.", waitB: "⏳ Hinihintay ang kumpirmasyon ng bangko sa {amt}, karaniwang mga 1 minuto. Puwede mong isara ang window na ito.",
+        slow: "Matagal na? Ipadala sa shop ang screenshot ng transaksyon sa chat.", ok: "✅ Naidagdag na ang {amt} sa balance mo.", no: "Hindi pa nakikita ng shop ang {amt}. Kung naipadala mo na, magpadala ng screenshot ng transaksyon sa chat.",
+        hist: "History ng balance", k: { top: "Top-up", buy: "Order", back: "Refund ng kinanselang order", hand: "Inayos ng shop", no: "Hindi natanggap" },
+        mail: "Ang balance na ito ay sa account na {email}. Kung makalimutan mo ang PIN, dito ipapadala ang reset link, kaya siguraduhing email mo ito.", out: "Gusto mong bawiin ang balance? Mag-message sa shop at ipapadala ito sa MoMo mo.",
+        pay: "3. Paano magbabayad", bin: "Binance", have: "mayroon kang {bal}", lack: "Mag-top up pa ng {amt}", use: "Gamitin ang {amt} sa balance mo para bumili ng {cards} vouchers para sa {tag}?", buy: "Mag-order · {amt}", next: "Ituloy ang order ko",
+        errAmt: "Maglagay ng halaga mula {min} hanggang {max}, buong libo.", errBal: "Kulang ang balance mo. Mag-top up at umorder ulit.", p6: "Magpalit muna sa 6-digit PIN bago mag-top up para protektado ang balance mo.",
+        mBuy: "⚡ Bumili na: Binance o MoMo", mTitle: "Bumili na", mSub: "Magbayad ng USDT, o mag-top up gamit ang MoMo at umorder. Agad idadagdag ng shop ang vouchers.", mHero: "Magbayad sa Binance o MoMo at agad idadagdag ng shop ang vouchers, 24/7.",
+        guide: "Walang Binance? I-tap ang “{top}” at magbayad sa shop gamit ang MoMo. Kapag may balance ka na, piliin ang “{bal}” sa pagbabayad at laktawan ang hakbang 3 hanggang 5."
+      },
+      "zh-CN": {
+        bal: "余额", top: "充值", title: "余额充值", see: "查看",
+        intro: "没有 Binance？用 MoMo（越南电子钱包）充值一次，之后随时可以用余额下单。",
+        steps: ["选择金额，点击“{go}”。", "打开 MoMo 扫描二维码，金额和附言已包含在码中。", "转账后回到这里，点击“{sent}”。", "店铺检查后会加到余额，通常只需几分钟，夜间可能更久。"],
+        ask: "选择充值金额", gets: "≈ {n} {unit}", other: "其他金额（越南盾）", via: "付款方式", bank: "银行转账", bankSub: "约 1 分钟到账", momoSub: "店铺检查后到账",
+        go: "继续", payT: "用 MoMo 扫码", payB: "用银行 App 扫码", rAmt: "金额", rMomo: "MoMo 号码", rBank: "VietinBank 账号", rName: "收款人姓名", rMemo: "转账附言",
+        memo: "请保持附言完全一致。没有附言，店铺不知道是谁转的钱。",
+        phone: "正在用这部手机？点击“{save}”，打开 App 从相册扫码；或复制下面每一行。", save: "保存二维码", plain: "二维码扫不了？点击使用店铺原来的二维码（需自己输入金额和附言）。",
+        sent: "我已转账", change: "修改金额", sentAsk: "您已经转了 {amt}，附言为 {memo} 吗？",
+        wait: "⏳ 店铺正在检查 {amt} 的转账，到账后会在聊天中通知您。可以关闭此窗口。", waitB: "⏳ 正在等待银行确认 {amt}，通常约 1 分钟。可以关闭此窗口。",
+        slow: "等太久了？请在聊天中把交易截图发给店铺。", ok: "✅ {amt} 已加入您的余额。", no: "店铺没有找到 {amt} 的转账。如果您已转账，请在聊天中发送交易截图。",
+        hist: "余额记录", k: { top: "充值", buy: "下单", back: "取消订单退款", hand: "店铺调整", no: "未收到" },
+        mail: "余额属于账号 {email}。忘记 PIN 码时，重设链接会发到这个邮箱，请确认是您的邮箱。", out: "想取回余额？请联系店铺，店铺会转回您的 MoMo。",
+        pay: "3. 付款方式", bin: "Binance", have: "现有 {bal}", lack: "再充值 {amt}", use: "使用余额 {amt} 为 {tag} 购买 {cards} 张礼券？", buy: "下单 · {amt}", next: "继续下单",
+        errAmt: "金额需在 {min} 到 {max} 之间，并为整千。", errBal: "余额不足，请充值后再下单。", p6: "充值前请先换成 6 位 PIN 码，以保护您的余额。",
+        mBuy: "⚡ 立即购买：Binance 或 MoMo", mTitle: "立即购买", mSub: "用 USDT 付款，或用 MoMo 充值余额后下单。店铺马上添加礼券。", mHero: "用 Binance 或 MoMo 付款，店铺马上为您添加礼券，24/7。",
+        guide: "没有 Binance？点击“{top}”，用 MoMo 转账给店铺。有余额后选择用“{bal}”付款，跳过第 3 到第 5 步。"
+      },
+      "zh-TW": {
+        bal: "餘額", top: "儲值", title: "餘額儲值", see: "查看",
+        intro: "沒有 Binance？用 MoMo（越南電子錢包）儲值一次，之後隨時可以用餘額下單。",
+        steps: ["選擇金額，點擊「{go}」。", "開啟 MoMo 掃描 QR 碼，金額和附言已包含在碼中。", "轉帳後回到這裡，點擊「{sent}」。", "店家檢查後會加到餘額，通常只需幾分鐘，夜間可能更久。"],
+        ask: "選擇儲值金額", gets: "≈ {n} {unit}", other: "其他金額（越南盾）", via: "付款方式", bank: "銀行轉帳", bankSub: "約 1 分鐘入帳", momoSub: "店家檢查後入帳",
+        go: "繼續", payT: "用 MoMo 掃碼", payB: "用銀行 App 掃碼", rAmt: "金額", rMomo: "MoMo 號碼", rBank: "VietinBank 帳號", rName: "收款人姓名", rMemo: "轉帳附言",
+        memo: "請保持附言完全一致。沒有附言，店家不知道是誰轉的錢。",
+        phone: "正在用這支手機？點擊「{save}」，開啟 App 從相簿掃碼；或複製下面每一行。", save: "儲存 QR 碼", plain: "QR 碼掃不了？點擊使用店家原來的 QR 碼（需自己輸入金額和附言）。",
+        sent: "我已轉帳", change: "修改金額", sentAsk: "您已經轉了 {amt}，附言為 {memo} 嗎？",
+        wait: "⏳ 店家正在檢查 {amt} 的轉帳，入帳後會在聊天中通知您。可以關閉此視窗。", waitB: "⏳ 正在等待銀行確認 {amt}，通常約 1 分鐘。可以關閉此視窗。",
+        slow: "等太久了？請在聊天中把交易截圖傳給店家。", ok: "✅ {amt} 已加入您的餘額。", no: "店家沒有找到 {amt} 的轉帳。如果您已轉帳，請在聊天中傳送交易截圖。",
+        hist: "餘額紀錄", k: { top: "儲值", buy: "下單", back: "取消訂單退款", hand: "店家調整", no: "未收到" },
+        mail: "餘額屬於帳號 {email}。忘記 PIN 碼時，重設連結會寄到這個信箱，請確認是您的信箱。", out: "想取回餘額？請聯絡店家，店家會轉回您的 MoMo。",
+        pay: "3. 付款方式", bin: "Binance", have: "現有 {bal}", lack: "再儲值 {amt}", use: "使用餘額 {amt} 為 {tag} 購買 {cards} 張禮券？", buy: "下單 · {amt}", next: "繼續下單",
+        errAmt: "金額需在 {min} 到 {max} 之間，並為整千。", errBal: "餘額不足，請儲值後再下單。", p6: "儲值前請先換成 6 位數 PIN 碼，以保護您的餘額。",
+        mBuy: "⚡ 立即購買：Binance 或 MoMo", mTitle: "立即購買", mSub: "用 USDT 付款，或用 MoMo 儲值餘額後下單。店家馬上新增禮券。", mHero: "用 Binance 或 MoMo 付款，店家馬上為您新增禮券，24/7。",
+        guide: "沒有 Binance？點擊「{top}」，用 MoMo 轉帳給店家。有餘額後選擇用「{bal}」付款，跳過第 3 到第 5 步。"
+      }
+    };
+    const walT = () => WAL_I18N[selectedLang] || WAL_I18N.en;
+
 
     const autoResume = document.getElementById("autoResume");
     const autoModal = document.getElementById("autoModal");
@@ -9143,12 +9378,13 @@
       pin4: false, oldPin: "", // khách còn mã 4 số; mã 4 số vừa gõ lúc đăng nhập (khỏi hỏi lại khi đổi)
       err: "", note: "", busy: false, timer: 0, clock: 0,
       rp: { oid: "", kind: "", text: "" }, rv: { stars: 0, text: "" }, next: "", // khiếu nại, đánh giá đang viết; màn hình mở sau khi đăng nhập
+      w: null, pay: "", amt: 0, via: "momo", plain: false, from: "", boid: "", // số dư (null: chưa đọc được), cách trả khách chọn, số tiền nạp, mã đơn đang gửi
       reset: urlParams.get("mode") === "signIn" ? String(urlParams.get("oobCode") || "") : ""
     };
     // Quên PIN = gửi link đăng nhập về email: Firebase khóa sửa mẫu thư "đặt lại mật khẩu" của dự án này,
     // nên link đó không trỏ về shop được; link đăng nhập thì quay về đúng trang này rồi đặt PIN mới.
     const RESET_EMAIL_KEY = "hayday_pin_reset_email";
-    const AUTO_FORMS = ["login", "reset", "pin6", "new", "report", "review"]; // màn hình có ô nhập: không tự vẽ lại lúc khách đang gõ
+    const AUTO_FORMS = ["login", "reset", "pin6", "new", "report", "review", "wallet"]; // màn hình có ô nhập: không tự vẽ lại lúc khách đang gõ
     // Máy này đã từng đăng nhập: lần sau mở thẳng tab Đăng nhập, máy mới thì mở tab Đăng ký.
     const HAS_ACC_KEY = "hayday_has_account";
     const autoNewHere = () => { try { return !localStorage.getItem(HAS_ACC_KEY); } catch { return true; } };
@@ -9198,8 +9434,8 @@
     function renderWays() {
       const t = autoT();
       pageLead.textContent = t.ways;
-      document.getElementById("wayAutoTitle").textContent = t.buy;
-      document.getElementById("wayAutoSub").textContent = t.p1Sub;
+      document.getElementById("wayAutoTitle").textContent = walT().mBuy;
+      document.getElementById("wayAutoSub").textContent = walT().mSub;
       document.getElementById("wayChatTitle").textContent = t.p2;
       document.getElementById("wayChatSub").textContent = t.p2Sub;
       wayAuto.hidden = !autoPkgs().length;
@@ -9255,7 +9491,7 @@
       // Khách đã bấm "Tôi đã chuyển tiền" và đang xem đơn: nhờ Worker xem Binance mỗi 16 giây (Worker cho mỗi đơn
       // 1 lần / 15 giây), không phải chờ tới lượt kiểm tra mỗi phút.
       const o = auto.orders[auto.oid], claimed = autoModal.open && auto.view === "order" && o && o.st === "wait" && o.cl;
-      auto.timer = setTimeout(() => (document.hidden ? autoPoll() : claimed ? autoRecheck() : autoLoad()), claimed ? 16000 : autoModal.open ? 10000 : 30000);
+      auto.timer = setTimeout(() => (document.hidden ? autoPoll() : (auto.w?.open && walletLoad(), claimed ? autoRecheck() : autoLoad())), claimed ? 16000 : autoModal.open ? 10000 : 30000);
     }
 
     async function autoRecheck() {
@@ -9269,10 +9505,91 @@
       }
     }
 
+    const vnd = n => formatVnd(Number(n) || 0);
+    // Worker trả số dư sau mỗi việc: nhận ra khoản vừa được cộng / bị từ chối để báo ngay trên màn hình.
+    function walletTake(d) {
+      const old = auto.w, w = walT();
+      auto.w = d;
+      if (!old?.open || d.open || old.open.st === "wait" && !d.log.some(x => x.at > old.open.at && ["top", "no"].includes(x.k))) return;
+      const x = d.log.find(l => l.k === "top" || l.k === "no");
+      if (!x) return;
+      auto.err = x.k === "no" ? autoFill(w.no, { amt: vnd(x.amt) }) : "";
+      auto.note = x.k === "top" ? autoFill(w.ok, { amt: vnd(x.d) }) : "";
+      auto.pay = ""; auto.amt = 0;
+    }
+    async function walletLoad() {
+      try {
+        if (!autoUser() || auto.busy) return;
+        const was = JSON.stringify(auto.w), r = await autoApi("wallet", {});
+        if (!Array.isArray(r.data.log) || auto.busy) return;
+        walletTake(r.data);
+        if (!autoModal.open || was === JSON.stringify(auto.w) || !["wallet", "new", "list"].includes(auto.view)) return;
+        const typing = document.activeElement?.matches("#autoTag, #walAmt") && document.activeElement;
+        if (typing && !auto.note && !auto.err) return; // đang gõ: để lần vẽ sau
+        if (typing?.id === "autoTag") auto.tag = typing.value;
+        autoRender();
+      } catch { /* chưa đọc được số dư: vẫn mua bằng Binance bình thường */ }
+    }
+    const payOf = p => !auto.w || !p.vnd ? "bin" : auto.pay || (auto.w.bal >= p.vnd ? "bal" : "bin");
+    // Số tiền này mua được khoảng bao nhiêu thẻ, tính theo gói rẻ nhất trên mỗi thẻ mà nó mua nổi.
+    function amtCards(amt) {
+      const p = autoPkgs().filter(x => x.vnd > 0 && x.vnd <= amt).sort((x, y) => y.cards / y.vnd - x.cards / x.vnd)[0];
+      return p ? Math.floor(amt / p.vnd) * p.cards : 0;
+    }
+    const getsText = amt => amtCards(amt) ? autoFill(walT().gets, { n: formatCards(amtCards(amt)), unit: I18N[selectedLang].cardUnit }) : "";
+    // Thiếu bao nhiêu để mua gói đang chọn (chẵn nghìn, không dưới mức nạp ít nhất).
+    const lackOf = p => Math.max(auto.w.min, Math.ceil((p.vnd - auto.w.bal) / 1000) * 1000);
+    // QR MoMo của shop là mã VietQR nên điền sẵn được số tiền và nội dung. MOMO_REF: phần mã riêng trong QR gốc của shop.
+    const MOMO_BIN = "971025", MOMO_ACC = "PSP2622110000000098", MOMO_REF = "0515MOMOW2W203016640622TYiXYrqhjnrBMDn-s4mjzQ";
+    function walletQr(o) {
+      try {
+        return o.via === "bank" ? qrToDataUrl(buildVietQrPayload(BANK_BIN, BANK_STK, o.amt, walletMemo(o)), 8)
+          : qrToDataUrl(buildVietQrPayload(MOMO_BIN, MOMO_ACC, o.amt, walletMemo(o), MOMO_REF), 8);
+      } catch { return ""; }
+    }
+    // VietinBank cá nhân chỉ báo cho SePay các khoản có chữ SEVQR trong nội dung.
+    const walletMemo = o => (o.via === "bank" ? "SEVQR " : "") + "NAP" + o.code;
+
+    function walletHtml({ e, btn, err, note, steps, back }) {
+      const w = walT(), t = autoT(), d = auto.w;
+      if (!d) return `<p class="auto-err" role="alert">${e(t.errNet)}</p><div class="auto-actions">${back}</div>`;
+      const o = d.open, row = (label, text, copy, key) => `<li${key ? ' class="key"' : ""}><span>${e(label)}<b dir="ltr">${e(text)}</b></span>${copy ? `<button type="button" class="auto-ghost small" data-a="copy" data-v="${e(copy)}">${e(t.copy)}</button>` : ""}</li>`;
+      const ret = auto.from === "new" ? btn("resume", t.add.replace(/^➕/, "←"), "auto-ghost") : back, chat = btn("chat", t.chat, "auto-ghost");
+      const log = d.log.length ? `<details class="auto-guide"${auto.guide ? " open" : ""}><summary>${e(w.hist)}</summary><ul class="wal-log">${d.log.map(x => `<li><span>${e(w.k[x.k] || x.k)}${x.o ? ` · <span dir="ltr">${e(x.o)}</span>` : ""}<small>${e(autoWhen(x.at))}</small></span><b dir="ltr"${x.d > 0 ? ' class="in"' : ""}>${x.d ? `${x.d > 0 ? "+" : "−"}${e(vnd(Math.abs(x.d)))}` : e(vnd(x.amt))}</b></li>`).join("")}</ul></details>` : "";
+      const foot = `<p class="auto-small">${e(autoFill(w.mail, { email: autoUser() }))}</p>${d.bal ? `<p class="auto-small">${e(w.out)}</p>` : ""}${log}`;
+      const top = `<div class="wal-bar"><span>💰 ${e(w.bal)}: <b dir="ltr">${e(vnd(d.bal))}</b></span></div>${note}${err}`;
+      if (!o) {
+        const chips = [25000, 50000, 100000, 200000, 500000], p = auto.from === "new" && autoPkgs()[auto.pick], lack = p && p.vnd > d.bal ? lackOf(p) : 0;
+        if (lack && !chips.includes(lack)) { chips.unshift(lack); chips.sort((x, y) => x - y); }
+        // Vừa được cộng tiền khi đang mua dở: mời đặt đơn tiếp, khỏi hỏi nạp nữa.
+        if (auto.note && p && !lack) return `${top}<div class="auto-actions">${btn("resume", w.next)}${back}</div>${foot}`;
+        const chip = (a, v, on, ...x) => `<button type="button" class="auto-pkg${on ? " on" : ""}" role="radio" aria-checked="${on}" data-a="${a}" data-v="${v}">${x.join("")}</button>`;
+        return `${top}<p>${e(w.intro)}</p>${steps(w.steps.map(x => autoFill(x, w)))}
+          <p class="auto-step">${e(w.ask)}</p>
+          <div class="auto-pkgs" role="radiogroup" aria-label="${e(w.ask)}">${chips.map(n => chip("amt", n, n === auto.amt, `<b dir="ltr">${e(vnd(n))}</b>`, `<span>${e(getsText(n))}</span>`)).join("")}</div>
+          <label>${e(w.other)}<input type="text" id="walAmt" inputmode="numeric" dir="ltr" maxlength="12" autocomplete="off" placeholder="150.000" value="${auto.amt && !chips.includes(auto.amt) ? e(formatCards(auto.amt)) : ""}"></label>
+          <p class="auto-small" id="walSee">${auto.amt && !chips.includes(auto.amt) ? e(`${vnd(auto.amt)} ${getsText(auto.amt)}`) : ""}</p>
+          ${d.bank ? `<p class="auto-step">${e(w.via)}</p><div class="wal-pay" role="radiogroup" aria-label="${e(w.via)}">${chip("via", "bank", auto.via === "bank", `<b>${e(w.bank)}</b>`, `<span>${e(w.bankSub)}</span>`)}${chip("via", "momo", auto.via !== "bank", "<b>MoMo</b>", `<span>${e(w.momoSub)}</span>`)}</div>` : ""}
+          <div class="auto-actions">${btn("topup", w.go)}${ret}</div>${foot}`;
+      }
+      const memo = walletMemo(o);
+      if (o.st !== "wait") return `${top}<p>${e(autoFill(o.via === "bank" ? w.waitB : w.wait, { amt: vnd(o.amt) }))}</p>
+        <ul class="wal-rows">${row(w.rAmt, vnd(o.amt))}${row(w.rMemo, memo)}</ul><p class="auto-small">${e(w.slow)}</p><div class="auto-actions">${chat}${ret}</div>${foot}`;
+      const bank = o.via === "bank", still = bank ? "assets/qr-vietinbank.jpg" : "assets/qr-momo.jpg", qr = !auto.plain && walletQr(o);
+      return `${top}<p class="auto-step">${e(bank ? w.payB : w.payT)}</p>
+        <div class="auto-pay"><span class="auto-amt" dir="ltr">${e(vnd(o.amt))}</span><img class="wal-qr" src="${qr || still}" alt="QR ${bank ? "VietinBank" : "MoMo"}" width="208" height="208">
+          <a class="auto-ghost small" href="${qr || still}" download="qr-${bank ? "vietinbank" : "momo"}.${qr ? "png" : "jpg"}">⬇ ${e(w.save)}</a>
+          ${qr ? btn("plain", w.plain, "wal-plain") : ""}</div>
+        <p class="auto-small">${e(autoFill(w.phone, w))}</p>
+        <ul class="wal-rows">${row(bank ? w.rBank : w.rMomo, bank ? BANK_STK : MOMO_PHONE, bank ? BANK_STK : MOMO_PHONE)}${bank ? row(w.rName, BANK_ACCOUNT_NAME) : ""}${row(w.rAmt, vnd(o.amt), String(o.amt))}${row(w.rMemo, memo, memo, true)}</ul>
+        <p class="auto-small">⚠ ${e(w.memo)}</p>
+        <div class="auto-actions">${btn("claim", auto.busy ? t.checking : w.sent)}${btn("untop", w.change, "auto-ghost")}${ret}</div>${foot}`;
+    }
+
     function autoErrText(x) {
       const t = autoT(), c = String(x?.message || x || "");
       if (/TOO_MANY/.test(c)) return t.errMany;
-      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail, login: t.loginNote }[c] || t.errNet;
+      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail, login: t.loginNote, bal: walT().errBal }[c] || t.errNet;
     }
 
     // ==================== NHÂN VẬT CHỈ DẪN ====================
@@ -9323,7 +9640,7 @@
     const chatOpen = () => custChatWindow.classList.contains("open");
     // when: lúc nhân vật sắp bật lên thì khách còn ở đúng chỗ đó không.
     const TIPS = {
-      hi: { who: "greg", when: () => !autoModal.open && !chatOpen() && !wayAuto.hidden && !autoUser() && !auto.reset, text: t => [t.hi, autoT().heroAuto, autoT().p2Sub] },
+      hi: { who: "greg", when: () => !autoModal.open && !chatOpen() && !wayAuto.hidden && !autoUser() && !auto.reset, text: t => [t.hi, walT().mHero, autoT().p2Sub] },
       up: { who: "tilly", when: () => autoModal.open && auto.view === "login" && auto.signup, text: t => t.up },
       pay: { who: "mike", when: () => onOrder() && tipOrder().st === "wait" && !tipOrder().cl, text: t => t.pay },
       add: { who: "joan", when: () => !autoModal.open && !chatOpen() && tipRulesSeen, text: t => t.add },
@@ -9378,7 +9695,7 @@
     function autoRender() {
       const t = autoT(), e = escapeHtml, unit = I18N[selectedLang].cardUnit;
       const ct = careT();
-      document.getElementById("autoTitle").textContent = { report: ct.rTitle, review: ct.vWrite, reset: t.resetTitle, pin6: t.p6Title, list: t.mine, new: t.add.replace(/^➕\s*/, "") }[auto.view] || t.title;
+      document.getElementById("autoTitle").textContent = { report: ct.rTitle, review: ct.vWrite, reset: t.resetTitle, pin6: t.p6Title, list: t.mine, wallet: walT().title, new: t.add.replace(/^➕\s*/, "") }[auto.view] || walT().mTitle;
       autoModal.querySelector(".auto-x").setAttribute("aria-label", t.close);
       const err = auto.err ? `<p class="auto-err" role="alert">${e(auto.err)}</p>` : "";
       const note = auto.note ? `<p class="auto-small" role="status">${e(auto.note)}</p>` : "";
@@ -9387,11 +9704,12 @@
       const back = btn("list", t.back, "auto-ghost"), chat = btn("chat", t.chat, "auto-ghost");
       const who = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>`;
       const pin4 = auto.pin4 ? `<div class="auto-push"><span>${e(t.p6Bar)}</span>${btn("pin6", t.p6Btn, "auto-ghost small")}</div>` : "";
+      const w = walT(), walBar = !auto.w ? "" : `<div class="wal-bar"><span>💰 ${e(w.bal)}: <b dir="ltr">${e(vnd(auto.w.bal))}</b>${auto.w.open?.st === "claimed" ? `<small>⏳ +${e(vnd(auto.w.open.amt))}</small>` : ""}</span>${btn("wallet", auto.w.open?.st === "claimed" ? w.see : w.top, "auto-ghost small")}</div>`;
       const steps = list => `<ol class="auto-steps">${list.map(x => `<li>${e(autoFill(x, { up: t.upBtn, in: t.tabIn, forgot: t.forgot, create: t.create, paid: t.paidBtn, read: t.readBtn, mine: t.mine, tagWhere: t.tagWhere, old: t.p6Old, save: t.resetBtn }))}</li>`).join("")}</ol>`;
       const report = (id, o) => !canReport(o) ? "" : o.cp && !o.cp.ok
         ? `<p class="auto-small">${e(autoFill(ct.rSent, { time: autoWhen(o.cp.at) }))}</p><button type="button" class="auto-report" data-a="chat">${e(ct.rOpen)}</button>`
         : `${o.cp ? `<p class="auto-small">${e(ct.rFixed)}</p>` : ""}<button type="button" class="auto-report" data-a="report" data-v="${e(id)}">${e(ct.report)}</button>`;
-      const guide = `<details class="auto-guide"${auto.guide ? " open" : ""}><summary>${e(t.guideT)}</summary>${steps(t.guide)}</details>`;
+      const guide = `<details class="auto-guide"${auto.guide ? " open" : ""}><summary>${e(t.guideT)}</summary>${steps([...t.guide, autoFill(w.guide, w)])}</details>`;
       let html;
       if (auto.view === "report") {
         const o = auto.orders[auto.rp.oid];
@@ -9424,11 +9742,13 @@
           + pinInput("autoPin", up ? t.pinL : t.pinInL, up ? "new-password" : "current-password")
           + (up ? pinInput("autoPin2", t.pin2L, "new-password") : "")
           + `${err}${note}<div class="auto-actions">${btn("login", auto.busy ? t.signing : up ? t.upBtn : t.tabIn)}${up ? "" : btn("forgot", t.forgot, "auto-ghost")}</div>${guide}`;
+      } else if (auto.view === "wallet") {
+        html = walletHtml({ e, btn, err, note, steps, back });
       } else if (auto.view === "list") {
         const ids = autoIds();
         const push = typeof pushMode === "function" && pushMode() === "ask"
           ? `<div class="auto-push"><span>${e(t.pushAsk)}</span>${btn("push", t.pushBtn, "auto-ghost small")}</div>` : "";
-        html = `${pin4}${who}${push}
+        html = `${pin4}${who}${walBar}${push}
           <div class="auto-orders">${ids.length ? ids.map(id => {
             const o = auto.orders[id], running = ["paid", "run", "pause"].includes(o.st) && autoStarted(o);
             return `<div class="auto-item"><button type="button" class="auto-ord${o.open ? " open" : ""}" data-a="open" data-v="${e(id)}">
@@ -9437,21 +9757,23 @@
           }).join("") : `<p>${e(t.empty)}</p>`}</div>
           ${note}${err}<div class="auto-actions">${btn("new", t.add)}${chat}</div>`;
       } else if (auto.view === "new") {
-        const list = autoPkgs(), p = list[auto.pick];
+        const list = autoPkgs(), p = list[auto.pick], pay = p && payOf(p), lack = p && pay === "bal" && auto.w.bal < p.vnd;
+        const way = (k, name, price, sub) => `<button type="button" class="auto-pkg${pay === k ? " on" : ""}" role="radio" aria-checked="${pay === k}" data-a="pay" data-v="${k}"><b>${e(name)}</b><em dir="ltr">${e(price)}</em>${sub ? `<span>${e(sub)}</span>` : ""}</button>`;
         // Tài khoản mới chưa có đơn vào thẳng đây: vẫn cần nút Đăng xuất cho máy dùng chung.
-        html = pin4 + (Object.keys(auto.orders).length ? "" : who) + (!list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
-          <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em>${e(formatUsd(x.usd))}</em></button>`).join("")}</div>`
+        html = pin4 + (Object.keys(auto.orders).length ? "" : who) + walBar + note + (!list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
+          <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em>${e(formatUsd(x.usd))}</em>${x.vnd ? `<small dir="ltr">${e(vnd(x.vnd))}</small>` : ""}</button>`).join("")}</div>`
           + (p ? `<label class="auto-step" for="autoTag">${e(t.step2)}</label>
             <input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O">
             <p class="auto-small">${e(t.tagWhere)}</p>
-            <p class="auto-small">${e(t.amountNote)}</p>${err}
-            <div class="auto-actions">${btn("create", auto.busy ? t.creating : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err))
+            ${auto.w && p.vnd ? `<p class="auto-step">${e(w.pay)}</p><div class="wal-pay" role="radiogroup" aria-label="${e(w.pay)}">${way("bin", w.bin, formatUsd(p.usd), "USDT")}${way("bal", w.bal, vnd(p.vnd), autoFill(w.have, { bal: vnd(auto.w.bal) }))}</div>` : ""}
+            ${pay === "bin" ? `<p class="auto-small">${e(t.amountNote)}</p>` : ""}${err}
+            <div class="auto-actions">${lack ? btn("wallet", autoFill(w.lack, { amt: vnd(lackOf(p)) })) : btn("create", auto.busy ? t.creating : pay === "bal" ? autoFill(w.buy, { amt: vnd(p.vnd) }) : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err))
           + (Object.keys(auto.orders).length ? `<div class="auto-actions">${back}</div>` : "") + (list.length ? guide : "");
       } else {
         const o = auto.orders[auto.oid];
         if (!o) { auto.view = "list"; return autoRender(); }
         const v = { tag: autoTo(o), sent: formatCards(Number(o.sent) || 0), cards: formatCards(ordGoal(o)), time: autoClock(o.pause || 0), n: o.full || 0, amt: autoAmount(o) };
-        const head = `<p class="auto-small"><b>${e(o.usd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }) : `${formatCards(o.cards)} ${unit}`)}</b> → ${e(autoTo(o))} · ${e(auto.oid)}</p>`;
+        const head = `<p class="auto-small"><b>${e(o.usd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }) : o.vnd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: vnd(o.vnd) }) : `${formatCards(o.cards)} ${unit}`)}</b> → ${e(autoTo(o))} · ${e(auto.oid)}</p>`;
         if (o.st === "wait") {
           html = head + `<p>${e(t.payTitle)}</p>
             <div class="auto-pay">
@@ -9470,7 +9792,7 @@
             <p class="auto-small">${e(autoFill(t.autoStart, { time: autoClock((o.paidAt || 0) + 10 * 60000) }))}</p>${err}
             <div class="auto-actions">${btn("go", t.readBtn)}${back}</div>`;
         } else if (["expired", "cancel", "handled"].includes(o.st)) {
-          html = head + `<p>${e(o.st === "expired" ? t.expired : o.st === "cancel" ? t.canceled : t.rHandled)}</p><div class="auto-actions">${btn("new", t.add)}${report(auto.oid, o) || chat}${back}</div>`;
+          html = head + `<p>${e(o.st === "expired" ? t.expired : o.st === "cancel" ? t.canceled : t.rHandled)}${o.vnd && o.back ? ` ${e(`${w.k.back}: ${vnd(o.back)}`)}` : ""}</p><div class="auto-actions">${btn("new", t.add)}${report(auto.oid, o) || chat}${back}</div>`;
         } else {
           const top = o.st === "done" ? t.done : o.st === "pause" ? t.pause
             : Number(o.sent) > 0 ? t.running : o.go && realNow() - o.go < 120000 ? t.starting : t.waitPhone;
@@ -9501,7 +9823,7 @@
 
     async function autoOpen(oid, view) {
       auto.err = ""; auto.note = "";
-      if (autoUser() && !auto.loaded) await autoLoad();
+      if (autoUser()) await Promise.all([auto.loaded || autoLoad(), walletLoad()]);
       if (auto.reset) auto.view = "reset";
       else if (!autoUser()) { auto.view = "login"; auto.signup = !view && autoNewHere(); auto.next = view || ""; if (view === "review") auto.note = careT().vNeed; }
       else if (view) { auto.view = view; auto.pick = -1; }
@@ -9520,9 +9842,10 @@
       confirmCustomerEmailAndSyncMeta();
       syncCustomerChat();
       syncPushQuietly();
-      auto.orders = {}; auto.loaded = false; auto.pick = -1; auto.tag = "";
+      auto.orders = {}; auto.loaded = false; auto.pick = -1; auto.tag = ""; auto.w = null; auto.pay = ""; auto.from = "";
       try { localStorage.setItem(HAS_ACC_KEY, "1"); } catch { /* chế độ ẩn danh: lần sau mở tab Đăng ký, không sao */ }
-      await autoLoad();
+      const [r] = await Promise.all([autoApi("wallet", {}).catch(() => null), autoLoad()]);
+      if (Array.isArray(r?.data.log)) auto.w = r.data;
       auto.note = "";
       if (auto.pin4) auto.view = "pin6"; else autoNext();
       syncAccount();
@@ -9551,6 +9874,9 @@
       autoApi("acc", { lang: selectedLang }).then(r => { if (r.data.ok) try { localStorage.setItem(ACC_KEY, mark); } catch (_) {} }).catch(() => {});
     }
 
+    const walAmtErr = () => autoFill(walT().errAmt, { min: vnd(auto.w.min), max: vnd(auto.w.max) });
+    // "150000", "150.000", "150k", "150" đều hiểu là 150.000đ.
+    const walParse = x => { const n = Number(String(x).replace(/[^\d]/g, "")); return n && n < 1000 ? n * 1000 : n; };
     async function autoAction(a, f) {
       const t = autoT();
       if (a === "login") {
@@ -9636,14 +9962,24 @@
       } else if (a === "create") {
         const tag = "#" + f.tag.trim().toUpperCase().replace(/^#+/, "");
         if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return; }
-        const r = await autoApi("order", { cards: autoPkgs()[auto.pick].cards, tag, lang: selectedLang });
+        const p = autoPkgs()[auto.pick], bal = payOf(p) === "bal";
+        // Mã đơn do máy này đặt và giữ tới khi có trả lời: rớt mạng bấm lại thì không bị trừ tiền 2 lần.
+        if (bal && !auto.boid) auto.boid = "o" + Math.round(realNow()).toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
+        const r = await autoApi("order", { cards: p.cards, tag, lang: selectedLang, ...(bal ? { pay: "bal", oid: auto.boid } : {}) });
+        if (r.data.order || r.data.err) auto.boid = "";
+        if (bal) autoApi("wallet", {}).then(x => { if (Array.isArray(x.data.log)) auto.w = x.data; }).catch(() => {});
         if (!r.data.order) {
           auto.err = autoErrText(r.data.err);
           if (r.data.err === "login") { customerAuth.signOut(); auto.view = "login"; auto.signup = false; }
           return;
         }
         auto.orders[r.data.oid] = r.data.order;
-        Object.assign(auto, { oid: r.data.oid, view: "order", tag: "", pick: -1 });
+        Object.assign(auto, { oid: r.data.oid, view: "order", tag: "", pick: -1, pay: "", from: "" });
+      } else if (["topup", "claim", "untop"].includes(a)) {
+        const r = await autoApi("wallet/" + { topup: "top", claim: "claim", untop: "cancel" }[a], { amt: auto.amt, via: auto.via, lang: selectedLang });
+        if (Array.isArray(r.data.log)) { if (a === "untop") auto.w = r.data; else walletTake(r.data); }
+        else if (r.data.err === "pin6") Object.assign(auto, { pin4: true, view: "pin6", next: "wallet", note: walT().p6 });
+        else auto.err = r.data.err === "amt" ? walAmtErr() : r.status === 429 ? t.errMany : autoErrText(r.data.err);
       } else {
         const r = await autoApi({ paid: "order/check", cancel: "order/cancel", go: "order/go" }[a], { oid: auto.oid });
         if (r.data.order) auto.orders[auto.oid] = r.data.order;
@@ -9657,7 +9993,7 @@
     document.getElementById("autoClose").addEventListener("click", () => autoModal.close());
     document.getElementById("autoResumeBtn").addEventListener("click", () => autoOpen(autoResume.dataset.oid));
     wayAuto.addEventListener("click", () => {
-      if (isPreview) { statusToast.textContent = "Xem trước: khách bấm nút này để đăng nhập email + mã PIN rồi mua bằng Binance."; return; }
+      if (isPreview) { statusToast.textContent = "Xem trước: khách bấm nút này để đăng nhập email + mã PIN rồi mua bằng Binance hoặc số dư (nạp qua MoMo)."; return; }
       autoOpen();
     });
     document.getElementById("myOrdersBtn").addEventListener("click", () => {
@@ -9677,6 +10013,11 @@
     autoBody.addEventListener("input", ev => {
       const x = ev.target;
       if (x.name === "rpKind") auto.rp.kind = x.value;
+      if (x.id === "walAmt") {
+        auto.amt = walParse(x.value);
+        document.getElementById("walSee").textContent = auto.amt ? `${vnd(auto.amt)} ${getsText(auto.amt)}` : "";
+        autoBody.querySelectorAll('[data-a="amt"]').forEach(b => { const on = Number(b.dataset.v) === auto.amt; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+      }
       if (x.id === "rpText") auto.rp.text = x.value;
       if (x.id === "rvText") auto.rv.text = x.value;
       if (x.name === "rvStar") {
@@ -9710,19 +10051,40 @@
       if (a === "pin6") { Object.assign(auto, { view: "pin6", next: auto.view, note: "" }); autoRender(); return; }
       if (a === "later") { autoNext(); auto.note = ""; autoRender(); return; }
       if (a === "push") { enablePush().finally(autoRender); return; }
-      if (a === "list" || a === "new") { Object.assign(auto, { view: a, note: "", pick: -1, tag: "" }); autoRender(); return; }
+      if (a === "list" || a === "new") { Object.assign(auto, { view: a, note: "", pick: -1, tag: "", pay: "", from: "" }); autoRender(); return; }
+      if (a === "wallet") {
+        // Đang mua dở thì nhớ gói và tag, nạp xong quay lại đặt tiếp; số tiền thiếu chọn sẵn.
+        const p = auto.view === "new" && autoPkgs()[auto.pick];
+        Object.assign(auto, { from: p ? "new" : "", amt: p && p.vnd > auto.w.bal ? lackOf(p) : 0, plain: false, via: auto.w.bank ? "bank" : "momo", next: "wallet", note: "" });
+        if (auto.pin4) auto.note = walT().p6;
+        auto.view = auto.pin4 ? "pin6" : "wallet";
+        autoRender();
+        autoModal.scrollTop = 0;
+        return;
+      }
+      if (a === "resume") { Object.assign(auto, { view: "new", note: "", pay: "", from: "" }); autoRender(); return; }
+      if (a === "amt") { auto.amt = Number(b.dataset.v); autoRender(); return; }
+      if (a === "via") { auto.via = b.dataset.v; autoRender(); return; }
+      if (a === "pay") { auto.pay = b.dataset.v; autoRender(); return; }
+      if (a === "plain") { auto.plain = true; autoRender(); return; }
       if (a === "open") { Object.assign(auto, { view: "order", oid: b.dataset.v, note: "" }); autoRender(); return; }
       if (a === "pick") { auto.pick = Number(b.dataset.v); autoRender(); document.getElementById("autoTag")?.focus(); return; }
       if (a === "logout") {
         // Máy dùng chung: xóa luôn tin chat của tài khoản vừa đăng xuất khỏi khung chat.
         customerAuth.signOut();
-        Object.assign(auto, { orders: {}, loaded: false, view: "login", signup: false, note: "", pin4: false, oldPin: "" });
+        Object.assign(auto, { orders: {}, loaded: false, view: "login", signup: false, note: "", pin4: false, oldPin: "", w: null, pay: "", amt: 0, from: "", boid: "" });
         custMsgCache = null;
         renderCustomerMessages(null);
         renderAutoBar(); syncCustomerChat(); autoRender();
         return;
       }
       if (a === "cancel" && !confirm(t.cancelAsk)) return;
+      if (a === "topup" && !(auto.amt >= auto.w.min && auto.amt <= auto.w.max && auto.amt % 1000 === 0)) { auto.err = walAmtErr(); autoRender(); return; }
+      if (a === "claim" && !confirm(autoFill(walT().sentAsk, { amt: vnd(auto.w.open.amt), memo: walletMemo(auto.w.open) }))) return;
+      if (a === "create" && payOf(autoPkgs()[auto.pick]) === "bal") {
+        const p = autoPkgs()[auto.pick], tag = "#" + f.tag.toUpperCase().replace(/^#+/, "");
+        if (/^#[0-9A-Z]{3,15}$/.test(tag) && !confirm(autoFill(walT().use, { amt: vnd(p.vnd), cards: formatCards(p.cards), tag }))) return;
+      }
       auto.note = "";
       auto.busy = true;
       autoRender();
@@ -10059,7 +10421,7 @@
       return id + String(value.length).padStart(2, "0") + value;
     }
 
-    function buildVietQrPayload(bankBin, accountNo, amount, memo) {
+    function buildVietQrPayload(bankBin, accountNo, amount, memo, ref = "") {
       const account = emvField("00", "A000000727")
         + emvField("01", emvField("00", bankBin) + emvField("01", accountNo))
         + emvField("02", "QRIBFTTA");
@@ -10069,7 +10431,7 @@
         + emvField("53", "704");
       if (amount) payload += emvField("54", String(Math.round(amount)));
       payload += emvField("58", "VN");
-      if (memo) payload += emvField("62", emvField("08", memo));
+      if (memo) payload += emvField("62", ref + emvField("08", memo));
       payload += "6304";
       return payload + crc16Ccitt(payload);
     }
@@ -10441,7 +10803,7 @@
       // Câu ở đầu trang nói giá "1000 thẻ": lấy đúng gói 1000 thẻ (có gói nhỏ hơn thì gói đầu không phải 1000).
       const cheapest = [1, 2].map(c => sitePrices[c].find(p => p.cards === 1000) || sitePrices[c][0]).filter(Boolean)
         .sort((x, y) => (t.currency === "usd" ? x.usd - y.usd : x.vnd - y.vnd))[0];
-      heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true)) + (autoPkgs().length ? " " + autoT().heroAuto : "");
+      heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true)) + (autoPkgs().length ? " " + walT().mHero : "");
       heroOrderBtn.innerHTML = `<span>${escapeHtml(t.heroOrderBtn)}</span>${ico("arrowDown")}`;
       heroChatBtn.innerHTML = `${ico("chat")}<span>${escapeHtml(t.heroChatBtn)}</span>`;
 
@@ -10623,12 +10985,13 @@
     }
     admTabs.forEach(b => b.addEventListener("click", () => showAdminTab(b.dataset.tab)));
 
-    const heldState = { list: {}, seen: null, timer: 0 }; // Đơn bị ngâm (đọc mỗi 20 giây khi đang là admin)
+    const heldState = { list: {}, top: {}, seen: null, timer: 0 }; // Đơn bị ngâm, khách nạp số dư (đọc mỗi 20 giây khi đang là admin)
 
     // Số khách có tin chưa đọc + số đơn bị ngâm, hiện trên nút Chat khi bạn đang ở mục khác.
+    const topReady = () => Object.entries(heldState.top || {}).filter(([, t]) => t?.st === "claimed" && !t.dec);
     function updateChatTabBadge() {
       const badge = document.getElementById("chatTabBadge");
-      const n = Object.keys(allThreadsCache).filter(id => unreadCount(id) && !(admTab === "chat" && id === activeAdminThreadId)).length + Object.keys(heldState.list).length;
+      const n = Object.keys(allThreadsCache).filter(id => unreadCount(id) && !(admTab === "chat" && id === activeAdminThreadId)).length + Object.keys(heldState.list).length + topReady().length;
       if (isAdminMode) document.title = `${n ? `(${n}) ` : ""}Quản trị shop`;
       badge.hidden = n === 0;
       badge.textContent = String(n);
@@ -11714,7 +12077,7 @@
         case "pause": return `Tạm dừng tới ${t(o.pause)}: khách để đầy 100 lời mời (đã nhắn khách) · ${sent}/${ordGoal(o)} thẻ`;
         case "done": return `Xong ${sent}/${ordGoal(o)} thẻ lúc ${t(o.doneAt || o.at)}` + (o.full ? ` · ${o.full} acc không add được vì khách để đầy lời mời (đã tính vào đơn)` : "");
         case "expired": return "Hết hạn: khách không chuyển tiền trong 30 phút";
-        case "cancel": return o.open ? "Đang hủy: máy dừng sau farm đang làm" : `Đã hủy · đã add ${sent} thẻ` + (o.back ? ` · đã trả lại ${ordUsdt(o.back)} USDT vào số dư` : "");
+        case "cancel": return o.open ? "Đang hủy: máy dừng sau farm đang làm" : `Đã hủy · đã add ${sent} thẻ` + (o.back ? ` · đã trả lại ${o.vnd ? vnd(o.back) : `${ordUsdt(o.back)} USDT`} vào số dư` : "");
         default: return String(o.st || "");
       }
     }
@@ -11723,7 +12086,7 @@
       const e = escapeHtml;
       const who = o.src === "admin" ? (o.via === "tg" ? "Đơn bạn tạo qua Telegram" : "Đơn bạn tạo") + (o.email ? ` cho ${o.email}` : "")
         : o.src === "topup" ? `Web bán lại ${o.rsn}` + (o.hand ? " · bạn cộng / trừ tay" : o.payer ? ` · trả từ Binance "${o.payer}"` : "")
-        : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "")
+        : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "") + (o.vnd ? ` · trả bằng số dư ${vnd(o.vnd)}` : "")
         + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
       const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
         const end = j.end ? ORD_END[j.end] || j.end : "đang add";
@@ -11774,7 +12137,7 @@
       if (!b) return;
       const oid = b.dataset.oid, o = ordState.list[oid];
       if (!o || !confirm(`Hủy đơn ${formatCards(o.cards)} thẻ cho ${o.tag}? Các máy dừng add sau farm đang làm (trong khoảng 1 phút).`
-        + (o.src === "api" ? " Tiền phần thẻ chưa add tự cộng lại vào số dư của web bán lại." : o.src !== "admin" && o.st !== "wait" ? " Khách đã trả tiền: bạn tự hoàn tiền cho khách." : ""))) return;
+        + (o.src === "api" ? " Tiền phần thẻ chưa add tự cộng lại vào số dư của web bán lại." : o.src === "bal" ? " Tiền phần thẻ chưa add tự hoàn vào số dư của khách." : o.src !== "admin" && o.st !== "wait" ? " Khách đã trả tiền: bạn tự hoàn tiền cho khách." : ""))) return;
       b.disabled = true;
       try {
         // Giữ open để Worker còn thấy đơn và gỡ lệnh khỏi các máy; Worker tự đóng đơn sau đó.
@@ -12006,15 +12369,17 @@
     async function loadHeld() {
       try {
         const open = (await (await botFetch(`orders.json?orderBy="open"&equalTo=true`)).json()) || {};
+        heldState.top = (await (await botFetch("salestat/_tu.json")).json()) || {};
         const held = Object.entries(open).filter(([, o]) => o && o.st === "held");
         const near = held.length ? (await (await botFetch("salestat/_near.json")).json()) || {} : {};
         heldState.list = Object.fromEntries(held.map(([id, o]) => [id, { ...o, near: near[id] || o.near }]));
       } catch (_) { return; }
-      const ids = Object.keys(heldState.list);
-      // Có đơn ngâm mới (không tính lần tải đầu): kêu chuông như có tin nhắn mới.
+      const ids = [...Object.keys(heldState.list), ...topReady().map(([, t]) => t.id)];
+      // Có đơn ngâm / khách báo đã nạp tiền mới (không tính lần tải đầu): kêu chuông như có tin nhắn mới.
       if (heldState.seen && ids.some(id => !heldState.seen.has(id))) playLoudAdminAlert();
       heldState.seen = new Set(ids);
       renderHeld();
+      renderTopups();
       updateChatTabBadge();
     }
 
@@ -12022,8 +12387,61 @@
       clearInterval(heldState.timer);
       heldState.timer = on ? setInterval(loadHeld, 20000) : 0;
       if (on) loadHeld();
-      else { heldState.list = {}; heldState.seen = null; }
+      else { heldState.list = {}; heldState.top = {}; heldState.seen = null; }
     }
+
+    // ---------- Khách nạp số dư (MoMo / ngân hàng): duyệt, từ chối; cộng trừ tay ở cột thông tin khách ----------
+    const topCard = document.getElementById("topCard"), topList = document.getElementById("topList");
+    let topHtml = "";
+    async function topupApi(body) {
+      const r = await fetch(SHOP_NOTIFY_URL + "topup", { method: "POST", body: JSON.stringify({ token: await adminAuth.getIdToken(), ...body }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error({ gone: "Khoản này đã xử lý rồi (ở đây hoặc ở Telegram).", insufficient_balance: "Số dư của khách không đủ để trừ.", input: "Số tiền chưa đúng.", auth: "Phiên quản trị hết hạn: đăng nhập lại." }[d.err] || "Chưa làm được, thử lại sau ít phút.");
+      return d;
+    }
+    function renderTopups() {
+      const e = escapeHtml, all = Object.entries(heldState.top || {}).filter(([, t]) => t?.id && !t.dec), ready = topReady();
+      topCard.hidden = !all.length;
+      document.getElementById("topCount").textContent = ready.length ? `(${ready.length} chờ bạn duyệt)` : "";
+      const row = ([uid, t]) => `<div class="ord${t.st === "claimed" ? " open" : ""}">
+          <div class="ord-head"><span>${e(vnd(t.amt))} · NAP${e(t.code)}</span><span class="fleet-id">${t.via === "bank" ? "ngân hàng" : "MoMo"}</span></div>
+          <div class="ord-st">${e(t.email)} · ${t.st === "claimed" ? `báo đã chuyển lúc ${e(fleetTime(t.clAt))}` : `mở màn hình chuyển tiền lúc ${e(fleetTime(t.at))}, chưa báo đã chuyển`}</div>
+          <div class="fleet-tools held-tools">
+            <label class="held-done">Nhận được <input type="text" inputmode="numeric" data-amt="${e(t.id)}" value="${e(formatCards(t.amt))}" maxlength="10" size="9"></label>
+            <button type="button" class="adm-btn" data-top="ok" data-id="${e(t.id)}">✅ Đồng ý</button>
+            <button type="button" class="adm-btn ghost danger" data-top="no" data-id="${e(t.id)}">❌ Từ chối</button>
+            <button type="button" class="adm-btn ghost" data-top="chat" data-id="${e(uid)}">💬 Mở chat khách</button>
+          </div></div>`;
+      const idle = all.filter(([, t]) => t.st !== "claimed");
+      const html = ready.map(row).join("") + (idle.length ? `<details class="mx-idle"${topList.querySelector("details")?.open ? " open" : ""}><summary>${idle.length} khách đang mở màn hình chuyển tiền, chưa báo đã chuyển</summary><div class="ord-list">${idle.map(row).join("")}</div></details>` : "");
+      if (html === topHtml || topList.contains(document.activeElement) && document.activeElement.matches("input")) return;
+      topList.innerHTML = topHtml = html;
+    }
+    topList.addEventListener("click", async ev => {
+      const b = ev.target.closest("[data-top]");
+      if (!b) return;
+      const id = b.dataset.id, act = b.dataset.top;
+      if (act === "chat") {
+        care.filter = "all"; care.q = mxEl.Search.value = "";
+        openThread(id);
+        adminChatBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      const [uid, t] = Object.entries(heldState.top).find(([, x]) => x.id === id) || [], amt = walParse(topList.querySelector(`[data-amt="${id}"]`).value);
+      if (!t) return;
+      if (act === "ok" && !(amt >= 1000)) return adminSay("Số tiền chưa đúng.", true);
+      if (!confirm(act === "ok" ? `Bạn đã thấy ${vnd(amt)} của ${t.email} về tài khoản? Cộng ${vnd(amt)} vào số dư của khách ngay.` : `Từ chối khoản ${vnd(t.amt)} của ${t.email}? Khách được nhắn là shop chưa thấy tiền và gửi ảnh giao dịch.`)) return;
+      b.disabled = true;
+      try {
+        const r = await topupApi({ act, id, amt });
+        adminSay(r.dec.ok ? `Đã cộng ${vnd(r.dec.amt)} cho ${t.email}.` : `Đã từ chối khoản của ${t.email}.`);
+        delete heldState.top[uid];
+      } catch (err) { adminSay(err.message, true); }
+      b.disabled = false;
+      b.blur();
+      await loadHeld();
+      loadWal(uid);
+    });
 
     function renderHeld() {
       const e = escapeHtml, ids = Object.keys(heldState.list).sort();
