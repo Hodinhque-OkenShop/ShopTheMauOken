@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cL0KcOPmDzOi6v1vU3A3k4iZ30Gv9cbS1MS8miDhHDw=' 'sha256-gp85OeU27HmfUaFagaqtUoX2YPoFV1wl5kSyN/Sus+Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-gp85OeU27HmfUaFagaqtUoX2YPoFV1wl5kSyN/Sus+Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -2061,79 +2061,46 @@
     .rules-title .ico,
     .cat2-rules-title .ico { margin-inline-end: 0.35em; }
 
-    /* ==================== MÀN HÌNH CHỜ ==================== */
+    /* ==================== MÀN HÌNH CHỜ (cảnh loading trong clip vào farm) ==================== */
+    /* --k = 1 điểm ảnh của màn hình game 1558 x 720, phủ kín màn hình; thanh tải nằm đúng chỗ thanh tải trong game. */
     .splash {
-      position: fixed;
-      inset: 0;
-      z-index: 300;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(900px 600px at 50% 30%, #2e1065 0%, #0b0420 70%);
+      --k: max(100vw / 1558, 100vh / 720); position: fixed; inset: 0; z-index: 300; overflow: hidden; background: #70b2f4;
       transition: opacity 0.5s ease, visibility 0.5s ease;
       /* Dự phòng: nếu JS lỗi thì màn hình chờ vẫn tự tắt */
       animation: splashAutoOut 0.5s ease 4.5s forwards;
     }
-    .splash.hide {
-      opacity: 0;
-      visibility: hidden;
+    .splash.hide { opacity: 0; visibility: hidden; }
+    @keyframes splashAutoOut { to { opacity: 0; visibility: hidden; } }
+    .sp-scene { position: absolute; width: calc(1558 * var(--k)); height: calc(720 * var(--k)); top: calc(50% - 360 * var(--k)); left: calc(-1 * min(779 * var(--k) - 50vw, 225 * var(--k))); }
+    .sp-scene img { display: block; width: 100%; height: 100%; }
+    .sp-snow { position: absolute; inset: -480px 0 0; background: radial-gradient(circle at 581px 446px, rgba(255, 255, 255, 0.92) 1.7px, transparent 3.4px) 0 0 / 610px 480px, radial-gradient(circle at 470px 268px, rgba(255, 255, 255, 0.92) 1.7px, transparent 3.4px) 0 0 / 610px 480px, radial-gradient(circle at 202px 102px, rgba(255, 255, 255, 0.6) 2.2px, transparent 4.2px) 0 0 / 610px 480px, radial-gradient(circle at 495px 330px, rgba(255, 255, 255, 0.6) 2.2px, transparent 4.2px) 0 0 / 610px 480px, radial-gradient(circle at 198px 56px, rgba(255, 255, 255, 0.6) 2.2px, transparent 4.2px) 0 0 / 610px 480px, radial-gradient(circle at 318px 80px, rgba(255, 255, 255, 0.92) 1.7px, transparent 3.4px) 0 0 / 610px 480px, radial-gradient(circle at 559px 422px, rgba(255, 255, 255, 0.92) 0.8px, transparent 2.0px) 0 0 / 610px 480px, radial-gradient(circle at 50px 312px, rgba(255, 255, 255, 0.6) 2.8px, transparent 5.2px) 0 0 / 610px 480px, radial-gradient(circle at 471px 342px, rgba(255, 255, 255, 0.92) 1.7px, transparent 3.4px) 0 0 / 610px 480px, radial-gradient(circle at 169px 327px, rgba(255, 255, 255, 0.6) 2.8px, transparent 5.2px) 0 0 / 610px 480px, radial-gradient(circle at 549px 40px, rgba(255, 255, 255, 0.92) 0.8px, transparent 2.0px) 0 0 / 610px 480px, radial-gradient(circle at 44px 105px, rgba(255, 255, 255, 0.92) 0.8px, transparent 2.0px) 0 0 / 610px 480px, radial-gradient(circle at 38px 406px, rgba(255, 255, 255, 0.92) 1.1px, transparent 2.4px) 0 0 / 610px 480px, radial-gradient(circle at 342px 233px, rgba(255, 255, 255, 0.92) 1.7px, transparent 3.4px) 0 0 / 610px 480px, radial-gradient(circle at 208px 273px, rgba(255, 255, 255, 0.6) 2.2px, transparent 4.2px) 0 0 / 610px 480px, radial-gradient(circle at 309px 263px, rgba(255, 255, 255, 0.92) 1.1px, transparent 2.4px) 0 0 / 610px 480px; animation: spSnow 7s linear infinite; }
+    @keyframes spSnow { to { transform: translate3d(0, 480px, 0); } }
+    .sp-logo, .sp-cloud { display: none; }
+    .sp-bar {
+      position: absolute; left: calc(537 * var(--k)); top: calc(530 * var(--k)); width: calc(488 * var(--k)); height: calc(74 * var(--k)); padding: calc(13 * var(--k)) calc(24 * var(--k)) calc(17 * var(--k));
+      border-radius: calc(12 * var(--k)); background: linear-gradient(#c9ecfb, #8cc8ea 45%, #b5e0f0 80%, #d8f1f0); box-shadow: inset 0 0 0 calc(2 * var(--k)) #6fb3dc, 0 calc(3 * var(--k)) calc(6 * var(--k)) rgba(10, 40, 80, 0.45);
     }
-    @keyframes splashAutoOut {
-      to { opacity: 0; visibility: hidden; }
-    }
-    .splash-inner {
-      width: min(92vw, 640px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      text-align: center;
-    }
-    .splash-art {
-      width: 100%;
-      aspect-ratio: 1024 / 460;
-      object-fit: cover;
-      border-radius: 1.4rem;
-      box-shadow: 0 0 0 1px rgba(216, 180, 254, 0.35), 0 20px 60px rgba(168, 85, 247, 0.45);
-      animation: splashFloat 2.4s ease-in-out infinite alternate;
-    }
-    @keyframes splashFloat {
-      from { transform: translateY(0) scale(1); }
-      to { transform: translateY(-6px) scale(1.01); }
-    }
-    .splash-brand {
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      font-size: clamp(1rem, 3.4vw, 1.35rem);
-      background: var(--grad-text);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .splash-bar {
-      width: min(70vw, 320px);
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid var(--line);
-      overflow: hidden;
-    }
-    .splash-bar span {
-      display: block;
-      height: 100%;
-      width: 0;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #fcd34d, #f472b6, #a855f7);
-      box-shadow: 0 0 14px rgba(244, 114, 182, 0.7);
-      animation: splashFill 1.3s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
-    }
-    @keyframes splashFill {
-      to { width: 100%; }
-    }
-    .splash-text {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
+    .sp-track { height: 100%; overflow: hidden; border-radius: calc(14 * var(--k)); background: linear-gradient(#2c6f9d, #3d86b4); box-shadow: 0 0 0 calc(2 * var(--k)) #3b7da8; }
+    .sp-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(#fff08a, #fbd92f 55%, #efb51e); transform-origin: 0 50%; animation: spFill 1.3s cubic-bezier(0.3, 0.5, 0.4, 1) both; }
+    @keyframes spFill { from { transform: translate3d(-90%, 0, 0); } }
+    .sp-text { position: absolute; inset: 0; display: grid; place-items: center; color: #ffffff; font-size: calc(39 * var(--k)); font-weight: 800; line-height: 1; padding-bottom: calc(6 * var(--k)); }
+    .sp-text, .sp-brand { paint-order: stroke fill; -webkit-text-stroke: 0.16em #14202b; }
+    .sp-brand { position: absolute; left: calc(779 * var(--k) - 50vw); width: 100vw; top: calc(618 * var(--k)); margin: 0; text-align: center; color: #ffffff; font-size: calc(31 * var(--k)); font-weight: 800; line-height: 1.2; letter-spacing: 0.02em; }
+    /* Khung dọc: logo trên trời, Greg ở giữa, thanh tải trên mây. */
+    @media (max-aspect-ratio: 11/10) {
+      .splash { --k: max(62vh / 705, 100vw / 830); }
+      .sp-scene { inset: 0; width: auto; height: auto; }
+      .sp-scene img { position: absolute; top: 7vh; left: calc(50% - 414 * var(--k)); width: calc(830 * var(--k)); height: calc(770 * var(--k)); }
+      .sp-logo { display: block; position: absolute; top: 3.5vh; left: 50%; width: min(56vw, 27vh); aspect-ratio: 640 / 462; transform: translateX(-50%); background: url("assets/fx/load-logo.webp") center / contain no-repeat; }
+      .sp-cloud { --w: 64vw; display: block; position: absolute; inset: calc(67.5vh - var(--w) * 0.2) 0 0; }
+      .sp-cloud::before { content: ""; position: absolute; inset: calc(var(--w) * 0.2 + 1.5vh) 0 0; background: #fdfdff; }
+      .sp-cloud svg { position: absolute; top: 0; width: var(--w); }
+      .sp-cloud .c1 { left: -26vw; }
+      .sp-cloud .c2 { left: 60vw; top: 0.6vh; transform: scaleX(-1); }
+      .sp-cloud .c3 { left: 17vw; top: 1.6vh; }
+      .sp-bar, .sp-brand { --k: min(100vw / 560, 100vh / 1000); }
+      .sp-bar { left: calc(50% - 244 * var(--k)); top: 78vh; }
+      .sp-brand { left: 0; width: 100%; top: calc(78vh + 96 * var(--k)); color: #2c6f9d; -webkit-text-stroke: 0; }
     }
 
     /* ==================== VÀO FARM: mây bay lên + quạ lượn qua ==================== */
@@ -3134,7 +3101,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .hero-cards, .hc, .shine::after, .stock-fill::after, .stock-meter.low .stock-fill,
-      .splash-art, .season-layer .flake, .season-layer .petal {
+      .sp-snow, .season-layer .flake, .season-layer .petal {
         animation: none !important;
       }
       .season-layer { display: none; }
@@ -3145,11 +3112,13 @@
 <body>
   <!-- Màn hình chờ: chỉ hiện lần đầu mở web trong mỗi phiên -->
   <div class="splash" id="splash" aria-hidden="true">
-    <div class="splash-inner">
-      <img class="splash-art" src="assets/bg-loading.jpg" alt="">
-      <div class="splash-brand">HAY DAY THẺ MÀU SHOP</div>
-      <div class="splash-bar"><span></span></div>
-      <div class="splash-text">Đang tải · Loading · กำลังโหลด</div>
+    <div class="sp-scene">
+      <picture><source media="(max-aspect-ratio: 11/10)" srcset="assets/fx/load-tall.webp"><img src="assets/fx/load-wide.webp" alt=""></picture>
+      <div class="sp-snow"></div>
+      <div class="sp-logo"></div>
+      <div class="sp-cloud"><svg class="c1" viewBox="0 0 1494 698"><use href="#fiBig"/></svg><svg class="c2" viewBox="0 0 1494 698"><use href="#fiBig"/></svg><svg class="c3" viewBox="0 0 1494 698"><use href="#fiBig"/></svg></div>
+      <div class="sp-bar"><div class="sp-track"><i></i></div><div class="sp-text" id="spText">Đang tải...</div></div>
+      <p class="sp-brand">HAY DAY THẺ MÀU SHOP</p>
     </div>
   </div>
   <!-- Vào farm: mây phủ kín rồi bay lên, quạ lượn qua. Hình mây vẽ lại theo clip game nên nét ở mọi cỡ màn hình. -->
@@ -3167,6 +3136,7 @@
       if (sessionStorage.getItem("okenshop_splash_seen") || /[?&](admin|preview)/.test(location.search)) {
         document.getElementById("splash").remove();
       }
+      else if (!/^vi/i.test(navigator.language)) document.getElementById("spText").textContent = "Loading...";
       // Trang quản trị, khung xem trước, link đặt lại PIN, máy bật "giảm chuyển động": vào thẳng, không mây.
       if (/[?&](admin|preview|mode)\b/.test(location.search) || matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("farmIn").remove();
     } catch (e) {}
