@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-wTsomuL427saaFY3GmzKcYjDKhEjmZ32Z2TFleof/vg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-jfKd9gKV6huT9Qp/MnhMApWceQ8MrEcHuSx2d5y1u9g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -3584,6 +3584,7 @@
                     <span class="admin-chat-title">Tin nhắn</span>
                     <div class="admin-chat-actions">
                       <button type="button" class="sound-test-btn" id="soundTestBtn">🔕 Bấm để bật chuông</button>
+                      <button type="button" class="expand-chat-btn" id="viBtn" title="Tự dịch tin tiếng nước ngoài sang tiếng Việt. Khách không thấy bản dịch.">🌐 Tự dịch: Bật</button>
                       <button type="button" class="expand-chat-btn" id="adminExpandBtn">⛶ Toàn màn hình</button>
                     </div>
                   </div>
@@ -7617,7 +7618,7 @@
         || [p.email, care.nt[p.id], ...p.orders.map(([oid, o]) => `${oid} ${o.tag || ""}`), ...threadMsgs(p.id).map(([, m]) => m.text)].join("\n").toLowerCase().includes(q)));
       setHtml(adminThreadList, shown.map(p => {
         const meta = allThreadsCache[p.id]?.meta || {}, active = p.id === activeAdminThreadId, unread = p.unread && !active;
-        const preview = p.id === ORD_CH ? meta.lastMessage : p.last ? (p.last[1].sender === "admin" ? "Bạn: " : "") + (viCache.get(p.last[1].text) || p.last[1].text) : p.acc ? "Đã đăng ký, chưa nhắn tin" : "Chưa nhắn tin";
+        const preview = p.id === ORD_CH ? meta.lastMessage : p.last ? (p.last[1].sender === "admin" ? "Bạn: " : "") + (viAuto && viCache.get(p.last[1].text) || p.last[1].text) : p.acc ? "Đã đăng ký, chưa nhắn tin" : "Chưa nhắn tin";
         return `<button type="button" class="admin-thread-item${active ? " active" : ""}${unread ? " unread" : ""}${p.id === ORD_CH ? " ord-ch" : ""}" data-id="${escapeHtml(p.id)}"${active ? ' aria-current="true"' : ""}>
           ${avatarHtml(p)}
           <span class="mx-row">
@@ -7676,6 +7677,18 @@
     // Có dấu riêng của tiếng Việt, hoặc chỉ có số / mã tag / link thì khỏi dịch.
     const viNeeded = s => !/[ăđơưảạấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(s) && /\p{L}{2}/u.test(s.replace(/https?:\S+|\S+@\S+|#\w+/g, ""));
     const viWait = new Set();
+    const viBtn = document.getElementById("viBtn");
+    let viAuto = localStorage.getItem("hayday_admin_vi_off") !== "1";
+    const showViBtn = () => { viBtn.textContent = `🌐 Tự dịch: ${viAuto ? "Bật" : "Tắt"}`; viBtn.setAttribute("aria-pressed", viAuto); };
+    viBtn.addEventListener("click", () => {
+      viAuto = !viAuto;
+      localStorage.setItem("hayday_admin_vi_off", viAuto ? "0" : "1");
+      showViBtn();
+      viWait.clear();
+      adminRenderState.threadId = null; // vẽ lại cả khung chat
+      renderAdminChatUI();
+    });
+    showViBtn();
     let viTimer = 0;
     const viSeen = new IntersectionObserver(list => list.filter(x => x.isIntersecting).forEach(x => {
       viSeen.unobserve(x.target);
@@ -7685,14 +7698,14 @@
     }));
     function showVi(div) {
       const vi = viCache.get(div.viSrc), foot = div.querySelector(".chat-msg-time");
-      if (vi) {
+      if (vi && viAuto) {
         const el = document.createElement("div"), b = document.createElement("b");
         el.className = "msg-vi"; el.lang = "vi"; el.dir = "ltr";
         b.textContent = "Dịch";
         el.append(b, vi);
         div.insertBefore(el, foot);
-      } else if (vi === undefined && !foot.querySelector("a")) {
-        // Chưa tự dịch được: để link mở Google Dịch với tin này.
+      } else if (vi !== "" && !foot.querySelector("a")) {
+        // Đang tắt tự dịch hoặc chưa dịch được: để link mở Google Dịch với tin này.
         const a = document.createElement("a");
         a.href = `https://translate.google.com/?sl=auto&tl=vi&op=translate&text=${encodeURIComponent(div.viSrc)}`;
         a.target = "_blank";
@@ -7750,7 +7763,7 @@
       row.appendChild(div);
       // Tin khiếu nại: 4 dòng đầu đã có tiếng Việt, chỉ dịch lời khách viết thêm.
       const src = m.media || p.id === ORD_CH ? "" : /^⚠️ KHIẾU NẠI/.test(m.text || "") ? m.text.split("\n").slice(4).join("\n") : m.text || "";
-      if (viNeeded(src)) { div.viSrc = src; if (viCache.has(src)) showVi(div); else viSeen.observe(div); }
+      if (viNeeded(src)) { div.viSrc = src; if (!viAuto || viCache.has(src)) showVi(div); else viSeen.observe(div); }
       return row;
     }
 
@@ -12275,7 +12288,8 @@
         : `Vòng chạy của mỗi máy: ${botLast(prep.from)} → chuẩn bị (${prep.name}) → ${botLast(prep.to)} → add khách (${add.name}) → `
           + `${botLast(add.to)} → nghỉ ${String(fleetCool.value).replace(".", ",")} giờ → ${botLast(prep.from)}.\n`
           + `Farm đã add từ lần reset trước mà đủ thẻ lại thì vào ${FLEET_WAIT_DIR}, tới ${fleetReset.value}:00 giờ Việt Nam thì về ${botLast(prep.to)}.\n`
-          + "Thư mục của từng bước sửa trong chế độ ở mục 🤖 Bot.";
+          + "Thư mục của từng bước sửa trong chế độ ở mục 🤖 Bot.\n"
+          + "Đây là vòng của nhóm 1. Nhóm 2 cài ở ô 🌙 Việc lúc Bot rảnh ngay bên dưới, dùng chung 2 chế độ, giờ nghỉ và giờ reset ở ô này.";
     }
 
     // Ghi vào bot/<key>/ctl nhiều chỗ một lần, ví dụ { "<id>/on": true }.
