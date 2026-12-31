@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-jfKd9gKV6huT9Qp/MnhMApWceQ8MrEcHuSx2d5y1u9g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-EXe3vYD10iAOO+AgDo2/xuhUivptK2XggMjqvtoXa38='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -3076,7 +3076,31 @@
       background: rgba(255, 255, 255, 0.06); color: var(--text); font: inherit; font-size: 0.9rem;
     }
     .fleet-form select option { color: #111827; }
-    .fleet-flow, .auto-plan { white-space: pre-line; }
+    .auto-plan { white-space: pre-line; }
+    /* Mục Máy → Nhóm acc */
+    .fleet-seg { align-self: flex-start; }
+    .fleet-seg .adm-seg-btn { padding: 0.6rem 0.95rem; font-size: 0.9rem; }
+    .fleet-view, .grp-list { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+    .fleet-view[hidden], .ord-g2[hidden] { display: none; }
+    .grp.on { border-color: rgba(74, 222, 128, 0.55); }
+    .grp h4 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--text); }
+    .grp h5 { margin: 0.35rem 0 0; padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.86rem; font-weight: 800; color: var(--violet-soft); }
+    .grp .fleet-form { align-items: start; }
+    .grp .bot-field > span { min-height: 1.25em; }
+    .grp [aria-invalid="true"] { border-color: #f87171; }
+    .grp-err { font-size: 0.78rem; font-weight: 700; color: #fca5a5; }
+    .grp-err:empty { display: none; }
+    .grp .grp-how { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
+    .grp-mode { display: flex; gap: 0.4rem; }
+    .grp-mode select { min-width: 0; }
+    .grp-bars { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+    .grp-add { justify-content: flex-start; }
+    .grp-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: flex-end; padding: 0.7rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: #140a2e; }
+    .grp-bar .fleet-warn { margin: 0; flex: 1 1 15rem; }
+    @media (min-width: 900px) { .grp .grp-way { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .grp .grp-num { grid-template-columns: 1fr 1fr; align-items: end; } }
+    .grp-bar .ok { color: #86efac; }
+    .bot-sec { margin: 0.5rem 0 0; font-size: 0.9rem; font-weight: 800; color: #f5d0fe; }
     .fleet-warn { margin: 0.45rem 0 0; font-size: 0.85rem; font-weight: 700; color: #fcd34d; }
     .fleet-warn:empty { display: none; }
     .ord-list { display: grid; gap: 0.5rem; }
@@ -3447,10 +3471,10 @@
                   <div class="adm-card-title">⚙️ Chế độ bot <span class="adm-count" id="botModesCount"></span></div>
                   <div class="adm-actions">
                     <button type="button" class="adm-btn ghost" id="botImportBtn" disabled>Dán từ APK</button>
-                    <button type="button" class="save-token-btn" id="botAddModeBtn" disabled>+ Thêm chế độ</button>
+                    <button type="button" class="save-token-btn" id="botAddModeBtn" disabled>+ Thêm chế độ tay</button>
                   </div>
                 </div>
-                <p class="adm-hint">Mỗi chế độ là một bộ cài đặt, giống bảng “Sửa chế độ” trong APK. Bấm vào một chế độ để sửa.</p>
+                <p class="adm-hint">Mỗi chế độ là một bộ cài đặt, dùng chung cho mọi máy. Bấm vào một chế độ để sửa.</p>
                 <div class="bot-import" id="botImportBox" hidden>
                   <p class="adm-hint">Trên máy chưa có mã đồng bộ, mở APK và bấm <b>Xuất</b>. Trên LDPlayer nội dung tự chép sang máy tính: dán vào ô dưới rồi bấm <b>Nhập</b>. Chế độ trùng tên sẽ được thay.</p>
                   <textarea class="admin-token-input bot-import-text" id="botImportText" rows="4" spellcheck="false" placeholder='{"app":"VoucherBotElite","modes":[…]}'></textarea>
@@ -3505,10 +3529,15 @@
 
             <div class="adm-page" data-page="fleet">
               <p class="adm-guide">Quản lý các cloud phone chạy <b>VoucherBotElite</b>. Máy nào <b>Bật</b> thì chạy liên tục: chuẩn bị farm và nhận lệnh add khách. Bấm <b>Tắt</b> thì máy làm xong farm đang dở rồi dừng.</p>
+              <div class="adm-seg fleet-seg" id="fleetSeg" role="group" aria-label="Phần của mục Máy">
+                <button type="button" class="adm-seg-btn active" data-v="dev" aria-pressed="true">📱 Các máy <span id="fleetCount"></span></button>
+                <button type="button" class="adm-seg-btn" data-v="grp" aria-pressed="false">🗂 Nhóm acc <span id="grpCount"></span></button>
+              </div>
               <div class="adm-toast warn" id="fleetMsg" role="status" aria-live="polite"></div>
+              <div class="fleet-view" id="fleetDevView">
               <div class="adm-card">
                 <div class="adm-card-head">
-                  <div class="adm-card-title">📱 Cloud phone <span class="adm-count" id="fleetCount"></span></div>
+                  <div class="adm-card-title">📱 Cloud phone</div>
                   <div class="adm-actions">
                     <button type="button" class="adm-btn ghost" id="fleetAllOff" disabled>Tắt hết</button>
                     <button type="button" class="save-token-btn" id="fleetAllOn" disabled>Bật hết</button>
@@ -3520,49 +3549,31 @@
               </div>
 
               <div class="adm-card">
-                <div class="adm-card-title">🔁 Cài đặt chạy liên tục (dùng chung cho mọi máy)</div>
-                <form class="fleet-form" id="fleetContForm" novalidate>
-                  <label class="bot-field">Chế độ chuẩn bị farm<select id="fleetPrep"></select></label>
-                  <label class="bot-field">Chế độ add khách<select id="fleetAdd"></select></label>
-                  <label class="bot-field">Farm đã add nghỉ bao lâu rồi mới chuẩn bị lại (giờ)<input type="number" id="fleetCool" min="0.1" max="48" step="any" value="4.5"></label>
-                  <label class="bot-field">Giờ reset mỗi ngày (giờ Việt Nam)<input type="number" id="fleetReset" min="0" max="23" step="1" value="7"></label>
-                  <button type="submit" class="save-token-btn" id="fleetContSave" disabled>Lưu cài đặt</button>
-                </form>
-                <p class="adm-hint fleet-flow" id="fleetFlow"></p>
-              </div>
-
-              <div class="adm-card">
-                <div class="adm-card-title">🌙 Việc lúc Bot rảnh</div>
-                <p class="adm-hint">Nhóm 1 (acc lv24 và lv25) đi hết một vòng thì máy làm các việc dưới đây, mỗi lần một farm. Có đơn của khách là quay lại add ngay sau farm đang làm. Sau này thêm việc khác (tạo acc, up level) thì cũng nằm ở đây.</p>
-                <form id="idleForm" novalidate>
-                  <label class="ord-g2"><input type="checkbox" id="idleOn"> <b>1. Nhóm 2: acc lv25 → lv34</b></label>
-                  <div class="fleet-form idle-form">
-                    <label class="bot-field">Lấy acc từ<input type="text" id="idleP" maxlength="60" autocomplete="off" spellcheck="false"></label>
-                    <label class="bot-field">Đủ 3 thẻ thì chuyển sang<input type="text" id="idleD" maxlength="60" autocomplete="off" spellcheck="false"></label>
-                    <label class="bot-field">Add xong thì chuyển sang<input type="text" id="idleC" maxlength="60" autocomplete="off" spellcheck="false"></label>
-                    <label class="bot-field">Hết giờ nghỉ thì quay về<input type="text" id="idleB" maxlength="60" autocomplete="off" spellcheck="false"></label>
-                    <label class="bot-field">Đủ thẻ mà chưa reset thì chờ ở<input type="text" id="idleW" maxlength="60" autocomplete="off" spellcheck="false"></label>
-                    <label class="bot-field">Nhóm 1 nghỉ mấy phút giữa 2 vòng<input type="number" id="idleRest" min="1" max="1440" step="1"></label>
-                    <label class="bot-field">Giảm cho khách lẻ (%)<input type="number" id="idleOff" min="0" max="90" step="1"></label>
-                    <label class="bot-field">Giảm cho web bán lại (%)<input type="number" id="idleRs" min="0" max="90" step="1"></label>
-                    <button type="submit" class="save-token-btn" id="idleSave" disabled>Lưu</button>
-                  </div>
-                </form>
-                <p class="adm-hint fleet-flow" id="idleFlow"></p>
-              </div>
-
-              <div class="adm-card">
                 <div class="adm-card-title">🧪 Add thử</div>
                 <p class="adm-hint">Gửi một lệnh add cho 1 máy để thử phần add khách. Máy phải đang <b>Bật</b>. Mỗi farm add 3 thẻ nên có thể dư tối đa 2 thẻ. Tiến độ hiện ở ô của máy đó.</p>
                 <form class="fleet-form" id="fleetJobForm" novalidate>
                   <label class="bot-field">Máy<select id="fleetJobDev"></select></label>
+                  <label class="bot-field">Lấy thẻ của<select id="fleetJobG"></select></label>
                   <label class="bot-field">Mã tag nhận thẻ<input type="text" id="fleetJobTag" placeholder="#9RRU0ULC0" autocomplete="off" spellcheck="false" maxlength="16"></label>
                   <label class="bot-field">Số thẻ<input type="number" id="fleetJobCount" min="1" max="30000" step="1" value="3"></label>
                   <button type="submit" class="save-token-btn" id="fleetJobGo" disabled>Gửi lệnh add</button>
                 </form>
                 <p class="fleet-warn" id="fleetJobWarn" role="status"></p>
               </div>
+              </div>
 
+              <form class="fleet-view" id="grpForm" novalidate hidden>
+                <p class="adm-hint">Mỗi nhóm là một bộ acc riêng, có thư mục riêng và cách làm riêng. Máy làm hết một vòng nhóm 1 rồi mới tới các nhóm sau, luân phiên mỗi nhóm một farm. Có đơn của khách thì máy add ngay sau farm đang làm. Thẻ cũng bán nhóm 1 trước, thiếu mới tới nhóm 2, rồi nhóm 3.</p>
+                <div class="grp-list" id="grpList"></div>
+                <div class="adm-actions grp-add"><button type="button" class="adm-btn ghost" id="grpAdd">+ Thêm nhóm</button></div>
+                <div class="grp-bar" id="grpBar">
+                  <p class="fleet-warn" id="grpMsg" role="status" aria-live="polite"></p>
+                  <div class="adm-actions">
+                    <button type="button" class="adm-btn ghost" id="grpUndo">Bỏ thay đổi</button>
+                    <button type="submit" class="save-token-btn" id="grpSave">Lưu cài đặt nhóm</button>
+                  </div>
+                </div>
+              </form>
             </div>
 
             <div class="adm-page active" data-page="chat">
@@ -3630,7 +3641,7 @@
                   <label class="bot-field">Khách trả (đ, hoặc thêm $)<input type="text" id="ordGot" maxlength="14" autocomplete="off" placeholder="250.000 hoặc 10$"></label>
                   <button type="submit" class="save-token-btn" id="ordGo">Tạo đơn</button>
                 </form>
-                <label class="ord-g2"><input type="checkbox" id="ordG2"> <span id="ordG2Text">Khách chịu nhận cả acc lv25 → lv34 khi thẻ lv24–lv25 không đủ</span></label>
+                <label class="ord-g2" id="ordG2Row" hidden><input type="checkbox" id="ordG2"> <span id="ordG2Text"></span></label>
                 <p class="mx-for" id="ordFor" hidden>Đơn cho khách: <b></b> <button type="button" class="adm-btn ghost">✕ Bỏ gắn</button></p>
                 <p class="adm-hint auto-plan" id="ordPlan"></p>
                 <p class="fleet-warn" id="ordMsg" role="status"></p>
@@ -4046,16 +4057,29 @@
     }
 
     let sitePrices = defaultPrices();
-    // Hai nhóm acc: 1 = lv24 và lv25, 2 = lv25 → lv34 (Bot chuẩn bị lúc rảnh). Worker /stock báo số thẻ từng nhóm. Nhóm 1 không
-    // đủ cho gói khách chọn thì gói đó dùng cả nhóm 2: giảm off %, khách phải tick đồng ý nhận acc lv25 → lv34 mới đặt được.
-    let lvl = null;      // { g1, g2, off }; null = chưa biết: bán như thường, Worker kiểm tra lại lúc đặt
+    // Nhóm acc: 1 = lv24 và lv25, từ nhóm 2 do admin cài ở tab Máy. Worker /stock báo số thẻ từng nhóm. Nhóm 1 không đủ cho gói
+    // khách chọn thì gói đó dùng thêm nhóm 2, rồi nhóm 3…: giảm giá cả đơn, khách phải tick đồng ý nhận các acc đó mới đặt được.
+    let lvl = null;      // { g1, lv: [{ g, n, lo, hi, off, bars }] }; null = chưa biết: bán như thường, Worker kiểm tra lại lúc đặt
     const g2Warn = document.getElementById("g2Warn");
     let g2ok = false;    // khách đã tick ở ô chọn gói trên trang (cửa sổ mua dùng auto.g2ok)
     const ordEach = per => Math.ceil(per / 3) * 3;
-    const lvlOf = goal => !lvl || lvl.g1 >= goal || lvl.g1 + lvl.g2 < goal ? 1 : 2;
+    // Giống mixOf trong Worker: đơn dùng tới nhóm k thì gồm mọi nhóm 2..k, giảm theo mức cao nhất.
+    function mixOf(k) {
+      const a = lvl.lv.filter(x => x.g <= k);
+      return { g: k, a, off: Math.max(0, ...a.map(x => x.off)), bars: ["silver", "gold", "plat", "coal", "iron"].filter(b => a.some(x => x.bars.includes(b))) };
+    }
+    // Cần tới nhóm nào mới đủ goal thẻ; null = nhóm 1 đủ, hoặc cộng hết vẫn thiếu.
+    function mixFor(goal) {
+      let sum = lvl ? lvl.g1 : goal;
+      if (sum >= goal) return null;
+      const x = lvl.lv.find(x => (sum += x.n) >= goal);
+      return x ? mixOf(x.g) : null;
+    }
     // Giống offPkg trong Worker.
-    const priceOf = p => lvlOf(p.auto ? Math.max(p.cards, p.auto.m * ordEach(p.auto.per)) : p.cards) === 1 ? p
-      : { ...p, usd: Math.max(0.01, Math.round(p.usd * (100 - lvl.off)) / 100), vnd: Math.round(p.vnd * (100 - lvl.off) / 1000) * 10, g2: true, usd0: p.usd, vnd0: p.vnd };
+    const priceOf = p => {
+      const mix = mixFor(p.auto ? Math.max(p.cards, p.auto.m * ordEach(p.auto.per)) : p.cards);
+      return mix ? { ...p, usd: Math.max(0.01, Math.round(p.usd * (100 - mix.off)) / 100), vnd: Math.round(p.vnd * (100 - mix.off) / 1000) * 10, g2: mix.g, mix, usd0: p.usd, vnd0: p.vnd } : p;
+    };
     const pkgsOf = cat => cat === 1 ? sitePrices[1].map(priceOf) : sitePrices[cat];
     let selectedPkg = 0;
     let pkgPicked = false; // phần 2: khách bấm chọn gói rồi mới hiện ô mã tag và nút nhắn shop
@@ -5755,68 +5779,87 @@
       return `${amount.toLocaleString("vi-VN")}đ`;
     }
 
-    // Chữ cho 2 nhóm acc. {n} = số thẻ, {off} = phần trăm giảm.
+    // Chữ cho các nhóm acc. {lv} = level các nhóm (ghép từ one), {bars} = các thỏi cần chuẩn bị (tên trong bar), {off} = phần trăm giảm.
     const G2_I18N = {
-      vi: { l1: "Thẻ lv24 và lv25 (lv24 80%)", l2: "Thẻ lv25 → lv34", title: "Gói này có cả acc lv25 → lv34",
-        why: "Thẻ lv24 và lv25 không đủ cho gói này nên shop add thêm acc lv25 → lv34 và giảm {off}% cả đơn.",
-        bars: "Acc lv25 → lv34 có đơn cần thỏi vàng, thỏi bạch kim, thỏi than, thỏi sắt. Bạn chuẩn bị thêm các thỏi này trước khi đặt nhé.",
+      vi: { one: "lv{lo} → lv{hi}", bar: { silver: "thỏi bạc", gold: "thỏi vàng", plat: "thỏi bạch kim", coal: "thỏi than", iron: "thỏi sắt" },
+        l1: "Thẻ lv24 và lv25 (lv24 80%)", l2: "Thẻ {lv}", title: "Gói này có cả acc {lv}",
+        why: "Thẻ lv24 và lv25 không đủ cho gói này nên shop add thêm acc {lv} và giảm {off}% cả đơn.",
+        bars: "Acc {lv} có đơn cần {bars}. Bạn chuẩn bị thêm các thỏi này trước khi đặt nhé.",
         low: "Farm level thấp chưa làm được các thỏi này thì nên chờ khi có lại thẻ lv24 và lv25.",
-        ok: "Mình đã đọc và đồng ý nhận acc lv25 → lv34", need: "Bạn đọc lưu ý về acc lv25 → lv34 rồi tick ô đồng ý trước khi đặt nhé.",
+        ok: "Mình đã đọc và đồng ý nhận acc {lv}", need: "Bạn đọc lưu ý về acc {lv} rồi tick ô đồng ý trước khi đặt nhé.",
         changed: "Số thẻ của shop vừa thay đổi. Bạn xem lại loại acc và giá rồi bấm lại nhé." },
-      en: { l1: "lv24 and lv25 vouchers (80% lv24)", l2: "lv25 → lv34 vouchers", title: "This package includes lv25 → lv34 accounts",
-        why: "There are not enough lv24 and lv25 vouchers for this package, so the shop also adds lv25 → lv34 accounts and takes {off}% off the whole order.",
-        bars: "Some orders on lv25 → lv34 accounts need gold bars, platinum bars, refined coal and iron bars. Please prepare extra bars before you order.",
+      en: { one: "lv{lo} → lv{hi}", bar: { silver: "silver bars", gold: "gold bars", plat: "platinum bars", coal: "refined coal", iron: "iron bars" },
+        l1: "lv24 and lv25 vouchers (80% lv24)", l2: "{lv} vouchers", title: "This package includes {lv} accounts",
+        why: "There are not enough lv24 and lv25 vouchers for this package, so the shop also adds {lv} accounts and takes {off}% off the whole order.",
+        bars: "Some orders on {lv} accounts need {bars}. Please prepare extra bars before you order.",
         low: "If your farm level is too low to make these bars, please wait until lv24 and lv25 vouchers are back.",
-        ok: "I have read this and agree to get lv25 → lv34 accounts", need: "Please read the note about lv25 → lv34 accounts and tick the box before you order.",
+        ok: "I have read this and agree to get {lv} accounts", need: "Please read the note about {lv} accounts and tick the box before you order.",
         changed: "The shop's stock just changed. Check the account level and price, then try again." },
-      th: { l1: "vouchers lv24 และ lv25 (lv24 80%)", l2: "vouchers lv25 → lv34", title: "แพ็กนี้มีบัญชี lv25 → lv34 รวมอยู่ด้วย",
-        why: "vouchers lv24 และ lv25 มีไม่พอสำหรับแพ็กนี้ ร้านจึงเพิ่มบัญชี lv25 → lv34 และลดราคาทั้งออเดอร์ {off}%",
-        bars: "ออเดอร์บางรายการของบัญชี lv25 → lv34 ต้องใช้แท่งทอง แท่งแพลทินัม ถ่านหินบริสุทธิ์ และแท่งเหล็ก กรุณาเตรียมเพิ่มก่อนสั่งซื้อ",
+      th: { one: "lv{lo} → lv{hi}", bar: { silver: "แท่งเงิน", gold: "แท่งทอง", plat: "แท่งแพลทินัม", coal: "ถ่านหินบริสุทธิ์", iron: "แท่งเหล็ก" },
+        l1: "vouchers lv24 และ lv25 (lv24 80%)", l2: "vouchers {lv}", title: "แพ็กนี้มีบัญชี {lv} รวมอยู่ด้วย",
+        why: "vouchers lv24 และ lv25 มีไม่พอสำหรับแพ็กนี้ ร้านจึงเพิ่มบัญชี {lv} และลดราคาทั้งออเดอร์ {off}%",
+        bars: "ออเดอร์บางรายการของบัญชี {lv} ต้องใช้ {bars} กรุณาเตรียมเพิ่มก่อนสั่งซื้อ",
         low: "ถ้าเลเวลฟาร์มของคุณยังทำแท่งเหล่านี้ไม่ได้ ควรรอจนกว่าจะมี vouchers lv24 และ lv25 อีกครั้ง",
-        ok: "ฉันอ่านแล้วและยอมรับบัญชี lv25 → lv34", need: "กรุณาอ่านหมายเหตุเรื่องบัญชี lv25 → lv34 และติ๊กช่องยอมรับก่อนสั่งซื้อ",
+        ok: "ฉันอ่านแล้วและยอมรับบัญชี {lv}", need: "กรุณาอ่านหมายเหตุเรื่องบัญชี {lv} และติ๊กช่องยอมรับก่อนสั่งซื้อ",
         changed: "จำนวน vouchers ของร้านเพิ่งเปลี่ยน ตรวจสอบเลเวลบัญชีและราคาแล้วลองกดใหม่" },
-      ar: { l1: "قسائم المستوى 24 و25 (80% مستوى 24)", l2: "قسائم المستوى 25 إلى 34", title: "هذه الباقة تشمل حسابات من المستوى 25 إلى 34",
-        why: "قسائم المستوى 24 و25 لا تكفي لهذه الباقة، لذلك يضيف المتجر حسابات من المستوى 25 إلى 34 مع خصم {off}% على الطلب كاملًا.",
-        bars: "بعض طلبات الحسابات من المستوى 25 إلى 34 تحتاج إلى سبائك ذهب وسبائك بلاتين وفحم مكرر وسبائك حديد. يرجى تجهيز سبائك إضافية قبل الطلب.",
+      ar: { one: "{lo} إلى {hi}", bar: { silver: "سبائك فضة", gold: "سبائك ذهب", plat: "سبائك بلاتين", coal: "فحم مكرر", iron: "سبائك حديد" },
+        l1: "قسائم المستوى 24 و25 (80% مستوى 24)", l2: "قسائم المستوى {lv}", title: "هذه الباقة تشمل حسابات من المستوى {lv}",
+        why: "قسائم المستوى 24 و25 لا تكفي لهذه الباقة، لذلك يضيف المتجر حسابات من المستوى {lv} مع خصم {off}% على الطلب كاملًا.",
+        bars: "بعض طلبات الحسابات من المستوى {lv} تحتاج إلى {bars}. يرجى تجهيز سبائك إضافية قبل الطلب.",
         low: "إذا كان مستوى مزرعتك لا يسمح بصنع هذه السبائك، فانتظر حتى تتوفر قسائم المستوى 24 و25 من جديد.",
-        ok: "قرأت الملاحظة وأوافق على حسابات من المستوى 25 إلى 34", need: "يرجى قراءة الملاحظة عن حسابات المستوى 25 إلى 34 ووضع علامة الموافقة قبل الطلب.",
+        ok: "قرأت الملاحظة وأوافق على حسابات من المستوى {lv}", need: "يرجى قراءة الملاحظة عن حسابات المستوى {lv} ووضع علامة الموافقة قبل الطلب.",
         changed: "تغيّر مخزون المتجر للتو. راجع مستوى الحسابات والسعر ثم حاول مجددًا." },
-      km: { l1: "vouchers lv24 និង lv25 (lv24 80%)", l2: "vouchers lv25 → lv34", title: "កញ្ចប់នេះមានគណនី lv25 → lv34 ផងដែរ",
-        why: "vouchers lv24 និង lv25 មិនគ្រប់សម្រាប់កញ្ចប់នេះទេ ដូច្នេះហាងបន្ថែមគណនី lv25 → lv34 ហើយបញ្ចុះតម្លៃ {off}% លើការបញ្ជាទិញទាំងមូល។",
-        bars: "ការបញ្ជាខ្លះរបស់គណនី lv25 → lv34 ត្រូវការដុំមាស ដុំប្លាទីន ធ្យូងថ្មចម្រាញ់ និងដុំដែក។ សូមរៀបចំបន្ថែមមុនពេលបញ្ជាទិញ។",
+      km: { one: "lv{lo} → lv{hi}", bar: { silver: "ដុំប្រាក់", gold: "ដុំមាស", plat: "ដុំប្លាទីន", coal: "ធ្យូងថ្មចម្រាញ់", iron: "ដុំដែក" },
+        l1: "vouchers lv24 និង lv25 (lv24 80%)", l2: "vouchers {lv}", title: "កញ្ចប់នេះមានគណនី {lv} ផងដែរ",
+        why: "vouchers lv24 និង lv25 មិនគ្រប់សម្រាប់កញ្ចប់នេះទេ ដូច្នេះហាងបន្ថែមគណនី {lv} ហើយបញ្ចុះតម្លៃ {off}% លើការបញ្ជាទិញទាំងមូល។",
+        bars: "ការបញ្ជាខ្លះរបស់គណនី {lv} ត្រូវការ{bars}។ សូមរៀបចំបន្ថែមមុនពេលបញ្ជាទិញ។",
         low: "បើកម្រិតកសិដ្ឋានរបស់អ្នកទាប មិនទាន់ធ្វើដុំទាំងនេះបាន សូមរង់ចាំ vouchers lv24 និង lv25 មានឡើងវិញ។",
-        ok: "ខ្ញុំបានអាន ហើយយល់ព្រមទទួលគណនី lv25 → lv34", need: "សូមអានកំណត់ចំណាំអំពីគណនី lv25 → lv34 ហើយធីកប្រអប់យល់ព្រមមុនពេលបញ្ជាទិញ។",
+        ok: "ខ្ញុំបានអាន ហើយយល់ព្រមទទួលគណនី {lv}", need: "សូមអានកំណត់ចំណាំអំពីគណនី {lv} ហើយធីកប្រអប់យល់ព្រមមុនពេលបញ្ជាទិញ។",
         changed: "ចំនួន vouchers របស់ហាងទើបតែផ្លាស់ប្ដូរ។ សូមពិនិត្យកម្រិតគណនី និងតម្លៃ រួចចុចម្ដងទៀត។" },
-      id: { l1: "Vouchers lv24 dan lv25 (lv24 80%)", l2: "Vouchers lv25 → lv34", title: "Paket ini termasuk akun lv25 → lv34",
-        why: "Vouchers lv24 dan lv25 tidak cukup untuk paket ini, jadi toko juga menambahkan akun lv25 → lv34 dan memberi diskon {off}% untuk seluruh pesanan.",
-        bars: "Sebagian pesanan di akun lv25 → lv34 butuh batang emas, batang platinum, batu bara olahan, dan batang besi. Siapkan batang tambahan sebelum memesan.",
+      id: { one: "lv{lo} → lv{hi}", bar: { silver: "batang perak", gold: "batang emas", plat: "batang platinum", coal: "batu bara olahan", iron: "batang besi" },
+        l1: "Vouchers lv24 dan lv25 (lv24 80%)", l2: "Vouchers {lv}", title: "Paket ini termasuk akun {lv}",
+        why: "Vouchers lv24 dan lv25 tidak cukup untuk paket ini, jadi toko juga menambahkan akun {lv} dan memberi diskon {off}% untuk seluruh pesanan.",
+        bars: "Sebagian pesanan di akun {lv} butuh {bars}. Siapkan batang tambahan sebelum memesan.",
         low: "Jika level kebunmu belum bisa membuat batang ini, sebaiknya tunggu sampai vouchers lv24 dan lv25 ada lagi.",
-        ok: "Saya sudah membaca dan setuju menerima akun lv25 → lv34", need: "Baca catatan tentang akun lv25 → lv34 dan centang kotaknya sebelum memesan.",
+        ok: "Saya sudah membaca dan setuju menerima akun {lv}", need: "Baca catatan tentang akun {lv} dan centang kotaknya sebelum memesan.",
         changed: "Stok toko baru saja berubah. Periksa level akun dan harganya, lalu coba lagi." },
-      fil: { l1: "Vouchers na lv24 at lv25 (80% lv24)", l2: "Vouchers na lv25 → lv34", title: "May kasamang lv25 → lv34 accounts ang package na ito",
-        why: "Kulang ang lv24 at lv25 vouchers para sa package na ito, kaya magdadagdag ang shop ng lv25 → lv34 accounts at may {off}% bawas sa buong order.",
-        bars: "May mga order sa lv25 → lv34 accounts na kailangan ng gold bars, platinum bars, refined coal at iron bars. Maghanda ng dagdag na bars bago mag-order.",
+      fil: { one: "lv{lo} → lv{hi}", bar: { silver: "silver bars", gold: "gold bars", plat: "platinum bars", coal: "refined coal", iron: "iron bars" },
+        l1: "Vouchers na lv24 at lv25 (80% lv24)", l2: "Vouchers na {lv}", title: "May kasamang {lv} accounts ang package na ito",
+        why: "Kulang ang lv24 at lv25 vouchers para sa package na ito, kaya magdadagdag ang shop ng {lv} accounts at may {off}% bawas sa buong order.",
+        bars: "May mga order sa {lv} accounts na kailangan ng {bars}. Maghanda ng dagdag na bars bago mag-order.",
         low: "Kung mababa pa ang level ng farm mo at hindi pa makagawa ng mga bar na ito, hintayin munang bumalik ang lv24 at lv25 vouchers.",
-        ok: "Nabasa ko ito at pumapayag ako sa lv25 → lv34 accounts", need: "Basahin ang paalala tungkol sa lv25 → lv34 accounts at i-tick ang box bago mag-order.",
+        ok: "Nabasa ko ito at pumapayag ako sa {lv} accounts", need: "Basahin ang paalala tungkol sa {lv} accounts at i-tick ang box bago mag-order.",
         changed: "Kakabago lang ng stock ng shop. Tingnan muli ang level ng accounts at presyo, saka subukan ulit." },
-      "zh-CN": { l1: "24 级和 25 级礼券（24 级占 80%）", l2: "25 → 34 级礼券", title: "此套餐包含 25 → 34 级账号",
-        why: "24 级和 25 级礼券不够这个套餐，店铺会加入 25 → 34 级账号，整单优惠 {off}%。",
-        bars: "25 → 34 级账号的部分订单需要金条、铂金条、精煤和铁条，下单前请多准备一些。",
+      "zh-CN": { one: "{lo} → {hi} 级", bar: { silver: "银条", gold: "金条", plat: "铂金条", coal: "精煤", iron: "铁条" },
+        l1: "24 级和 25 级礼券（24 级占 80%）", l2: "{lv}礼券", title: "此套餐包含 {lv}账号",
+        why: "24 级和 25 级礼券不够这个套餐，店铺会加入 {lv}账号，整单优惠 {off}%。",
+        bars: "{lv}账号的部分订单需要{bars}，下单前请多准备一些。",
         low: "如果您的农场等级较低，还不能制作这些材料，建议等 24 级和 25 级礼券补货后再买。",
-        ok: "我已阅读并同意接收 25 → 34 级账号", need: "请先阅读 25 → 34 级账号的说明并勾选同意，再下单。",
+        ok: "我已阅读并同意接收 {lv}账号", need: "请先阅读 {lv}账号的说明并勾选同意，再下单。",
         changed: "店铺的礼券数量刚刚变化。请确认账号等级和价格后再试。" },
-      "zh-TW": { l1: "24 級和 25 級禮券（24 級占 80%）", l2: "25 → 34 級禮券", title: "此方案包含 25 → 34 級帳號",
-        why: "24 級和 25 級禮券不夠這個方案，店家會加入 25 → 34 級帳號，整筆訂單優惠 {off}%。",
-        bars: "25 → 34 級帳號的部分訂單需要金條、鉑金條、精煤和鐵條，下單前請多準備一些。",
+      "zh-TW": { one: "{lo} → {hi} 級", bar: { silver: "銀條", gold: "金條", plat: "鉑金條", coal: "精煤", iron: "鐵條" },
+        l1: "24 級和 25 級禮券（24 級占 80%）", l2: "{lv}禮券", title: "此方案包含 {lv}帳號",
+        why: "24 級和 25 級禮券不夠這個方案，店家會加入 {lv}帳號，整筆訂單優惠 {off}%。",
+        bars: "{lv}帳號的部分訂單需要{bars}，下單前請多準備一些。",
         low: "如果您的農場等級較低，還不能製作這些材料，建議等 24 級和 25 級禮券補貨後再買。",
-        ok: "我已閱讀並同意接收 25 → 34 級帳號", need: "請先閱讀 25 → 34 級帳號的說明並勾選同意，再下單。",
+        ok: "我已閱讀並同意接收 {lv}帳號", need: "請先閱讀 {lv}帳號的說明並勾選同意，再下單。",
         changed: "店家的禮券數量剛剛變動。請確認帳號等級和價格後再試。" }
     };
-    const g2T = () => G2_I18N[selectedLang] || G2_I18N.en;
-    const g2Tag = p => p.g2 ? `<span class="pkg-lv" dir="ltr">lv25–34${lvl.off ? ` −${lvl.off}%` : ""}</span>` : "";
-    function g2BoxHtml(id, on) {
-      const g = g2T(), e = escapeHtml;
-      return `<div class="g2-box"><b>⚠ ${e(g.title)}</b>${lvl.off ? `<p>${e(g.why.replace("{off}", lvl.off))}</p>` : ""}<p>${e(g.bars)}</p><p>${e(g.low)}</p>
+    // Chữ của các nhóm trong mix, theo tiếng khách đang xem.
+    function g2T(mix, lang = selectedLang) {
+      const g = G2_I18N[lang] || G2_I18N.en;
+      if (!mix) return g;
+      const and = list => new Intl.ListFormat(G2_I18N[lang] ? lang : "en", { type: "conjunction" }).format(list);
+      const v = { lv: and(mix.a.map(x => autoFill(g.one, x))), bars: and(mix.bars.map(b => g.bar[b])), off: mix.off };
+      return Object.fromEntries(["l2", "title", "why", "bars", "low", "ok", "need"].map(k => [k, autoFill(g[k], v)]).concat([["lv", v.lv]]));
+    }
+    // Đơn đã đặt: level và thỏi lưu trong đơn (đơn cũ không ghi: nhóm 2 lúc đầu).
+    const orderMix = o => ({ off: o.off, a: [...(o.lv || "lv25 → lv34").matchAll(/lv(\d+) → lv(\d+)/g)].map(m => ({ lo: m[1], hi: m[2] })), bars: (o.bars ?? "gold,plat,coal,iron").split(",").filter(Boolean) });
+    const offText = off => off ? ` −${off}%` : "";
+    const g2Tag = p => p.g2 ? `<span class="pkg-lv" dir="ltr">${p.mix.a.map(x => `lv${x.lo}–${x.hi}`).join(" + ")}${offText(p.mix.off)}</span>` : "";
+    function g2BoxHtml(id, on, mix) {
+      const g = g2T(mix), e = escapeHtml;
+      return `<div class="g2-box"><b>⚠ ${e(g.title)}</b>${mix.off ? `<p>${e(g.why)}</p>` : ""}${mix.bars.length ? `<p>${e(g.bars)}</p><p>${e(g.low)}</p>` : ""}
         <label><input type="checkbox" id="${id}"${on ? " checked" : ""}><span>${e(g.ok)}</span></label></div>`;
     }
 
@@ -5854,7 +5897,7 @@
           <img src="assets/voucher-${PACKAGE_ICONS[i % PACKAGE_ICONS.length]}.png" alt="">
           <span class="pkg-cards">${escapeHtml(formatCards(pkg.cards))}</span>
           <span class="pkg-unit">${escapeHtml(t.cardUnit)}</span>
-          <span class="pkg-price">${pkg.g2 && lvl.off ? `<s>${escapeHtml(formatPackagePrice({ usd: pkg.usd0, vnd: pkg.vnd0 }, true))}</s> ` : ""}${escapeHtml(formatPackagePrice(pkg, true))}</span>${g2Tag(pkg)}
+          <span class="pkg-price">${pkg.g2 && pkg.mix.off ? `<s>${escapeHtml(formatPackagePrice({ usd: pkg.usd0, vnd: pkg.vnd0 }, true))}</s> ` : ""}${escapeHtml(formatPackagePrice(pkg, true))}</span>${g2Tag(pkg)}
         </button>`).join("");
       [1, 2].forEach(cat => {
         const first = pkgsOf(cat)[0];
@@ -5894,7 +5937,7 @@
         ];
 
         if (s.chosenCat === 1) {
-          if (s.pkg.g2) lines.push(`- Accounts: lv25 to lv34 too, ${lvl.off}% off. I read the note about the bars and I agree.`);
+          if (s.pkg.g2) lines.push(`- Accounts: ${g2T(s.pkg.mix, "en").lv} too, ${s.pkg.mix.off}% off. I read the note and I agree.`);
           lines.push(`- Farm tag: ${s.tag || t.notProvided}`);
         } else {
           lines.push(`- Account mail (no password needed): ${s.mail || t.notProvided}`);
@@ -5914,7 +5957,7 @@
       ];
 
       if (s.chosenCat === 1) {
-        if (s.pkg.g2) linesVi.push(`- Loại acc: có cả lv25 → lv34, giảm ${lvl.off}%. Mình đã đọc lưu ý chuẩn bị thỏi và đồng ý.`);
+        if (s.pkg.g2) linesVi.push(`- Loại acc: có cả ${g2T(s.pkg.mix, "vi").lv}, giảm ${s.pkg.mix.off}%. Mình đã đọc lưu ý và đồng ý.`);
         linesVi.push(`- Mã tag: ${s.tag || t.notProvided}`);
       } else {
         linesVi.push(`- Tên mail của acc (không cần mật khẩu nhé bạn): ${s.mail || t.notProvided}`);
@@ -6014,8 +6057,8 @@
       const s = getOrderSummary();
       renderPackages();
       totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
-      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span><bdi>${s.pkg.g2 && lvl.off ? `<s>${isUsd ? formatUsd(s.pkg.usd0) : formatVnd(s.pkg.vnd0)}</s> ` : ""}${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}</bdi>`;
-      g2Warn.innerHTML = pkgPicked && s.pkg.g2 ? g2BoxHtml("g2Agree", g2ok) : "";
+      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span><bdi>${s.pkg.g2 && s.pkg.mix.off ? `<s>${isUsd ? formatUsd(s.pkg.usd0) : formatVnd(s.pkg.vnd0)}</s> ` : ""}${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}</bdi>`;
+      g2Warn.innerHTML = pkgPicked && s.pkg.g2 ? g2BoxHtml("g2Agree", g2ok, s.pkg.mix) : "";
 
       // Mục 4 không bắt buộc: khách luôn có thể qua Facebook hoặc mở chat.
       sendFbText.textContent = t.submitBtn;
@@ -7678,11 +7721,12 @@
     const viNeeded = s => !/[ăđơưảạấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(s) && /\p{L}{2}/u.test(s.replace(/https?:\S+|\S+@\S+|#\w+/g, ""));
     const viWait = new Set();
     const viBtn = document.getElementById("viBtn");
-    let viAuto = localStorage.getItem("hayday_admin_vi_off") !== "1";
+    let viAuto = true;
+    try { viAuto = localStorage.getItem("hayday_admin_vi_off") !== "1"; } catch (_) {} // trình duyệt chặn bộ nhớ
     const showViBtn = () => { viBtn.textContent = `🌐 Tự dịch: ${viAuto ? "Bật" : "Tắt"}`; viBtn.setAttribute("aria-pressed", viAuto); };
     viBtn.addEventListener("click", () => {
       viAuto = !viAuto;
-      localStorage.setItem("hayday_admin_vi_off", viAuto ? "0" : "1");
+      try { localStorage.setItem("hayday_admin_vi_off", viAuto ? "0" : "1"); } catch (_) {}
       showViBtn();
       viWait.clear();
       adminRenderState.threadId = null; // vẽ lại cả khung chat
@@ -8602,11 +8646,11 @@
     });
 
     g2Warn.addEventListener("change", ev => { g2ok = ev.target.checked; if (g2ok) statusToast.textContent = ""; });
-    // Gói có acc lv25 → lv34: chưa tick đồng ý thì 2 nút gửi đơn chưa chạy (nút dính đáy cũng bấm qua nút này).
+    // Gói có acc nhóm 2 trở lên: chưa tick đồng ý thì 2 nút gửi đơn chưa chạy (nút dính đáy cũng bấm qua nút này).
     document.getElementById("part2After").addEventListener("click", ev => {
       if (g2ok || !getOrderSummary().pkg.g2 || !ev.target.closest("#sendFbBtn, #directChatBuyBtn")) return;
       ev.stopImmediatePropagation();
-      statusToast.textContent = g2T().need;
+      statusToast.textContent = g2T(getOrderSummary().pkg.mix).need;
       g2Warn.scrollIntoView({ behavior: "smooth", block: "center" });
       document.getElementById("g2Agree")?.focus({ preventScroll: true });
     }, true);
@@ -10033,12 +10077,12 @@
         const way = (k, name, price, sub) => `<button type="button" class="auto-pkg${pay === k ? " on" : ""}" role="radio" aria-checked="${pay === k}" data-a="pay" data-v="${k}"><b>${e(name)}</b><em dir="ltr">${e(price)}</em>${sub ? `<span>${e(sub)}</span>` : ""}</button>`;
         // Tài khoản mới chưa có đơn vào thẳng đây: vẫn cần nút Đăng xuất cho máy dùng chung.
         html = pin4 + (Object.keys(auto.orders).length ? "" : who) + walBar + note + (!list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
-          <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em dir="ltr">${x.g2 && lvl.off ? `<s>${e(formatUsd(x.usd0))}</s> ` : ""}${e(formatUsd(x.usd))}</em>${x.vnd ? `<small dir="ltr">${e(vnd(x.vnd))}</small>` : ""}${g2Tag(x)}</button>`).join("")}</div>`
+          <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em dir="ltr">${x.g2 && x.mix.off ? `<s>${e(formatUsd(x.usd0))}</s> ` : ""}${e(formatUsd(x.usd))}</em>${x.vnd ? `<small dir="ltr">${e(vnd(x.vnd))}</small>` : ""}${g2Tag(x)}</button>`).join("")}</div>`
           + (p ? `<label class="auto-step" for="autoTag">${e(t.step2)}</label>
             <input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O">
             <p class="auto-small">${e(t.tagWhere)}</p>
             ${auto.w && p.vnd ? `<p class="auto-step">${e(w.pay)}</p><div class="wal-pay" role="radiogroup" aria-label="${e(w.pay)}">${way("bin", w.bin, formatUsd(p.usd), "USDT")}${way("bal", w.bal, vnd(p.vnd), autoFill(w.have, { bal: vnd(auto.w.bal) }))}</div>` : ""}
-            ${p.g2 ? g2BoxHtml("autoG2", auto.g2ok) : lvl ? `<p class="auto-small">${e(g2T().l1)}</p>` : ""}
+            ${p.g2 ? g2BoxHtml("autoG2", auto.g2ok, p.mix) : lvl ? `<p class="auto-small">${e(g2T().l1)}</p>` : ""}
             ${pay === "bin" ? `<p class="auto-small">${e(t.amountNote)}</p>` : ""}${err}
             <div class="auto-actions">${lack ? btn("wallet", autoFill(w.lack, { amt: vnd(lackOf(p)) })) : btn("create", auto.busy ? t.creating : pay === "bal" ? autoFill(w.buy, { amt: vnd(p.vnd) }) : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err))
           + (Object.keys(auto.orders).length ? `<div class="auto-actions">${back}</div>` : "") + (list.length ? guide : "");
@@ -10046,7 +10090,7 @@
         const o = auto.orders[auto.oid];
         if (!o) { auto.view = "list"; return autoRender(); }
         const v = { tag: autoTo(o), sent: formatCards(Number(o.sent) || 0), cards: formatCards(ordGoal(o)), time: autoClock(o.pause || 0), n: o.full || 0, amt: autoAmount(o) };
-        const head = `<p class="auto-small"><b>${e(o.usd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }) : o.vnd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: vnd(o.vnd) }) : `${formatCards(o.cards)} ${unit}`)}</b> → ${e(autoTo(o))} · ${e(auto.oid)}</p>${o.g2 ? `<p class="auto-small">⚠ ${e(g2T().title)}. ${e(g2T().bars)}</p>` : ""}`;
+        const head = `<p class="auto-small"><b>${e(o.usd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }) : o.vnd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: vnd(o.vnd) }) : `${formatCards(o.cards)} ${unit}`)}</b> → ${e(autoTo(o))} · ${e(auto.oid)}</p>${o.g2 ? `<p class="auto-small">⚠ ${e(g2T(orderMix(o)).title)}. ${o.bars === "" ? "" : e(g2T(orderMix(o)).bars)}</p>` : ""}`;
         if (o.st === "wait") {
           html = head + `<p>${e(t.payTitle)}</p>
             <div class="auto-pay">
@@ -10244,10 +10288,10 @@
         const tag = "#" + f.tag.trim().toUpperCase().replace(/^#+/, "");
         if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return; }
         const p = autoPkgs()[auto.pick], bal = payOf(p) === "bal";
-        if (p.g2 && !auto.g2ok) { auto.err = g2T().need; return; }
+        if (p.g2 && !auto.g2ok) { auto.err = g2T(p.mix).need; return; }
         // Mã đơn do máy này đặt và giữ tới khi có trả lời: rớt mạng bấm lại thì không bị trừ tiền 2 lần.
         if (bal && !auto.boid) auto.boid = "o" + Math.round(realNow()).toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
-        const r = await autoApi("order", { cards: p.cards, price: bal ? p.vnd : p.usd, tag, lang: selectedLang, ...(p.g2 ? { g2: true } : {}), ...(bal ? { pay: "bal", oid: auto.boid } : {}) });
+        const r = await autoApi("order", { cards: p.cards, price: bal ? p.vnd : p.usd, tag, lang: selectedLang, ...(p.g2 ? { g2: p.g2 } : {}), ...(bal ? { pay: "bal", oid: auto.boid } : {}) });
         if (r.data.lv) setStock(r.data.lv); // số thẻ vừa đổi: hiện đúng giá, đúng lưu ý ngay
         if (r.data.order || r.data.err) auto.boid = "";
         if (bal) autoApi("wallet", {}).then(x => { if (Array.isArray(x.data.log)) auto.w = x.data; }).catch(() => {});
@@ -11028,7 +11072,7 @@
       if (!Number.isFinite(d.have)) return;
       const was = JSON.stringify(pkgsOf(1));
       liveStock = Math.max(0, Math.floor(d.have));
-      lvl = Number.isFinite(d.g1) && Number.isFinite(d.g2) ? { g1: d.g1, g2: d.g2, off: Number(d.off) || 0 } : null;
+      lvl = Number.isFinite(d.g1) && Array.isArray(d.lv) ? { g1: d.g1, lv: d.lv } : null;
       if (!isAdminRoute && was !== JSON.stringify(pkgsOf(1))) { g2ok = false; refreshView(); } // có gói vừa đổi nhóm: giá và lưu ý đổi theo
       renderStockAndStatus();
       if (isAdminRoute) renderOrdPlan();
@@ -11038,8 +11082,8 @@
       const t = I18N[selectedLang];
       const stock = Math.max(0, liveStock ?? remainingVouchers);
       const adminLive = document.getElementById("adminLiveStock");
-      if (adminLive) adminLive.textContent = liveStock === null ? "Chưa lấy được số thẻ từ các máy (khách đang thấy số cũ)." : `${formatCards(liveStock)} thẻ` + (lvl?.g2 ? `: lv24–lv25 còn ${formatCards(lvl.g1)}, lv25 → lv34 còn ${formatCards(lvl.g2)}` : "");
-      stockLv.innerHTML = lvl ? [[g2T().l1, lvl.g1, ""], ...(lvl.g2 ? [[g2T().l2, lvl.g2, lvl.off && autoPkgs().some(p => p.g2) ? ` (−${lvl.off}%)` : ""]] : [])]
+      if (adminLive) adminLive.textContent = liveStock === null ? "Chưa lấy được số thẻ từ các máy (khách đang thấy số cũ)." : `${formatCards(liveStock)} thẻ` + (lvl?.lv.some(x => x.n) ? `: lv24–lv25 còn ${formatCards(lvl.g1)}` + lvl.lv.map(x => `, lv${x.lo} → lv${x.hi} còn ${formatCards(x.n)}`).join("") : "");
+      stockLv.innerHTML = lvl ? [[g2T().l1, lvl.g1, ""], ...lvl.lv.filter(x => x.n).map(x => [g2T({ a: [x], bars: [] }).l2, x.n, x.off && autoPkgs().some(p => p.g2 >= x.g) ? ` (−${x.off}%)` : ""])]
         .map(([n, c, x]) => `<span>${escapeHtml(n)}: <b><bdi>${formatCards(c)}</bdi></b><bdi>${x}</bdi></span>`).join("") : "";
 
       // Số thẻ giữ nguyên node để chạy số từ số cũ lên số mới.
@@ -11320,10 +11364,11 @@
       if (!isAdminRoute || !previewFrame.getAttribute("src")) return;
       try { previewFrame.contentWindow.location.reload(); } catch (_) { previewFrame.src = "./?preview=1"; }
     }
-    document.querySelectorAll(".adm-seg-btn").forEach(btn => {
+    const previewBtns = document.querySelectorAll(".adm-seg-btn[data-device]");
+    previewBtns.forEach(btn => {
       btn.addEventListener("click", () => {
         previewDevice = btn.dataset.device;
-        document.querySelectorAll(".adm-seg-btn").forEach(b => {
+        previewBtns.forEach(b => {
           b.classList.toggle("active", b === btn);
           b.setAttribute("aria-pressed", String(b === btn));
         });
@@ -11537,7 +11582,7 @@
 
     function newBotMode() {
       return {
-        name: "Chế độ mới", gameApp: 0, colorSim: 90, botMode: 0,
+        name: "Chế độ mới", auto: false, gameApp: 0, colorSim: 90, botMode: 0,
         from: `${BOT_BASE}/PROFILES`, done: 0, to: `${BOT_BASE}/DELETED`,
         trashOn: true, deleteAll: false, target: 2, whatOrders: 0, flag: 0, send: 0, deleteFarm: 3,
         checkSent: true, removeFriends: false, removeRequests: false, speed: 2,
@@ -11580,7 +11625,7 @@
         m.from = `${BOT_BASE}/PROFILES`;
         m.to = `${BOT_BASE}/DELETED`;
       }
-      ["trashOn", "deleteAll", "checkSent", "removeFriends", "removeRequests"].forEach(f => { m[f] = bool(o[f], m[f]); });
+      ["auto", "trashOn", "deleteAll", "checkSent", "removeFriends", "removeRequests"].forEach(f => { m[f] = bool(o[f], m[f]); });
       BOT_DELAYS.forEach(([k]) => { m.delays[k] = clamp(o.delays?.[k], 0, 60000, m.delays[k]); });
       BOT_TIMEOUTS.forEach(([k]) => { m.timeouts[k] = clamp(o.timeouts?.[k], 1, 300, m.timeouts[k]); });
       return m;
@@ -11607,9 +11652,19 @@
         : ` · Xóa ${[m.removeFriends ? "bạn cũ" : "", m.removeRequests ? "lời mời" : ""].filter(Boolean).join(", ")}`;
       return (m.send === 0 ? "Không gửi kết bạn" : `Gửi kết bạn khi ${when[m.send]}`) + clean
         + (m.deleteAll ? " · Xóa hết đơn" : ` · Target ${m.target + 1}`)
-        + `\nLấy acc ở ${botLast(m.from)}`
-        + (m.done === 0 ? `, xong thì chuyển sang ${botLast(m.to)}` : ", xong thì xóa acc");
+        + (botAuto(m) ? `\n${botUse(m.name).map(u => `Nhóm ${u.g} (${u.kind === "prep" ? "chuẩn bị" : "add khách"})`).join(", ") || "Chưa nhóm nào dùng"}` : `\nLấy acc ở ${botLast(m.from)}`
+        + (m.done === 0 ? `, xong thì chuyển sang ${botLast(m.to)}` : ", xong thì xóa acc"));
     }
+
+    // Chế độ tự động: máy tự chạy theo nhóm acc (tab Máy → Nhóm acc giữ thư mục), khác chế độ tay chọn trên máy rồi bấm Chạy.
+    function botUse(name) {
+      const c = fleetState.cont, one = fleetCont(), use = [];
+      const add = (g, x) => ["prep", "add"].forEach(kind => { if (x[kind] === name && !use.some(u => u.g === g && u.kind === kind)) use.push({ g, kind }); });
+      add(1, one);
+      Object.values(c?.idle || {}).forEach(x => { if (/^g[1-9]$/.test(x?.t)) add(Number(x.t[1]), x); });
+      return use;
+    }
+    const botAuto = m => m.auto || botUse(m.name).length > 0;
 
     function botSyncCodeText() { return botState.key ? `${FIREBASE_DB_URL}/bot/${botState.key}` : ""; }
 
@@ -11656,14 +11711,15 @@
         botSay(botErrorText(err));
       }
       renderBotTab();
-      if (admTab === "fleet" || admTab === "chat") loadFleet();
+      loadFleet(); // mục Bot cũng cần biết nhóm nào dùng chế độ nào
     }
 
     function resetBotData() {
       fleetPoll(false);
       revPoll(false);
       Object.assign(rev, { orders: {}, since: 0, open: "" });
-      Object.assign(fleetState, { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, formDirty: false });
+      Object.assign(fleetState, { dev: {}, ctl: {}, cont: null, sell: null, apkSha: "", loaded: false });
+      Object.assign(grp, { draft: null, dirty: false, snap: "", html: "", said: "" });
       botState.key = "";
       botState.modes = [];
       botState.loaded = false;
@@ -11673,11 +11729,25 @@
       botImportBox.hidden = true;
     }
 
-    async function saveBotModes(modes) {
+    // ren = [tên cũ, tên mới] của một chế độ đang có nhóm dùng: nhóm đổi theo trong cùng một lần ghi.
+    async function saveBotModes(modes, ren) {
+      let cont;
+      if (ren) {
+        cont = (await (await botFetch(`bot/${botState.key}/cont.json`)).json()) || fleetCont();
+        for (const x of [cont, ...Object.values(cont.idle || {})]) for (const k of ["prep", "add"]) if (x && x[k] === ren[0]) x[k] = ren[1];
+      }
       await botFetch(`bot/${botState.key}.json`, {
         method: "PATCH",
-        body: JSON.stringify({ modes: botExportText(modes), modesAt: Date.now() })
+        body: JSON.stringify({ modes: botExportText(modes), modesAt: Date.now(), ...(cont ? { cont } : {}) })
       });
+      if (cont) {
+        fleetState.gen++; // bản đang tải dở là bản cũ
+        fleetState.cont = cont;
+        if (grp.dirty) {
+          grp.draft.groups.forEach(g => ["prep", "add"].forEach(k => { if (g[k] === ren[0]) g[k] = ren[1]; }));
+          grp.snap = canon([cont, fleetState.sell]);
+        }
+      }
       botState.modes = modes;
       if (!priceInputsDirty) renderAdminPriceInputs(true);
     }
@@ -11699,18 +11769,23 @@
         botModeList.innerHTML = "";
         return;
       }
-      botModeList.innerHTML = botState.modes.length
-        ? botState.modes.map((m, i) => `
+      const card = (m, i) => `
           <button type="button" class="bot-mode${botState.editing === i ? " active" : ""}" data-i="${i}">
             <span class="bot-mode-name">${escapeHtml(m.name)}</span>
             <span class="bot-mode-sum">${escapeHtml(botModeSummary(m))}</span>
             <span class="bot-mode-edit">Sửa ›</span>
-          </button>`).join("")
+          </button>`;
+      const part = auto => botState.modes.map((m, i) => botAuto(m) === auto ? card(m, i) : "").join("");
+      const sec = (title, hint, html, none) => `<h4 class="bot-sec">${title}</h4><p class="adm-hint">${hint}</p>${html || `<p class="adm-hint">${none}</p>`}`;
+      botModeList.innerHTML = botState.modes.length
+        ? sec("🔁 Chế độ tự động", 'Máy tự chạy theo từng nhóm acc. Thư mục, giờ nghỉ và giá bán của nhóm nằm ở <button type="button" class="adm-btn ghost" data-act="groups">📱 Máy → 🗂 Nhóm acc</button>', part(true), "Chưa có. Mở Nhóm acc, chọn “Tạo riêng cho nhóm này” rồi bấm Lưu.")
+          + sec("✋ Chế độ tay", "Tự chọn trên máy rồi bấm Chạy.", part(false), "Chưa có chế độ tay nào.")
         : `<p class="adm-hint">Chưa có chế độ nào. Bấm <b>+ Thêm chế độ</b>, <b>Dán từ APK</b>, hoặc
             <button type="button" class="adm-btn ghost" data-act="defaults">Tạo 2 chế độ mặc định</button></p>`;
     }
 
     function botEditorHtml(m, isNew) {
+      const auto = !isNew && botAuto(m), use = auto ? botUse(m.name) : [];
       const sel = (f, opts) => `<select data-f="${f}">${opts.map((o, i) =>
         `<option value="${i}"${i === m[f] ? " selected" : ""}>${escapeHtml(o)}</option>`).join("")}</select>`;
       const chk = (f, label) => `<label class="bot-check"><input type="checkbox" data-f="${f}"${m[f] ? " checked" : ""}> ${escapeHtml(label)}</label>`;
@@ -11722,12 +11797,13 @@
           <p class="adm-hint">Tối đa 30 ký tự, không trùng tên chế độ khác. Trên máy, bạn chọn chế độ theo tên này.</p>
         </fieldset>
         <fieldset><legend>Acc farm</legend>
-          <label class="bot-field">Lấy acc từ thư mục ${txt("from")}</label>
-          <p class="adm-hint">Mỗi farm là một thư mục con (ví dụ #9JGVL2L0Q) chứa file đăng nhập.</p>
+          ${auto ? `<p class="adm-hint">${use.length ? `Dùng cho: <b>${[...new Set(use.map(u => `Nhóm ${u.g}`))].join(", ")}</b>. ` : "Chưa nhóm nào dùng. "}Thư mục cài ở <button type="button" class="adm-btn ghost" data-act="groups">‹ Nhóm acc</button></p>` : ""}
+          <label class="bot-field"${auto ? " hidden" : ""}>Lấy acc từ thư mục ${txt("from")}</label>
+          ${auto ? "" : '<p class="adm-hint">Mỗi farm là một thư mục con (ví dụ #9JGVL2L0Q) chứa file đăng nhập.</p>'}
           <label class="bot-field">Farm xong khi (Delete Farm) ${sel("deleteFarm", BOT_OPT.deleteFarm)}</label>
-          <label class="bot-field">Khi farm xong ${sel("done", BOT_OPT.done)}</label>
-          <label class="bot-field" data-move>Di chuyển tới thư mục ${txt("to")}</label>
-          <p class="adm-hint" data-done-hint></p>
+          <label class="bot-field"${auto ? " hidden" : ""}>Khi farm xong ${sel("done", BOT_OPT.done)}</label>
+          <label class="bot-field" data-move${auto ? " hidden" : ""}>Di chuyển tới thư mục ${txt("to")}</label>
+          ${auto ? "" : '<p class="adm-hint" data-done-hint></p>'}
         </fieldset>
         <fieldset><legend>Đơn hàng</legend>
           <div class="bot-inline">${chk("trashOn", "Trash orders - Target :")}${sel("target", BOT_OPT.target)}</div>
@@ -11772,6 +11848,7 @@
     }
 
     function syncDoneField() {
+      if (!botEditor.querySelector("[data-done-hint]")) return; // chế độ tự động: không có phần thư mục
       const move = botEditor.querySelector('[data-f="done"]').value === "0";
       botEditor.querySelector("[data-move]").hidden = !move;
       const hint = botEditor.querySelector("[data-done-hint]");
@@ -11785,7 +11862,7 @@
       botState.editing = index;
       const isNew = index === -1;
       const base = isNew ? normalizeBotMode(botState.modes[0] || newBotMode()) : botState.modes[index];
-      if (isNew) base.name = "";
+      if (isNew) Object.assign(base, { name: "", auto: false });
       botEditor.innerHTML = botEditorHtml(base, isNew);
       botEditor.hidden = false;
       botImportBox.hidden = true;
@@ -11806,7 +11883,8 @@
     function readBotEditor() {
       const f = name => botEditor.querySelector(`[data-f="${name}"]`);
       const int = el => (/^\s*-?\d+\s*$/.test(el.value) ? Number(el.value) : NaN);
-      const m = newBotMode();
+      const m = newBotMode(), old = botState.modes[botState.editing];
+      m.auto = Boolean(old && botAuto(old));
       m.name = f("name").value.trim().replace(/\s+/g, " ");
       if (!m.name) return { error: "Đặt tên cho chế độ." };
       if (m.name.length > 30) return { error: "Tên chế độ tối đa 30 ký tự." };
@@ -11837,13 +11915,25 @@
       }
       ["gameApp", "botMode", "target", "whatOrders", "flag", "send", "deleteFarm", "speed"].forEach(k => { m[k] = Number(f(k).value); });
       m.colorSim = sim;
+      for (const u of old ? botUse(old.name) : []) {
+        const why = modeProblem(u.kind, m);
+        if (why) return { error: `Nhóm ${u.g} đang dùng chế độ này để ${u.kind === "prep" ? "chuẩn bị thẻ" : "add khách"}: ${why}.` };
+      }
       ["trashOn", "deleteAll", "checkSent", "removeFriends", "removeRequests"].forEach(k => { m[k] = f(k).checked; });
       return { mode: m };
     }
 
-    async function botSaveList(next, okText) {
+    // Chưa biết nhóm nào dùng chế độ nào thì chưa sửa, xóa: tránh nhóm mất chế độ.
+    function botReady() {
+      if (fleetState.loaded) return true;
+      botEditor.querySelector("[data-err]").textContent = "Chưa đọc được cài đặt nhóm acc. Bạn thử lại sau vài giây.";
+      loadFleet();
+      return false;
+    }
+
+    async function botSaveList(next, okText, ren) {
       try {
-        await saveBotModes(next);
+        await saveBotModes(next, ren);
         botSay(okText, false);
         return true;
       } catch (err) {
@@ -11859,13 +11949,19 @@
     botEditor.addEventListener("click", async (e) => {
       const act = e.target.closest("[data-act]")?.dataset.act;
       if (act === "cancel") closeBotEditor();
+      if (act === "groups") openGroups();
       if (act === "reset") {
         botEditor.querySelector('[data-f="speed"]').value = "2";
         BOT_DELAYS.forEach(([k, , d]) => { botEditor.querySelector(`[data-d="${k}"]`).value = d; });
         BOT_TIMEOUTS.forEach(([k, , d]) => { botEditor.querySelector(`[data-t="${k}"]`).value = d; });
       }
       if (act === "delete") {
-        const m = botState.modes[botState.editing];
+        if (!botReady()) return;
+        const m = botState.modes[botState.editing], use = [...new Set(botUse(m.name).map(u => u.g))];
+        if (use.length) {
+          botEditor.querySelector("[data-err]").textContent = `Nhóm ${use.join(", ")} đang dùng chế độ này. Vào 📱 Máy → 🗂 Nhóm acc chọn chế độ khác cho nhóm đó, bấm Lưu, rồi mới xóa được.`;
+          return;
+        }
         if (!confirm(`Xóa chế độ “${m.name}”? Chỉ xóa bộ cài đặt, không đụng tới acc trên máy.`)) return;
         const next = botState.modes.filter((_, i) => i !== botState.editing);
         if (await botSaveList(next, `Đã xóa chế độ “${m.name}”. Các máy bỏ chế độ này ở lần tải tới.`)) closeBotEditor();
@@ -11875,15 +11971,17 @@
     botEditor.addEventListener("submit", async (e) => {
       e.preventDefault();
       const err = botEditor.querySelector("[data-err]");
+      if (!botReady()) return;
       const r = readBotEditor();
       err.textContent = r.error || "";
       if (r.error) return;
-      const next = botState.modes.slice();
+      const next = botState.modes.slice(), was = next[botState.editing]?.name;
       if (botState.editing === -1) next.push(r.mode);
       else next[botState.editing] = r.mode;
       const btn = botEditor.querySelector('[type="submit"]');
       btn.disabled = true;
-      const ok = await botSaveList(next, `Đã lưu “${r.mode.name}”. Các máy nhận khi mở bảng chế độ hoặc trước lần chạy tới.`);
+      const ok = await botSaveList(next, `Đã lưu “${r.mode.name}”. ${r.mode.auto ? "Các máy nhận trong khoảng 10 phút." : "Các máy nhận khi mở bảng chế độ hoặc trước lần chạy tới."}`,
+        was && was !== r.mode.name && botUse(was).length ? [was, r.mode.name] : null);
       btn.disabled = false;
       if (ok) closeBotEditor();
     });
@@ -11901,6 +11999,7 @@
         renderBotTab();
         return;
       }
+      if (e.target.closest('[data-act="groups"]')) return openGroups();
       const card = e.target.closest(".bot-mode");
       if (card) openBotEditor(Number(card.dataset.i));
     });
@@ -11926,7 +12025,10 @@
       let replaced = 0;
       got.forEach(g => {
         const at = next.findIndex(o => o.name.toLowerCase() === g.name.toLowerCase());
-        if (at < 0) { next.push(g); added++; } else { next[at] = g; replaced++; }
+        if (at < 0) { next.push(g); added++; return; }
+        const o = next[at]; // chế độ tự động giữ thư mục của nhóm
+        next[at] = botAuto(o) ? { ...g, name: o.name, auto: true, from: o.from, to: o.to, done: o.done } : g;
+        replaced++;
       });
       if (await botSaveList(next, `Đã nhập: ${added} chế độ mới, ${replaced} chế độ trùng tên được thay.`)) {
         botImportBox.hidden = true;
@@ -11996,7 +12098,7 @@
     // Mỗi máy ghi trạng thái vào bot/<key>/dev/<id> khoảng 15 giây một lần; web ghi công tắc, tên, lệnh add vào
     // bot/<key>/ctl/<id> và cài đặt chung vào bot/<key>/cont. Giờ add của từng farm chỉ nằm trên máy.
     const FLEET_WAIT_DIR = "READY TO ADD BUT NOT RESET";
-    const fleetState = { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, timer: 0, formDirty: false, gen: 0, rerun: {} };
+    const fleetState = { dev: {}, ctl: {}, cont: null, sell: null, apkSha: "", loaded: false, timer: 0, gen: 0, rerun: {} };
     // Máy bị bấm Dừng ngay trên máy (APK cũ) chỉ chạy lại khi thấy công tắc web Tắt rồi Bật; máy xem web 15 giây một lần,
     // nên nút "▶ Chạy lại" tắt, chờ 20 giây rồi mới bật.
     const FLEET_HELD = "Đã bấm Dừng trên máy", RERUN_MS = 20000;
@@ -12006,15 +12108,9 @@
     const fleetList = document.getElementById("fleetList");
     const fleetAllOn = document.getElementById("fleetAllOn");
     const fleetAllOff = document.getElementById("fleetAllOff");
-    const fleetContForm = document.getElementById("fleetContForm");
-    const fleetPrep = document.getElementById("fleetPrep");
-    const fleetAdd = document.getElementById("fleetAdd");
-    const fleetCool = document.getElementById("fleetCool");
-    const fleetReset = document.getElementById("fleetReset");
-    const fleetContSave = document.getElementById("fleetContSave");
-    const fleetFlow = document.getElementById("fleetFlow");
     const fleetJobForm = document.getElementById("fleetJobForm");
     const fleetJobDev = document.getElementById("fleetJobDev");
+    const fleetJobG = document.getElementById("fleetJobG");
     const fleetJobTag = document.getElementById("fleetJobTag");
     const fleetJobCount = document.getElementById("fleetJobCount");
     const fleetJobGo = document.getElementById("fleetJobGo");
@@ -12031,17 +12127,12 @@
 
     const fleetMode = name => botState.modes.find(m => m.name === name);
 
-    // Giống Fleet.problem trong APK: 2 chế độ có nối được thành một vòng không.
-    function fleetProblem(prep, add, names) {
-      if (!prep) return `không có chế độ chuẩn bị "${names.prep}"`;
-      if (!add) return `không có chế độ add "${names.add}"`;
-      if (prep.send !== 0) return `chế độ chuẩn bị "${prep.name}" không được gửi kết bạn`;
-      if (add.send === 0) return `chế độ add "${add.name}" phải gửi kết bạn`;
-      if (prep.done !== 0 || add.done !== 0) return "chạy liên tục không xóa farm: 2 chế độ phải chọn Di chuyển acc";
-      if (prep.deleteFarm === 0 || add.deleteFarm === 0) return "2 chế độ phải chuyển farm khi xong (Delete Farm khác Không bao giờ)";
-      if (add.from !== prep.to) return `chế độ add phải lấy acc ở ${botLast(prep.to)} (nơi chế độ chuẩn bị chuyển farm tới)`;
-      if (add.to === prep.from) return `chế độ add phải chuyển farm sang thư mục khác ${botLast(prep.from)} (farm cần nghỉ)`;
-      return null;
+    // Giống Fleet.problem trong APK: chế độ này có làm được việc đó không (thư mục thì nhóm tự đặt).
+    function modeProblem(kind, m) {
+      if (kind === "prep" && m.send !== 0) return "chế độ chuẩn bị không được gửi kết bạn (ô Send Tags)";
+      if (kind === "add" && m.send === 0) return "chế độ add phải gửi kết bạn (ô Send Tags)";
+      if (m.deleteFarm === 0) return "ô “Farm xong khi” không được là “" + BOT_OPT.deleteFarm[0] + "”";
+      return "";
     }
 
     // "Đang kết nối" = máy ghi trong 60 giây qua theo giờ thật. Giờ thật lấy từ máy chủ của chính trang này (cùng nguồn
@@ -12073,11 +12164,11 @@
       if (!key) return renderFleet();
       await syncClock();
       try {
-        const [dev, ctl, cont, apkSha, g2] = await Promise.all([...["dev", "ctl", "cont", "apkSha"].map(f => `bot/${key}/${f}.json`), "salestat/_g2.json"]
+        const [dev, ctl, cont, apkSha, sell, old] = await Promise.all([...["dev", "ctl", "cont", "apkSha"].map(f => `bot/${key}/${f}.json`), "salestat/_grp.json", "salestat/_g2.json"]
           .map(async p => (await botFetch(p)).json()));
         // Bạn vừa bấm Bật/Tắt trong lúc đang tải: bỏ bản đọc cũ, không để nút nhảy về trạng thái trước.
         if (key !== botState.key || gen !== fleetState.gen) return;
-        Object.assign(fleetState, { dev: dev || {}, ctl: ctl || {}, cont, apkSha: apkSha || "", g2, loaded: true });
+        Object.assign(fleetState, { dev: dev || {}, ctl: ctl || {}, cont, apkSha: apkSha || "", sell, sellOld: old, loaded: true });
       } catch (err) {
         fleetSay(botErrorText(err));
       }
@@ -12095,7 +12186,7 @@
       const j = c.job;
       if (!j) return "";
       const r = d.job && d.job.id === j.id ? d.job : null;
-      const head = `Lệnh add ${j.tag} · ${j.count} thẻ: `;
+      const head = `Lệnh add ${j.tag} · ${j.count} thẻ${j.g > 1 ? ` nhóm ${j.g}` : ""}: `;
       if (!r) return head + (c.on ? "chờ máy nhận" : "máy đang Tắt, bấm Bật để chạy");
       // The customer's inbox was full (100 requests): those accs count to the order, kept here as evidence.
       const full = Number(r.full) || 0, fullText = full ? ` · ${full} acc không add được vì khách để đầy 100 lời mời hoặc tắt nhận lời mời (đã tính vào đơn)` : "";
@@ -12118,7 +12209,9 @@
       const c = fleetState.ctl[id] || {};
       const online = fleetOnline(d);
       const on = c.on === true;
-      const st = d.st && Object.fromEntries(["p", "d", "c", "w", "p2", "d2", "c2", "w2"].map(k => [k, Number(d.st[k]) || 0])); // phones write this: numbers only
+      const st = d.st && Object.fromEntries(Object.keys(d.st).filter(k => /^[pdcw][2-9]?$/.test(k)).map(k => [k, Number(d.st[k]) || 0])); // phones write this: numbers only
+      const line = g => `chờ chuẩn bị ${st["p" + g] || 0} farm · <b>Sẵn sàng ${st["d" + g] || 0} farm (${3 * (st["d" + g] || 0)} thẻ)</b> · Đang nghỉ ${st["c" + g] || 0} · Chờ reset ${st["w" + g] || 0}`;
+      const more = st ? [2, 3, 4, 5, 6, 7, 8, 9].filter(g => st["p" + g] !== undefined) : [];
       const v = apkVer(d.v);
       const apk = !v.sha ? "" : `APK ${v.name || "không tên (trước v1)"}`
         + (!fleetState.apkSha ? "" : apkLatest(d) ? " · mới nhất" : " · máy tự cập nhật lúc rảnh");
@@ -12137,9 +12230,8 @@
           </div>
           <div class="fleet-act">${e(act)}</div>
           ${d.at ? `<div class="fleet-stock">${st
-            ? `Chờ chuẩn bị ${st.p} farm · <b>Sẵn sàng ${st.d} farm (${3 * st.d} thẻ)</b> · Đang nghỉ ${st.c} · Chờ reset ${st.w}`
-              + (d.st.p2 === undefined ? "" : `<br>Nhóm 2 (lv25 → lv34): chờ chuẩn bị ${st.p2} farm · <b>Sẵn sàng ${st.d2} farm (${3 * st.d2} thẻ)</b> · Đang nghỉ ${st.c2} · Chờ reset ${st.w2}<br>`)
-            : "Chưa có số farm: cài đặt chạy liên tục chưa đúng, hoặc máy chưa có quyền root."}
+            ? (more.length ? "Nhóm 1: " + line("") : line("").replace("chờ", "Chờ")) + more.map(g => `<br>${e(grpTitle(g))}: ${line(g)}`).join("") + (more.length ? "<br>" : "")
+            : "Chưa có số farm: cài đặt 🗂 Nhóm acc chưa đúng, hoặc máy chưa có quyền root."}
             · Hôm nay: chuẩn bị ${Number(d.today) || 0} farm, add ${Number(d.addT) || 0} thẻ</div>` : ""}
           ${err ? `<div class="fleet-err">${e(err)}</div>` : ""}
           ${job ? `<div class="fleet-job">${e(job)}</div>` : ""}
@@ -12163,113 +12255,345 @@
 
     function renderFleet() {
       const ready = fleetState.loaded && botState.loaded;
-      [fleetAllOn, fleetAllOff, fleetContSave, fleetJobGo, idleEl.Save].forEach(b => { b.disabled = !ready; });
+      [fleetAllOn, fleetAllOff, fleetJobGo].forEach(b => { b.disabled = !ready; });
       if (!ready) {
         fleetList.innerHTML = `<p class="adm-hint">${fleetMsg.textContent ? "Chưa tải được." : "Đang tải…"}</p>`;
         fleetSum.textContent = "";
         fleetCount.textContent = "";
+        renderGroups();
         return;
       }
       const ids = fleetIds();
-      let up = 0, on = 0, sell = 0, sell2 = 0, wait = 0, cur = 0;
+      let up = 0, on = 0, wait = 0, cur = 0;
+      const sell = {};
       ids.forEach(id => {
         const d = fleetState.dev[id];
         const isOn = fleetState.ctl[id]?.on === true;
         if (fleetOnline(d)) up++;
         if (apkLatest(d)) cur++;
         if (isOn) on++;
-        if (isOn && fleetOnline(d) && d.st) { sell += 3 * (Number(d.st.d) || 0); sell2 += 3 * (Number(d.st.d2) || 0); wait += 3 * ((Number(d.st.w) || 0) + (Number(d.st.w2) || 0)); }
+        if (isOn && fleetOnline(d)) for (const [k, v] of Object.entries(d.st || {})) {
+          if (/^d[2-9]?$/.test(k)) sell[k[1] || 1] = (sell[k[1] || 1] || 0) + 3 * (Number(v) || 0);
+          if (/^w[2-9]?$/.test(k)) wait += 3 * (Number(v) || 0);
+        }
       });
       fleetCount.textContent = `(${ids.length})`;
       fleetSum.innerHTML = ids.length ? `<span><b>${up}</b>/${ids.length} máy đang kết nối</span><span><b>${on}</b> máy đang bật</span>`
-        + `<span title="Chỉ tính máy đang bật và đang kết nối">Sẵn sàng bán: <b>${sell}</b> thẻ${sell2 ? ` + <b>${sell2}</b> thẻ nhóm 2` : ""}</span>`
+        + `<span title="Chỉ tính máy đang bật và đang kết nối">Sẵn sàng bán: <b>${sell[1] || 0}</b> thẻ${Object.keys(sell).filter(g => g > 1 && sell[g]).map(g => ` + <b>${sell[g]}</b> thẻ nhóm ${g}`).join("")}</span>`
         + (wait ? `<span>Chờ reset: <b>${wait}</b> thẻ</span>` : "")
         + (fleetState.apkSha ? `<span>APK trên web: <b>${escapeHtml(webApkName() || "không tên")}</b> · ${cur}/${ids.length} máy đã cài</span>` : "") : "";
       fleetList.innerHTML = ids.length ? ids.map(fleetRow).join("")
         : `<p class="adm-hint">Chưa có máy nào. Trên mỗi cloud phone: bấm nút nổi <b>VBE</b> → <b>Lấy chế độ từ web</b> → dán mã đồng bộ ở mục 🤖 Bot.</p>`;
 
-      const names = botState.modes.map(m => m.name);
-      const c = fleetCont();
-      const opts = cur => (names.includes(cur) ? names : [cur, ...names])
-        .map(n => `<option value="${escapeHtml(n)}"${n === cur ? " selected" : ""}>${escapeHtml(n)}${names.includes(n) ? "" : " (không còn)"}</option>`).join("");
-      if (!fleetState.formDirty) {
-        fleetFill(fleetPrep, opts(c.prep));
-        fleetFill(fleetAdd, opts(c.add));
-        fleetPrep.value = c.prep;
-        fleetAdd.value = c.add;
-        fleetCool.value = c.coolH;
-        fleetReset.value = c.resetH;
-      }
-      renderFleetFlow();
-      if (!idleDirty) idleFillForm();
-      renderIdleFlow();
+      renderGroups();
+      if (admTab === "bot" && botState.editing === null) renderBotTab();
       const keep = fleetJobDev.value;
       fleetFill(fleetJobDev, ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(fleetName(id))}${fleetState.ctl[id]?.on ? "" : " (đang Tắt)"}</option>`).join(""));
       if (ids.includes(keep)) fleetJobDev.value = keep;
+      const jobG = fleetJobG.value;
+      if (fleetFill(fleetJobG, grpSaved().map(g => `<option value="${g.g}">${escapeHtml(grpTitle(g.g))}</option>`).join("")) && jobG) fleetJobG.value = jobG;
+      if (!fleetJobG.value) fleetJobG.value = "1";
       renderJobWarn();
       renderOrders();
     }
 
-    // Việc lúc Bot rảnh: danh sách ở bot/<key>/cont/idle, máy làm lần lượt. Việc đầu tiên là nhóm 2 (t: "g2"), 5 thư mục nằm cạnh
-    // thư mục nhóm 1; loại việc mới thêm một mục t khác, APK cũ không biết thì bỏ qua. Mức giảm ở salestat/_g2 (Worker đọc).
-    const idleEl = Object.fromEntries(["Form", "On", "P", "D", "C", "B", "W", "Rest", "Off", "Rs", "Save", "Flow"].map(k => [k, document.getElementById("idle" + k)]));
-    const IDLE_DIRS = { P: "PROFILES 2", D: "DELETED 2", C: "COMPLETED 2", B: "PROFILES 2", W: "CHO RESET 2" };
-    let idleDirty = false;
-    const idleJobs = () => Object.values(fleetState.cont?.idle || {}).filter(x => x?.t);
-    const idlePct = v => Number.isInteger(v) && v >= 0 && v <= 90 ? v : 15; // giống Worker (g2Cfg)
-    function idleFillForm() {
-      const g = idleJobs().find(x => x.t === "g2") || {}, c = fleetState.g2 || {};
-      idleEl.On.checked = Boolean(g.t) && g.on !== false;
-      for (const k in IDLE_DIRS) idleEl[k].value = g[k.toLowerCase()] || IDLE_DIRS[k];
-      idleEl.Rest.value = fleetState.cont?.restM || 30;
-      idleEl.Off.value = idlePct(c.off);
-      idleEl.Rs.value = idlePct(c.rs);
-    }
-    // Giống Fleet.folders2 trong APK: hai nhóm không bao giờ chung thư mục.
-    function idleProblem() {
-      const c = fleetCont(), prep = fleetMode(c.prep), add = fleetMode(c.add);
-      if (fleetProblem(prep, add, c)) return "cài đặt chạy liên tục ở trên chưa đúng, sửa ô đó trước";
-      const used = new Map([prep.from, prep.to, add.to].map(x => [botLast(x), "nhóm 1"]).concat([[FLEET_WAIT_DIR, "nhóm 1"]]));
-      for (const k of ["P", "D", "C", "W", "B"]) {
-        const v = idleEl[k].value.trim(), name = idleEl[k].closest("label").firstChild.textContent.trim();
-        if (!v) return `ô "${name}" còn trống`;
-        if (/[/\\'\n]/.test(v) || v[0] === ".") return `ô "${name}" chỉ gõ tên thư mục, không có dấu / \\ '`;
-        if (used.has(v) && !(k === "B" && v === idleEl.P.value.trim())) return `ô "${name}": thư mục ${v} đã dùng cho ${used.get(v)}`;
-        used.set(v, `ô "${name}"`);
+    // ==================== NHÓM ACC ====================
+    // Phần máy chạy ở bot/<key>/cont: prep, add, coolH = của nhóm 1 (APK cũ chỉ đọc chỗ này), idle = mỗi nhóm một mục { t: "g2", on, prep, add,
+    // coolH, p, d, c, b, w } (nhóm 1 có thêm base = thư mục gốc). Phần bán ở salestat/_grp: { g2: { on, lo, hi, off, rs, bars } }, Worker đọc.
+    const GRP_DIRS = { p: "PROFILES", d: "DELETED", c: "COMPLETED", b: "PROFILES", w: "CHO RESET" };
+    const GRP_NAME = { p: "Lấy acc từ", d: "Đủ 3 thẻ thì chuyển sang", c: "Add xong thì chuyển sang", b: "Hết giờ nghỉ thì quay về", w: "Đủ thẻ mà chưa reset thì chờ ở" };
+    const GRP_MAX = 9; // APK chỉ biết g1 tới g9
+    const grp = { draft: null, dirty: false, snap: "", html: "", modes: "", said: "", busy: false }; // draft: chữ trong các ô, tới khi Lưu
+    const grpForm = document.getElementById("grpForm"), grpList = document.getElementById("grpList"), grpMsg = document.getElementById("grpMsg");
+    const grpAdd = document.getElementById("grpAdd"), grpSave = document.getElementById("grpSave"), grpUndo = document.getElementById("grpUndo");
+    const parentOf = p => p.slice(0, p.lastIndexOf("/"));
+    // Firebase trả các khóa theo thứ tự riêng: xếp lại để so hai bản.
+    const canon = x => JSON.stringify(x, (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
+    const grpSell = () => fleetState.sell || { g2: { lo: 25, hi: 34, bars: "gold,plat,coal,iron", ...fleetState.sellOld } }; // giống groupCfg trong Worker
+    const grpTitle = g => { const x = grpSell()["g" + g]; return g === 1 ? "Nhóm 1 (lv24 và lv25)" : `Nhóm ${g}` + (x ? ` (lv${x.lo} → lv${x.hi})` : ""); };
+    const grpNew = (g, one) => ({ g, on: false, lo: "", hi: "", off: "15", rs: "15", bars: [], prep: "", add: "", coolH: one.coolH, ...Object.fromEntries(Object.entries(GRP_DIRS).map(([k, v]) => [k, `${v} ${g}`])) });
+
+    // Cài đặt đang lưu, thành các ô để sửa. prep / add rỗng = "Tạo riêng cho nhóm này".
+    function grpSaved() {
+      const c = fleetCont(), by = Object.fromEntries(Object.values(fleetState.cont?.idle || {}).filter(x => x?.t).map(x => [x.t, x]));
+      const P = fleetMode(c.prep), A = fleetMode(c.add), o = by.g1 || {}, set = Boolean(fleetState.cont);
+      const one = { g: 1, prep: set || P ? c.prep : "", add: set || A ? c.add : "", coolH: String(c.coolH),
+        p: o.p || (P ? botLast(P.from) : GRP_DIRS.p), d: o.d || (P ? botLast(P.to) : GRP_DIRS.d), c: o.c || (A ? botLast(A.to) : GRP_DIRS.c), w: o.w || FLEET_WAIT_DIR };
+      one.b = o.b || one.p;
+      const list = [one], sell = grpSell();
+      for (let g = 2; g <= GRP_MAX; g++) {
+        const x = by["g" + g], s = sell["g" + g];
+        if (!x && !s) continue;
+        const n = grpNew(g, one);
+        for (const k of ["prep", "add", "coolH", ...Object.keys(GRP_DIRS)]) if (x?.[k]) n[k] = String(x[k]);
+        for (const k of ["lo", "hi", "off", "rs"]) if (Number.isFinite(s?.[k])) n[k] = String(s[k]);
+        list.push({ ...n, on: Boolean(x) && x.on !== false, bars: String(s?.bars || "").split(",").filter(Boolean) });
       }
-      return "";
+      return list;
     }
-    function renderIdleFlow() {
-      const v = k => idleEl[k].value.trim(), why = idleProblem(), ids = fleetIds().filter(id => fleetOnline(fleetState.dev[id]));
-      const n = ids.filter(id => fleetState.dev[id].st?.p2 !== undefined).length;
-      idleEl.Flow.textContent = why ? `⚠ Chưa lưu được: ${why}.`
-        : `Nhóm 2: ${v("P")} → đủ 3 thẻ → ${v("D")} → add khách → ${v("C")} → nghỉ ${String(fleetCont().coolH).replace(".", ",")} giờ → ${v("B")}. Đủ thẻ mà đã add từ lần reset trước thì chờ ở ${v("W")}, tới ${fleetCont().resetH}:00 thì sang ${v("D")}.\n`
-          + "Các thư mục nằm cạnh thư mục của nhóm 1 trên máy. Acc nào lỡ nằm ở cả 2 nhóm thì máy bỏ qua bản ở nhóm 2.\n"
-          + "Chỉ khi thẻ nhóm 1 không đủ cho gói khách chọn, web mới bán thẻ nhóm 2 với giá đã giảm và bắt khách đồng ý trước. Web bán lại được giảm chồng lên mức riêng của họ."
-          + (idleJobs().some(x => x.t === "g2" && x.on !== false) ? `\n${n}/${ids.length} máy đang kết nối đã chạy được nhóm 2` + (n < ids.length ? " (máy còn lại cần APK v5 và phải đang Bật)." : ".") : "");
+    function grpDraft() {
+      const P = fleetMode(fleetCont().prep), base = Object.values(fleetState.cont?.idle || {}).find(x => x?.t === "g1")?.base;
+      return { resetH: String(fleetCont().resetH), restM: String(fleetState.cont?.restM || 30), base: base || (P ? parentOf(P.from) : BOT_BASE), groups: grpSaved() };
     }
-    idleEl.Form.addEventListener("input", () => { idleDirty = true; renderIdleFlow(); });
-    idleEl.Form.addEventListener("submit", async e => {
-      e.preventDefault();
-      const why = idleProblem(), num = k => Number(idleEl[k].value || NaN), int = (k, a, b) => Number.isInteger(num(k)) && num(k) >= a && num(k) <= b;
-      if (why) return fleetSay(`Chưa lưu: ${why}.`);
-      if (!int("Rest", 1, 1440)) return fleetSay("Số phút nghỉ của nhóm 1 phải là số nguyên từ 1 đến 1440.");
-      if (!int("Off", 0, 90) || !int("Rs", 0, 90)) return fleetSay("Mức giảm phải là số nguyên từ 0 đến 90.");
-      const g2 = { t: "g2", on: idleEl.On.checked, ...Object.fromEntries(Object.keys(IDLE_DIRS).map(k => [k.toLowerCase(), idleEl[k].value.trim()])) };
-      const cont = { ...fleetCont(), restM: num("Rest"), idle: [g2, ...idleJobs().filter(x => x.t !== "g2")] }, cfg = { off: num("Off"), rs: num("Rs") };
-      idleEl.Save.disabled = true;
-      try {
-        await botFetch("salestat/_g2.json", { method: "PUT", body: JSON.stringify(cfg) });
-        fleetState.g2 = cfg;
-        await botFetch(`bot/${botState.key}/cont.json`, { method: "PUT", body: JSON.stringify(cont) });
-        fleetState.cont = cont;
-        idleDirty = false;
-        fleetSay("Đã lưu. Các máy nhận cài đặt mới trong khoảng 15 giây, giá trên web đổi trong khoảng 1 phút.", false);
-      } catch (err) {
-        fleetSay(err?.message === "rules" ? "Firebase chưa cho lưu nhóm 2: cần dán luật Firebase mới (database.rules.json) một lần." : botErrorText(err));
+
+    // Mọi chỗ chưa đúng: [{ g, k, msg }], g = 0 là phần chung.
+    function grpErrs(d) {
+      const err = [], bad = (g, k, msg) => err.push({ g, k, msg }), used = new Map(), lvs = new Map();
+      const int = (v, a, b) => /^\d+$/.test(v.trim()) && Number(v) >= a && Number(v) <= b;
+      if (!int(d.resetH, 0, 23)) bad(0, "resetH", "gõ số nguyên từ 0 đến 23");
+      if (!int(d.restM, 1, 1440)) bad(0, "restM", "gõ số nguyên từ 1 đến 1440");
+      if (!botPath(d.base) || d.base.trim().length > 100) bad(0, "base", "phải bắt đầu bằng / và không có dấu '");
+      for (const g of d.groups) {
+        for (const k of ["prep", "add"]) {
+          const m = fleetMode(g[k]), why = !g[k] ? "" : m ? modeProblem(k, m) : `không còn chế độ “${g[k]}”, chọn chế độ khác`;
+          if (why) bad(g.g, k, why);
+        }
+        for (const k of ["p", "d", "c", "b", "w"]) {
+          const v = g[k].trim(), who = used.get(v.toLowerCase());
+          if (!v) bad(g.g, k, "còn trống");
+          else if (/[/\\'\n]/.test(v) || v[0] === ".") bad(g.g, k, "chỉ gõ tên thư mục, không có dấu / \\ ' và không bắt đầu bằng dấu chấm");
+          else if (k === "b" && v === g.p.trim()) continue;
+          else if (who) bad(g.g, k, `thư mục ${v} đã dùng ở ${who}`);
+          else used.set(v.toLowerCase(), `nhóm ${g.g}, ô “${GRP_NAME[k]}”`);
+        }
+        const h = Number(g.coolH || NaN);
+        if (!(h >= 0.1 && h <= 48)) bad(g.g, "coolH", "gõ số giờ từ 0.1 đến 48");
+        if (g.g === 1) continue;
+        const lo = int(g.lo, 1, 999), hi = int(g.hi, 1, 999), lv = `${Number(g.lo)} → ${Number(g.hi)}`;
+        if (!lo) bad(g.g, "lo", "gõ level, ví dụ 25");
+        if (!hi) bad(g.g, "hi", "gõ level, ví dụ 34");
+        if (lo && hi && Number(g.lo) > Number(g.hi)) bad(g.g, "hi", "phải bằng hoặc lớn hơn level thấp nhất");
+        else if (lo && hi && lvs.has(lv)) bad(g.g, "lo", `trùng level với nhóm ${lvs.get(lv)}, khách không phân biệt được`);
+        else lvs.set(lv, g.g);
+        for (const k of ["off", "rs"]) if (!int(g[k], 0, 90)) bad(g.g, k, "gõ số nguyên từ 0 đến 90");
       }
-      renderFleet();
+      return err;
+    }
+
+    function grpHtml(d) {
+      const e = escapeHtml;
+      const box = (g, k, label, attrs = "") => `<label class="bot-field"><span>${label}</span><input data-g="${g.g}" data-k="${k}" value="${e(g[k])}" autocomplete="off" spellcheck="false" ${attrs}><span class="grp-err" data-e="${g.g}.${k}"></span></label>`;
+      const num = (min, max, step = 1) => `type="number" min="${min}" max="${max}" step="${step}"`;
+      const mode = (g, k, label) => {
+        const cur = g[k], names = botState.modes.filter(m => botAuto(m) && !modeProblem(k, m)).map(m => m.name);
+        if (cur && !names.includes(cur)) names.unshift(cur);
+        return `<div class="bot-field"><label for="grp${g.g}${k}">${label}</label><span class="grp-mode"><select id="grp${g.g}${k}" data-g="${g.g}" data-k="${k}">
+          ${names.map(n => `<option value="${e(n)}"${n === cur ? " selected" : ""}>${e(n)}${fleetMode(n) ? "" : " (không còn)"}</option>`).join("")}
+          <option value=""${cur ? "" : " selected"}>＋ Tạo riêng cho nhóm này${g.g > 1 ? ", giống nhóm 1" : ""}</option></select>
+          <button type="button" class="adm-btn ghost" data-act="mode" data-n="${e(cur)}" aria-label="Sửa ${e(label.toLowerCase())} của nhóm ${g.g}"${fleetMode(cur) ? "" : " disabled"}>Sửa ›</button></span><span class="grp-err" data-e="${g.g}.${k}"></span></div>`;
+      };
+      return `
+        <section class="adm-card grp" aria-label="Cài đặt chung">
+          <h4>Chung cho mọi nhóm</h4>
+          <div class="fleet-form">
+            ${box({ g: 0, ...d }, "resetH", "Giờ reset mỗi ngày (giờ Việt Nam)", num(0, 23))}
+            ${box({ g: 0, ...d }, "restM", "Nhóm 1 nghỉ mấy phút giữa 2 vòng", num(1, 1440))}
+            ${box({ g: 0, ...d }, "base", "Thư mục gốc trên máy", 'type="text" maxlength="100"')}
+          </div>
+          <p class="adm-hint">Nhóm 1 nghỉ càng lâu thì các nhóm sau càng được làm nhiều.</p>
+        </section>` + d.groups.map(g => `
+        <section class="adm-card grp${g.g === 1 || g.on ? " on" : ""}" data-box="${g.g}" aria-label="Nhóm ${g.g}">
+          <div class="fleet-head"><h4>${g.g === 1 ? "Nhóm 1: acc lv24 và lv25" : `Nhóm ${g.g}`}</h4>
+            ${g.g === 1 ? '<span class="fleet-id">luôn chạy trước</span>' : `<button type="button" class="fleet-switch" role="switch" aria-checked="${g.on}" data-act="on" data-g="${g.g}" aria-label="Chạy và bán nhóm ${g.g}">${g.on ? "Bật" : "Tắt"}</button>`}</div>
+          <p class="adm-hint" data-st="${g.g}"></p>
+          ${g.g === 1 ? "" : `<h5>Acc và giá bán</h5>
+          <div class="fleet-form grp-num">
+            ${box(g, "lo", "Level thấp nhất", num(1, 999))}${box(g, "hi", "Level cao nhất", num(1, 999))}
+            ${box(g, "off", "Giảm cho khách lẻ (%)", num(0, 90))}${box(g, "rs", "Giảm cho web bán lại (%)", num(0, 90))}
+          </div>
+          <div class="grp-bars" role="group" aria-label="Thỏi khách cần chuẩn bị"><span class="adm-hint">Khách cần chuẩn bị:</span>${Object.entries(G2_I18N.vi.bar).map(([b, name]) =>
+            `<label class="bot-check"><input type="checkbox" data-g="${g.g}" data-bar="${b}"${g.bars.includes(b) ? " checked" : ""}> ${e(name)}</label>`).join("")}</div>`}
+          <h5>Cách làm</h5>
+          <div class="fleet-form grp-how">${mode(g, "prep", "Chế độ chuẩn bị thẻ")}${mode(g, "add", "Chế độ add khách")}</div>
+          <h5>Đường đi của acc</h5>
+          <div class="fleet-form grp-way">
+            ${["p", "d", "c"].map(k => box(g, k, GRP_NAME[k], 'type="text" maxlength="60"')).join("")}
+            ${box(g, "coolH", "Rồi nghỉ mấy giờ", num(0.1, 48, "any"))}
+            ${["b", "w"].map(k => box(g, k, GRP_NAME[k], 'type="text" maxlength="60"')).join("")}
+          </div>
+          ${g.g === 1 ? "" : `<div class="adm-actions"><button type="button" class="adm-btn ghost danger" data-act="del" data-g="${g.g}">Xóa nhóm ${g.g}</button></div>`}
+        </section>`).join("");
+    }
+
+    function renderGroups() {
+      const ready = fleetState.loaded && botState.loaded;
+      if (!ready) { grpList.innerHTML = `<p class="adm-hint">${fleetMsg.textContent ? "Chưa tải được." : "Đang tải…"}</p>`; grp.html = ""; }
+      else {
+        if (!grp.dirty) { grp.draft = grpDraft(); grp.snap = canon([fleetState.cont, fleetState.sell]); }
+        const html = grpHtml(grp.draft), modes = canon(botState.modes);
+        // Đang sửa dở thì chỉ vẽ lại khi danh sách chế độ đổi, không làm mất chỗ đang gõ.
+        if (!grp.html || grp.modes !== modes || (!grp.dirty && grp.html !== html)) { grpList.innerHTML = html; Object.assign(grp, { html, modes }); }
+      }
+      grpCheck();
+    }
+
+    // Lỗi từng ô, số farm từng nhóm, nút Lưu: cập nhật tại chỗ.
+    function grpCheck() {
+      const ready = fleetState.loaded && botState.loaded, d = grp.draft, err = ready ? grpErrs(d) : [];
+      [grpAdd, grpSave, grpUndo].forEach(b => { b.disabled = !ready || grp.busy || (b === grpUndo && !grp.dirty) || (b === grpAdd && d.groups.length >= GRP_MAX); });
+      document.getElementById("grpCount").textContent = !ready ? "" : grp.dirty ? "· chưa lưu" : `(${d.groups.length})`;
+      if (!ready) return err;
+      grpList.querySelectorAll("[data-e]").forEach(x => { x.textContent = err.find(y => `${y.g}.${y.k}` === x.dataset.e)?.msg || ""; });
+      grpList.querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-invalid", String(err.some(y => y.g === Number(x.dataset.g) && y.k === x.dataset.k))));
+      const on = fleetIds().map(id => fleetState.dev[id]).filter(fleetOnline), saved = grpSaved();
+      const old = on.filter(x => !(Number(/^v(\d+)/.exec(apkVer(x.v).name)?.[1]) >= 6)).length;
+      grpList.querySelectorAll("[data-st]").forEach(x => {
+        const g = Number(x.dataset.st), s = g === 1 ? "" : g, can = on.filter(p => p.st?.["p" + s] !== undefined), sum = k => can.reduce((n, p) => n + (Number(p.st[k + s]) || 0), 0);
+        const was = saved.find(y => y.g === g);
+        x.textContent = !was ? "Nhóm mới, chưa lưu. Lưu xong thì chép acc vào thư mục “Lấy acc từ” trên các máy."
+          : g > 1 && !was.on ? "Đang tắt: máy không làm, web không bán nhóm này."
+          : can.length ? `${can.length}/${on.length} máy đang kết nối chạy nhóm này: chờ chuẩn bị ${sum("p")} farm, sẵn sàng ${sum("d")} farm (${formatCards(3 * sum("d"))} thẻ), đang nghỉ ${sum("c")}, chờ reset ${sum("w")}.`
+          : on.length ? `Chưa máy nào chạy nhóm này${old && g > 1 ? ": máy cần APK v6" : ""}.` : "Chưa máy nào đang kết nối.";
+      });
+      grpMsg.classList.toggle("ok", grp.said[0] === "✓");
+      grpMsg.textContent = grp.said || (err.length ? `⚠ Chưa lưu được, còn ${err.length} chỗ cần sửa. ${err[0].g ? `Nhóm ${err[0].g}` : "Phần chung"}: ${err[0].msg}.`
+        : grp.dirty ? "Có thay đổi chưa lưu." : old && saved.length > 1 ? `${old} máy còn APK cũ hơn v6: các máy đó chưa chạy đúng cài đặt riêng của từng nhóm.` : "");
+      return err;
+    }
+
+    function grpEdit(redraw) {
+      Object.assign(grp, { dirty: true, said: "" });
+      if (redraw) { grp.html = ""; renderGroups(); } else grpCheck();
+    }
+    grpForm.addEventListener("input", ev => {
+      const x = ev.target, g = Number(x.dataset.g), t = g ? grp.draft.groups.find(y => y.g === g) : grp.draft;
+      if (x.dataset.bar) t.bars = Object.keys(G2_I18N.vi.bar).filter(b => grpList.querySelector(`[data-g="${g}"][data-bar="${b}"]`).checked);
+      else if (x.dataset.k) t[x.dataset.k] = x.value;
+      else return;
+      if (x.tagName === "SELECT") Object.assign(x.nextElementSibling, { disabled: !fleetMode(x.value) }).dataset.n = x.value; // nút Sửa đi theo
+      grpEdit();
     });
+    grpList.addEventListener("click", ev => {
+      const b = ev.target.closest("button[data-act]"), g = Number(b?.dataset.g), d = grp.draft;
+      if (!b) return;
+      if (b.dataset.act === "mode") {
+        showAdminTab("bot");
+        openBotEditor(botState.modes.findIndex(m => m.name === b.dataset.n));
+      } else if (b.dataset.act === "on") {
+        const x = d.groups.find(y => y.g === g);
+        x.on = !x.on;
+        grpEdit(true);
+        grpList.querySelector(`[data-act="on"][data-g="${g}"]`).focus({ preventScroll: true });
+      } else if (b.dataset.act === "del") {
+        const farms = fleetIds().reduce((n, id) => n + ["p", "d", "c", "w"].reduce((m, k) => m + (Number(fleetState.dev[id]?.st?.[k + g]) || 0), 0), 0);
+        if (!confirm(`Xóa nhóm ${g} khỏi cài đặt?${farms ? ` Nhóm này đang có ${farms} farm trên các máy.` : ""}\nAcc trên máy vẫn nằm yên trong thư mục, chỉ xóa cài đặt. Bấm Lưu cài đặt nhóm thì mới có hiệu lực.`)) return;
+        d.groups = d.groups.filter(y => y.g !== g);
+        grpEdit(true);
+      }
+    });
+    grpAdd.addEventListener("click", () => {
+      // Số nhóm không dùng lại khi còn số trống: đơn đang chạy của nhóm vừa xóa không dính sang nhóm mới.
+      const d = grp.draft, has = n => d.groups.some(x => x.g === n), last = Math.max(...d.groups.map(x => x.g), ...grpSaved().map(x => x.g));
+      const g = last < GRP_MAX ? last + 1 : [2, 3, 4, 5, 6, 7, 8, 9].find(n => !has(n));
+      d.groups.push(grpNew(g, d.groups[0]));
+      d.groups.sort((a, b) => a.g - b.g);
+      grpEdit(true);
+      const box = grpList.querySelector(`[data-box="${g}"]`);
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+      box.querySelector('[data-k="lo"]').focus({ preventScroll: true });
+    });
+    grpUndo.addEventListener("click", () => {
+      if (!confirm("Bỏ các thay đổi chưa lưu ở Nhóm acc?")) return;
+      Object.assign(grp, { dirty: false, html: "", said: "" });
+      renderGroups();
+      loadFleet();
+    });
+
+    // Cài đặt mới từ các ô: chế độ (tạo thêm nếu cần), phần cho máy, phần bán.
+    function grpBuild(d, cont) {
+      const modes = botState.modes.map(m => ({ ...m })), find = n => modes.find(m => m.name === n), base = botPath(d.base);
+      const make = (name, like) => {
+        let n = name;
+        for (let i = 2; modes.some(m => m.name.toLowerCase() === n.toLowerCase()); i++) n = `${name} (${i})`;
+        modes.push(normalizeBotMode({ ...like, name: n }));
+        return n;
+      };
+      const list = d.groups.map(g => ({ ...g })), one = list[0];
+      for (const g of list) {
+        g.prep = g.prep || make(`Chuẩn bị nhóm ${g.g}`, find(one.prep) || newBotMode());
+        g.add = g.add || make(`Add nhóm ${g.g}`, find(one.add) || { ...newBotMode(), send: 3 });
+        for (const k in GRP_DIRS) g[k] = g[k].trim();
+      }
+      // Thư mục trong chế độ chỉ để APK cũ và lúc chạy tay dùng đúng chỗ (của nhóm nhỏ nhất dùng chế độ đó); APK v6 lấy từ nhóm.
+      for (const g of [...list].reverse()) {
+        Object.assign(find(g.prep), { auto: true, done: 0, from: `${base}/${g.p}`, to: `${base}/${g.d}` });
+        Object.assign(find(g.add), { auto: true, done: 0, from: `${base}/${g.d}`, to: `${base}/${g.c}` });
+      }
+      const idle = Object.values(cont?.idle || {}).filter(x => x?.t), mine = x => /^g[1-9]$/.test(x.t);
+      // Nhóm vừa xóa: xóa luôn chế độ tự động chỉ nhóm đó dùng.
+      const gone = idle.filter(x => mine(x) && !list.some(g => "g" + g.g === x.t)).flatMap(x => [x.prep, x.add]);
+      const keep = modes.filter(m => !(m.auto && gone.includes(m.name) && !list.some(g => g.prep === m.name || g.add === m.name)));
+      const cool = g => Math.round(Number(g.coolH) * 100) / 100;
+      return {
+        modes: keep,
+        cont: { prep: one.prep, add: one.add, coolH: cool(one), resetH: Number(d.resetH), restM: Number(d.restM),
+          idle: list.map(g => ({ t: "g" + g.g, ...(g.g === 1 ? { base } : { on: g.on }), prep: g.prep, add: g.add, coolH: cool(g), p: g.p, d: g.d, c: g.c, b: g.b, w: g.w })).concat(idle.filter(x => !mine(x))) },
+        // g1 luôn có mặt: mục này trống thì Worker tưởng chưa cài bao giờ.
+        sell: Object.fromEntries(list.map(g => ["g" + g.g, g.g === 1 ? { on: true } : { on: g.on, lo: Number(g.lo), hi: Number(g.hi), off: Number(g.off), rs: Number(g.rs), bars: g.bars.join() }]))
+      };
+    }
+
+    grpForm.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      if (!grp.draft || grp.busy) return;
+      const stop = () => { // có lỗi: tới đúng ô đó
+        const [x] = grpCheck();
+        const el = x && grpList.querySelector(`[data-g="${x.g}"][data-k="${x.k}"]`);
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        el?.focus({ preventScroll: true });
+        return Boolean(x);
+      };
+      if (stop()) return;
+      const key = botState.key, d = grp.draft;
+      let said = "", ok = false;
+      Object.assign(grp, { busy: true, said: "" });
+      grpList.inert = true;
+      grpCheck();
+      try {
+        // Có thể bạn vừa sửa ở máy tính hay tab khác: đọc lại rồi mới ghi, không đè mất.
+        const [cont, sell, text] = await Promise.all([`bot/${key}/cont.json`, "salestat/_grp.json", `bot/${key}/modes.json`].map(async p => (await botFetch(p)).json()));
+        const modes = text ? parseBotModes(text) : [];
+        if (!modes) throw new Error("danh sách chế độ trên web bị hỏng");
+        botState.modes = modes;
+        if (canon([cont, sell]) !== grp.snap && !confirm("Cài đặt nhóm vừa được sửa ở tab hoặc máy khác.\nOK = lưu bản bạn đang thấy, đè lên bản kia.\nHủy = chưa lưu gì (bấm Bỏ thay đổi để xem bản kia).")) said = "Chưa lưu gì.";
+        else if (grpErrs(d).length) said = "bad";
+        else {
+          const hurt = Object.values(ordState.list).filter(o => o.open && o.g2 && o.st !== "cancel" && d.groups.concat(grpSaved()).some(x => {
+            const now = d.groups.find(y => y.g === x.g), was = sell?.["g" + x.g];
+            return x.g > 1 && x.g <= (o.g2 === true ? 2 : o.g2) && was?.on && !(now?.on && Number(now.lo) === was.lo && Number(now.hi) === was.hi);
+          })).length;
+          if (hurt && !confirm(`Có ${hurt} đơn chưa xong được dùng acc của nhóm bạn vừa tắt, xóa hoặc đổi level. Vẫn lưu?`)) said = "Chưa lưu gì.";
+          else {
+            const n = grpBuild(d, cont);
+            // Một lần ghi cho tất cả: không bao giờ có nhóm mà thiếu chế độ hay thiếu giá.
+            await botFetch(".json", { method: "PATCH", body: JSON.stringify({ [`bot/${key}/cont`]: n.cont, [`bot/${key}/modes`]: botExportText(n.modes), [`bot/${key}/modesAt`]: Date.now(), "salestat/_grp": n.sell }) });
+            botState.modes = n.modes;
+            fleetState.gen++;
+            Object.assign(fleetState, { cont: n.cont, sell: n.sell });
+            Object.assign(grp, { dirty: false, html: "" });
+            ok = true;
+          }
+        }
+      } catch (err) {
+        said = err?.message === "rules" ? "Firebase chưa cho lưu nhóm: cần dán luật Firebase mới (database.rules.json) một lần. Các ô vẫn giữ nguyên."
+          : `Chưa lưu được, các ô vẫn giữ nguyên. ${botErrorText(err)}`;
+      }
+      grp.busy = false;
+      grpList.inert = false;
+      if (ok) grp.said = "✓ Đã lưu. Máy nhận trong khoảng 1 phút, giá trên web đổi trong khoảng 1 phút.";
+      else if (said !== "bad") grp.said = `⚠ ${said}`;
+      renderFleet();
+      if (said === "bad") stop();
+    });
+
+    // Hai phần của mục Máy: các máy, và nhóm acc.
+    function showFleetView(v) {
+      document.getElementById("fleetDevView").hidden = v !== "dev";
+      grpForm.hidden = v !== "grp";
+      document.querySelectorAll("#fleetSeg button").forEach(b => { const on = b.dataset.v === v; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+    }
+    document.getElementById("fleetSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) showFleetView(b.dataset.v); });
+    function openGroups() { closeBotEditor(); showAdminTab("fleet"); showFleetView("grp"); }
 
     function renderJobWarn() {
       const id = fleetJobDev.value;
@@ -12278,19 +12602,6 @@
         : !fleetOnline(fleetState.dev[id]) ? `⚠ ${fleetName(id)} đang mất kết nối: mở cloud phone đó, kiểm tra app VBE còn chạy.` : "";
     }
     fleetJobDev.addEventListener("change", renderJobWarn);
-
-    function renderFleetFlow() {
-      const names = { prep: fleetPrep.value, add: fleetAdd.value };
-      const prep = fleetMode(names.prep);
-      const add = fleetMode(names.add);
-      const why = fleetProblem(prep, add, names);
-      fleetFlow.textContent = why ? `⚠ Chưa chạy được: ${why}.`
-        : `Vòng chạy của mỗi máy: ${botLast(prep.from)} → chuẩn bị (${prep.name}) → ${botLast(prep.to)} → add khách (${add.name}) → `
-          + `${botLast(add.to)} → nghỉ ${String(fleetCool.value).replace(".", ",")} giờ → ${botLast(prep.from)}.\n`
-          + `Farm đã add từ lần reset trước mà đủ thẻ lại thì vào ${FLEET_WAIT_DIR}, tới ${fleetReset.value}:00 giờ Việt Nam thì về ${botLast(prep.to)}.\n`
-          + "Thư mục của từng bước sửa trong chế độ ở mục 🤖 Bot.\n"
-          + "Đây là vòng của nhóm 1. Nhóm 2 cài ở ô 🌙 Việc lúc Bot rảnh ngay bên dưới, dùng chung 2 chế độ, giờ nghỉ và giờ reset ở ô này.";
-    }
 
     // Ghi vào bot/<key>/ctl nhiều chỗ một lần, ví dụ { "<id>/on": true }.
     async function fleetSet(patch) {
@@ -12357,30 +12668,6 @@
       if (ids.length) fleetSet(Object.fromEntries(ids.map(id => [`${id}/on`, false])));
     });
 
-    fleetContForm.addEventListener("input", () => { fleetState.formDirty = true; renderFleetFlow(); });
-    fleetContForm.addEventListener("submit", async e => {
-      e.preventDefault();
-      const coolH = Math.round(Number(fleetCool.value) * 100) / 100;
-      const resetH = Number(fleetReset.value);
-      if (!(coolH >= 0.1 && coolH <= 48)) return fleetSay("Số giờ nghỉ phải từ 0,1 đến 48.");
-      if (!Number.isInteger(resetH) || resetH < 0 || resetH > 23) return fleetSay("Giờ reset phải là số nguyên từ 0 đến 23.");
-      const names = { prep: fleetPrep.value, add: fleetAdd.value };
-      const why = fleetProblem(fleetMode(names.prep), fleetMode(names.add), names);
-      if (why) return fleetSay(`Chưa lưu: ${why}.`);
-      const { restM, idle } = fleetState.cont || {}; // việc lúc rảnh lưu ở ô dưới: giữ nguyên
-      const cont = { prep: names.prep, add: names.add, coolH, resetH, ...(restM ? { restM } : {}), ...(idle ? { idle } : {}) };
-      fleetContSave.disabled = true;
-      try {
-        await botFetch(`bot/${botState.key}/cont.json`, { method: "PUT", body: JSON.stringify(cont) });
-        fleetState.cont = cont;
-        fleetState.formDirty = false;
-        fleetSay("Đã lưu. Các máy nhận cài đặt mới trong khoảng 15 giây.", false);
-      } catch (err) {
-        fleetSay(botErrorText(err));
-      }
-      renderFleet();
-    });
-
     fleetJobForm.addEventListener("submit", async e => {
       e.preventDefault();
       const id = fleetJobDev.value;
@@ -12393,7 +12680,7 @@
       const r = fleetState.dev[id]?.job;
       const busy = c.job && !(r && r.id === c.job.id && r.done);
       if (busy && !confirm(`${fleetName(id)} đang có lệnh add ${c.job.tag} chưa xong. Thay bằng lệnh mới?`)) return;
-      if (!(await fleetSet({ [`${id}/job`]: { id: Date.now(), tag, count } }))) return;
+      if (!(await fleetSet({ [`${id}/job`]: { id: Date.now(), tag, count, ...(fleetJobG.value > 1 ? { g: Number(fleetJobG.value) } : {}) } }))) return;
       fleetSay(c.on ? `Đã gửi lệnh add cho ${fleetName(id)}. Máy nhận trong khoảng 15 giây.`
         : `Đã gửi lệnh. ${fleetName(id)} đang Tắt: bấm Bật để máy chạy lệnh này.`, !c.on);
     });
@@ -12456,10 +12743,10 @@
         : o.src === "topup" ? `Web bán lại ${o.rsn}` + (o.hand ? " · bạn cộng / trừ tay" : o.payer ? ` · trả từ Binance "${o.payer}"` : "")
         : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "") + (o.vnd ? ` · trả bằng số dư ${vnd(o.vnd)}` : "")
         + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
-      const g2 = o.g2 ? `Đồng ý nhận cả acc lv25 → lv34 lúc ${fleetTime(o.at || 0)}` + (o.off ? `, giảm ${o.off}%` : "") : "";
+      const g2 = o.g2 ? `Đồng ý nhận cả acc ${o.lv || "lv25 → lv34"} lúc ${fleetTime(o.at || 0)}` + (o.off ? `, giảm ${o.off}%` : "") : "";
       const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
         const end = j.end ? ORD_END[j.end] || j.end : "đang add";
-        return `${fleetName(k.split("_")[0])}: ${Number(j.sent) || 0}/${j.n} thẻ${j.g === 2 ? " lv25 → lv34" : ""} · ${end}` + (j.full ? ` · ${j.full} acc khách đầy lời mời` : "") + (j.note ? ` · dừng vì ${j.note}` : "");
+        return `${fleetName(k.split("_")[0])}: ${Number(j.sent) || 0}/${j.n} thẻ${j.g > 1 ? ` nhóm ${j.g}` : ""} · ${end}` + (j.full ? ` · ${j.full} acc khách đầy lời mời` : "") + (j.note ? ` · dừng vì ${j.note}` : "");
       });
       return `
         <div class="ord${o.open ? " open" : ""}">
@@ -12529,13 +12816,20 @@
       const ok = Number.isInteger(cards) && cards >= 3 && Number.isInteger(m) && m >= 1 && Number.isInteger(per) && per >= 3;
       ordPlan.textContent = ok ? [autoPlanText(cards, m, per), ordLvText(cards, m, per)].filter(Boolean).join("\n") : "";
     }
-    const G2_SAY = "Đơn này có cả acc lv25 → lv34 nên có đơn cần thỏi vàng, thỏi bạch kim, thỏi than, thỏi sắt: bạn chuẩn bị thêm giúp shop nhé. Bạn đồng ý thì shop add.";
+    // Các nhóm khách phải chịu nhận cho đơn đang gõ: nhóm vừa đủ; cộng hết vẫn thiếu thì mọi nhóm; nhóm 1 còn đủ thì nhóm kế tiếp.
+    function ordMix() {
+      const need = ordGoal({ cards: Number(ordCards.value) || 0, m: Number(ordM.value) || 1, per: Number(ordPer.value) || 0 });
+      return !lvl?.lv.length ? null : mixFor(need) || mixOf(lvl.g1 >= need ? lvl.lv[0].g : lvl.lv.at(-1).g);
+    }
     function ordLvText(cards, m, per) {
-      const need = ordGoal({ cards, m, per });
+      const need = ordGoal({ cards, m, per }), mix = ordMix(), t = mix && g2T(mix, "vi");
+      ordG2Row.hidden = !mix;
+      if (mix) ordG2Text.textContent = `Khách chịu nhận cả acc ${t.lv} khi thẻ lv24–lv25 không đủ`;
       if (!lvl || lvl.g1 >= need) return "";
-      const have = `⚠ Thẻ lv24–lv25 còn ${formatCards(lvl.g1)}, đơn này cần ${formatCards(need)}.`;
-      return have + (ordG2.checked ? lvl.g1 + lvl.g2 < need ? ` Cộng cả lv25 → lv34 (${formatCards(lvl.g2)}) vẫn thiếu: hết thì đơn chờ.` : ` Phần thiếu lấy thẻ lv25 → lv34 (còn ${formatCards(lvl.g2)}). Nhớ báo khách: “${G2_SAY}”`
-        : lvl.g2 ? ` Khách chịu nhận acc lv25 → lv34 (còn ${formatCards(lvl.g2)}, giảm ${lvl.off}%) thì tick ô bên dưới; không tick thì đơn chờ có thẻ lv24–lv25.` : " Hết thì đơn chờ máy chuẩn bị thêm.");
+      const have = `⚠ Thẻ lv24–lv25 còn ${formatCards(lvl.g1)}, đơn này cần ${formatCards(need)}.`, more = mix ? mix.a.reduce((s, x) => s + x.n, 0) : 0;
+      return have + (mix && ordG2.checked ? lvl.g1 + more < need ? ` Cộng cả ${t.lv} (${formatCards(more)}) vẫn thiếu: hết thì đơn chờ.`
+          : ` Phần thiếu lấy thẻ ${t.lv} (còn ${formatCards(more)}). Nhớ báo khách: “Đơn này có cả acc ${t.lv}${mix.bars.length ? ` nên có đơn cần ${new Intl.ListFormat("vi").format(mix.bars.map(b => G2_I18N.vi.bar[b]))}: bạn chuẩn bị thêm giúp shop nhé` : ""}. Bạn đồng ý thì shop add.”`
+        : more ? ` Khách chịu nhận acc ${t.lv} (còn ${formatCards(more)}, giảm ${mix.off}%) thì tick ô bên dưới; không tick thì đơn chờ có thẻ lv24–lv25.` : " Hết thì đơn chờ máy chuẩn bị thêm.");
     }
     function ordFromPackage() {
       const p = (sitePrices[1] || []).find(x => x.auto && x.cards === Number(ordCards.value));
@@ -12580,10 +12874,10 @@
       if (!got && ordGot.value.trim()) return say(GOT_BAD);
       if (!confirm(`Tạo đơn ${formatCards(cards)} thẻ cho ${tag}?\n${got ? `Khách trả ${gotText(got)}` : "Chưa ghi tiền khách trả"}\n\n${ordPlan.textContent}`)) return;
       const now = Date.now();
-      const who = ordFor, sig = [tag, cards, m, per, who?.id, ordGot.value, ordG2.checked].join("|"), again = ordTry.sig === sig;
+      const who = ordFor, mix = ordMix(), sig = [tag, cards, m, per, who?.id, ordGot.value, ordG2.checked && mix?.g].join("|"), again = ordTry.sig === sig;
       if (!again) ordTry = { sig, oid: "o" + now.toString(36) + Math.random().toString(36).slice(2, 6) };
       const oid = ordTry.oid;
-      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(ordG2.checked ? { g2: true, off: lvl?.off || 0 } : {}), ...(got ? { got } : {}), ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
+      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(ordG2.checked && mix ? { g2: mix.g, off: mix.off, lv: mix.a.map(x => `lv${x.lo} → lv${x.hi}`).join(", "), bars: mix.bars.join() } : {}), ...(got ? { got } : {}), ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
       ordGo.disabled = true;
       try {
         // Lần trước rớt mạng, bấm lại: đơn đó có thể đã tạo rồi thì không tạo thêm.

@@ -303,11 +303,11 @@ function orderSplit(o, pkgs, nOn) {
 const phonesOn = (snap, now) => snap ? Object.keys(snap.ctl).filter(id => snap.ctl[id].on === true && seen(snap.dev[id], now, ONLINE_MS)) : [];
 const phoneName = (snap, id) => (snap && snap.ctl[id] && snap.ctl[id].name) || id.slice(0, 4);
 
-async function stockLine(env, snap, open, now) {
+function stockLine(snap, open, now, gs) {
   const on = phonesOn(snap, now);
   if (!snap) return "⚠ Chưa đọc được máy (chưa có mã đồng bộ?).";
-  const s = sellable(snap, open, now);
-  return `Kho: sẵn ${fmtN(s.g1)} thẻ ${LV[1]}${s.g2 ? ` và ${fmtN(s.g2)} thẻ ${LV[2]}` : ""} trên ${on.length} máy đang Bật và kết nối.`;
+  const s = sellable(snap, open, now, gs);
+  return `Kho: sẵn ${fmtN(s[1])} thẻ ${LV1}${gs.filter(x => s[x.g]).map(x => `, ${fmtN(s[x.g])} thẻ lv${x.lo} → lv${x.hi}`).join("")} trên ${on.length} máy đang Bật và kết nối.`;
 }
 
 // Gửi vào chỗ chủ shop đang nhắn (chủ đề hoặc chat chính), chép sang kênh trên web. Chủ đề bị xóa thì gửi vào chat chính.
@@ -342,7 +342,7 @@ function tgOrderText(o, snap) {
     : String(o.st);
   const jobs = Object.entries(o.jobs || {}).filter(([, j]) => !j.end || j.end === "done")
     .map(([k, j]) => `• ${phoneName(snap, k.split("_")[0])}: ${fmtN(j.sent || 0)}/${fmtN(j.n)}${j.end ? " ✓" : ""}`);
-  return [`🛒 ${fmtN(o.cards)} thẻ → ${o.tag} · đơn ${o.id}`, `${o.m} máy × ${fmtN(per3(o.per))} thẻ = ${fmtN(goal)} thẻ${o.g2 ? ` · được dùng cả thẻ ${LV[2]}` : ""}`, st, ...(o.open === false || o.st === "done" ? [] : jobs)].join("\n");
+  return [`🛒 ${fmtN(o.cards)} thẻ → ${o.tag} · đơn ${o.id}`, `${o.m} máy × ${fmtN(per3(o.per))} thẻ = ${fmtN(goal)} thẻ${o.g2 ? ` · được dùng cả thẻ ${lvOf(o)}` : ""}`, st, ...(o.open === false || o.st === "done" ? [] : jobs)].join("\n");
 }
 const hashText = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
@@ -378,7 +378,7 @@ async function onOrderText(env, m, thread, text, inCh) {
   if (cmd === "help") { await say(ORD_GUIDE); return true; }
   const now = Date.now();
   const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
-  if (cmd === "stock") { await say(await stockLine(env, snap, open, now)); return true; }
+  if (cmd === "stock") { await say(stockLine(snap, open, now, await groupCfg(env))); return true; }
   if (cmd === "list") {
     const jobs = open.filter(o => o.src !== "topup");
     const lines = jobs.slice(-15).map(o => `• ${o.id}: ${fmtN(o.cards)} thẻ → ${o.tag} · ${o.src === "admin" ? "đơn bạn tạo" : o.rsn ? `web bán lại ${o.rsn}` : o.email || "khách"} · ${tgOrderText(o, snap).split("\n")[2]}`);
@@ -407,22 +407,22 @@ async function onOrderText(env, m, thread, text, inCh) {
     if (o.bad) lines.push(`   ⚠ Mã tag có chữ ${o.bad} không có trong mã Hay Day: kiểm tra lại.`);
     if (same) lines.push(`   ⚠ ${o.tag} đang có đơn chưa xong (${same.id}: ${fmtN(same.sent || 0)}/${fmtN(goalOf(same))} thẻ).`);
   });
-  const need = list.reduce((s, o) => s + goalOf(o), 0), s = snap ? sellable(snap, open, now) : { g1: 0, g2: 0 }, have = s.g1;
-  const mix = have < need && levelFor(s, need) === 2, cfg = mix ? await g2Cfg(env) : null;
-  lines.push("", await stockLine(env, snap, open, now));
+  const need = list.reduce((s, o) => s + goalOf(o), 0), gs = await groupCfg(env), s = snap ? sellable(snap, open, now, gs) : { 1: 0 }, have = s[1];
+  const k = groupFor(s, need), mix = k > 1 && mixOf(gs, k);
+  lines.push("", stockLine(snap, open, now, gs));
   if (!on.length) lines.push("⚠ Không máy nào đang Bật và kết nối: đơn tạo xong sẽ chờ máy.");
-  else if (mix) lines.push(`⚠ Thẻ ${LV[1]} còn ${fmtN(have)}, ít hơn ${fmtN(need)} thẻ cần add. Bạn chọn: chờ thẻ ${LV[1]}, hoặc cho dùng cả thẻ ${LV[2]} (giảm ${cfg.off}%). Nhớ báo khách trước:\n"Đơn này ${G2_NOTE}"`);
+  else if (mix) lines.push(`⚠ Thẻ ${LV1} còn ${fmtN(have)}, ít hơn ${fmtN(need)} thẻ cần add. Bạn chọn: chờ thẻ ${LV1}, hoặc cho dùng cả thẻ ${mix.lv} (giảm ${mix.off}%). Nhớ báo khách trước:\n"Đơn này ${mixNote(mix)}"`);
   else if (have < need) lines.push(`⚠ Kho sẵn ${fmtN(Math.max(0, have))} thẻ, ít hơn ${fmtN(need)} thẻ cần add: máy add hết farm sẵn sàng thì chờ farm mới.`);
   if (list.length === 1 && list[0].how) lines.push("Muốn chia khác: gõ lại kèm \"3 máy\" hoặc \"300/máy\".");
   const did = now.toString(36) + Math.random().toString(36).slice(2, 6);
   // Nháp chờ bấm ✅; nháp cũ hơn 1 ngày thì dọn luôn.
   const old = (await fb(env, "GET", DRAFTS).catch(() => null)) || {};
-  const draftUpd = { [`${DRAFTS}/${did}`]: { o: list.map(({ tag, cards, m: mm, per }) => ({ tag, cards, m: mm, per, vnd: (pkgs.find(p => p.cards === cards) || {}).vnd || 0 })), at: now, th: thread || 0 } };
+  const draftUpd = { [`${DRAFTS}/${did}`]: { o: list.map(({ tag, cards, m: mm, per }) => ({ tag, cards, m: mm, per, vnd: (pkgs.find(p => p.cards === cards) || {}).vnd || 0 })), at: now, th: thread || 0, ...(mix ? { x: mixExtra(mix) } : {}) } };
   for (const [k, d] of Object.entries(old)) if (!(d && d.at > now - 86400000)) draftUpd[`${DRAFTS}/${k}`] = null;
   await fb(env, "PATCH", "", draftUpd);
   const no = { text: "❌ Thôi", callback_data: "no:" + did }, all = list.length > 1 ? `Tạo cả ${list.length} đơn` : "Tạo đơn";
   await say(lines.join("\n"), { reply_markup: { inline_keyboard: mix
-    ? [[{ text: `✅ Khách đồng ý, dùng cả ${LV[2]}`, callback_data: "o2:" + did }], [{ text: `⏳ ${all}, chỉ ${LV[1]}`, callback_data: "ok:" + did }, no]]
+    ? [[{ text: `✅ Khách đồng ý, dùng cả ${mix.lv}`, callback_data: "o2:" + did }], [{ text: `⏳ ${all}, chỉ ${LV1}`, callback_data: "ok:" + did }, no]]
     : [[{ text: "✅ " + all, callback_data: "ok:" + did }, no]] } });
   return true;
 }
@@ -455,7 +455,7 @@ async function onCallback(env, q) {
     }
     // Bấm 2 lần (hay Telegram gửi lại) chỉ tạo 1 lần: lần đầu ghi được done mới tạo.
     if (!(await fbClaim(env, `${DRAFTS}/${id}/done`, now))) return answer("Đơn đã tạo rồi");
-    const made = [], g2 = act === "o2" ? { g2: true, off: (await g2Cfg(env)).off } : null;
+    const made = [], g2 = act === "o2" && d.x ? d.x : null; // đúng các nhóm và mức giảm đã ghi trong tin
     const upd = {};
     d.o.forEach((x, i) => {
       if (g2 && x.vnd) x.vnd = offPkg({ vnd: x.vnd, usd: 1 }, g2.off).vnd;
@@ -766,10 +766,28 @@ const seen = (d, now, ms) => Boolean(d) && Number(d.at) > now - ms;
 const per3 = (per) => Math.ceil(per / 3) * 3;
 // Số thẻ bot add cho đơn: đúng (máy x thẻ mỗi máy) admin cài, không bao giờ ít hơn số thẻ khách mua.
 const goalOf = (o) => (o.m && o.per ? Math.max(o.cards, o.m * per3(o.per)) : o.cards);
-// Hai nhóm acc: 1 = lv24 và lv25, 2 = lv25 → lv34 (Bot chuẩn bị lúc rảnh). Nhóm 2 chỉ add cho đơn có g2: khách đã đồng ý, giá đã giảm.
-const LV = { 1: "lv24–lv25", 2: "lv25 → lv34" };
-const G2_NOTE = "shop sẽ add cả acc lv25 → lv34 nên có đơn cần thỏi vàng, thỏi bạch kim, thỏi than, thỏi sắt: bạn chuẩn bị thêm nhé. Farm level thấp chưa làm được các thỏi này thì nên chờ thẻ lv24 và lv25.";
-const stockOf = (snap, id, g = 1) => 3 * (Number(snap.dev[id] && snap.dev[id].st && snap.dev[id].st[g === 2 ? "d2" : "d"]) || 0);
+// Nhóm acc: 1 = lv24 và lv25; 2 tới 9 do admin cài ở tab Máy (salestat/_grp, máy chuẩn bị lúc nhóm 1 xong vòng). Nhóm số nhỏ bán trước.
+// Đơn có g2 = k: khách đã đồng ý nhận acc các nhóm 2..k, giá đã giảm; đơn không có g2 chỉ lấy nhóm 1.
+const LV1 = "lv24–lv25";
+const BARS = { silver: ["thỏi bạc", "silver bars"], gold: ["thỏi vàng", "gold bars"], plat: ["thỏi bạch kim", "platinum bars"], coal: ["thỏi than", "refined coal"], iron: ["thỏi sắt", "iron bars"] };
+const maxGroup = (o) => o.g2 === true ? 2 : Number(o.g2) || 1; // true: đơn tạo trước khi có nhóm 3
+const lvOf = (o) => o.lv || "lv25 → lv34";
+const stockOf = (snap, id, g = 1) => 3 * (Number(snap.dev[id] && snap.dev[id].st && snap.dev[id].st[g > 1 ? "d" + g : "d"]) || 0);
+const pct = (v) => Number.isInteger(v) && v >= 0 && v <= 90 ? v : 15;
+// Các nhóm 2..9 đang bật. off = giảm cho khách lẻ, rs = giảm cho web bán lại (chồng lên mức riêng của họ), bars = thỏi khách cần chuẩn bị.
+async function groupCfg(env) {
+  const c = (await fb(env, "GET", "salestat/_grp")) || { g2: { on: true, lo: 25, hi: 34, bars: "gold,plat,coal,iron", ...(await fb(env, "GET", "salestat/_g2")) } };
+  return Object.keys(c).filter(k => /^g[2-9]$/.test(k) && c[k] && c[k].on === true).sort().map(k => ({
+    g: Number(k[1]), lo: Number(c[k].lo) || 0, hi: Number(c[k].hi) || 0, off: pct(c[k].off), rs: pct(c[k].rs), bars: String(c[k].bars || "").split(",").filter(b => BARS[b])
+  }));
+}
+// Đơn phải dùng tới nhóm k: các level khách nhận, thỏi cần chuẩn bị, mức giảm cao nhất trong các nhóm đó (giống mixOf trong index.html).
+function mixOf(gs, k) {
+  const a = gs.filter(x => x.g <= k), top = (f) => Math.max(0, ...a.map(x => x[f]));
+  return { g: k, lv: a.map(x => `lv${x.lo} → lv${x.hi}`).join(", "), off: top("off"), rs: top("rs"), bars: Object.keys(BARS).filter(b => a.some(x => x.bars.includes(b))) };
+}
+const mixExtra = (x, off = x.off) => ({ g2: x.g, off, lv: x.lv, bars: x.bars.join() });
+const mixNote = (x) => `shop sẽ add cả acc ${x.lv}` + (x.bars.length ? ` nên có đơn cần ${x.bars.map(b => BARS[b][0]).join(", ")}: bạn chuẩn bị thêm nhé. Farm level thấp chưa làm được các thỏi này thì nên chờ thẻ lv24 và lv25.` : ", bạn đồng ý thì shop add nhé.");
 // Máy nhận được lệnh mới: đang Bật, đang kết nối, không còn lệnh chưa xong.
 function phoneFree(snap, id, now, busy) {
   const c = snap.ctl[id] || {}, d = snap.dev[id] || {};
@@ -777,26 +795,24 @@ function phoneFree(snap, id, now, busy) {
   return !c.job || Boolean(d.job && d.job.id === c.job.id && d.job.done);
 }
 
-// Thẻ còn bán được: thẻ sẵn sàng trên các máy đang Bật và kết nối, trừ phần các đơn chưa xong còn phải add.
-// Đơn thường chỉ lấy nhóm 1; đơn g2 dùng hết nhóm 1 còn dư rồi mới tới nhóm 2.
-function sellable(snap, open, now) {
-  let g1 = 0, g2 = 0;
-  for (const id of phonesOn(snap, now)) { g1 += stockOf(snap, id); g2 += stockOf(snap, id, 2); }
-  const need = (o) => Math.max(0, goalOf(o) - (o.sent || 0));
-  for (const o of open) if (!o.g2) g1 -= need(o);
-  g1 = Math.max(0, g1);
-  for (const o of open) if (o.g2) { const x = Math.min(g1, need(o)); g1 -= x; g2 -= need(o) - x; }
-  return { g1, g2: Math.max(0, g2) };
+// Thẻ còn bán được của từng nhóm { 1: thẻ, 2: thẻ… }: thẻ sẵn sàng trên các máy đang Bật và kết nối, trừ phần các đơn chưa xong
+// còn phải add. Đơn thường chỉ lấy nhóm 1; đơn được dùng tới nhóm k thì lấy nhóm số nhỏ còn dư trước.
+function sellable(snap, open, now, gs) {
+  const have = {}, on = phonesOn(snap, now);
+  for (const g of [1, ...gs.map(x => x.g)]) have[g] = on.reduce((s, id) => s + stockOf(snap, id, g), 0);
+  for (const o of [...open].sort((a, b) => maxGroup(a) - maxGroup(b))) {
+    let need = Math.max(0, goalOf(o) - (o.sent || 0));
+    for (const g in have) if (g <= maxGroup(o)) { const x = Math.min(have[g], need); have[g] -= x; need -= x; }
+  }
+  return have;
 }
-// Gói này bán bằng thẻ nào: 1 = nhóm 1 đủ, 2 = phải dùng tới nhóm 2, 0 = không đủ.
-const levelFor = (have, goal) => have.g1 >= goal ? 1 : have.g1 + have.g2 >= goal ? 2 : 0;
+// Gói này phải dùng tới nhóm nào: 1 = nhóm 1 đủ, 2.. = cộng dồn tới nhóm đó mới đủ, 0 = không đủ.
+function groupFor(have, goal) {
+  let sum = 0;
+  for (const g in have) if ((sum += have[g]) >= goal) return Number(g);
+  return 0;
+}
 
-// Mức giảm (%) khi phải dùng nhóm 2, admin cài ở tab Máy: off = khách lẻ, rs = web bán lại (giảm chồng lên mức riêng của họ).
-const pct = (v) => Number.isInteger(v) && v >= 0 && v <= 90 ? v : 15;
-async function g2Cfg(env) {
-  const c = (await fb(env, "GET", "salestat/_g2")) || {};
-  return { off: pct(c.off), rs: pct(c.rs) };
-}
 // Giống priceOf trong index.html.
 const offPkg = (p, off) => ({ ...p, usd: Math.max(0.01, Math.round(p.usd * (100 - off)) / 100), vnd: Math.round(p.vnd * (100 - off) / 1000) * 10 });
 
@@ -804,13 +820,17 @@ const offPkg = (p, off) => ({ ...p, usd: Math.max(0.01, Math.round(p.usd * (100 
 let stockCache = null;
 async function stockHave(env) {
   if (!stockCache || Date.now() - stockCache.at > 30000) {
-    const [snap, open, cfg] = await Promise.all([fleetSnap(env), openOrders(env), g2Cfg(env)]);
-    stockCache = { at: Date.now(), ...(snap ? sellable(snap, open, Date.now()) : { g1: 0, g2: 0 }), cfg };
+    const [snap, open, gs] = await Promise.all([fleetSnap(env), openOrders(env), groupCfg(env)]);
+    stockCache = { at: Date.now(), have: snap ? sellable(snap, open, Date.now(), gs) : { 1: 0 }, gs };
   }
   return stockCache;
 }
-const stockView = ({ g1, g2 }, cfg) => ({ have: g1 + g2, g1, g2, off: cfg.off });
-const onStock = async (env) => { const s = await stockHave(env); return jres(stockView(s, s.cfg)); };
+// g2, off: cho trang khách đang mở từ trước khi có nhiều nhóm.
+function stockView(have, gs) {
+  const g2 = gs.reduce((s, x) => s + (have[x.g] || 0), 0);
+  return { have: have[1] + g2, g1: have[1], g2, off: gs.length ? gs[0].off : 0, lv: gs.map(({ rs, ...x }) => ({ ...x, n: have[x.g] || 0 })) };
+}
+const onStock = async (env) => { const s = await stockHave(env); return jres(stockView(s.have, s.gs)); };
 
 // Đơn chưa xong (đang chờ tiền, bị ngâm, chờ máy, đang add, tạm dừng), cũ trước mới sau.
 async function openOrders(env) {
@@ -863,16 +883,16 @@ async function reserveAmt(env, oid, base, now) {
 // Khách gửi kèm giá đang thấy: khác giá thật (shop vừa đổi) thì không đặt; quên bảng giá đang nhớ để lần bấm sau đọc lại.
 const stalePrice = (saw, real) => { if (saw === undefined || Math.abs(saw - real) < 0.006) return false; pkgCache = null; return true; }; // web làm tròn giá $ tới 2 số lẻ
 
-// Còn đủ thẻ không và giá nào: thẻ sẵn sàng trên các máy đang Bật trừ phần các đơn khác còn đang chờ. Phải dùng nhóm 2 mà
-// khách chưa đồng ý (g2) thì không bán. Lỗi gửi kèm số thẻ mới (lv) để trang khách hiện đúng giá, đúng lưu ý ngay.
+// Còn đủ thẻ không và giá nào: thẻ sẵn sàng trên các máy đang Bật trừ phần các đơn khác còn đang chờ. Phải dùng tới nhóm k mà
+// khách mới đồng ý (ok) tới nhóm nhỏ hơn thì không bán. Lỗi gửi kèm số thẻ mới (lv) để trang khách hiện đúng giá, đúng lưu ý ngay.
 async function quote(env, snap, open, now, pkg, ok, saw, cur) {
   if (!snap) return { err: "stock" };
-  const have = sellable(snap, open, now), cfg = await g2Cfg(env), n = levelFor(have, goalOf(pkg)), lv = stockView(have, cfg);
-  if (!n) return { err: "stock", lv };
-  const p = n === 2 ? offPkg(pkg, cfg.off) : pkg;
-  if (n === 2 && ok !== true) return { err: "g2", lv };
+  const gs = await groupCfg(env), have = sellable(snap, open, now, gs), k = groupFor(have, goalOf(pkg)), lv = stockView(have, gs);
+  if (!k) return { err: "stock", lv };
+  if (k > maxGroup({ g2: ok })) return { err: "g2", lv };
+  const x = k > 1 && mixOf(gs, k), p = x ? offPkg(pkg, x.off) : pkg;
   if (stalePrice(saw, p[cur])) return { err: "price", lv };
-  return { p, extra: n === 2 ? { g2: true, off: cfg.off } : {} };
+  return { p, extra: x ? mixExtra(x) : {} };
 }
 
 // ---------- Khách tạo đơn ----------
@@ -1073,12 +1093,15 @@ async function saleTick(env) {
     snap = await fleetSnap(env);
     if (snap) {
       const busy = new Set();
-      // Thẻ nhóm 1 mà đơn g2 được lấy: phần còn dư sau khi chừa đủ cho mọi đơn thường (và lệnh nhóm 1 đơn g2 đang add).
-      let spare = phonesOn(snap, now).reduce((s, id) => s + stockOf(snap, id), 0);
-      for (const o of orders) if (o.st !== "cancel" && o.st !== "expired") spare -= o.g2
-        ? Object.values(o.jobs || {}).reduce((s, j) => s + (j.end || j.g === 2 ? 0 : Math.max(0, j.n - (j.sent || 0))), 0)
-        : Math.max(0, goalOf(o) - (o.sent || 0));
-      const pool = { left: Math.max(0, spare) };
+      // Thẻ nhóm g mà đơn được dùng nhóm lớn hơn lấy được: phần còn dư sau khi chừa đủ cho các đơn chỉ dùng tới nhóm g
+      // (và các lệnh nhóm g của đơn kia đang add). Nhóm đang tắt thì đơn của nhóm sau không lấy.
+      const pool = {}, live = orders.filter(o => o.st !== "cancel" && o.st !== "expired"), top = Math.max(1, ...live.map(maxGroup));
+      const on = top > 2 ? (await groupCfg(env)).map(x => x.g) : [];
+      for (let g = 1; g < top; g++) {
+        pool[g] = g > 1 && !on.includes(g) ? 0 : Math.max(0, phonesOn(snap, now).reduce((s, id) => s + stockOf(snap, id, g), 0) - live.reduce((s, o) => s + (
+          maxGroup(o) === g ? Math.max(0, goalOf(o) - (o.sent || 0))
+          : maxGroup(o) > g ? Object.values(o.jobs || {}).reduce((t, j) => t + (j.end || (j.g || 1) !== g ? 0 : Math.max(0, j.n - (j.sent || 0))), 0) : 0), 0));
+      }
       for (const o of work) runOrder(o, snap, now, busy, upd, pool);
     }
   }
@@ -1138,28 +1161,30 @@ function runOrder(o, snap, now, busy, upd, pool) {
   // Phần chưa máy nào nhận: mỗi máy rảnh nhận đúng "Thẻ mỗi máy", máy nhiều farm sẵn sàng nhận trước.
   // Ít máy rảnh hơn thì máy xong phần mình nhận tiếp phần còn lại; máy ít farm chỉ nhận số farm nó có.
   let left = goal - sent - out;
-  // Đơn g2: máy còn thẻ nhóm 1 thì dùng nhóm 1 trước (trong phần dư), hết mới tới nhóm 2. Đơn thường chỉ nhóm 1.
+  // Máy còn thẻ nhóm số nhỏ (phần dư) thì dùng trước, hết mới tới nhóm sau. Đơn thường chỉ nhóm 1.
+  const top = maxGroup(o);
   const give = (d) => {
-    const g1 = o.g2 ? Math.min(stockOf(snap, d), Math.floor(pool.left / 3) * 3) : stockOf(snap, d);
-    return g1 > 0 || !o.g2 ? { g: 1, n: g1 } : { g: 2, n: stockOf(snap, d, 2) };
+    for (let g = 1; g < top; g++) { const n = Math.min(stockOf(snap, d, g), Math.floor(pool[g] / 3) * 3); if (n > 0) return { g, n }; }
+    return { g: top, n: stockOf(snap, d, top) };
   };
+  const richer = (a, b) => { for (let g = 1; g <= top; g++) { const x = stockOf(snap, b, g) - stockOf(snap, a, g); if (x) return x; } return 0; };
   if (left > 0) {
     // Máy vừa kẹt với đơn này (bị bấm Dừng…) thì không giao lại đơn này cho nó.
     const free = Object.keys(snap.ctl).filter(id => phoneFree(snap, id, now, busy) && give(id).n > 0 && !(jobs[id] && jobs[id].end === "stalled"))
-      .sort((a, b) => stockOf(snap, b) - stockOf(snap, a) || stockOf(snap, b, 2) - stockOf(snap, a, 2));
+      .sort(richer);
     const per = per3(o.per || goal);
     for (const d of free) {
       if (left <= 0) break;
       const { g, n } = give(d), count = Math.min(per, per3(left), n);
       if (!(count > 0)) continue;
-      if (o.g2 && g === 1) pool.left -= count;
+      if (g < top) pool[g] -= count;
       // Mã lệnh = thời điểm giao (mili giây): APK dùng nó để biết farm nào đã thử cho lệnh này.
-      const job = { id: now + Object.keys(jobs).length, tag: o.tag, count, ...(g === 2 ? { g } : {}) };
+      const job = { id: now + Object.keys(jobs).length, tag: o.tag, count, ...(g > 1 ? { g } : {}) };
       upd[`bot/${snap.key}/ctl/${d}/job`] = job;
       snap.ctl[d].job = job;
       // Lệnh cũ của máy này (đã xong) giữ dưới khóa khác để vẫn tính số thẻ đã add.
       if (jobs[d]) jobs[`${d}_${jobs[d].id}`] = jobs[d];
-      jobs[d] = { id: job.id, n: count, sent: 0, at: now, ...(g === 2 ? { g } : {}) };
+      jobs[d] = { id: job.id, n: count, sent: 0, at: now, ...(g > 1 ? { g } : {}) };
       busy.add(d);
       out += count;
       left -= count;
@@ -1167,7 +1192,7 @@ function runOrder(o, snap, now, busy, upd, pool) {
   }
   const st = pause ? "pause" : out > 0 ? "run" : "paid", idle = st === "paid" ? o.idle || now : null; // idle: từ lúc nào không máy nào làm đơn này
   Object.assign(upd, { [P + "jobs"]: jobs, [P + "st"]: st, [P + "sent"]: sent, [P + "full"]: full, [P + "pause"]: pause || null, [P + "idle"]: idle });
-  o.short = !o.g2 && phonesOn(snap, now).every(id => !stockOf(snap, id)); // chỉ để báo chủ shop, không lưu
+  o.short = phonesOn(snap, now).every(id => !give(id).n); // chỉ để báo chủ shop, không lưu
   Object.assign(o, { st, sent, full, pause, idle });
 }
 
@@ -1179,7 +1204,7 @@ async function saleNotify(env, orders, now) {
     if (budget <= 0) { if (o.st === "done" && !o.nDone) later[`orders/${o.id}/open`] = true; continue; }
     const P = `orders/${o.id}/`, mark = {}, m = SALE_MSG[o.lang] || SALE_MSG.vi;
     const say = async (text) => { if (o.uid) await sayToCustomer(env, o, text); };
-    const paidAlert = () => shopAlert(env, o, `💰 Đơn tự động ${o.id}: ${o.cards} thẻ cho ${o.tag} (${o.email}). ${o.g2 ? `Khách đồng ý nhận cả acc ${LV[2]}, giảm ${o.off}%. ` : ""}${o.src === "bal" ? "Trả bằng số dư" : "Đã nhận"} ${money(o)}${o.payer ? " từ " + o.payer : ""}.`);
+    const paidAlert = () => shopAlert(env, o, `💰 Đơn tự động ${o.id}: ${o.cards} thẻ cho ${o.tag} (${o.email}). ${o.g2 ? `Khách đồng ý nhận cả acc ${lvOf(o)}, giảm ${o.off}%. ` : ""}${o.src === "bal" ? "Trả bằng số dư" : "Đã nhận"} ${money(o)}${o.payer ? " từ " + o.payer : ""}.`);
     try {
       if (o.st === "held" && !o.nHeld) {
         mark.nHeld = now;
@@ -1214,7 +1239,7 @@ async function saleNotify(env, orders, now) {
       }
       if (o.st === "paid" && o.idle && o.idle < now - STUCK_MS && o.nStuck !== o.idle) {
         mark.nStuck = o.idle;
-        await shopAlert(env, o, `⚠ Đơn ${o.id} (${o.cards} thẻ cho ${o.tag}) đã chờ hơn 10 phút mà chưa có máy rảnh để add${o.sent ? ` tiếp (đã add ${o.sent}/${goalOf(o)} thẻ)` : ""}. ${o.short ? `Thẻ ${LV[1]} đang hết: đơn này chờ máy chuẩn bị thêm, vì khách mua giá thường nên không add thẻ ${LV[2]}.` : "Bật thêm máy ở mục 📱 Máy."}`);
+        await shopAlert(env, o, `⚠ Đơn ${o.id} (${o.cards} thẻ cho ${o.tag}) đã chờ hơn 10 phút mà chưa có máy rảnh để add${o.sent ? ` tiếp (đã add ${o.sent}/${goalOf(o)} thẻ)` : ""}. ${o.short ? `Thẻ ${LV1}${o.g2 ? `, ${lvOf(o)}` : ""} đang hết: đơn này chờ máy chuẩn bị thêm, vì khách chỉ đồng ý nhận loại acc đó.` : "Bật thêm máy ở mục 📱 Máy."}`);
       }
     } catch (_) { // chưa nhắn được khách (Firebase lỗi): không đánh dấu, phút sau nhắn lại; không chặn các đơn khác
       budget--;
@@ -1402,19 +1427,19 @@ const API_ERR = {
   bad_amount: [400, `amount must be a whole number of USDT from ${TOPUP_MIN} to ${TOPUP_MAX}.`],
   ref_used: [409, "This ref was already used for a different order."],
   processing: [409, "This ref is still being processed. Send the same request again in 30 seconds."],
-  only_lv25_34: [409, "Not enough lv24-lv25 vouchers for this package right now. We can add lv25-lv34 accounts at the discounted price: show your customer the notice from /api/account, then send the order again with \"accept_lv25_34\": true. You were not charged."],
+  needs_group: [409, "Not enough lv24-lv25 vouchers for this package right now. We can add higher level accounts at a discount: show your customer the notice in this answer, then send the order again with \"accept_group\" set to the group in this answer. You were not charged."],
   out_of_stock: [409, "Not enough vouchers in stock right now. You were not charged."],
   insufficient_balance: [402, "Your balance is too low. You were not charged."],
   daily_limit: [429, "Daily voucher limit reached. You were not charged."],
   too_many_requests: [429, `At most ${API_PER_MIN} requests per minute.`],
   busy: [503, "Please try again in a minute."]
 };
-const apiErr = (code) => jres({ error: code, message: API_ERR[code][1] }, API_ERR[code][0]);
+const apiErr = (code, more = {}) => jres({ error: code, message: API_ERR[code][1], ...more }, API_ERR[code][0]);
 const newOid = (now) => "o" + now.toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
 const usd = (milli) => Number(usdText(milli));
 const rsPrice = (rs, pkg, off = 0) => Math.round(pkg.usd * (100 - rs.off) * (100 - off) / 10);
-const API_NOTICE = "This order includes lv25-lv34 accounts. Some of their orders need gold bars, platinum bars, refined coal and iron bars, so please prepare extra bars before you order. If your farm level is too low to make these bars, please wait for lv24-lv25 vouchers.";
-const API_LV = { 0: "none", 1: "lv24_25", 2: "lv25_34" };
+const apiLv = (s) => s.replace(/ → /g, "-");
+const apiNotice = (x) => `This order includes ${apiLv(x.lv)} accounts.` + (x.bars.length ? ` Some of their orders need ${x.bars.map(b => BARS[b][1]).join(", ")}, so please prepare extra before you order. If your farm level is too low to make these bars, please wait for lv24-lv25 vouchers.` : "");
 
 // Cộng / trừ số dư đúng 1 lần cho mỗi đơn, kể cả khi 2 lượt chạy cùng lúc hay đứt giữa chừng: ghi có điều kiện (ETag) kèm dấu
 // acc/p/<đơn>; nơi gọi ghi kết quả vào đơn và xóa dấu trong cùng 1 lần PATCH. done(): đơn đã ghi kết quả rồi (đọc SAU acc) thì thôi.
@@ -1481,14 +1506,16 @@ async function onApi(request, env, url) {
 
 async function apiAccount(env, rs) {
   const a = rs.acc || {}, [s, pkgs] = await Promise.all([stockHave(env), salePackages()]);
-  const list = pkgs.map(p => ({ p, n: levelFor(s, goalOf(p)) })), low = list.some(x => x.n === 2);
+  const list = pkgs.map(p => {
+    const k = groupFor(s.have, goalOf(p)), x = k > 1 && mixOf(s.gs, k);
+    return { vouchers: p.cards, price: usd(rsPrice(rs, p)), group: k, price_now: k ? usd(rsPrice(rs, p, x ? x.rs : 0)) : null, ...(x ? { levels: "lv24-lv25, " + apiLv(x.lv), notice: apiNotice(x) } : {}) };
+  });
   return jres({
     name: rs.name, active: Boolean(rs.on), balance: usd(a.bal || 0), currency: "USDT",
-    daily_limit: rs.lim, used_today: a.day === vnDay(Date.now()) ? a.used || 0 : 0, vouchers_in_stock: s.g1,
-    stock: { lv24_25: s.g1, lv25_34: s.g2 }, lv25_34_discount: s.cfg.rs,
-    ...(low ? { alert: s.g1 ? "lv24-lv25 vouchers are running low: some packages now include lv25-lv34 accounts (discounted)." : "Only lv25-lv34 vouchers are left (discounted)." } : {}),
-    lv25_34_notice: API_NOTICE,
-    packages: list.map(({ p, n }) => ({ vouchers: p.cards, price: usd(rsPrice(rs, p)), price_lv25_34: usd(rsPrice(rs, p, s.cfg.rs)), available: API_LV[n] }))
+    daily_limit: rs.lim, used_today: a.day === vnDay(Date.now()) ? a.used || 0 : 0, vouchers_in_stock: s.have[1],
+    stock: [{ group: 1, levels: "lv24-lv25", vouchers: s.have[1] }, ...s.gs.map(x => ({ group: x.g, levels: `lv${x.lo}-lv${x.hi}`, vouchers: s.have[x.g], discount: x.rs }))],
+    ...(list.some(x => x.group > 1) ? { alert: s.have[1] ? "lv24-lv25 vouchers are running low: some packages now include higher level accounts (discounted)." : "lv24-lv25 vouchers are sold out: packages now use higher level accounts (discounted)." } : {}),
+    packages: list
   });
 }
 
@@ -1497,7 +1524,7 @@ const REF = /^[\w-]{1,64}$/;
 function orderView(o) {
   return {
     ref: o.ref, tag: o.tag, vouchers: o.cards, status: API_ST[o.st] || o.st, added: Math.min(o.cards, o.sent || 0),
-    accounts: o.g2 ? "lv24_34" : "lv24_25", charged: usd(o.amt), refunded: usd(o.back || 0), created_at: o.at,
+    accounts: "lv24-lv25" + (o.g2 ? ", " + apiLv(lvOf(o)) : ""), charged: usd(o.amt), refunded: usd(o.back || 0), created_at: o.at,
     ...(o.st === "pause" ? { hint: "The buyer has 100 pending friend requests. They must accept them in Hay Day; adding continues after 5 minutes." } : {})
   };
 }
@@ -1522,18 +1549,19 @@ async function apiOrder(env, rs, b) {
   }
   const pkg = (await salePackages()).find(p => p.cards === b.vouchers);
   if (!pkg) return apiErr("bad_vouchers");
-  let g2 = old && old.off !== undefined ? { g2: true, off: old.off } : {};
+  let g2 = old && old.g2 ? { g2: old.g2, off: old.off, lv: old.lv, bars: old.bars } : {};
   if (!old) {
-    const [snap, open, cfg] = await Promise.all([fleetSnap(env), openOrders(env), g2Cfg(env)]);
-    const n = snap ? levelFor(sellable(snap, open, now), goalOf(pkg)) : 0;
-    if (!n) return apiErr("out_of_stock");
-    if (n === 2) {
-      if (b.accept_lv25_34 !== true) return apiErr("only_lv25_34");
-      g2 = { g2: true, off: cfg.rs };
+    const [snap, open, gs] = await Promise.all([fleetSnap(env), openOrders(env), groupCfg(env)]);
+    const k = snap ? groupFor(sellable(snap, open, now, gs), goalOf(pkg)) : 0;
+    if (!k) return apiErr("out_of_stock");
+    if (k > 1) {
+      const x = mixOf(gs, k);
+      if (k > (b.accept_lv25_34 === true ? 2 : Number(b.accept_group) || 1)) return apiErr("needs_group", { group: k, price_now: usd(rsPrice(rs, pkg, x.rs)), notice: apiNotice(x) });
+      g2 = mixExtra(x, x.rs);
     }
   }
   // Lần trước đứt giữa chừng (có thể đã trừ tiền): làm tiếp đúng đơn đó, đúng giá đó.
-  const claim = { o: old ? old.o : newOid(now), at: now, tag, cards: pkg.cards, amt: old ? old.amt : rsPrice(rs, pkg, g2.off), ...(g2.g2 ? { off: g2.off } : {}) };
+  const claim = { o: old ? old.o : newOid(now), at: now, tag, cards: pkg.cards, amt: old ? old.amt : rsPrice(rs, pkg, g2.off), ...g2 };
   if (!(await fbClaim(env, slot, claim, cur => Boolean(old) && cur.o === old.o && cur.at === old.at))) return apiErr("processing");
   const bad = await moveBal(env, `${RS}/${rs.id}/acc`, claim.o, -claim.amt, async () => (await fb(env, "GET", `orders/${claim.o}/at`)) !== null, pkg.cards, rs.lim);
   if (bad) { await fb(env, "DELETE", slot); return apiErr(bad); }
@@ -1652,10 +1680,10 @@ async function orderByBalance(env, oid, who, pkg, now, saw, ok) {
     const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
     s = await quote(env, snap, open, now, pkg, ok, saw, "vnd");
     if (s.err) return jres(s, 409);
-  } else if (-mark !== pkg.vnd) { // lần trước đã trừ tiền: làm tiếp đúng giá đó, giá thường hoặc giá nhóm 2
-    const { off } = await g2Cfg(env);
-    s = { p: offPkg(pkg, off), extra: { g2: true, off } };
-    if (ok !== true || -mark !== s.p.vnd) return jres({ err: "busy" }, 409);
+  } else if (-mark !== pkg.vnd) { // lần trước đã trừ tiền: làm tiếp đúng giá đó, giá thường hoặc giá đã giảm
+    const k = maxGroup({ g2: ok }), x = mixOf(await groupCfg(env), k);
+    s = { p: offPkg(pkg, x.off), extra: mixExtra(x) };
+    if (k < 2 || -mark !== s.p.vnd) return jres({ err: "busy" }, 409);
   }
   const order = { ...who, cards: pkg.cards, vnd: s.p.vnd, at: now, paidAt: now, st: "paid", open: true, src: "bal", m: pkg.m, per: pkg.per, ...s.extra };
   const bad = await moveWallet(env, who.uid, oid, -s.p.vnd, { k: "buy", o: oid }, { [`orders/${oid}`]: order });
