@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-U1zHKG4cGVFbzisOMX5wMbbj+Vj4L4ZXUI0t4IYrWog='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-RoU2f16ErpzM98jDWtvwuuDHXRwa3YhYBCaBmy1mRug='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -5863,15 +5863,21 @@
       if (!AudioCtx) return null;
       if (!sharedAudioCtx) {
         sharedAudioCtx = new AudioCtx();
+        sharedAudioCtx.onstatechange = showBellState;
       }
-      if (sharedAudioCtx.state === "suspended") {
+      if (sharedAudioCtx.state !== "running") {
         sharedAudioCtx.resume().catch(() => {});
       }
-      if (soundTestBtn) {
-        soundTestBtn.classList.add("ready");
-        soundTestBtn.textContent = "🔔 Chuông đang bật · thử";
-      }
+      showBellState();
       return sharedAudioCtx;
+    }
+
+    // Nút ghi đúng tình trạng thật: trình duyệt còn chặn tiếng thì vẫn là 🔕.
+    function showBellState() {
+      if (!soundTestBtn) return;
+      const on = sharedAudioCtx.state === "running";
+      soundTestBtn.classList.toggle("ready", on);
+      soundTestBtn.textContent = on ? "🔔 Chuông đang bật · thử" : "🔕 Bấm để bật chuông";
     }
 
     function playLoudAdminAlert() {
@@ -5912,9 +5918,11 @@
         playLoudAdminAlert();
       });
     }
-    window.addEventListener("pointerdown", () => {
-      if (isAdminRoute) unlockAudioContext();
-    }, { once: true });
+    // Bật chuông ngay khi mở trang (được nếu trình duyệt cho trang này phát âm thanh); không thì bật ở lần bấm / gõ phím đầu tiên.
+    if (isAdminRoute) {
+      unlockAudioContext();
+      ["pointerdown", "click", "keydown"].forEach(ev => window.addEventListener(ev, unlockAudioContext));
+    }
 
     // ==================== HỆ THỐNG CHAT REALTIME VỚI FIREBASE ====================
     function isValidEmail(val) {
