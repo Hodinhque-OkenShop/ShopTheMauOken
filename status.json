@@ -5,7 +5,7 @@
   "viaLoginWaitMinutes": 0,
   "selfHelpEndAt": 0,
   "viaLoginEndAt": 0,
-  "theme": "noel",
+  "theme": "tet",
   "prices": {
     "1": [
       {
@@ -107,5 +107,5 @@
       }
     ]
   },
-  "updatedAt": 1798690127712
+  "updatedAt": 1798710718514
 }
