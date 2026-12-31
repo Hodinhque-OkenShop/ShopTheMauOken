@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-RoU2f16ErpzM98jDWtvwuuDHXRwa3YhYBCaBmy1mRug='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-4D2Z13Vt4jDaF3b5bNW6RLOMPOjrFxJxmu16o5dljoI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -3075,6 +3075,49 @@
     .ord-st { font-size: 0.86rem; color: #fde68a; }
     .ord-line { font-size: 0.8rem; color: var(--text-muted); overflow-wrap: anywhere; }
     .ord-done-btn { justify-self: start; max-width: 100%; white-space: normal; text-align: left; }
+    /* Doanh thu */
+    .rev-tiles { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.6rem; }
+    .rev-tiles div { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0.75rem 0.9rem; background: rgba(10, 4, 28, 0.84); display: grid; gap: 0.15rem; min-width: 0; }
+    .rev-tiles dt { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+    .rev-tiles dd { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+    .rev-tiles dd + dd { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .rev-range { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; font-size: 0.85rem; color: var(--text-soft); }
+    .rev-range .adm-seg { flex-wrap: wrap; }
+    .rev-range input, .rev-rate input {
+      border: 1px solid var(--line-strong); border-radius: 0.55rem; padding: 0.38rem 0.5rem; color-scheme: dark;
+      background: rgba(255, 255, 255, 0.06); color: var(--text); font: inherit; font-size: 0.85rem;
+    }
+    .rev-rate { font-size: 0.85rem; color: var(--text-soft); }
+    .rev-rate input { width: 6rem; }
+    .rev-sum { margin: 0; font-size: 1.5rem; font-weight: 800; }
+    .rev-sum small { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+    .rev-chart { position: relative; margin: 1.6rem 0 0 3.2rem; }
+    .rev-plot { position: relative; height: 11rem; border-bottom: 1px solid var(--line-strong); }
+    .rev-tick { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .rev-tick span { position: absolute; right: 100%; top: -0.6rem; padding-right: 0.45rem; font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; }
+    .rev-cols { position: absolute; inset: 0; display: flex; }
+    .rev-col { flex: 1 1 0; min-width: 0; height: 100%; padding: 0 1px; border: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
+    .rev-col i { display: block; width: 100%; max-width: 2.4rem; border-radius: 4px 4px 0 0; background: #a855f7; }
+    .rev-col:hover, .rev-col:focus-visible { background: rgba(255, 255, 255, 0.06); }
+    .rev-col:hover i, .rev-col:focus-visible i { background: #c084fc; }
+    .rev-x { display: flex; height: 1.4rem; }
+    .rev-x span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; white-space: nowrap; font-size: 0.74rem; color: var(--text-muted); padding-top: 0.25rem; }
+    .rev-tip { position: absolute; bottom: calc(100% + 0.2rem); z-index: 2; transform: translateX(-50%); padding: 0.35rem 0.6rem; border-radius: 0.5rem; background: #2e1260; border: 1px solid var(--line-strong); font-size: 0.78rem; color: var(--text-soft); white-space: nowrap; pointer-events: none; }
+    .rev-tip b { display: block; font-size: 0.95rem; color: #ffffff; }
+    .rev-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+    .rev-table th, .rev-table td { padding: 0.45rem 0.5rem; text-align: right; border-bottom: 1px solid var(--line); }
+    .rev-table thead th { color: var(--text-muted); font-size: 0.8rem; }
+    .rev-table th:first-child { text-align: left; }
+    .rev-table td[colspan] { text-align: left; padding: 0.5rem 0 0.8rem; }
+    .rev-day { border: 0; background: none; padding: 0.2rem 0; color: var(--text); font: inherit; font-weight: 800; cursor: pointer; text-align: left; white-space: nowrap; }
+    #revWarn { white-space: pre-line; }
+    .rev-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.1rem 0.7rem; align-items: center; padding: 0.45rem 0.6rem; border-radius: 0.6rem; background: rgba(255, 255, 255, 0.04); }
+    .rev-row + .rev-row { margin-top: 0.35rem; }
+    .rev-row span { overflow-wrap: anywhere; }
+    .rev-row small { display: block; color: var(--text-muted); }
+    .rev-row.off b { color: var(--text-muted); font-weight: 600; }
+    .rev-row .adm-btn { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+    @media (max-width: 760px) { .rev-table .rev-w { display: none; } .rev-tiles { grid-template-columns: 1fr 1fr; } }
     /* Góc nhìn của khách */
     .adm-right {
       flex-direction: column; gap: 0.55rem; min-width: 0; padding: 0.8rem;
@@ -3247,6 +3290,7 @@
             <nav class="adm-tabs" role="tablist" aria-label="Các mục quản trị">
               <button type="button" class="adm-tab active" role="tab" aria-selected="true" data-tab="chat">💬 Chat và tạo đơn <span class="adm-tab-badge" id="chatTabBadge" hidden></span></button>
               <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="fleet">📱 Máy</button>
+              <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="rev">💰 Doanh thu</button>
               <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="shop">🏪 Shop</button>
               <button type="button" class="adm-tab" role="tab" aria-selected="false" data-tab="bot">🤖 Bot</button>
               <button type="button" class="adm-tab adm-tab-preview" role="tab" aria-selected="false" data-tab="preview">👀 Khách thấy</button>
@@ -3408,6 +3452,45 @@
               </div>
             </div>
 
+            <div class="adm-page" data-page="rev">
+              <p class="adm-guide">Tiền bán được, tính theo <b>ngày khách trả tiền</b> (giờ Việt Nam). Tiền khách nạp vào số dư chưa tính, tới khi khách dùng nó mua thẻ.</p>
+              <div class="adm-toast warn" id="revMsg" role="status" aria-live="polite"></div>
+              <dl class="rev-tiles" id="revTiles"></dl>
+              <div class="adm-card">
+                <div class="rev-range">
+                  <div class="adm-seg" id="revSeg" role="group" aria-label="Khoảng thời gian">
+                    <button type="button" class="adm-seg-btn" data-k="7">7 ngày</button>
+                    <button type="button" class="adm-seg-btn" data-k="30">30 ngày</button>
+                    <button type="button" class="adm-seg-btn" data-k="m">Tháng này</button>
+                    <button type="button" class="adm-seg-btn" data-k="lm">Tháng trước</button>
+                  </div>
+                  <label>Từ <input type="date" id="revA"></label>
+                  <label>đến <input type="date" id="revB"></label>
+                </div>
+                <p class="rev-sum" id="revSum">Đang tải…</p>
+                <p class="adm-hint" id="revSrc"></p>
+                <div class="rev-chart" id="revChart"></div>
+                <p class="fleet-warn" id="revWarn"></p>
+                <p class="adm-hint">Bấm vào một ngày để xem từng đơn và sửa số tiền.</p>
+                <table class="rev-table">
+                  <thead><tr><th scope="col">Ngày</th><th scope="col">Đơn</th><th scope="col">Thẻ</th><th scope="col" class="rev-w">Tiền đ</th><th scope="col" class="rev-w">Tiền USDT</th><th scope="col">Tổng quy ra đ</th></tr></thead>
+                  <tbody id="revBody"></tbody>
+                </table>
+                <label class="rev-rate">Quy đổi: 1 USDT = <input type="text" inputmode="numeric" id="revRate" maxlength="7" autocomplete="off"> đ</label>
+              </div>
+              <div class="adm-card">
+                <div class="adm-card-title">➕ Ghi khoản bán ngoài web</div>
+                <p class="adm-hint">Bán qua Facebook, Zalo, hoặc những ngày trước khi có trang này. Chỉ ghi sổ, máy không add gì.</p>
+                <form class="fleet-form" id="revForm" novalidate>
+                  <label class="bot-field">Ngày<input type="date" id="revDate"></label>
+                  <label class="bot-field">Khách trả (đ, hoặc thêm $)<input type="text" id="revGot" maxlength="14" autocomplete="off" placeholder="250.000 hoặc 10$"></label>
+                  <label class="bot-field">Số thẻ<input type="number" id="revCards" min="0" max="1000000" step="1" value="1000"></label>
+                  <label class="bot-field">Ghi chú<input type="text" id="revNote" maxlength="60" autocomplete="off" placeholder="Ví dụ: khách Zalo"></label>
+                  <button type="submit" class="save-token-btn" id="revGo">Ghi vào sổ</button>
+                </form>
+              </div>
+            </div>
+
             <div class="adm-page" data-page="fleet">
               <p class="adm-guide">Quản lý các cloud phone chạy <b>VoucherBotElite</b>. Máy nào <b>Bật</b> thì chạy liên tục: chuẩn bị farm và nhận lệnh add khách. Bấm <b>Tắt</b> thì máy làm xong farm đang dở rồi dừng.</p>
               <div class="adm-toast warn" id="fleetMsg" role="status" aria-live="polite"></div>
@@ -3511,6 +3594,7 @@
                   <label class="bot-field">Số thẻ<input type="number" id="ordCards" min="3" max="100000" step="1" value="1000"></label>
                   <label class="bot-field">Tối đa máy<input type="number" id="ordM" min="1" max="50" step="1" value="4"></label>
                   <label class="bot-field">Thẻ mỗi máy<input type="number" id="ordPer" min="3" max="30000" step="1" value="250"></label>
+                  <label class="bot-field">Khách trả (đ, hoặc thêm $)<input type="text" id="ordGot" maxlength="14" autocomplete="off" placeholder="250.000 hoặc 10$"></label>
                   <button type="submit" class="save-token-btn" id="ordGo">Tạo đơn</button>
                 </form>
                 <p class="mx-for" id="ordFor" hidden>Đơn cho khách: <b></b> <button type="button" class="adm-btn ghost">✕ Bỏ gắn</button></p>
@@ -7408,7 +7492,8 @@
       }).join(""));
 
       if (!activeAdminThreadId || !people.some(p => p.id === activeAdminThreadId)) {
-        activeAdminThreadId = (customers.find(p => p.last) || people[0])?.id || null;
+        // Danh sách tài khoản có khi về trước tin nhắn: chờ có tin rồi mới chọn, khỏi mở nhầm người chưa nhắn gì.
+        activeAdminThreadId = (customers.find(p => p.last) || (Object.keys(allThreadsCache).length && people[0]))?.id || null;
         adminReplyInput.value = care.drafts[activeAdminThreadId] || "";
       }
 
@@ -7676,6 +7761,7 @@
           <p class="adm-hint">Khách mua qua chat hay Facebook: lưu lại để khách thấy trong “Đơn hàng đã mua”, khiếu nại và đánh giá được. Máy không add gì.</p>
           <label>Số thẻ<input type="number" id="soldCards" min="1" max="1000000" step="1" value="1000" required></label>
           <label>Mã tag, hoặc ghi chú (vd: giao acc)<input type="text" id="soldNote" maxlength="60" required></label>
+          <label>Khách trả (đ, hoặc thêm $)<input type="text" id="soldGot" maxlength="14" autocomplete="off" placeholder="Để trống: lấy theo bảng giá"></label>
           <button type="submit" class="save-token-btn">Lưu đơn</button>
         </form>
         ${walInfoHtml(p)}
@@ -7743,8 +7829,10 @@
       }
       const p = person(mxEl.Info.dataset.id), cards = Number(document.getElementById("soldCards").value), x = document.getElementById("soldNote").value.trim();
       if (!Number.isInteger(cards) || cards < 1 || !x) return;
-      const now = Date.now(), oid = "o" + now.toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0"), tag = x.toUpperCase();
-      const order = { uid: p.id, email: p.email, ...(/^#[0-9A-Z]{3,15}$/.test(tag) ? { tag } : { note: x }), cards, st: "done", src: "admin", hand: true, at: now, doneAt: now, sent: cards, ...(p.lang ? { lang: p.lang } : {}) };
+      const now = Date.now(), oid = revOid(now), tag = x.toUpperCase(), isTag = /^#[0-9A-Z]{3,15}$/.test(tag);
+      const typed = document.getElementById("soldGot").value.trim(), got = typed ? gotParse(typed) : revPrice(cards, isTag ? 1 : 2, p.lang);
+      if (typed && !got) return adminSay(GOT_BAD, true);
+      const order = { uid: p.id, email: p.email, ...(got ? { got } : {}), ...(isTag ? { tag } : { note: x }), cards, st: "done", src: "admin", hand: true, at: now, doneAt: now, sent: cards, ...(p.lang ? { lang: p.lang } : {}) };
       const btn = e.target.querySelector("button");
       btn.disabled = true;
       try {
@@ -11036,6 +11124,7 @@
       if (name === "chat" && !ordTag.value) ordFromPackage(); // ô Tạo đơn chưa gõ gì: điền theo gói
       if (name === "preview") fitPreview();
       if (name === "shop") loadResellers();
+      revPoll(name === "rev");
       fleetPoll(name === "fleet" ? 10000 : name === "chat" ? 30000 : 0);
       updateChatTabBadge();
     }
@@ -11419,6 +11508,8 @@
 
     function resetBotData() {
       fleetPoll(false);
+      revPoll(false);
+      Object.assign(rev, { orders: {}, since: 0, open: "" });
       Object.assign(fleetState, { dev: {}, ctl: {}, cont: null, apkSha: "", loaded: false, formDirty: false });
       botState.key = "";
       botState.modes = [];
@@ -12097,6 +12188,7 @@
     const ordCards = document.getElementById("ordCards");
     const ordM = document.getElementById("ordM");
     const ordPer = document.getElementById("ordPer");
+    const ordGot = document.getElementById("ordGot");
     const ordGo = document.getElementById("ordGo");
     const ordPlan = document.getElementById("ordPlan");
     const ordMsg = document.getElementById("ordMsg");
@@ -12218,6 +12310,7 @@
     function ordFromPackage() {
       const p = (sitePrices[1] || []).find(x => x.auto && x.cards === Number(ordCards.value));
       if (p) { ordM.value = p.auto.m; ordPer.value = p.auto.per; }
+      fillOrdGot();
       renderOrdPlan();
     }
     // Đơn tạo từ khung chat thì gắn với tài khoản khách: khách xem tiến độ, khiếu nại, đánh giá được.
@@ -12227,6 +12320,7 @@
       ordFor = p ? { id: p.id, email: p.email, lang: p.lang } : null;
       ordForBox.hidden = !p;
       ordForBox.querySelector("b").textContent = p ? p.email : "";
+      fillOrdGot();
     }
     ordForBox.querySelector("button").addEventListener("click", () => setOrdFor(null));
     function orderFor(p, tag, cards) {
@@ -12251,12 +12345,14 @@
       if (!Number.isInteger(cards) || cards < 3 || cards > 100000) return say("Số thẻ phải là số nguyên từ 3 đến 100000.");
       if (!Number.isInteger(m) || m < 1 || m > 50) return say("Tối đa máy phải từ 1 đến 50.");
       if (!Number.isInteger(per) || per < 3 || per > 30000) return say("Thẻ mỗi máy phải từ 3 đến 30000.");
-      if (!confirm(`Tạo đơn ${formatCards(cards)} thẻ cho ${tag}?\n\n${autoPlanText(cards, m, per)}`)) return;
+      const got = gotParse(ordGot.value);
+      if (!got && ordGot.value.trim()) return say(GOT_BAD);
+      if (!confirm(`Tạo đơn ${formatCards(cards)} thẻ cho ${tag}?\n${got ? `Khách trả ${gotText(got)}` : "Chưa ghi tiền khách trả"}\n\n${autoPlanText(cards, m, per)}`)) return;
       const now = Date.now();
-      const who = ordFor, sig = [tag, cards, m, per, who?.id].join("|"), again = ordTry.sig === sig;
+      const who = ordFor, sig = [tag, cards, m, per, who?.id, ordGot.value].join("|"), again = ordTry.sig === sig;
       if (!again) ordTry = { sig, oid: "o" + now.toString(36) + Math.random().toString(36).slice(2, 6) };
       const oid = ordTry.oid;
-      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
+      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(got ? { got } : {}), ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
       ordGo.disabled = true;
       try {
         // Lần trước rớt mạng, bấm lại: đơn đó có thể đã tạo rồi thì không tạo thêm.
@@ -12274,6 +12370,240 @@
       }
       ordGo.disabled = false;
       renderOrders();
+    });
+
+
+    // ==================== DOANH THU: cộng từ các đơn đã lưu, không có sổ riêng ====================
+    // orders/<id>/got = { vnd | usd, ok? }: tiền thật khách trả cho đơn bạn tạo tay. ok = bạn sửa ở tab này, giữ nguyên số đó dù đơn bị hủy.
+    const revEl = Object.fromEntries(["Msg", "Tiles", "Seg", "A", "B", "Sum", "Src", "Chart", "Warn", "Body", "Rate", "Form", "Date", "Got", "Cards", "Note", "Go"].map(k => [k, document.getElementById("rev" + k)]));
+    const rev = { orders: {}, since: 0, rate: 26000, kind: "30", a: "", b: "", open: "", timer: 0 };
+    const REV_SRC = { binance: "Binance", bal: "Số dư khách nạp", api: "Web bán lại", admin: "Bạn bán tay" };
+    const GOT_BAD = "Số tiền chưa đúng. Tiền Việt gõ 250.000 hoặc 250k, tiền đô thêm $ ở cuối: 10$.";
+    const revDay = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10);
+    const revMs = day => Date.parse(`${day}T00:00:00+07:00`);
+    const revAdd = (day, n) => revDay(revMs(day) + n * 864e5);
+    const revOid = at => "o" + at.toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
+    const revName = day => new Date(day + "T00:00:00Z").toLocaleDateString("vi-VN", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "2-digit" });
+    const usdNum = n => (Number(n) || 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+    const gotText = g => g.usd ? `${+Number(g.usd).toFixed(3)}$` : vnd(g.vnd);
+
+    function gotParse(text) {
+      const s = String(text).toLowerCase().replace(/\s/g, "");
+      const u = /^\$?(\d+(?:[.,]\d{1,3})?)(?:\$|usdt?)?$/.exec(s);
+      if (u && /[$u]/.test(s)) return { usd: Number(u[1].replace(",", ".")) };
+      const v = /^(\d{1,3}(?:[.,]\d{3})+|\d+)(k?)(?:đ|vnđ|vnd)?$/.exec(s);
+      if (!v) return null;
+      const n = Number(v[1].replace(/[.,]/g, ""));
+      return { vnd: v[2] || (n && n < 1000) ? n * 1000 : n };
+    }
+    // Giá theo bảng giá: khách nói tiếng Việt (hoặc chưa rõ) trả đồng, khách khác trả đô.
+    function revPrice(cards, cat, lang) {
+      const p = (sitePrices[cat] || []).find(x => x.cards === cards);
+      if (!p) return null;
+      return p.vnd > 0 && (!lang || lang === "vi" || !(p.usd > 0)) ? { vnd: p.vnd } : p.usd > 0 ? { usd: p.usd } : null;
+    }
+    function fillOrdGot() {
+      const g = revPrice(Number(ordCards.value), 1, ordFor?.lang);
+      ordGot.value = g ? gotText(g) : "";
+    }
+
+    // Tiền của 1 đơn; null = không phải đơn đã bán. miss: chưa biết tiền, est: ước theo bảng giá.
+    function revOf(o) {
+      const odd = o.st === "handled"; // đơn ngâm bạn xử lý riêng: không rõ có nhận tiền không
+      if (o.src === "topup" || ["wait", "held", "expired"].includes(o.st) || !(o.paidAt || o.hand || odd)) return null;
+      const cards = Number(o.cards) || 0, g = o.got, sent = Number(o.sent) || 0;
+      // Đơn hủy: chỉ tính phần thẻ đã add, phần còn lại coi như trả lại khách.
+      const part = o.st === "cancel" ? (cards ? Math.min(1, sent / cards) : 0) : 1;
+      let m = null, est = false;
+      if (g?.ok) m = g;
+      else if (o.back !== undefined) m = o.vnd ? { vnd: o.vnd - o.back } : { usd: (o.amt - o.back) / 1000 };
+      else {
+        m = g || (odd ? null : o.vnd ? { vnd: o.vnd } : o.amt ? { usd: Number(o.paidAmt) || o.amt / 1000 } : revPrice(cards, o.tag ? 1 : 2, o.lang));
+        est = Boolean(m) && part > 0 && !g && !o.vnd && !o.amt;
+        if (m) m = { vnd: (m.vnd || 0) * part, usd: (m.usd || 0) * part };
+      }
+      const r = { vnd: Math.round(m?.vnd || 0), usd: m?.usd || 0, est, miss: !m && part > 0 };
+      const sold = r.vnd || r.usd || r.miss;
+      return { ...r, n: sold ? 1 : 0, cards: sold && !(odd && !g) ? Math.round(cards * part) : 0 };
+    }
+
+    const revTotal = x => Math.round(x.vnd + x.usd * rev.rate);
+    const revZero = () => ({ n: 0, cards: 0, vnd: 0, usd: 0, miss: 0, est: 0 });
+    const revPlus = (to, x) => { for (const k in to) to[k] += Number(x[k]) || 0; return to; };
+    const revMonth = n => { const d = new Date(revDay(realNow()).slice(0, 7) + "-01T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+    function revRange() {
+      const today = revDay(realNow());
+      return rev.kind === "m" ? [revMonth(0), today] : rev.kind === "lm" ? [revMonth(-1), revAdd(revMonth(0), -1)]
+        : rev.kind ? [revAdd(today, 1 - Number(rev.kind)), today] : [rev.a, rev.b];
+    }
+    // Mã đơn = lúc tạo; đơn ngâm có thể được trả tiền vài ngày sau khi tạo nên lấy dư 7 ngày.
+    const revNeed = () => revMs([revMonth(-1), revRange()[0]].sort()[0]) - 7 * 864e5;
+
+    async function loadRev(since) {
+      try {
+        const [list, rate] = await Promise.all([`orders.json?orderBy="$key"&startAt="o${since.toString(36)}"`, "salestat/_usd.json"].map(async p => (await botFetch(p)).json()));
+        Object.assign(rev.orders, list || {});
+        rev.since = Math.min(rev.since || since, since);
+        if (rate > 0) rev.rate = rate;
+        revEl.Msg.textContent = "";
+      } catch (err) { revEl.Msg.textContent = botErrorText(err); }
+      if (admTab === "rev") renderRev();
+    }
+    function revPoll(on) {
+      clearInterval(rev.timer);
+      rev.timer = on ? setInterval(() => { if (!document.hidden && rev.since) loadRev(Date.now() - 2 * 864e5); }, 60000) : 0;
+      if (on) revShow(Date.now() - 8 * 864e5);
+    }
+    // Vẽ ngay thứ đang có; khoảng xem lùi xa hơn phần đã tải thì tải thêm. fresh: tải lại từ lúc đó dù đã có.
+    function revShow(fresh) {
+      const need = revNeed();
+      if (rev.since) renderRev();
+      if (!rev.since || need < rev.since) loadRev(need);
+      else if (fresh) loadRev(fresh);
+    }
+
+    function revRowHtml([oid, o, r]) {
+      const e = escapeHtml, src = o.src || "binance";
+      const who = [REV_SRC[src] || src, o.rsn || o.email || "", o.tag || o.note || ""].filter(Boolean).join(" · ");
+      const more = o.got?.ok ? (r.n ? "bạn đã ghi số tiền" : "không tính vào doanh thu") : o.st === "cancel" ? "đã hủy, chỉ tính phần thẻ đã add" : o.st === "handled" ? "đơn ngâm bạn xử lý riêng" : r.est ? "ước theo bảng giá" : "";
+      const money = r.miss ? "⚠ chưa có tiền" : (r.est ? "~" : "") + gotText(r);
+      return `<div class="rev-row${r.n ? "" : " off"}"><span>${e(formatCards(Number(o.cards) || 0))} thẻ · ${e(who)}<small>${e(fleetTime(o.paidAt || o.at || 0))} · ${e(oid)}${more ? ` · ${more}` : ""}</small></span><b>${e(money)}</b><button type="button" class="adm-btn ghost" data-got="${e(oid)}">${r.miss ? "Ghi tiền" : "Sửa"}</button></div>`;
+    }
+
+    function renderRev() {
+      if (!rev.since) return;
+      const e = escapeHtml, today = revDay(realNow()), [a, b] = revRange(), days = {}, src = {};
+      for (const [oid, o] of Object.entries(rev.orders)) {
+        const r = revOf(o);
+        if (!r) continue;
+        const d = revDay(o.paidAt || o.at || 0), x = days[d] ||= { ...revZero(), rows: [] };
+        x.rows.push([oid, o, r]);
+        const { rows, ...sum } = x;
+        Object.assign(x, revPlus(sum, r));
+        if (d >= a && d <= b && r.n) revPlus(src[o.src || "binance"] ||= revZero(), r);
+      }
+      const sum = (from, to) => Object.entries(days).reduce((s, [d, x]) => d >= from && d <= to ? revPlus(s, x) : s, revZero());
+      const parts = x => `${formatCards(x.n)} đơn · ${formatCards(x.cards)} thẻ`;
+      setHtml(revEl.Tiles, [["Hôm nay", today, today], ["Hôm qua", revAdd(today, -1), revAdd(today, -1)], ["7 ngày qua", revAdd(today, -6), today],
+        ["Tháng này", revMonth(0), today], ["Tháng trước", revMonth(-1), revAdd(revMonth(0), -1)]].map(([k, x, y]) => {
+        const t = sum(x, y);
+        return `<div><dt>${k}</dt><dd>${e(vnd(revTotal(t)))}</dd><dd>${parts(t)}</dd></div>`;
+      }).join(""));
+
+      revEl.Seg.querySelectorAll("button").forEach(x => { x.classList.toggle("active", x.dataset.k === rev.kind); x.setAttribute("aria-pressed", String(x.dataset.k === rev.kind)); });
+      revEl.A.max = revEl.B.max = revEl.Date.max = today;
+      for (const [box, v] of [[revEl.A, a], [revEl.B, b], [revEl.Date, revEl.Date.value || today], [revEl.Rate, formatCards(rev.rate)]]) if (document.activeElement !== box) box.value = v;
+      const all = sum(a, b);
+      setHtml(revEl.Sum, `${e(vnd(revTotal(all)))} <small>${parts(all)} · gồm ${e(vnd(all.vnd))} và ${e(usdNum(all.usd))} USDT</small>`);
+      setHtml(revEl.Src, Object.entries(src).sort((x, y) => revTotal(y[1]) - revTotal(x[1])).map(([k, x]) => `${e(REV_SRC[k] || k)}: <b>${e(vnd(revTotal(x)))}</b> (${x.n} đơn)`).join(" · ") || "Chưa có đơn nào trong khoảng này.");
+      revEl.Warn.textContent = [all.miss ? `⚠ ${all.miss} đơn chưa có số tiền nên chưa cộng vào: bấm vào ngày có dấu ⚠ bên dưới rồi bấm Ghi tiền.` : "",
+        all.est ? `~ ${all.est} đơn bạn tạo tay chưa lưu tiền, đang ước theo bảng giá hiện tại: bấm vào ngày có dấu ~ để sửa cho đúng.` : ""].filter(Boolean).join("\n");
+
+      // Biểu đồ: mỗi cột 1 ngày; xem quá 62 ngày thì mỗi cột 1 tháng.
+      const byMonth = (revMs(b) - revMs(a)) / 864e5 > 61, bars = [];
+      for (let d = a; d <= b; d = revAdd(d, 1)) {
+        const k = byMonth ? d.slice(0, 7) : d;
+        if (bars.at(-1)?.k !== k) bars.push({ k, x: revZero() });
+        if (days[d]) revPlus(bars.at(-1).x, days[d]);
+      }
+      const top = Math.max(1, ...bars.map(c => revTotal(c.x))), unit = 10 ** Math.floor(Math.log10(top / 3)), step = [1, 2, 5, 10].map(n => n * unit).find(n => n * 3 >= top), max = step * 3;
+      const short = n => n >= 1e6 ? `${usdNum(n / 1e6)}tr` : n >= 1000 ? `${usdNum(n / 1000)}k` : "0";
+      const label = k => byMonth ? `${k.slice(5)}/${k.slice(0, 4)}` : `${k.slice(8)}/${k.slice(5, 7)}`, every = Math.ceil(bars.length / 8);
+      rev.bars = bars.map(c => ({ ...c, money: vnd(revTotal(c.x)), text: `${byMonth ? "Tháng " + label(c.k) : revName(c.k)} · ${parts(c.x)}` }));
+      setHtml(revEl.Chart, `<div class="rev-plot">${top > 1 ? [1, 2, 3].map(i => `<div class="rev-tick" style="bottom:${i * 100 / 3}%"><span>${short(step * i)}</span></div>`).join("") : ""}
+        <div class="rev-cols">${rev.bars.map((c, i) => `<button type="button" class="rev-col" data-i="${i}" aria-label="${e(`${c.text}: ${c.money}`)}"><i style="height:${(revTotal(c.x) * 100 / max).toFixed(2)}%"></i></button>`).join("")}</div>
+        </div><div class="rev-x" aria-hidden="true">${bars.map((c, i) => `<span>${(bars.length - 1 - i) % every ? "" : label(c.k)}</span>`).join("")}</div><div class="rev-tip" hidden></div>`);
+
+      const list = Object.keys(days).filter(d => d >= a && d <= b).sort().reverse();
+      setHtml(revEl.Body, list.map(d => {
+        const x = days[d], on = rev.open === d;
+        return `<tr><th scope="row"><button type="button" class="rev-day" data-day="${d}" aria-expanded="${on}">${on ? "▾" : "▸"} ${e(revName(d))}${x.miss ? " ⚠" : ""}${x.est ? " ~" : ""}</button></th><td>${x.n}</td><td>${formatCards(x.cards)}</td><td class="rev-w">${e(vnd(x.vnd))}</td><td class="rev-w">${e(usdNum(x.usd))}</td><td><b>${e(vnd(revTotal(x)))}</b></td></tr>`
+          + (on ? `<tr><td colspan="6">${x.rows.sort((p, q) => (q[1].paidAt || q[1].at || 0) - (p[1].paidAt || p[1].at || 0)).map(revRowHtml).join("")}</td></tr>` : "");
+      }).join("") || `<tr><td colspan="6">Chưa có đơn nào trong khoảng này.</td></tr>`);
+    }
+
+    function revOpen(day, focus) {
+      rev.open = rev.open === day && !focus ? "" : day;
+      renderRev();
+      const b = revEl.Body.querySelector(`[data-day="${day}"]`);
+      b?.focus({ preventScroll: true });
+      if (focus) b?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    revEl.Seg.addEventListener("click", e => { const k = e.target.dataset.k; if (k) { rev.kind = k; revShow(); } });
+    [revEl.A, revEl.B].forEach(x => x.addEventListener("change", () => {
+      const today = revDay(realNow());
+      let a = revEl.A.value, b = revEl.B.value;
+      if (!a || !b || a < "2020") return;
+      if (b > today) b = today;
+      if (a > b) [a, b] = x === revEl.A ? [a > today ? today : a, a > today ? today : a] : [b, b];
+      Object.assign(rev, { kind: "", a, b });
+      revShow();
+    }));
+    revEl.Rate.addEventListener("change", async () => {
+      const n = Number(revEl.Rate.value.replace(/\D/g, ""));
+      if (n < 1000 || n > 999999) { revEl.Rate.value = formatCards(rev.rate); return adminSay("Tỷ giá chưa đúng, ví dụ 26.000.", true); }
+      try { await botFetch("salestat/_usd.json", { method: "PUT", body: JSON.stringify(n) }); rev.rate = n; adminSay(`Đã lưu: 1 USDT = ${vnd(n)}.`); }
+      catch (err) { adminSay(botErrorText(err), true); }
+      renderRev();
+    });
+
+    const revTip = ev => {
+      const col = ev.target.closest(".rev-col"), tip = revEl.Chart.querySelector(".rev-tip");
+      if (!tip) return;
+      tip.hidden = !col;
+      if (!col) return;
+      const c = rev.bars[col.dataset.i];
+      tip.innerHTML = `<b>${escapeHtml(c.money)}</b>${escapeHtml(c.text)}`;
+      const w = tip.offsetWidth / 2, x = col.offsetLeft + col.offsetWidth / 2;
+      tip.style.left = `${Math.max(w - 45, Math.min(x, revEl.Chart.clientWidth - w))}px`;
+    };
+    ["pointerover", "focusin"].forEach(k => revEl.Chart.addEventListener(k, revTip));
+    ["pointerleave", "focusout"].forEach(k => revEl.Chart.addEventListener(k, () => { const tip = revEl.Chart.querySelector(".rev-tip"); if (tip) tip.hidden = true; }));
+    revEl.Chart.addEventListener("click", ev => {
+      const k = rev.bars?.[ev.target.closest(".rev-col")?.dataset.i]?.k;
+      if (!k) return;
+      if (k.length > 7) return revOpen(k, true);
+      const [a, b] = revRange(), end = new Date(k + "-01T00:00:00Z"); // cột tháng: xem từng ngày của tháng đó
+      end.setUTCMonth(end.getUTCMonth() + 1, 0);
+      Object.assign(rev, { kind: "", a: [a, k + "-01"].sort()[1], b: [b, end.toISOString().slice(0, 10)].sort()[0] });
+      revShow();
+    });
+
+    revEl.Body.addEventListener("click", async ev => {
+      const day = ev.target.closest("[data-day]")?.dataset.day, b = ev.target.closest("[data-got]");
+      if (day) return revOpen(day);
+      if (!b) return;
+      const oid = b.dataset.got, o = rev.orders[oid], r = revOf(o);
+      const typed = prompt("Khách trả bao nhiêu cho đơn này?\nTiền Việt: 250.000. Tiền đô: 10$. Gõ 0 để không tính đơn này (ví dụ đơn chạy thử).", r.miss ? "" : gotText(r));
+      if (typed === null) return;
+      const got = gotParse(typed);
+      if (!got) return adminSay(GOT_BAD, true);
+      b.disabled = true;
+      try {
+        await botFetch(`orders/${oid}/got.json`, { method: "PUT", body: JSON.stringify({ ...got, ok: true }) });
+        rev.orders[oid] = { ...rev.orders[oid], got: { ...got, ok: true } };
+        adminSay("Đã lưu số tiền.");
+      } catch (err) { adminSay(botErrorText(err), true); b.disabled = false; }
+      renderRev();
+    });
+
+    revEl.Form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const day = revEl.Date.value, got = gotParse(revEl.Got.value), cards = Number(revEl.Cards.value), note = revEl.Note.value.trim(), now = realNow(), today = revDay(now);
+      if (!day || day > today || day < "2020") return adminSay("Chọn ngày từ hôm nay trở về trước.", true);
+      if (!got || !(got.vnd || got.usd)) return adminSay(GOT_BAD, true);
+      if (!Number.isInteger(cards) || cards < 0 || cards > 1000000) return adminSay("Số thẻ phải là số nguyên, không có thì gõ 0.", true);
+      const at = day === today ? now : revMs(day) + 12 * 3600e3, oid = revOid(at);
+      const order = { note: note || "Bán ngoài web", cards, st: "done", src: "admin", hand: true, at, doneAt: at, sent: cards, got: { ...got, ok: true } };
+      revEl.Go.disabled = true;
+      try {
+        await botFetch(`orders/${oid}.json`, { method: "PUT", body: JSON.stringify(order) });
+        rev.orders[oid] = order;
+        revEl.Got.value = revEl.Note.value = "";
+        adminSay(`Đã ghi ${gotText(got)} vào ${revName(day)}.`);
+      } catch (err) { adminSay(botErrorText(err), true); }
+      revEl.Go.disabled = false;
+      renderRev();
     });
 
 

@@ -414,7 +414,7 @@ async function onOrderText(env, m, thread, text, inCh) {
   const did = now.toString(36) + Math.random().toString(36).slice(2, 6);
   // Nháp chờ bấm ✅; nháp cũ hơn 1 ngày thì dọn luôn.
   const old = (await fb(env, "GET", DRAFTS).catch(() => null)) || {};
-  const draftUpd = { [`${DRAFTS}/${did}`]: { o: list.map(({ tag, cards, m: mm, per }) => ({ tag, cards, m: mm, per })), at: now, th: thread || 0 } };
+  const draftUpd = { [`${DRAFTS}/${did}`]: { o: list.map(({ tag, cards, m: mm, per }) => ({ tag, cards, m: mm, per, vnd: (pkgs.find(p => p.cards === cards) || {}).vnd || 0 })), at: now, th: thread || 0 } };
   for (const [k, d] of Object.entries(old)) if (!(d && d.at > now - 86400000)) draftUpd[`${DRAFTS}/${k}`] = null;
   await fb(env, "PATCH", "", draftUpd);
   await say(lines.join("\n"), { reply_markup: { inline_keyboard: [[
@@ -456,7 +456,7 @@ async function onCallback(env, q) {
     const upd = {};
     d.o.forEach((x, i) => {
       const oid = "o" + (now + i).toString(36) + Math.random().toString(36).slice(2, 6);
-      const order = { tag: x.tag, cards: x.cards, st: "paid", open: true, src: "admin", via: "tg", at: now, paidAt: now, m: x.m, per: x.per, tgt: thread || 0 };
+      const order = { tag: x.tag, cards: x.cards, st: "paid", open: true, src: "admin", via: "tg", at: now, paidAt: now, m: x.m, per: x.per, tgt: thread || 0, ...(x.vnd ? { got: { vnd: x.vnd } } : {}) }; // got: tiền khách trả (tab Doanh thu), lấy theo bảng giá
       upd[`orders/${oid}`] = order;
       made.push({ ...order, id: oid });
     });
