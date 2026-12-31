@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DK+mnrPR1J/K5T0bRql9y95sJeWiqzOGFtxIiKUBVIE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://hayday-notify.okenshop-hayday.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mwborYeWQJqLzMwlTIIcLOlGxz0BQK2RzAKR7b58NpE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://hayday-notify.okenshop-hayday.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Reseller API | Hay Day Voucher Shop</title>
@@ -79,10 +79,25 @@
   "name": "Your store", "active": true,
   "balance": 19.8, "currency": "USDT",
   "daily_limit": 2000, "used_today": 100,
-  "vouchers_in_stock": 5400,
-  "packages": [ { "vouchers": 100, "price": 0.2 } ]
+  "vouchers_in_stock": 90,
+  "stock": { "lv24_25": 90, "lv25_34": 5400 },
+  "lv25_34_discount": 15,
+  "alert": "lv24-lv25 vouchers are running low: …",
+  "lv25_34_notice": "This order includes lv25-lv34 accounts. …",
+  "packages": [ { "vouchers": 100, "price": 0.2,
+                  "price_lv25_34": 0.17, "available": "lv25_34" } ]
 }</code></pre>
   <p class="muted">The numbers here are examples. Prices can change, so read them from this call.</p>
+
+  <h3>Two kinds of vouchers</h3>
+  <p>Normal vouchers come from <b>lv24 and lv25</b> accounts (about 80% lv24). When there are not enough of them for a package, we can also use <b>lv25 to lv34</b> accounts, at a discount on the whole order.</p>
+  <table>
+    <tr><th scope="col"><code>available</code></th><th scope="col">What to do</th></tr>
+    <tr><td><code>lv24_25</code></td><td>Sell as usual. You pay <code>price</code>.</td></tr>
+    <tr><td><code>lv25_34</code></td><td>Show your customer <code>lv25_34_notice</code> (they need extra gold bars, platinum bars, refined coal and iron bars). If they agree, send the order with <code>"accept_lv25_34": true</code>. You pay <code>price_lv25_34</code>.</td></tr>
+    <tr><td><code>none</code></td><td>Not enough vouchers for this package now.</td></tr>
+  </table>
+  <p><code>vouchers_in_stock</code> counts lv24 and lv25 only. <code>alert</code> is there only while a package needs lv25 to lv34 accounts. <b>If you change nothing in your code, you only ever get lv24 and lv25 vouchers.</b></p>
 
   <h3>2. Create an order</h3>
   <pre><code>curl -X POST https://hayday-notify.okenshop-hayday.workers.dev/api/orders \
@@ -93,6 +108,7 @@
     <tr><td><code>ref</code></td><td>Your own order number, different for every order. 1 to 64 letters, digits, <code>-</code> or <code>_</code>.</td></tr>
     <tr><td><code>tag</code></td><td>Your customer's farm tag. In Hay Day, tap the friends icon at the bottom right; the tag is under the search box.</td></tr>
     <tr><td><code>vouchers</code></td><td>A number, one of the package sizes from <code>/api/account</code>.</td></tr>
+    <tr><td><code>accept_lv25_34</code></td><td>Optional. <code>true</code> only after your customer agreed to lv25 to lv34 accounts. If lv24 and lv25 vouchers are enough at that moment, you get those and pay the normal price.</td></tr>
   </table>
   <p><b>No answer or a connection error?</b> Send the same request again with the same <code>ref</code>. You get the same order back and are never charged twice.</p>
 
@@ -103,6 +119,7 @@
 {
   "ref": "order-1001", "tag": "#9RRU0ULC0", "vouchers": 100,
   "status": "adding", "added": 42,
+  "accounts": "lv24_25",
   "charged": 0.2, "refunded": 0, "created_at": 1798600000000
 }</code></pre>
   <table>
@@ -113,6 +130,7 @@
     <tr><td><code>done</code></td><td>Finished.</td></tr>
     <tr><td><code>cancelled</code></td><td>Cancelled by the shop. The part not added is back in your balance (<code>refunded</code>).</td></tr>
   </table>
+  <p><code>accounts</code> is <code>lv24_25</code>, or <code>lv24_34</code> when the order may also use lv25 to lv34 accounts.</p>
   <p>Check every 30 to 60 seconds, not more often. The status changes about once a minute.</p>
 
   <h3>4. Top up from your own code (optional)</h3>
@@ -133,7 +151,7 @@ GET  /api/topups?id=ID
     <tr><td>401 / 403</td><td><code>bad_key</code> / <code>disabled</code> (account paused by the shop)</td></tr>
     <tr><td>402</td><td><code>insufficient_balance</code></td></tr>
     <tr><td>404</td><td><code>not_found</code></td></tr>
-    <tr><td>409</td><td><code>out_of_stock</code>, <code>ref_used</code> (same ref, different order), <code>processing</code> (retry in 30 seconds)</td></tr>
+    <tr><td>409</td><td><code>only_lv25_34</code> (ask your customer, then send <code>accept_lv25_34</code>), <code>out_of_stock</code>, <code>ref_used</code> (same ref, different order), <code>processing</code> (retry in 30 seconds)</td></tr>
     <tr><td>429</td><td><code>daily_limit</code>, <code>too_many_requests</code> (60 per minute)</td></tr>
     <tr><td>503</td><td><code>busy</code> (retry in a minute)</td></tr>
   </table>
@@ -166,8 +184,9 @@ GET  /api/topups?id=ID
   async function showAccount() {
     const a = await call("account");
     $("acc").innerHTML = `<p>${esc(a.name)}${a.active ? "" : " (paused, contact the shop)"}<br><span class="big">${esc(a.balance)} USDT</span></p>
-      <p class="muted">Today: ${esc(a.used_today)} of ${esc(a.daily_limit)} vouchers. In stock now: ${esc(a.vouchers_in_stock)}.</p>
-      <table><tr><th scope="col">Vouchers</th><th scope="col">Your price (USDT)</th></tr>${a.packages.map(p => `<tr><td>${esc(p.vouchers)}</td><td>${esc(p.price)}</td></tr>`).join("")}</table><br>`;
+      <p class="muted">Today: ${esc(a.used_today)} of ${esc(a.daily_limit)} vouchers. In stock now: ${esc(a.stock.lv24_25)} (lv24 and lv25), ${esc(a.stock.lv25_34)} (lv25 to lv34).</p>
+      ${a.alert ? `<p><b>⚠ ${esc(a.alert)}</b><br>${esc(a.lv25_34_notice)}</p>` : ""}
+      <table><tr><th scope="col">Vouchers</th><th scope="col">Accounts now</th><th scope="col">Your price (USDT)</th></tr>${a.packages.map(p => `<tr><td>${esc(p.vouchers)}</td><td>${{ lv24_25: "lv24 and lv25", lv25_34: "includes lv25 to lv34" }[p.available] || "not enough"}</td><td>${esc(p.available === "lv25_34" ? p.price_lv25_34 : p.price)}</td></tr>`).join("")}</table><br>`;
     $("acc").hidden = false; $("topForm").hidden = !a.active;
   }
   $("keyForm").addEventListener("submit", e => {

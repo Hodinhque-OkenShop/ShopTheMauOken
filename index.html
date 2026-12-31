@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-4D2Z13Vt4jDaF3b5bNW6RLOMPOjrFxJxmu16o5dljoI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-wTsomuL427saaFY3GmzKcYjDKhEjmZ32Z2TFleof/vg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -2586,6 +2586,16 @@
     .pkg-cards { font-weight: 800; font-size: 1rem; line-height: 1.1; }
     .pkg-unit { font-size: 0.78rem; color: var(--text-muted); line-height: 1.1; }
     .pkg-price { font-weight: 800; font-size: 0.9rem; color: var(--gold); }
+    .pkg-price s, .auto-pkg s, .total-price s { font-weight: 600; font-size: 0.8em; color: var(--text-muted); }
+    .pkg-lv { font-size: 0.72rem; font-weight: 700; line-height: 1.25; color: #052e16; background: #86efac; border-radius: 999px; padding: 0.08rem 0.45rem; }
+    .auto-pkg .pkg-lv { color: #052e16; }
+    .g2-box { border: 1px solid #fbbf24; background: rgba(251, 191, 36, 0.12); border-radius: 0.8rem; padding: 0.75rem 0.85rem; margin: 0.8rem 0; font-size: 0.9rem; line-height: 1.5; text-align: start; }
+    .g2-box b { display: block; color: #fde047; }
+    .g2-box p { margin: 0.35rem 0; }
+    .g2-box label { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 700; cursor: pointer; padding: 0.35rem 0; }
+    .g2-box input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0.05rem 0 0; accent-color: #22c55e; }
+    .stock-lv { display: grid; gap: 0.15rem; margin-top: 0.45rem; font-size: 0.88rem; line-height: 1.4; }
+    .stock-lv:empty { display: none; }
     .pkg-btn.active {
       border-color: var(--violet-soft);
       background: rgba(168, 85, 247, 0.24);
@@ -3058,6 +3068,8 @@
     .fleet-tools { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
     .fleet-tools .fleet-meta { margin-right: auto; }
     .fleet-tools .adm-btn { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+    .ord-g2 { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.6rem; font-size: 0.88rem; cursor: pointer; }
+    .ord-g2 input { width: 1.15rem; height: 1.15rem; flex: none; accent-color: #22c55e; }
     .fleet-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.55rem 0.8rem; align-items: end; }
     .fleet-form input, .fleet-form select {
       width: 100%; border: 1px solid var(--line-strong); border-radius: 0.55rem; padding: 0.45rem 0.55rem;
@@ -3520,6 +3532,26 @@
               </div>
 
               <div class="adm-card">
+                <div class="adm-card-title">🌙 Việc lúc Bot rảnh</div>
+                <p class="adm-hint">Nhóm 1 (acc lv24 và lv25) đi hết một vòng thì máy làm các việc dưới đây, mỗi lần một farm. Có đơn của khách là quay lại add ngay sau farm đang làm. Sau này thêm việc khác (tạo acc, up level) thì cũng nằm ở đây.</p>
+                <form id="idleForm" novalidate>
+                  <label class="ord-g2"><input type="checkbox" id="idleOn"> <b>1. Nhóm 2: acc lv25 → lv34</b></label>
+                  <div class="fleet-form idle-form">
+                    <label class="bot-field">Lấy acc từ<input type="text" id="idleP" maxlength="60" autocomplete="off" spellcheck="false"></label>
+                    <label class="bot-field">Đủ 3 thẻ thì chuyển sang<input type="text" id="idleD" maxlength="60" autocomplete="off" spellcheck="false"></label>
+                    <label class="bot-field">Add xong thì chuyển sang<input type="text" id="idleC" maxlength="60" autocomplete="off" spellcheck="false"></label>
+                    <label class="bot-field">Hết giờ nghỉ thì quay về<input type="text" id="idleB" maxlength="60" autocomplete="off" spellcheck="false"></label>
+                    <label class="bot-field">Đủ thẻ mà chưa reset thì chờ ở<input type="text" id="idleW" maxlength="60" autocomplete="off" spellcheck="false"></label>
+                    <label class="bot-field">Nhóm 1 nghỉ mấy phút giữa 2 vòng<input type="number" id="idleRest" min="1" max="1440" step="1"></label>
+                    <label class="bot-field">Giảm cho khách lẻ (%)<input type="number" id="idleOff" min="0" max="90" step="1"></label>
+                    <label class="bot-field">Giảm cho web bán lại (%)<input type="number" id="idleRs" min="0" max="90" step="1"></label>
+                    <button type="submit" class="save-token-btn" id="idleSave" disabled>Lưu</button>
+                  </div>
+                </form>
+                <p class="adm-hint fleet-flow" id="idleFlow"></p>
+              </div>
+
+              <div class="adm-card">
                 <div class="adm-card-title">🧪 Add thử</div>
                 <p class="adm-hint">Gửi một lệnh add cho 1 máy để thử phần add khách. Máy phải đang <b>Bật</b>. Mỗi farm add 3 thẻ nên có thể dư tối đa 2 thẻ. Tiến độ hiện ở ô của máy đó.</p>
                 <form class="fleet-form" id="fleetJobForm" novalidate>
@@ -3597,6 +3629,7 @@
                   <label class="bot-field">Khách trả (đ, hoặc thêm $)<input type="text" id="ordGot" maxlength="14" autocomplete="off" placeholder="250.000 hoặc 10$"></label>
                   <button type="submit" class="save-token-btn" id="ordGo">Tạo đơn</button>
                 </form>
+                <label class="ord-g2"><input type="checkbox" id="ordG2"> <span id="ordG2Text">Khách chịu nhận cả acc lv25 → lv34 khi thẻ lv24–lv25 không đủ</span></label>
                 <p class="mx-for" id="ordFor" hidden>Đơn cho khách: <b></b> <button type="button" class="adm-btn ghost">✕ Bỏ gắn</button></p>
                 <p class="adm-hint auto-plan" id="ordPlan"></p>
                 <p class="fleet-warn" id="ordMsg" role="status"></p>
@@ -3643,6 +3676,7 @@
               <span class="stock-meter-count" id="stockMeterCount"></span>
             </div>
             <div class="stock-meter-note" id="stockMeterNote"></div>
+            <div class="stock-lv" id="stockLv"></div>
           </div>
         </div>
         <div class="hero-ctas">
@@ -3728,6 +3762,7 @@
         <span class="total-cards" id="totalCardsText">Tổng thẻ: 1.000 thẻ</span>
         <div class="total-price" id="totalPriceText"></div>
       </div>
+      <div id="g2Warn"></div>
 
       <div class="action-btn-group">
         <button type="button" class="submit-fb-btn shine" id="sendFbBtn">
@@ -4010,6 +4045,17 @@
     }
 
     let sitePrices = defaultPrices();
+    // Hai nhóm acc: 1 = lv24 và lv25, 2 = lv25 → lv34 (Bot chuẩn bị lúc rảnh). Worker /stock báo số thẻ từng nhóm. Nhóm 1 không
+    // đủ cho gói khách chọn thì gói đó dùng cả nhóm 2: giảm off %, khách phải tick đồng ý nhận acc lv25 → lv34 mới đặt được.
+    let lvl = null;      // { g1, g2, off }; null = chưa biết: bán như thường, Worker kiểm tra lại lúc đặt
+    const g2Warn = document.getElementById("g2Warn");
+    let g2ok = false;    // khách đã tick ở ô chọn gói trên trang (cửa sổ mua dùng auto.g2ok)
+    const ordEach = per => Math.ceil(per / 3) * 3;
+    const lvlOf = goal => !lvl || lvl.g1 >= goal || lvl.g1 + lvl.g2 < goal ? 1 : 2;
+    // Giống offPkg trong Worker.
+    const priceOf = p => lvlOf(p.auto ? Math.max(p.cards, p.auto.m * ordEach(p.auto.per)) : p.cards) === 1 ? p
+      : { ...p, usd: Math.max(0.01, Math.round(p.usd * (100 - lvl.off)) / 100), vnd: Math.round(p.vnd * (100 - lvl.off) / 1000) * 10, g2: true, usd0: p.usd, vnd0: p.vnd };
+    const pkgsOf = cat => cat === 1 ? sitePrices[1].map(priceOf) : sitePrices[cat];
     let selectedPkg = 0;
     let pkgPicked = false; // phần 2: khách bấm chọn gói rồi mới hiện ô mã tag và nút nhắn shop
     let lastRenderedPrices = "";
@@ -5708,8 +5754,73 @@
       return `${amount.toLocaleString("vi-VN")}đ`;
     }
 
+    // Chữ cho 2 nhóm acc. {n} = số thẻ, {off} = phần trăm giảm.
+    const G2_I18N = {
+      vi: { l1: "Thẻ lv24 và lv25 (lv24 80%)", l2: "Thẻ lv25 → lv34", title: "Gói này có cả acc lv25 → lv34",
+        why: "Thẻ lv24 và lv25 không đủ cho gói này nên shop add thêm acc lv25 → lv34 và giảm {off}% cả đơn.",
+        bars: "Acc lv25 → lv34 có đơn cần thỏi vàng, thỏi bạch kim, thỏi than, thỏi sắt. Bạn chuẩn bị thêm các thỏi này trước khi đặt nhé.",
+        low: "Farm level thấp chưa làm được các thỏi này thì nên chờ khi có lại thẻ lv24 và lv25.",
+        ok: "Mình đã đọc và đồng ý nhận acc lv25 → lv34", need: "Bạn đọc lưu ý về acc lv25 → lv34 rồi tick ô đồng ý trước khi đặt nhé.",
+        changed: "Số thẻ của shop vừa thay đổi. Bạn xem lại loại acc và giá rồi bấm lại nhé." },
+      en: { l1: "lv24 and lv25 vouchers (80% lv24)", l2: "lv25 → lv34 vouchers", title: "This package includes lv25 → lv34 accounts",
+        why: "There are not enough lv24 and lv25 vouchers for this package, so the shop also adds lv25 → lv34 accounts and takes {off}% off the whole order.",
+        bars: "Some orders on lv25 → lv34 accounts need gold bars, platinum bars, refined coal and iron bars. Please prepare extra bars before you order.",
+        low: "If your farm level is too low to make these bars, please wait until lv24 and lv25 vouchers are back.",
+        ok: "I have read this and agree to get lv25 → lv34 accounts", need: "Please read the note about lv25 → lv34 accounts and tick the box before you order.",
+        changed: "The shop's stock just changed. Check the account level and price, then try again." },
+      th: { l1: "vouchers lv24 และ lv25 (lv24 80%)", l2: "vouchers lv25 → lv34", title: "แพ็กนี้มีบัญชี lv25 → lv34 รวมอยู่ด้วย",
+        why: "vouchers lv24 และ lv25 มีไม่พอสำหรับแพ็กนี้ ร้านจึงเพิ่มบัญชี lv25 → lv34 และลดราคาทั้งออเดอร์ {off}%",
+        bars: "ออเดอร์บางรายการของบัญชี lv25 → lv34 ต้องใช้แท่งทอง แท่งแพลทินัม ถ่านหินบริสุทธิ์ และแท่งเหล็ก กรุณาเตรียมเพิ่มก่อนสั่งซื้อ",
+        low: "ถ้าเลเวลฟาร์มของคุณยังทำแท่งเหล่านี้ไม่ได้ ควรรอจนกว่าจะมี vouchers lv24 และ lv25 อีกครั้ง",
+        ok: "ฉันอ่านแล้วและยอมรับบัญชี lv25 → lv34", need: "กรุณาอ่านหมายเหตุเรื่องบัญชี lv25 → lv34 และติ๊กช่องยอมรับก่อนสั่งซื้อ",
+        changed: "จำนวน vouchers ของร้านเพิ่งเปลี่ยน ตรวจสอบเลเวลบัญชีและราคาแล้วลองกดใหม่" },
+      ar: { l1: "قسائم المستوى 24 و25 (80% مستوى 24)", l2: "قسائم المستوى 25 إلى 34", title: "هذه الباقة تشمل حسابات من المستوى 25 إلى 34",
+        why: "قسائم المستوى 24 و25 لا تكفي لهذه الباقة، لذلك يضيف المتجر حسابات من المستوى 25 إلى 34 مع خصم {off}% على الطلب كاملًا.",
+        bars: "بعض طلبات الحسابات من المستوى 25 إلى 34 تحتاج إلى سبائك ذهب وسبائك بلاتين وفحم مكرر وسبائك حديد. يرجى تجهيز سبائك إضافية قبل الطلب.",
+        low: "إذا كان مستوى مزرعتك لا يسمح بصنع هذه السبائك، فانتظر حتى تتوفر قسائم المستوى 24 و25 من جديد.",
+        ok: "قرأت الملاحظة وأوافق على حسابات من المستوى 25 إلى 34", need: "يرجى قراءة الملاحظة عن حسابات المستوى 25 إلى 34 ووضع علامة الموافقة قبل الطلب.",
+        changed: "تغيّر مخزون المتجر للتو. راجع مستوى الحسابات والسعر ثم حاول مجددًا." },
+      km: { l1: "vouchers lv24 និង lv25 (lv24 80%)", l2: "vouchers lv25 → lv34", title: "កញ្ចប់នេះមានគណនី lv25 → lv34 ផងដែរ",
+        why: "vouchers lv24 និង lv25 មិនគ្រប់សម្រាប់កញ្ចប់នេះទេ ដូច្នេះហាងបន្ថែមគណនី lv25 → lv34 ហើយបញ្ចុះតម្លៃ {off}% លើការបញ្ជាទិញទាំងមូល។",
+        bars: "ការបញ្ជាខ្លះរបស់គណនី lv25 → lv34 ត្រូវការដុំមាស ដុំប្លាទីន ធ្យូងថ្មចម្រាញ់ និងដុំដែក។ សូមរៀបចំបន្ថែមមុនពេលបញ្ជាទិញ។",
+        low: "បើកម្រិតកសិដ្ឋានរបស់អ្នកទាប មិនទាន់ធ្វើដុំទាំងនេះបាន សូមរង់ចាំ vouchers lv24 និង lv25 មានឡើងវិញ។",
+        ok: "ខ្ញុំបានអាន ហើយយល់ព្រមទទួលគណនី lv25 → lv34", need: "សូមអានកំណត់ចំណាំអំពីគណនី lv25 → lv34 ហើយធីកប្រអប់យល់ព្រមមុនពេលបញ្ជាទិញ។",
+        changed: "ចំនួន vouchers របស់ហាងទើបតែផ្លាស់ប្ដូរ។ សូមពិនិត្យកម្រិតគណនី និងតម្លៃ រួចចុចម្ដងទៀត។" },
+      id: { l1: "Vouchers lv24 dan lv25 (lv24 80%)", l2: "Vouchers lv25 → lv34", title: "Paket ini termasuk akun lv25 → lv34",
+        why: "Vouchers lv24 dan lv25 tidak cukup untuk paket ini, jadi toko juga menambahkan akun lv25 → lv34 dan memberi diskon {off}% untuk seluruh pesanan.",
+        bars: "Sebagian pesanan di akun lv25 → lv34 butuh batang emas, batang platinum, batu bara olahan, dan batang besi. Siapkan batang tambahan sebelum memesan.",
+        low: "Jika level kebunmu belum bisa membuat batang ini, sebaiknya tunggu sampai vouchers lv24 dan lv25 ada lagi.",
+        ok: "Saya sudah membaca dan setuju menerima akun lv25 → lv34", need: "Baca catatan tentang akun lv25 → lv34 dan centang kotaknya sebelum memesan.",
+        changed: "Stok toko baru saja berubah. Periksa level akun dan harganya, lalu coba lagi." },
+      fil: { l1: "Vouchers na lv24 at lv25 (80% lv24)", l2: "Vouchers na lv25 → lv34", title: "May kasamang lv25 → lv34 accounts ang package na ito",
+        why: "Kulang ang lv24 at lv25 vouchers para sa package na ito, kaya magdadagdag ang shop ng lv25 → lv34 accounts at may {off}% bawas sa buong order.",
+        bars: "May mga order sa lv25 → lv34 accounts na kailangan ng gold bars, platinum bars, refined coal at iron bars. Maghanda ng dagdag na bars bago mag-order.",
+        low: "Kung mababa pa ang level ng farm mo at hindi pa makagawa ng mga bar na ito, hintayin munang bumalik ang lv24 at lv25 vouchers.",
+        ok: "Nabasa ko ito at pumapayag ako sa lv25 → lv34 accounts", need: "Basahin ang paalala tungkol sa lv25 → lv34 accounts at i-tick ang box bago mag-order.",
+        changed: "Kakabago lang ng stock ng shop. Tingnan muli ang level ng accounts at presyo, saka subukan ulit." },
+      "zh-CN": { l1: "24 级和 25 级礼券（24 级占 80%）", l2: "25 → 34 级礼券", title: "此套餐包含 25 → 34 级账号",
+        why: "24 级和 25 级礼券不够这个套餐，店铺会加入 25 → 34 级账号，整单优惠 {off}%。",
+        bars: "25 → 34 级账号的部分订单需要金条、铂金条、精煤和铁条，下单前请多准备一些。",
+        low: "如果您的农场等级较低，还不能制作这些材料，建议等 24 级和 25 级礼券补货后再买。",
+        ok: "我已阅读并同意接收 25 → 34 级账号", need: "请先阅读 25 → 34 级账号的说明并勾选同意，再下单。",
+        changed: "店铺的礼券数量刚刚变化。请确认账号等级和价格后再试。" },
+      "zh-TW": { l1: "24 級和 25 級禮券（24 級占 80%）", l2: "25 → 34 級禮券", title: "此方案包含 25 → 34 級帳號",
+        why: "24 級和 25 級禮券不夠這個方案，店家會加入 25 → 34 級帳號，整筆訂單優惠 {off}%。",
+        bars: "25 → 34 級帳號的部分訂單需要金條、鉑金條、精煤和鐵條，下單前請多準備一些。",
+        low: "如果您的農場等級較低，還不能製作這些材料，建議等 24 級和 25 級禮券補貨後再買。",
+        ok: "我已閱讀並同意接收 25 → 34 級帳號", need: "請先閱讀 25 → 34 級帳號的說明並勾選同意，再下單。",
+        changed: "店家的禮券數量剛剛變動。請確認帳號等級和價格後再試。" }
+    };
+    const g2T = () => G2_I18N[selectedLang] || G2_I18N.en;
+    const g2Tag = p => p.g2 ? `<span class="pkg-lv" dir="ltr">lv25–34${lvl.off ? ` −${lvl.off}%` : ""}</span>` : "";
+    function g2BoxHtml(id, on) {
+      const g = g2T(), e = escapeHtml;
+      return `<div class="g2-box"><b>⚠ ${e(g.title)}</b>${lvl.off ? `<p>${e(g.why.replace("{off}", lvl.off))}</p>` : ""}<p>${e(g.bars)}</p><p>${e(g.low)}</p>
+        <label><input type="checkbox" id="${id}"${on ? " checked" : ""}><span>${e(g.ok)}</span></label></div>`;
+    }
+
     function getOrderSummary() {
-      const pkg = sitePrices[selectedCat][selectedPkg] || sitePrices[selectedCat][0];
+      const list = pkgsOf(selectedCat), pkg = list[selectedPkg] || list[0];
       return {
         chosenCat: selectedCat,
         pkg,
@@ -5735,17 +5846,17 @@
 
     function renderPackages() {
       const t = I18N[selectedLang];
-      const list = sitePrices[selectedCat];
+      const list = pkgsOf(selectedCat);
       if (!list[selectedPkg]) selectedPkg = 0;
       pkgGrid.innerHTML = list.map((pkg, i) => `
         <button type="button" class="pkg-btn${pkgPicked && i === selectedPkg ? " active" : ""}" role="radio" aria-checked="${pkgPicked && i === selectedPkg}" data-i="${i}">
           <img src="assets/voucher-${PACKAGE_ICONS[i % PACKAGE_ICONS.length]}.png" alt="">
           <span class="pkg-cards">${escapeHtml(formatCards(pkg.cards))}</span>
           <span class="pkg-unit">${escapeHtml(t.cardUnit)}</span>
-          <span class="pkg-price">${escapeHtml(formatPackagePrice(pkg, true))}</span>
+          <span class="pkg-price">${pkg.g2 && lvl.off ? `<s>${escapeHtml(formatPackagePrice({ usd: pkg.usd0, vnd: pkg.vnd0 }, true))}</s> ` : ""}${escapeHtml(formatPackagePrice(pkg, true))}</span>${g2Tag(pkg)}
         </button>`).join("");
       [1, 2].forEach(cat => {
-        const first = sitePrices[cat][0];
+        const first = pkgsOf(cat)[0];
         if (!first) return;
         const badge = t.currency === "usd"
           ? `${packageLabel(first.cards)}/${formatPackagePrice(first)}`
@@ -5759,6 +5870,7 @@
       if (!btn) return;
       selectedPkg = Number(btn.dataset.i) || 0;
       pkgPicked = true;
+      g2ok = false;
       statusToast.textContent = "";
       refreshView();
       part2After.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -5781,6 +5893,7 @@
         ];
 
         if (s.chosenCat === 1) {
+          if (s.pkg.g2) lines.push(`- Accounts: lv25 to lv34 too, ${lvl.off}% off. I read the note about the bars and I agree.`);
           lines.push(`- Farm tag: ${s.tag || t.notProvided}`);
         } else {
           lines.push(`- Account mail (no password needed): ${s.mail || t.notProvided}`);
@@ -5800,6 +5913,7 @@
       ];
 
       if (s.chosenCat === 1) {
+        if (s.pkg.g2) linesVi.push(`- Loại acc: có cả lv25 → lv34, giảm ${lvl.off}%. Mình đã đọc lưu ý chuẩn bị thỏi và đồng ý.`);
         linesVi.push(`- Mã tag: ${s.tag || t.notProvided}`);
       } else {
         linesVi.push(`- Tên mail của acc (không cần mật khẩu nhé bạn): ${s.mail || t.notProvided}`);
@@ -5899,7 +6013,8 @@
       const s = getOrderSummary();
       renderPackages();
       totalCardsText.textContent = `${t.totalCardsPrefix} ${formatCards(s.totalCards)} ${t.cardUnit}`;
-      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span><bdi>${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}</bdi>`;
+      totalPriceText.innerHTML = `<span class="total-label">${t.totalPriceLabel}</span><bdi>${s.pkg.g2 && lvl.off ? `<s>${isUsd ? formatUsd(s.pkg.usd0) : formatVnd(s.pkg.vnd0)}</s> ` : ""}${isUsd ? formatUsd(s.totalUsd) : formatVnd(s.totalVnd)}</bdi>`;
+      g2Warn.innerHTML = pkgPicked && s.pkg.g2 ? g2BoxHtml("g2Agree", g2ok) : "";
 
       // Mục 4 không bắt buộc: khách luôn có thể qua Facebook hoặc mở chat.
       sendFbText.textContent = t.submitBtn;
@@ -8473,6 +8588,16 @@
       }
     });
 
+    g2Warn.addEventListener("change", ev => { g2ok = ev.target.checked; if (g2ok) statusToast.textContent = ""; });
+    // Gói có acc lv25 → lv34: chưa tick đồng ý thì 2 nút gửi đơn chưa chạy (nút dính đáy cũng bấm qua nút này).
+    document.getElementById("part2After").addEventListener("click", ev => {
+      if (g2ok || !getOrderSummary().pkg.g2 || !ev.target.closest("#sendFbBtn, #directChatBuyBtn")) return;
+      ev.stopImmediatePropagation();
+      statusToast.textContent = g2T().need;
+      g2Warn.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("g2Agree")?.focus({ preventScroll: true });
+    }, true);
+
     sendFbBtn.addEventListener("click", async () => {
       const t = I18N[selectedLang];
       const text = buildOrderText();
@@ -9511,9 +9636,8 @@
     const autoMMSS = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     const autoAmount = o => (Number(o.amt) / 1000).toFixed(3);
     const autoUser = () => (customerAuth.signedIn && customerAuth.email) || "";
-    const autoPkgs = () => (sitePrices[1] || []).filter(p => p.auto);
+    const autoPkgs = () => pkgsOf(1).filter(p => p.auto);
     // Số thẻ bot add cho đơn. Giống Worker (goalOf): mỗi máy add đúng "Thẻ mỗi máy" làm tròn lên bội số của 3.
-    const ordEach = per => Math.ceil(per / 3) * 3;
     const ordGoal = o => (o.m && o.per ? Math.max(Number(o.cards) || 0, o.m * ordEach(o.per)) : Number(o.cards) || 0);
     // Giống Worker (started): bot chia máy khi khách bấm "Tôi đã đọc, bắt đầu" hoặc 10 phút sau khi nhận tiền.
     const autoStarted = o => o.src === "admin" || Boolean(o.go) || realNow() > (Number(o.paidAt) || 0) + 10 * 60000 || Object.keys(o.jobs || {}).length > 0;
@@ -9569,7 +9693,7 @@
       const p = was[auto.pick];
       if (p) auto.pick = list.findIndex(x => x.cards === p.cards);
       const q = list[auto.pick], tagEl = document.getElementById("autoTag"), typing = tagEl && document.activeElement === tagEl;
-      if (p && (!q || q.usd !== p.usd || q.vnd !== p.vnd)) auto.err = autoT().errPrice;
+      if (p && (!q || q.usd !== p.usd || q.vnd !== p.vnd || q.g2 !== p.g2)) { auto.err = q && q.g2 !== p.g2 ? g2T().changed : autoT().errPrice; auto.g2ok = false; }
       if (auto.view !== "new" || !autoModal.open) return;
       if (tagEl) auto.tag = tagEl.value;
       autoRender();
@@ -9724,7 +9848,7 @@
     function autoErrText(x) {
       const t = autoT(), c = String(x?.message || x || "");
       if (/TOO_MANY/.test(c)) return t.errMany;
-      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail, login: t.loginNote, bal: walT().errBal, price: t.errPrice, pkg: t.errPrice }[c] || t.errNet;
+      return { stock: t.errStock, busy: t.errBusy, tag: t.errTag, email: t.errEmail, login: t.loginNote, bal: walT().errBal, price: t.errPrice, pkg: t.errPrice, g2: g2T().changed }[c] || t.errNet;
     }
 
     // ==================== NHÂN VẬT CHỈ DẪN ====================
@@ -9896,11 +10020,12 @@
         const way = (k, name, price, sub) => `<button type="button" class="auto-pkg${pay === k ? " on" : ""}" role="radio" aria-checked="${pay === k}" data-a="pay" data-v="${k}"><b>${e(name)}</b><em dir="ltr">${e(price)}</em>${sub ? `<span>${e(sub)}</span>` : ""}</button>`;
         // Tài khoản mới chưa có đơn vào thẳng đây: vẫn cần nút Đăng xuất cho máy dùng chung.
         html = pin4 + (Object.keys(auto.orders).length ? "" : who) + walBar + note + (!list.length ? `<p>${e(t.noPkg)}</p><div class="auto-actions">${chat}</div>` : `<p class="auto-step">${e(t.step1)}</p>
-          <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em>${e(formatUsd(x.usd))}</em>${x.vnd ? `<small dir="ltr">${e(vnd(x.vnd))}</small>` : ""}</button>`).join("")}</div>`
+          <div class="auto-pkgs" role="radiogroup" aria-label="${e(t.step1)}">${list.map((x, i) => `<button type="button" class="auto-pkg${i === auto.pick ? " on" : ""}" role="radio" aria-checked="${i === auto.pick}" data-a="pick" data-v="${i}"><b>${e(formatCards(x.cards))}</b><span>${e(unit)}</span><em dir="ltr">${x.g2 && lvl.off ? `<s>${e(formatUsd(x.usd0))}</s> ` : ""}${e(formatUsd(x.usd))}</em>${x.vnd ? `<small dir="ltr">${e(vnd(x.vnd))}</small>` : ""}${g2Tag(x)}</button>`).join("")}</div>`
           + (p ? `<label class="auto-step" for="autoTag">${e(t.step2)}</label>
             <input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O">
             <p class="auto-small">${e(t.tagWhere)}</p>
             ${auto.w && p.vnd ? `<p class="auto-step">${e(w.pay)}</p><div class="wal-pay" role="radiogroup" aria-label="${e(w.pay)}">${way("bin", w.bin, formatUsd(p.usd), "USDT")}${way("bal", w.bal, vnd(p.vnd), autoFill(w.have, { bal: vnd(auto.w.bal) }))}</div>` : ""}
+            ${p.g2 ? g2BoxHtml("autoG2", auto.g2ok) : lvl ? `<p class="auto-small">${e(g2T().l1)}</p>` : ""}
             ${pay === "bin" ? `<p class="auto-small">${e(t.amountNote)}</p>` : ""}${err}
             <div class="auto-actions">${lack ? btn("wallet", autoFill(w.lack, { amt: vnd(lackOf(p)) })) : btn("create", auto.busy ? t.creating : pay === "bal" ? autoFill(w.buy, { amt: vnd(p.vnd) }) : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err))
           + (Object.keys(auto.orders).length ? `<div class="auto-actions">${back}</div>` : "") + (list.length ? guide : "");
@@ -9908,7 +10033,7 @@
         const o = auto.orders[auto.oid];
         if (!o) { auto.view = "list"; return autoRender(); }
         const v = { tag: autoTo(o), sent: formatCards(Number(o.sent) || 0), cards: formatCards(ordGoal(o)), time: autoClock(o.pause || 0), n: o.full || 0, amt: autoAmount(o) };
-        const head = `<p class="auto-small"><b>${e(o.usd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }) : o.vnd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: vnd(o.vnd) }) : `${formatCards(o.cards)} ${unit}`)}</b> → ${e(autoTo(o))} · ${e(auto.oid)}</p>`;
+        const head = `<p class="auto-small"><b>${e(o.usd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: formatUsd(o.usd) }) : o.vnd ? autoFill(t.pkg, { cards: formatCards(o.cards), price: vnd(o.vnd) }) : `${formatCards(o.cards)} ${unit}`)}</b> → ${e(autoTo(o))} · ${e(auto.oid)}</p>${o.g2 ? `<p class="auto-small">⚠ ${e(g2T().title)}. ${e(g2T().bars)}</p>` : ""}`;
         if (o.st === "wait") {
           html = head + `<p>${e(t.payTitle)}</p>
             <div class="auto-pay">
@@ -10106,9 +10231,11 @@
         const tag = "#" + f.tag.trim().toUpperCase().replace(/^#+/, "");
         if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return; }
         const p = autoPkgs()[auto.pick], bal = payOf(p) === "bal";
+        if (p.g2 && !auto.g2ok) { auto.err = g2T().need; return; }
         // Mã đơn do máy này đặt và giữ tới khi có trả lời: rớt mạng bấm lại thì không bị trừ tiền 2 lần.
         if (bal && !auto.boid) auto.boid = "o" + Math.round(realNow()).toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
-        const r = await autoApi("order", { cards: p.cards, price: bal ? p.vnd : p.usd, tag, lang: selectedLang, ...(bal ? { pay: "bal", oid: auto.boid } : {}) });
+        const r = await autoApi("order", { cards: p.cards, price: bal ? p.vnd : p.usd, tag, lang: selectedLang, ...(p.g2 ? { g2: true } : {}), ...(bal ? { pay: "bal", oid: auto.boid } : {}) });
+        if (r.data.lv) setStock(r.data.lv); // số thẻ vừa đổi: hiện đúng giá, đúng lưu ý ngay
         if (r.data.order || r.data.err) auto.boid = "";
         if (bal) autoApi("wallet", {}).then(x => { if (Array.isArray(x.data.log)) auto.w = x.data; }).catch(() => {});
         if (!r.data.order) {
@@ -10117,7 +10244,7 @@
           return;
         }
         auto.orders[r.data.oid] = r.data.order;
-        Object.assign(auto, { oid: r.data.oid, view: "order", tag: "", pick: -1, pay: "", from: "" });
+        Object.assign(auto, { oid: r.data.oid, view: "order", tag: "", pick: -1, pay: "", from: "", g2ok: false });
         if (!bal && (r.data.order.cards !== p.cards || r.data.order.tag !== tag)) auto.note = t.hasWait; // còn đơn khác chưa trả: shop trả về đơn đó
       } else if (["topup", "claim", "untop"].includes(a)) {
         const r = await autoApi("wallet/" + { topup: "top", claim: "claim", untop: "cancel" }[a], { amt: auto.amt, via: auto.via, lang: selectedLang });
@@ -10157,6 +10284,7 @@
     autoBody.addEventListener("input", ev => {
       const x = ev.target;
       if (x.name === "rpKind") auto.rp.kind = x.value;
+      if (x.id === "autoG2") { auto.g2ok = x.checked; if (x.checked && auto.err) { auto.err = ""; autoBody.querySelector(".auto-err")?.remove(); } }
       if (x.id === "walAmt") {
         auto.amt = walParse(x.value);
         document.getElementById("walSee").textContent = auto.amt ? `${vnd(auto.amt)} ${getsText(auto.amt)}` : "";
@@ -10195,7 +10323,7 @@
       if (a === "pin6") { Object.assign(auto, { view: "pin6", next: auto.view, note: "" }); autoRender(); return; }
       if (a === "later") { autoNext(); auto.note = ""; autoRender(); return; }
       if (a === "push") { enablePush().finally(autoRender); return; }
-      if (a === "list" || a === "new") { Object.assign(auto, { view: a, note: "", pick: -1, tag: "", pay: "", from: "" }); autoRender(); return; }
+      if (a === "list" || a === "new") { Object.assign(auto, { view: a, note: "", pick: -1, tag: "", pay: "", from: "", g2ok: false }); autoRender(); return; }
       if (a === "wallet") {
         // Đang mua dở thì nhớ gói và tag, nạp xong quay lại đặt tiếp; số tiền thiếu chọn sẵn.
         const p = auto.view === "new" && autoPkgs()[auto.pick];
@@ -10212,7 +10340,7 @@
       if (a === "pay") { auto.pay = b.dataset.v; autoRender(); return; }
       if (a === "plain") { auto.plain = true; autoRender(); return; }
       if (a === "open") { Object.assign(auto, { view: "order", oid: b.dataset.v, note: "" }); autoRender(); return; }
-      if (a === "pick") { auto.pick = Number(b.dataset.v); autoRender(); document.getElementById("autoTag")?.focus(); return; }
+      if (a === "pick") { auto.pick = Number(b.dataset.v); auto.g2ok = false; autoRender(); document.getElementById("autoTag")?.focus(); return; }
       if (a === "logout") {
         // Máy dùng chung: xóa luôn tin chat của tài khoản vừa đăng xuất khỏi khung chat.
         customerAuth.signOut();
@@ -10225,7 +10353,7 @@
       if (a === "cancel" && !confirm(t.cancelAsk)) return;
       if (a === "topup" && !(auto.amt >= auto.w.min && auto.amt <= auto.w.max && auto.amt % 1000 === 0)) { auto.err = walAmtErr(); autoRender(); return; }
       if (a === "claim" && !confirm(autoFill(walT().sentAsk, { amt: vnd(auto.w.open.amt), memo: walletMemo(auto.w.open) }))) return;
-      if (a === "create" && payOf(autoPkgs()[auto.pick]) === "bal") {
+      if (a === "create" && payOf(autoPkgs()[auto.pick]) === "bal" && !(autoPkgs()[auto.pick].g2 && !auto.g2ok)) {
         const p = autoPkgs()[auto.pick], tag = "#" + f.tag.toUpperCase().replace(/^#+/, "");
         if (/^#[0-9A-Z]{3,15}$/.test(tag) && !confirm(autoFill(walT().use, { amt: vnd(p.vnd), cards: formatCards(p.cards), tag }))) return;
       }
@@ -10843,6 +10971,7 @@
     const stockMeterLabel = document.getElementById("stockMeterLabel");
     const stockMeterCount = document.getElementById("stockMeterCount");
     const stockMeterNote = document.getElementById("stockMeterNote");
+    const stockLv = document.getElementById("stockLv");
     const footStatus = document.getElementById("footStatus");
     const footStatusText = document.getElementById("footStatusText");
 
@@ -10879,15 +11008,26 @@
       try {
         const r = await fetch(SHOP_NOTIFY_URL + "stock", { cache: "no-store" });
         const d = await r.json();
-        if (r.ok && Number.isFinite(d.have)) { liveStock = Math.max(0, Math.floor(d.have)); renderStockAndStatus(); }
+        if (r.ok) setStock(d);
       } catch (_) {}
+    }
+    function setStock(d) {
+      if (!Number.isFinite(d.have)) return;
+      const was = JSON.stringify(pkgsOf(1));
+      liveStock = Math.max(0, Math.floor(d.have));
+      lvl = Number.isFinite(d.g1) && Number.isFinite(d.g2) ? { g1: d.g1, g2: d.g2, off: Number(d.off) || 0 } : null;
+      if (!isAdminRoute && was !== JSON.stringify(pkgsOf(1))) { g2ok = false; refreshView(); } // có gói vừa đổi nhóm: giá và lưu ý đổi theo
+      renderStockAndStatus();
+      if (isAdminRoute) renderOrdPlan();
     }
 
     function renderStockAndStatus() {
       const t = I18N[selectedLang];
       const stock = Math.max(0, liveStock ?? remainingVouchers);
       const adminLive = document.getElementById("adminLiveStock");
-      if (adminLive) adminLive.textContent = liveStock === null ? "Chưa lấy được số thẻ từ các máy (khách đang thấy số cũ)." : `${formatCards(liveStock)} thẻ`;
+      if (adminLive) adminLive.textContent = liveStock === null ? "Chưa lấy được số thẻ từ các máy (khách đang thấy số cũ)." : `${formatCards(liveStock)} thẻ` + (lvl?.g2 ? `: lv24–lv25 còn ${formatCards(lvl.g1)}, lv25 → lv34 còn ${formatCards(lvl.g2)}` : "");
+      stockLv.innerHTML = lvl ? [[g2T().l1, lvl.g1, ""], ...(lvl.g2 ? [[g2T().l2, lvl.g2, lvl.off && autoPkgs().some(p => p.g2) ? ` (−${lvl.off}%)` : ""]] : [])]
+        .map(([n, c, x]) => `<span>${escapeHtml(n)}: <b><bdi>${formatCards(c)}</bdi></b><bdi>${x}</bdi></span>`).join("") : "";
 
       // Số thẻ giữ nguyên node để chạy số từ số cũ lên số mới.
       let numEl = stockMeterCount.querySelector(".stock-num");
@@ -11920,11 +12060,11 @@
       if (!key) return renderFleet();
       await syncClock();
       try {
-        const [dev, ctl, cont, apkSha] = await Promise.all(["dev", "ctl", "cont", "apkSha"]
-          .map(async f => (await botFetch(`bot/${key}/${f}.json`)).json()));
+        const [dev, ctl, cont, apkSha, g2] = await Promise.all([...["dev", "ctl", "cont", "apkSha"].map(f => `bot/${key}/${f}.json`), "salestat/_g2.json"]
+          .map(async p => (await botFetch(p)).json()));
         // Bạn vừa bấm Bật/Tắt trong lúc đang tải: bỏ bản đọc cũ, không để nút nhảy về trạng thái trước.
         if (key !== botState.key || gen !== fleetState.gen) return;
-        Object.assign(fleetState, { dev: dev || {}, ctl: ctl || {}, cont, apkSha: apkSha || "", loaded: true });
+        Object.assign(fleetState, { dev: dev || {}, ctl: ctl || {}, cont, apkSha: apkSha || "", g2, loaded: true });
       } catch (err) {
         fleetSay(botErrorText(err));
       }
@@ -11965,7 +12105,7 @@
       const c = fleetState.ctl[id] || {};
       const online = fleetOnline(d);
       const on = c.on === true;
-      const st = d.st && Object.fromEntries(["p", "d", "c", "w"].map(k => [k, Number(d.st[k]) || 0])); // phones write this: numbers only
+      const st = d.st && Object.fromEntries(["p", "d", "c", "w", "p2", "d2", "c2", "w2"].map(k => [k, Number(d.st[k]) || 0])); // phones write this: numbers only
       const v = apkVer(d.v);
       const apk = !v.sha ? "" : `APK ${v.name || "không tên (trước v1)"}`
         + (!fleetState.apkSha ? "" : apkLatest(d) ? " · mới nhất" : " · máy tự cập nhật lúc rảnh");
@@ -11985,6 +12125,7 @@
           <div class="fleet-act">${e(act)}</div>
           ${d.at ? `<div class="fleet-stock">${st
             ? `Chờ chuẩn bị ${st.p} farm · <b>Sẵn sàng ${st.d} farm (${3 * st.d} thẻ)</b> · Đang nghỉ ${st.c} · Chờ reset ${st.w}`
+              + (d.st.p2 === undefined ? "" : `<br>Nhóm 2 (lv25 → lv34): chờ chuẩn bị ${st.p2} farm · <b>Sẵn sàng ${st.d2} farm (${3 * st.d2} thẻ)</b> · Đang nghỉ ${st.c2} · Chờ reset ${st.w2}<br>`)
             : "Chưa có số farm: cài đặt chạy liên tục chưa đúng, hoặc máy chưa có quyền root."}
             · Hôm nay: chuẩn bị ${Number(d.today) || 0} farm, add ${Number(d.addT) || 0} thẻ</div>` : ""}
           ${err ? `<div class="fleet-err">${e(err)}</div>` : ""}
@@ -12009,7 +12150,7 @@
 
     function renderFleet() {
       const ready = fleetState.loaded && botState.loaded;
-      [fleetAllOn, fleetAllOff, fleetContSave, fleetJobGo].forEach(b => { b.disabled = !ready; });
+      [fleetAllOn, fleetAllOff, fleetContSave, fleetJobGo, idleEl.Save].forEach(b => { b.disabled = !ready; });
       if (!ready) {
         fleetList.innerHTML = `<p class="adm-hint">${fleetMsg.textContent ? "Chưa tải được." : "Đang tải…"}</p>`;
         fleetSum.textContent = "";
@@ -12017,18 +12158,18 @@
         return;
       }
       const ids = fleetIds();
-      let up = 0, on = 0, sell = 0, wait = 0, cur = 0;
+      let up = 0, on = 0, sell = 0, sell2 = 0, wait = 0, cur = 0;
       ids.forEach(id => {
         const d = fleetState.dev[id];
         const isOn = fleetState.ctl[id]?.on === true;
         if (fleetOnline(d)) up++;
         if (apkLatest(d)) cur++;
         if (isOn) on++;
-        if (isOn && fleetOnline(d) && d.st) { sell += 3 * (Number(d.st.d) || 0); wait += 3 * (Number(d.st.w) || 0); }
+        if (isOn && fleetOnline(d) && d.st) { sell += 3 * (Number(d.st.d) || 0); sell2 += 3 * (Number(d.st.d2) || 0); wait += 3 * ((Number(d.st.w) || 0) + (Number(d.st.w2) || 0)); }
       });
       fleetCount.textContent = `(${ids.length})`;
       fleetSum.innerHTML = ids.length ? `<span><b>${up}</b>/${ids.length} máy đang kết nối</span><span><b>${on}</b> máy đang bật</span>`
-        + `<span title="Chỉ tính máy đang bật và đang kết nối">Sẵn sàng bán: <b>${sell}</b> thẻ</span>`
+        + `<span title="Chỉ tính máy đang bật và đang kết nối">Sẵn sàng bán: <b>${sell}</b> thẻ${sell2 ? ` + <b>${sell2}</b> thẻ nhóm 2` : ""}</span>`
         + (wait ? `<span>Chờ reset: <b>${wait}</b> thẻ</span>` : "")
         + (fleetState.apkSha ? `<span>APK trên web: <b>${escapeHtml(webApkName() || "không tên")}</b> · ${cur}/${ids.length} máy đã cài</span>` : "") : "";
       fleetList.innerHTML = ids.length ? ids.map(fleetRow).join("")
@@ -12047,12 +12188,75 @@
         fleetReset.value = c.resetH;
       }
       renderFleetFlow();
+      if (!idleDirty) idleFillForm();
+      renderIdleFlow();
       const keep = fleetJobDev.value;
       fleetFill(fleetJobDev, ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(fleetName(id))}${fleetState.ctl[id]?.on ? "" : " (đang Tắt)"}</option>`).join(""));
       if (ids.includes(keep)) fleetJobDev.value = keep;
       renderJobWarn();
       renderOrders();
     }
+
+    // Việc lúc Bot rảnh: danh sách ở bot/<key>/cont/idle, máy làm lần lượt. Việc đầu tiên là nhóm 2 (t: "g2"), 5 thư mục nằm cạnh
+    // thư mục nhóm 1; loại việc mới thêm một mục t khác, APK cũ không biết thì bỏ qua. Mức giảm ở salestat/_g2 (Worker đọc).
+    const idleEl = Object.fromEntries(["Form", "On", "P", "D", "C", "B", "W", "Rest", "Off", "Rs", "Save", "Flow"].map(k => [k, document.getElementById("idle" + k)]));
+    const IDLE_DIRS = { P: "PROFILES 2", D: "DELETED 2", C: "COMPLETED 2", B: "PROFILES 2", W: "CHO RESET 2" };
+    let idleDirty = false;
+    const idleJobs = () => Object.values(fleetState.cont?.idle || {}).filter(x => x?.t);
+    const idlePct = v => Number.isInteger(v) && v >= 0 && v <= 90 ? v : 15; // giống Worker (g2Cfg)
+    function idleFillForm() {
+      const g = idleJobs().find(x => x.t === "g2") || {}, c = fleetState.g2 || {};
+      idleEl.On.checked = Boolean(g.t) && g.on !== false;
+      for (const k in IDLE_DIRS) idleEl[k].value = g[k.toLowerCase()] || IDLE_DIRS[k];
+      idleEl.Rest.value = fleetState.cont?.restM || 30;
+      idleEl.Off.value = idlePct(c.off);
+      idleEl.Rs.value = idlePct(c.rs);
+    }
+    // Giống Fleet.folders2 trong APK: hai nhóm không bao giờ chung thư mục.
+    function idleProblem() {
+      const c = fleetCont(), prep = fleetMode(c.prep), add = fleetMode(c.add);
+      if (fleetProblem(prep, add, c)) return "cài đặt chạy liên tục ở trên chưa đúng, sửa ô đó trước";
+      const used = new Map([prep.from, prep.to, add.to].map(x => [botLast(x), "nhóm 1"]).concat([[FLEET_WAIT_DIR, "nhóm 1"]]));
+      for (const k of ["P", "D", "C", "W", "B"]) {
+        const v = idleEl[k].value.trim(), name = idleEl[k].closest("label").firstChild.textContent.trim();
+        if (!v) return `ô "${name}" còn trống`;
+        if (/[/\\'\n]/.test(v) || v[0] === ".") return `ô "${name}" chỉ gõ tên thư mục, không có dấu / \\ '`;
+        if (used.has(v) && !(k === "B" && v === idleEl.P.value.trim())) return `ô "${name}": thư mục ${v} đã dùng cho ${used.get(v)}`;
+        used.set(v, `ô "${name}"`);
+      }
+      return "";
+    }
+    function renderIdleFlow() {
+      const v = k => idleEl[k].value.trim(), why = idleProblem(), ids = fleetIds().filter(id => fleetOnline(fleetState.dev[id]));
+      const n = ids.filter(id => fleetState.dev[id].st?.p2 !== undefined).length;
+      idleEl.Flow.textContent = why ? `⚠ Chưa lưu được: ${why}.`
+        : `Nhóm 2: ${v("P")} → đủ 3 thẻ → ${v("D")} → add khách → ${v("C")} → nghỉ ${String(fleetCont().coolH).replace(".", ",")} giờ → ${v("B")}. Đủ thẻ mà đã add từ lần reset trước thì chờ ở ${v("W")}, tới ${fleetCont().resetH}:00 thì sang ${v("D")}.\n`
+          + "Các thư mục nằm cạnh thư mục của nhóm 1 trên máy. Acc nào lỡ nằm ở cả 2 nhóm thì máy bỏ qua bản ở nhóm 2.\n"
+          + "Chỉ khi thẻ nhóm 1 không đủ cho gói khách chọn, web mới bán thẻ nhóm 2 với giá đã giảm và bắt khách đồng ý trước. Web bán lại được giảm chồng lên mức riêng của họ."
+          + (idleJobs().some(x => x.t === "g2" && x.on !== false) ? `\n${n}/${ids.length} máy đang kết nối đã chạy được nhóm 2` + (n < ids.length ? " (máy còn lại cần APK v5 và phải đang Bật)." : ".") : "");
+    }
+    idleEl.Form.addEventListener("input", () => { idleDirty = true; renderIdleFlow(); });
+    idleEl.Form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const why = idleProblem(), num = k => Number(idleEl[k].value || NaN), int = (k, a, b) => Number.isInteger(num(k)) && num(k) >= a && num(k) <= b;
+      if (why) return fleetSay(`Chưa lưu: ${why}.`);
+      if (!int("Rest", 1, 1440)) return fleetSay("Số phút nghỉ của nhóm 1 phải là số nguyên từ 1 đến 1440.");
+      if (!int("Off", 0, 90) || !int("Rs", 0, 90)) return fleetSay("Mức giảm phải là số nguyên từ 0 đến 90.");
+      const g2 = { t: "g2", on: idleEl.On.checked, ...Object.fromEntries(Object.keys(IDLE_DIRS).map(k => [k.toLowerCase(), idleEl[k].value.trim()])) };
+      const cont = { ...fleetCont(), restM: num("Rest"), idle: [g2, ...idleJobs().filter(x => x.t !== "g2")] }, cfg = { off: num("Off"), rs: num("Rs") };
+      idleEl.Save.disabled = true;
+      try {
+        await botFetch("salestat/_g2.json", { method: "PUT", body: JSON.stringify(cfg) });
+        fleetState.g2 = cfg;
+        await botFetch(`bot/${botState.key}/cont.json`, { method: "PUT", body: JSON.stringify(cont) });
+        fleetState.cont = cont;
+        idleDirty = false;
+        fleetSay("Đã lưu. Các máy nhận cài đặt mới trong khoảng 15 giây, giá trên web đổi trong khoảng 1 phút.", false);
+      } catch (err) {
+        fleetSay(err?.message === "rules" ? "Firebase chưa cho lưu nhóm 2: cần dán luật Firebase mới (database.rules.json) một lần." : botErrorText(err));
+      }
+      renderFleet();
+    });
 
     function renderJobWarn() {
       const id = fleetJobDev.value;
@@ -12149,7 +12353,8 @@
       const names = { prep: fleetPrep.value, add: fleetAdd.value };
       const why = fleetProblem(fleetMode(names.prep), fleetMode(names.add), names);
       if (why) return fleetSay(`Chưa lưu: ${why}.`);
-      const cont = { prep: names.prep, add: names.add, coolH, resetH };
+      const { restM, idle } = fleetState.cont || {}; // việc lúc rảnh lưu ở ô dưới: giữ nguyên
+      const cont = { prep: names.prep, add: names.add, coolH, resetH, ...(restM ? { restM } : {}), ...(idle ? { idle } : {}) };
       fleetContSave.disabled = true;
       try {
         await botFetch(`bot/${botState.key}/cont.json`, { method: "PUT", body: JSON.stringify(cont) });
@@ -12188,6 +12393,7 @@
     const ordCards = document.getElementById("ordCards");
     const ordM = document.getElementById("ordM");
     const ordPer = document.getElementById("ordPer");
+    const ordG2 = document.getElementById("ordG2");
     const ordGot = document.getElementById("ordGot");
     const ordGo = document.getElementById("ordGo");
     const ordPlan = document.getElementById("ordPlan");
@@ -12236,15 +12442,17 @@
         : o.src === "topup" ? `Web bán lại ${o.rsn}` + (o.hand ? " · bạn cộng / trừ tay" : o.payer ? ` · trả từ Binance "${o.payer}"` : "")
         : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "") + (o.vnd ? ` · trả bằng số dư ${vnd(o.vnd)}` : "")
         + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
+      const g2 = o.g2 ? `Đồng ý nhận cả acc lv25 → lv34 lúc ${fleetTime(o.at || 0)}` + (o.off ? `, giảm ${o.off}%` : "") : "";
       const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
         const end = j.end ? ORD_END[j.end] || j.end : "đang add";
-        return `${fleetName(k.split("_")[0])}: ${Number(j.sent) || 0}/${j.n} thẻ · ${end}` + (j.full ? ` · ${j.full} acc khách đầy lời mời` : "") + (j.note ? ` · dừng vì ${j.note}` : "");
+        return `${fleetName(k.split("_")[0])}: ${Number(j.sent) || 0}/${j.n} thẻ${j.g === 2 ? " lv25 → lv34" : ""} · ${end}` + (j.full ? ` · ${j.full} acc khách đầy lời mời` : "") + (j.note ? ` · dừng vì ${j.note}` : "");
       });
       return `
         <div class="ord${o.open ? " open" : ""}">
           <div class="ord-head"><span>${o.src === "topup" ? "💵 Nạp tiền web bán lại" : `${e(formatCards(Number(o.cards) || 0))} thẻ → ${e(autoTo(o))}`}</span><span class="fleet-id">${e(oid)} · ${e(fleetTime(o.at || 0))}</span></div>
           <div class="ord-st">${e(ordStatus(o))}</div>
           <div class="ord-line">${e(who)}${o.m ? ` · ${o.m} máy × ${ordEach(o.per)} thẻ = ${formatCards(ordGoal(o))} thẻ` : ""}</div>
+          ${g2 ? `<div class="ord-line">⚠ ${e(g2)}</div>` : ""}
           ${jobs.map(x => `<div class="ord-line">• ${e(x)}</div>`).join("")}
           ${o.open && o.st !== "cancel" && o.src !== "topup" ? `<div class="fleet-tools"><span class="fleet-meta"></span><button type="button" class="adm-btn ghost danger" data-oid="${e(oid)}">Hủy đơn</button></div>` : ""}
         </div>`;
@@ -12304,8 +12512,16 @@
 
     function renderOrdPlan() {
       const cards = Number(ordCards.value), m = Number(ordM.value), per = Number(ordPer.value);
-      ordPlan.textContent = Number.isInteger(cards) && cards >= 3 && Number.isInteger(m) && m >= 1 && Number.isInteger(per) && per >= 3
-        ? autoPlanText(cards, m, per) : "";
+      const ok = Number.isInteger(cards) && cards >= 3 && Number.isInteger(m) && m >= 1 && Number.isInteger(per) && per >= 3;
+      ordPlan.textContent = ok ? [autoPlanText(cards, m, per), ordLvText(cards, m, per)].filter(Boolean).join("\n") : "";
+    }
+    const G2_SAY = "Đơn này có cả acc lv25 → lv34 nên có đơn cần thỏi vàng, thỏi bạch kim, thỏi than, thỏi sắt: bạn chuẩn bị thêm giúp shop nhé. Bạn đồng ý thì shop add.";
+    function ordLvText(cards, m, per) {
+      const need = ordGoal({ cards, m, per });
+      if (!lvl || lvl.g1 >= need) return "";
+      const have = `⚠ Thẻ lv24–lv25 còn ${formatCards(lvl.g1)}, đơn này cần ${formatCards(need)}.`;
+      return have + (ordG2.checked ? lvl.g1 + lvl.g2 < need ? ` Cộng cả lv25 → lv34 (${formatCards(lvl.g2)}) vẫn thiếu: hết thì đơn chờ.` : ` Phần thiếu lấy thẻ lv25 → lv34 (còn ${formatCards(lvl.g2)}). Nhớ báo khách: “${G2_SAY}”`
+        : lvl.g2 ? ` Khách chịu nhận acc lv25 → lv34 (còn ${formatCards(lvl.g2)}, giảm ${lvl.off}%) thì tick ô bên dưới; không tick thì đơn chờ có thẻ lv24–lv25.` : " Hết thì đơn chờ máy chuẩn bị thêm.");
     }
     function ordFromPackage() {
       const p = (sitePrices[1] || []).find(x => x.auto && x.cards === Number(ordCards.value));
@@ -12335,6 +12551,7 @@
     }
     ordCards.addEventListener("input", ordFromPackage);
     [ordM, ordPer].forEach(x => x.addEventListener("input", renderOrdPlan));
+    ordG2.addEventListener("change", () => { fillOrdGot(); renderOrdPlan(); });
 
     ordForm.addEventListener("submit", async e => {
       e.preventDefault();
@@ -12347,12 +12564,12 @@
       if (!Number.isInteger(per) || per < 3 || per > 30000) return say("Thẻ mỗi máy phải từ 3 đến 30000.");
       const got = gotParse(ordGot.value);
       if (!got && ordGot.value.trim()) return say(GOT_BAD);
-      if (!confirm(`Tạo đơn ${formatCards(cards)} thẻ cho ${tag}?\n${got ? `Khách trả ${gotText(got)}` : "Chưa ghi tiền khách trả"}\n\n${autoPlanText(cards, m, per)}`)) return;
+      if (!confirm(`Tạo đơn ${formatCards(cards)} thẻ cho ${tag}?\n${got ? `Khách trả ${gotText(got)}` : "Chưa ghi tiền khách trả"}\n\n${ordPlan.textContent}`)) return;
       const now = Date.now();
-      const who = ordFor, sig = [tag, cards, m, per, who?.id, ordGot.value].join("|"), again = ordTry.sig === sig;
+      const who = ordFor, sig = [tag, cards, m, per, who?.id, ordGot.value, ordG2.checked].join("|"), again = ordTry.sig === sig;
       if (!again) ordTry = { sig, oid: "o" + now.toString(36) + Math.random().toString(36).slice(2, 6) };
       const oid = ordTry.oid;
-      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(got ? { got } : {}), ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
+      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(ordG2.checked ? { g2: true, off: lvl?.off || 0 } : {}), ...(got ? { got } : {}), ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
       ordGo.disabled = true;
       try {
         // Lần trước rớt mạng, bấm lại: đơn đó có thể đã tạo rồi thì không tạo thêm.
@@ -12361,6 +12578,7 @@
         ordState.list[oid] = had.at ? had : order;
         ordTry = {};
         ordTag.value = "";
+        ordG2.checked = false; // mỗi khách một lần hỏi
         // Đơn hiện trong "Đơn hàng đã mua" của khách; hỏng bước này thì đơn vẫn chạy.
         if (who) await botFetch(`ordu/${encodeURIComponent(who.id)}/${oid}.json`, { method: "PUT", body: JSON.stringify(now) }).catch(() => {});
         setOrdFor(null);
@@ -12397,13 +12615,13 @@
       return { vnd: v[2] || (n && n < 1000) ? n * 1000 : n };
     }
     // Giá theo bảng giá: khách nói tiếng Việt (hoặc chưa rõ) trả đồng, khách khác trả đô.
-    function revPrice(cards, cat, lang) {
-      const p = (sitePrices[cat] || []).find(x => x.cards === cards);
+    function revPrice(cards, cat, lang, list = sitePrices[cat]) {
+      const p = (list || []).find(x => x.cards === cards);
       if (!p) return null;
       return p.vnd > 0 && (!lang || lang === "vi" || !(p.usd > 0)) ? { vnd: p.vnd } : p.usd > 0 ? { usd: p.usd } : null;
     }
     function fillOrdGot() {
-      const g = revPrice(Number(ordCards.value), 1, ordFor?.lang);
+      const g = revPrice(Number(ordCards.value), 1, ordFor?.lang, ordG2.checked ? pkgsOf(1) : sitePrices[1]);
       ordGot.value = g ? gotText(g) : "";
     }
 

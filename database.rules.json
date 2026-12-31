@@ -87,7 +87,7 @@
             "err": { ".validate": "newData.isString() && newData.val().length <= 300" },
             "errAt": { ".validate": "newData.isNumber()" },
             "st": {
-              "$f": { ".validate": "$f.matches(/^[pdcw]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" }
+              "$f": { ".validate": "$f.matches(/^[a-z][a-z0-9]{0,5}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" }
             },
             "today": { ".validate": "newData.isNumber()" },
             "addT": { ".validate": "newData.isNumber()" },
@@ -115,6 +115,7 @@
               "id": { ".validate": "newData.isNumber()" },
               "tag": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-Z]{3,15}$/)" },
               "count": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30000" },
+              "g": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9" },
               "$other": { ".validate": false }
             },
             "$other": { ".validate": false }
@@ -126,6 +127,13 @@
           "add": { ".validate": "newData.isString() && newData.val().length <= 30" },
           "coolH": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 48" },
           "resetH": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23" },
+          "restM": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1440" },
+          "idle": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.hasChildren(['t'])",
+              "$k": { ".validate": "$k.matches(/^[a-z][A-Za-z0-9]{0,19}$/) && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 100))" }
+            }
+          },
           "$other": { ".validate": false }
         },
         "$other": { ".validate": false }
