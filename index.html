@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-Ic6BPFbQ7aEfdsDSZ6BY9tl2V353Da2eJ34OhIq8afs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-4hEfJbYR9nvI0z9dg170FWAmg2GyJbUxovFeg1VonEU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -3541,6 +3541,7 @@
                   <div class="adm-actions">
                     <button type="button" class="adm-btn ghost" id="fleetAllOff" disabled>Tắt hết</button>
                     <button type="button" class="save-token-btn" id="fleetAllOn" disabled>Bật hết</button>
+                    <button type="button" class="adm-btn danger" id="fleetReset" disabled>Bật và reset tất cả</button>
                   </div>
                 </div>
                 <p class="fleet-sum" id="fleetSum"></p>
@@ -12109,6 +12110,7 @@
     const fleetList = document.getElementById("fleetList");
     const fleetAllOn = document.getElementById("fleetAllOn");
     const fleetAllOff = document.getElementById("fleetAllOff");
+    const fleetReset = document.getElementById("fleetReset");
     const fleetJobForm = document.getElementById("fleetJobForm");
     const fleetJobDev = document.getElementById("fleetJobDev");
     const fleetJobG = document.getElementById("fleetJobG");
@@ -12205,6 +12207,20 @@
     const webApkName = () => Object.values(fleetState.dev).filter(apkLatest).map(d => apkVer(d.v).name).find(Boolean)
       || (botState.apk && botState.apk.name) || "";
 
+    // "Bật và reset tất cả" ghi mục { t: "rs", at, g1: số lần, g2: số lần } vào cont/idle (APK trước v8 bỏ qua mục này).
+    // Máy làm xong nhóm nào thì báo lại đúng số đó ở st.r, st.r2…
+    const fleetRs = c => Object.values(c?.idle || {}).find(x => x?.t === "rs");
+    const grpRun = () => grpSaved().filter(g => g.g === 1 || g.on);
+    function fleetResetText(c, d) {
+      const rs = fleetRs(fleetState.cont);
+      if (!rs) return "";
+      const wait = grpRun().filter(({ g }) => (rs["g" + g] || 0) > (Number(d.st?.["r" + (g > 1 ? g : "")]) || 0)).map(x => x.g);
+      if (!wait.length) return realNow() - rs.at < 3 * 3600e3 ? `✅ Đã reset theo lần bấm lúc ${fleetTime(rs.at)}` : "";
+      const head = `⏳ Chưa reset nhóm ${wait.join(", ")}: `;
+      return head + (!c.on ? "máy đang Tắt" : !fleetOnline(d) ? "chờ máy kết nối lại" : d.st && d.st.r === undefined ? "máy cần APK v8 trở lên"
+        : c.job && wait.includes(c.job.g || 1) && !(d.job?.id === c.job.id && d.job.done) ? "máy add xong lệnh đang làm rồi mới reset" : "máy làm xong farm đang dở rồi reset");
+    }
+
     function fleetRow(id) {
       const d = fleetState.dev[id] || {};
       const c = fleetState.ctl[id] || {};
@@ -12218,7 +12234,7 @@
         + (!fleetState.apkSha ? "" : apkLatest(d) ? " · mới nhất" : " · máy tự cập nhật lúc rảnh");
       const act = online ? d.act || "" : d.at ? `Mất kết nối từ ${fleetTime(d.at)}` : "Chưa kết nối lần nào";
       const err = d.err && realNow() - (d.errAt || 0) < 3 * 3600e3 ? `⚠ ${d.err} (${fleetTime(d.errAt)})` : "";
-      const job = fleetJobText(c, d);
+      const job = fleetJobText(c, d), reset = fleetResetText(c, d);
       const e = escapeHtml;
       return `
         <div class="fleet-dev${on ? " on" : ""}">
@@ -12236,6 +12252,7 @@
             · Hôm nay: chuẩn bị ${Number(d.today) || 0} farm, add ${Number(d.addT) || 0} thẻ</div>` : ""}
           ${err ? `<div class="fleet-err">${e(err)}</div>` : ""}
           ${job ? `<div class="fleet-job">${e(job)}</div>` : ""}
+          ${reset ? `<div class="fleet-job">${e(reset)}</div>` : ""}
           <div class="fleet-tools">
             <span class="fleet-meta">${e(apk)}</span>
             ${fleetState.rerun[id] ? `<span class="fleet-meta">Đã tắt, tự bật lại sau 20 giây (đừng đóng trang)…</span>`
@@ -12256,7 +12273,7 @@
 
     function renderFleet() {
       const ready = fleetState.loaded && botState.loaded;
-      [fleetAllOn, fleetAllOff, fleetJobGo].forEach(b => { b.disabled = !ready; });
+      [fleetAllOn, fleetAllOff, fleetReset, fleetJobGo].forEach(b => { b.disabled = !ready; });
       if (!ready) {
         fleetList.innerHTML = `<p class="adm-hint">${fleetMsg.textContent ? "Chưa tải được." : "Đang tải…"}</p>`;
         fleetSum.textContent = "";
@@ -12667,6 +12684,39 @@
     fleetAllOff.addEventListener("click", () => {
       const ids = fleetIds();
       if (ids.length) fleetSet(Object.fromEntries(ids.map(id => [`${id}/on`, false])));
+    });
+
+    fleetReset.addEventListener("click", async () => {
+      const ids = fleetIds(), key = botState.key, run = grpRun(), off = grpSaved().filter(g => !run.some(x => x.g === g.g));
+      if (!ids.length) return;
+      const dirs = g => [...new Set([g.d, g.c, g.w, g.b])].filter(x => x !== g.p).join(", ");
+      const ready = ids.reduce((n, id) => n + run.reduce((m, { g }) => m + 3 * (Number(fleetState.dev[id]?.st?.["d" + (g > 1 ? g : "")]) || 0), 0), 0);
+      if (!confirm(`Bật ${ids.length} máy và đưa tất cả acc về chỗ lấy acc ban đầu?\n\n`
+        + run.map(g => `• Nhóm ${g.g}: ${dirs(g)} → ${g.p}`).join("\n") + (off.length ? `\n• Nhóm ${off.map(g => g.g).join(", ")} đang tắt: giữ nguyên` : "")
+        + `\n\nMáy làm xong farm hoặc lệnh add đang dở rồi mới reset.\n\nLƯU Ý:\n`
+        + `- ${ready} thẻ đang sẵn sàng về 0, khách đặt phải chờ máy chuẩn bị lại từ đầu.\n`
+        + `- Acc vừa add cho khách cũng bị chuẩn bị lại: khách chưa kịp lấy thẻ có thể mất thẻ đó.\n`
+        + `- Acc đã dùng hết lượt nhờ giúp hôm nay vẫn được tính là sẵn sàng, có thể báo dư thẻ tới giờ reset của game.`)) return;
+      fleetReset.disabled = true;
+      try {
+        // Đọc lại: tab khác có thể vừa lưu nhóm, ghi nhầm chỗ sẽ đè mất một nhóm.
+        const cont = await (await botFetch(`bot/${key}/cont.json`)).json();
+        if (!cont) { fleetSay("Chưa có cài đặt nhóm: mở phần 🗂 Nhóm acc, bấm Lưu rồi thử lại."); return renderFleet(); }
+        const idle = Object.entries(cont.idle || {}), old = idle.find(([, x]) => x?.t === "rs");
+        const at = old ? old[0] : idle.length ? Math.max(...idle.map(([i]) => Number(i))) + 1 : 0;
+        const no = Math.max(0, ...run.map(({ g }) => old?.[1]["g" + g] || 0),
+          ...Object.values(fleetState.dev).flatMap(d => run.map(({ g }) => Number(d.st?.["r" + (g > 1 ? g : "")]) || 0))) + 1;
+        const rs = { ...old?.[1], t: "rs", at: Math.round(realNow()), ...Object.fromEntries(run.map(({ g }) => ["g" + g, no])) };
+        await botFetch(`bot/${key}.json`, { method: "PATCH", body: JSON.stringify({ [`cont/idle/${at}`]: rs, ...Object.fromEntries(ids.map(id => [`ctl/${id}/on`, true])) }) });
+        fleetState.gen++;
+        cont.idle = { ...cont.idle, [at]: rs };
+        fleetState.cont = cont;
+        ids.forEach(id => { fleetState.ctl[id] = { ...fleetState.ctl[id], on: true }; });
+        fleetSay("Đã bật và yêu cầu reset. Tiến độ từng máy hiện ở ô của máy đó.", false);
+      } catch (err) {
+        fleetSay(botErrorText(err));
+      }
+      renderFleet();
     });
 
     fleetJobForm.addEventListener("submit", async e => {
