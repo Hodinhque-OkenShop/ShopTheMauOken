@@ -307,7 +307,7 @@ function stockLine(snap, open, now, gs) {
   const on = phonesOn(snap, now);
   if (!snap) return "⚠ Chưa đọc được máy (chưa có mã đồng bộ?).";
   const s = sellable(snap, open, now, gs);
-  return `Kho: sẵn ${fmtN(s[1])} thẻ ${LV1}${gs.filter(x => s[x.g]).map(x => `, ${fmtN(s[x.g])} thẻ lv${x.lo} → lv${x.hi}`).join("")} trên ${on.length} máy đang Bật và kết nối.`;
+  return `Kho: sẵn ${fmtN(s[1])} thẻ ${LV1}${gs.filter(x => s[x.g]).map(x => `, ${fmtN(s[x.g])} thẻ level ${x.lo} → level ${x.hi}`).join("")} trên ${on.length} máy đang Bật và kết nối.`;
 }
 
 // Gửi vào chỗ chủ shop đang nhắn (chủ đề hoặc chat chính), chép sang kênh trên web. Chủ đề bị xóa thì gửi vào chat chính.
@@ -768,10 +768,10 @@ const per3 = (per) => Math.ceil(per / 3) * 3;
 const goalOf = (o) => (o.m && o.per ? Math.max(o.cards, o.m * per3(o.per)) : o.cards);
 // Nhóm acc: 1 = lv24 và lv25; 2 tới 9 do admin cài ở tab Máy (salestat/_grp, máy chuẩn bị lúc nhóm 1 xong vòng). Nhóm số nhỏ bán trước.
 // Đơn có g2 = k: khách đã đồng ý nhận acc các nhóm 2..k, giá đã giảm; đơn không có g2 chỉ lấy nhóm 1.
-const LV1 = "lv24–lv25";
+const LV1 = "level 24 và level 25";
 const BARS = { silver: ["thỏi bạc", "silver bars"], gold: ["thỏi vàng", "gold bars"], plat: ["thỏi bạch kim", "platinum bars"], coal: ["thỏi than", "refined coal"], iron: ["thỏi sắt", "iron bars"] };
 const maxGroup = (o) => o.g2 === true ? 2 : Number(o.g2) || 1; // true: đơn tạo trước khi có nhóm 3
-const lvOf = (o) => o.lv || "lv25 → lv34";
+const lvOf = (o) => (o.lv || "lv25 → lv34").replace(/\blv(?=\d)/g, "level "); // đơn đặt trước 01/01/2027 ghi tắt lv25
 const stockOf = (snap, id, g = 1) => 3 * (Number(snap.dev[id] && snap.dev[id].st && snap.dev[id].st[g > 1 ? "d" + g : "d"]) || 0);
 const pct = (v) => Number.isInteger(v) && v >= 0 && v <= 90 ? v : 15;
 // Các nhóm 2..9 đang bật. off = giảm cho khách lẻ, rs = giảm cho web bán lại (chồng lên mức riêng của họ), bars = thỏi khách cần chuẩn bị.
@@ -784,10 +784,10 @@ async function groupCfg(env) {
 // Đơn phải dùng tới nhóm k: các level khách nhận, thỏi cần chuẩn bị, mức giảm cao nhất trong các nhóm đó (giống mixOf trong index.html).
 function mixOf(gs, k) {
   const a = gs.filter(x => x.g <= k), top = (f) => Math.max(0, ...a.map(x => x[f]));
-  return { g: k, lv: a.map(x => `lv${x.lo} → lv${x.hi}`).join(", "), off: top("off"), rs: top("rs"), bars: Object.keys(BARS).filter(b => a.some(x => x.bars.includes(b))) };
+  return { g: k, lv: a.map(x => `level ${x.lo} → level ${x.hi}`).join(", "), off: top("off"), rs: top("rs"), bars: Object.keys(BARS).filter(b => a.some(x => x.bars.includes(b))) };
 }
 const mixExtra = (x, off = x.off) => ({ g2: x.g, off, lv: x.lv, bars: x.bars.join() });
-const mixNote = (x) => `shop sẽ add cả acc ${x.lv}` + (x.bars.length ? ` nên có đơn cần ${x.bars.map(b => BARS[b][0]).join(", ")}: bạn chuẩn bị thêm nhé. Farm level thấp chưa làm được các thỏi này thì nên chờ thẻ lv24 và lv25.` : ", bạn đồng ý thì shop add nhé.");
+const mixNote = (x) => `shop sẽ add cả acc ${x.lv}` + (x.bars.length ? ` nên có đơn cần ${x.bars.map(b => BARS[b][0]).join(", ")}: bạn chuẩn bị thêm nhé. Farm level thấp chưa làm được các thỏi này thì nên chờ thẻ level 24 và level 25.` : ", bạn đồng ý thì shop add nhé.");
 // Máy nhận được lệnh mới: đang Bật, đang kết nối, không còn lệnh chưa xong.
 function phoneFree(snap, id, now, busy) {
   const c = snap.ctl[id] || {}, d = snap.dev[id] || {};
@@ -1427,7 +1427,7 @@ const API_ERR = {
   bad_amount: [400, `amount must be a whole number of USDT from ${TOPUP_MIN} to ${TOPUP_MAX}.`],
   ref_used: [409, "This ref was already used for a different order."],
   processing: [409, "This ref is still being processed. Send the same request again in 30 seconds."],
-  needs_group: [409, "Not enough lv24-lv25 vouchers for this package right now. We can add higher level accounts at a discount: show your customer the notice in this answer, then send the order again with \"accept_group\" set to the group in this answer. You were not charged."],
+  needs_group: [409, "Not enough level 24 and level 25 vouchers for this package right now. We can add higher level accounts at a discount: show your customer the notice in this answer, then send the order again with \"accept_group\" set to the group in this answer. You were not charged."],
   out_of_stock: [409, "Not enough vouchers in stock right now. You were not charged."],
   insufficient_balance: [402, "Your balance is too low. You were not charged."],
   daily_limit: [429, "Daily voucher limit reached. You were not charged."],
@@ -1438,8 +1438,8 @@ const apiErr = (code, more = {}) => jres({ error: code, message: API_ERR[code][1
 const newOid = (now) => "o" + now.toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
 const usd = (milli) => Number(usdText(milli));
 const rsPrice = (rs, pkg, off = 0) => Math.round(pkg.usd * (100 - rs.off) * (100 - off) / 10);
-const apiLv = (s) => s.replace(/ → /g, "-");
-const apiNotice = (x) => `This order includes ${apiLv(x.lv)} accounts.` + (x.bars.length ? ` Some of their orders need ${x.bars.map(b => BARS[b][1]).join(", ")}, so please prepare extra before you order. If your farm level is too low to make these bars, please wait for lv24-lv25 vouchers.` : "");
+const apiLv = (s) => s.replace(/level (\d+) → level (\d+)/g, "lv$1-lv$2"); // mã level của API: web bán lại đang đọc, giữ nguyên dạng
+const apiNotice = (x) => `This order includes ${x.lv.replace(/ → /g, " to ")} accounts.` + (x.bars.length ? ` Some of their orders need ${x.bars.map(b => BARS[b][1]).join(", ")}, so please prepare extra before you order. If your farm level is too low to make these bars, please wait for level 24 and level 25 vouchers.` : "");
 
 // Cộng / trừ số dư đúng 1 lần cho mỗi đơn, kể cả khi 2 lượt chạy cùng lúc hay đứt giữa chừng: ghi có điều kiện (ETag) kèm dấu
 // acc/p/<đơn>; nơi gọi ghi kết quả vào đơn và xóa dấu trong cùng 1 lần PATCH. done(): đơn đã ghi kết quả rồi (đọc SAU acc) thì thôi.
@@ -1514,7 +1514,7 @@ async function apiAccount(env, rs) {
     name: rs.name, active: Boolean(rs.on), balance: usd(a.bal || 0), currency: "USDT",
     daily_limit: rs.lim, used_today: a.day === vnDay(Date.now()) ? a.used || 0 : 0, vouchers_in_stock: s.have[1],
     stock: [{ group: 1, levels: "lv24-lv25", vouchers: s.have[1] }, ...s.gs.map(x => ({ group: x.g, levels: `lv${x.lo}-lv${x.hi}`, vouchers: s.have[x.g], discount: x.rs }))],
-    ...(list.some(x => x.group > 1) ? { alert: s.have[1] ? "lv24-lv25 vouchers are running low: some packages now include higher level accounts (discounted)." : "lv24-lv25 vouchers are sold out: packages now use higher level accounts (discounted)." } : {}),
+    ...(list.some(x => x.group > 1) ? { alert: s.have[1] ? "Level 24 and level 25 vouchers are running low: some packages now include higher level accounts (discounted)." : "Level 24 and level 25 vouchers are sold out: packages now use higher level accounts (discounted)." } : {}),
     packages: list
   });
 }

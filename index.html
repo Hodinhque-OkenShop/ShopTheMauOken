@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-EXe3vYD10iAOO+AgDo2/xuhUivptK2XggMjqvtoXa38='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-yEKwsACLE/dlENxMNe3OWS11UHSILmHt3EJ2WZLvVEg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -5781,25 +5781,25 @@
 
     // Chữ cho các nhóm acc. {lv} = level các nhóm (ghép từ one), {bars} = các thỏi cần chuẩn bị (tên trong bar), {off} = phần trăm giảm.
     const G2_I18N = {
-      vi: { one: "lv{lo} → lv{hi}", bar: { silver: "thỏi bạc", gold: "thỏi vàng", plat: "thỏi bạch kim", coal: "thỏi than", iron: "thỏi sắt" },
-        l1: "Thẻ lv24 và lv25 (lv24 80%)", l2: "Thẻ {lv}", title: "Gói này có cả acc {lv}",
-        why: "Thẻ lv24 và lv25 không đủ cho gói này nên shop add thêm acc {lv} và giảm {off}% cả đơn.",
+      vi: { one: "level {lo} → level {hi}", bar: { silver: "thỏi bạc", gold: "thỏi vàng", plat: "thỏi bạch kim", coal: "thỏi than", iron: "thỏi sắt" },
+        l1: "Thẻ level 24 và level 25 (level 24 chiếm 80%)", l2: "Thẻ {lv}", title: "Gói này có cả acc {lv}",
+        why: "Thẻ level 24 và level 25 không đủ cho gói này nên shop add thêm acc {lv} và giảm {off}% cả đơn.",
         bars: "Acc {lv} có đơn cần {bars}. Bạn chuẩn bị thêm các thỏi này trước khi đặt nhé.",
-        low: "Farm level thấp chưa làm được các thỏi này thì nên chờ khi có lại thẻ lv24 và lv25.",
+        low: "Farm level thấp chưa làm được các thỏi này thì nên chờ khi có lại thẻ level 24 và level 25.",
         ok: "Mình đã đọc và đồng ý nhận acc {lv}", need: "Bạn đọc lưu ý về acc {lv} rồi tick ô đồng ý trước khi đặt nhé.",
         changed: "Số thẻ của shop vừa thay đổi. Bạn xem lại loại acc và giá rồi bấm lại nhé." },
-      en: { one: "lv{lo} → lv{hi}", bar: { silver: "silver bars", gold: "gold bars", plat: "platinum bars", coal: "refined coal", iron: "iron bars" },
-        l1: "lv24 and lv25 vouchers (80% lv24)", l2: "{lv} vouchers", title: "This package includes {lv} accounts",
-        why: "There are not enough lv24 and lv25 vouchers for this package, so the shop also adds {lv} accounts and takes {off}% off the whole order.",
+      en: { one: "level {lo} → level {hi}", bar: { silver: "silver bars", gold: "gold bars", plat: "platinum bars", coal: "refined coal", iron: "iron bars" },
+        l1: "level 24 and level 25 vouchers (80% level 24)", l2: "{lv} vouchers", title: "This package includes {lv} accounts",
+        why: "There are not enough level 24 and level 25 vouchers for this package, so the shop also adds {lv} accounts and takes {off}% off the whole order.",
         bars: "Some orders on {lv} accounts need {bars}. Please prepare extra bars before you order.",
-        low: "If your farm level is too low to make these bars, please wait until lv24 and lv25 vouchers are back.",
+        low: "If your farm level is too low to make these bars, please wait until level 24 and level 25 vouchers are back.",
         ok: "I have read this and agree to get {lv} accounts", need: "Please read the note about {lv} accounts and tick the box before you order.",
         changed: "The shop's stock just changed. Check the account level and price, then try again." },
-      th: { one: "lv{lo} → lv{hi}", bar: { silver: "แท่งเงิน", gold: "แท่งทอง", plat: "แท่งแพลทินัม", coal: "ถ่านหินบริสุทธิ์", iron: "แท่งเหล็ก" },
-        l1: "vouchers lv24 และ lv25 (lv24 80%)", l2: "vouchers {lv}", title: "แพ็กนี้มีบัญชี {lv} รวมอยู่ด้วย",
-        why: "vouchers lv24 และ lv25 มีไม่พอสำหรับแพ็กนี้ ร้านจึงเพิ่มบัญชี {lv} และลดราคาทั้งออเดอร์ {off}%",
+      th: { one: "เลเวล {lo} → เลเวล {hi}", bar: { silver: "แท่งเงิน", gold: "แท่งทอง", plat: "แท่งแพลทินัม", coal: "ถ่านหินบริสุทธิ์", iron: "แท่งเหล็ก" },
+        l1: "vouchers เลเวล 24 และ เลเวล 25 (80% เป็นเลเวล 24)", l2: "vouchers {lv}", title: "แพ็กนี้มีบัญชี {lv} รวมอยู่ด้วย",
+        why: "vouchers เลเวล 24 และ เลเวล 25 มีไม่พอสำหรับแพ็กนี้ ร้านจึงเพิ่มบัญชี {lv} และลดราคาทั้งออเดอร์ {off}%",
         bars: "ออเดอร์บางรายการของบัญชี {lv} ต้องใช้ {bars} กรุณาเตรียมเพิ่มก่อนสั่งซื้อ",
-        low: "ถ้าเลเวลฟาร์มของคุณยังทำแท่งเหล่านี้ไม่ได้ ควรรอจนกว่าจะมี vouchers lv24 และ lv25 อีกครั้ง",
+        low: "ถ้าเลเวลฟาร์มของคุณยังทำแท่งเหล่านี้ไม่ได้ ควรรอจนกว่าจะมี vouchers เลเวล 24 และ เลเวล 25 อีกครั้ง",
         ok: "ฉันอ่านแล้วและยอมรับบัญชี {lv}", need: "กรุณาอ่านหมายเหตุเรื่องบัญชี {lv} และติ๊กช่องยอมรับก่อนสั่งซื้อ",
         changed: "จำนวน vouchers ของร้านเพิ่งเปลี่ยน ตรวจสอบเลเวลบัญชีและราคาแล้วลองกดใหม่" },
       ar: { one: "{lo} إلى {hi}", bar: { silver: "سبائك فضة", gold: "سبائك ذهب", plat: "سبائك بلاتين", coal: "فحم مكرر", iron: "سبائك حديد" },
@@ -5809,25 +5809,25 @@
         low: "إذا كان مستوى مزرعتك لا يسمح بصنع هذه السبائك، فانتظر حتى تتوفر قسائم المستوى 24 و25 من جديد.",
         ok: "قرأت الملاحظة وأوافق على حسابات من المستوى {lv}", need: "يرجى قراءة الملاحظة عن حسابات المستوى {lv} ووضع علامة الموافقة قبل الطلب.",
         changed: "تغيّر مخزون المتجر للتو. راجع مستوى الحسابات والسعر ثم حاول مجددًا." },
-      km: { one: "lv{lo} → lv{hi}", bar: { silver: "ដុំប្រាក់", gold: "ដុំមាស", plat: "ដុំប្លាទីន", coal: "ធ្យូងថ្មចម្រាញ់", iron: "ដុំដែក" },
-        l1: "vouchers lv24 និង lv25 (lv24 80%)", l2: "vouchers {lv}", title: "កញ្ចប់នេះមានគណនី {lv} ផងដែរ",
-        why: "vouchers lv24 និង lv25 មិនគ្រប់សម្រាប់កញ្ចប់នេះទេ ដូច្នេះហាងបន្ថែមគណនី {lv} ហើយបញ្ចុះតម្លៃ {off}% លើការបញ្ជាទិញទាំងមូល។",
+      km: { one: "កម្រិត {lo} → កម្រិត {hi}", bar: { silver: "ដុំប្រាក់", gold: "ដុំមាស", plat: "ដុំប្លាទីន", coal: "ធ្យូងថ្មចម្រាញ់", iron: "ដុំដែក" },
+        l1: "vouchers កម្រិត 24 និង កម្រិត 25 (80% ជាកម្រិត 24)", l2: "vouchers {lv}", title: "កញ្ចប់នេះមានគណនី {lv} ផងដែរ",
+        why: "vouchers កម្រិត 24 និង កម្រិត 25 មិនគ្រប់សម្រាប់កញ្ចប់នេះទេ ដូច្នេះហាងបន្ថែមគណនី {lv} ហើយបញ្ចុះតម្លៃ {off}% លើការបញ្ជាទិញទាំងមូល។",
         bars: "ការបញ្ជាខ្លះរបស់គណនី {lv} ត្រូវការ{bars}។ សូមរៀបចំបន្ថែមមុនពេលបញ្ជាទិញ។",
-        low: "បើកម្រិតកសិដ្ឋានរបស់អ្នកទាប មិនទាន់ធ្វើដុំទាំងនេះបាន សូមរង់ចាំ vouchers lv24 និង lv25 មានឡើងវិញ។",
+        low: "បើកម្រិតកសិដ្ឋានរបស់អ្នកទាប មិនទាន់ធ្វើដុំទាំងនេះបាន សូមរង់ចាំ vouchers កម្រិត 24 និង កម្រិត 25 មានឡើងវិញ។",
         ok: "ខ្ញុំបានអាន ហើយយល់ព្រមទទួលគណនី {lv}", need: "សូមអានកំណត់ចំណាំអំពីគណនី {lv} ហើយធីកប្រអប់យល់ព្រមមុនពេលបញ្ជាទិញ។",
         changed: "ចំនួន vouchers របស់ហាងទើបតែផ្លាស់ប្ដូរ។ សូមពិនិត្យកម្រិតគណនី និងតម្លៃ រួចចុចម្ដងទៀត។" },
-      id: { one: "lv{lo} → lv{hi}", bar: { silver: "batang perak", gold: "batang emas", plat: "batang platinum", coal: "batu bara olahan", iron: "batang besi" },
-        l1: "Vouchers lv24 dan lv25 (lv24 80%)", l2: "Vouchers {lv}", title: "Paket ini termasuk akun {lv}",
-        why: "Vouchers lv24 dan lv25 tidak cukup untuk paket ini, jadi toko juga menambahkan akun {lv} dan memberi diskon {off}% untuk seluruh pesanan.",
+      id: { one: "level {lo} → level {hi}", bar: { silver: "batang perak", gold: "batang emas", plat: "batang platinum", coal: "batu bara olahan", iron: "batang besi" },
+        l1: "Vouchers level 24 dan level 25 (80% level 24)", l2: "Vouchers {lv}", title: "Paket ini termasuk akun {lv}",
+        why: "Vouchers level 24 dan level 25 tidak cukup untuk paket ini, jadi toko juga menambahkan akun {lv} dan memberi diskon {off}% untuk seluruh pesanan.",
         bars: "Sebagian pesanan di akun {lv} butuh {bars}. Siapkan batang tambahan sebelum memesan.",
-        low: "Jika level kebunmu belum bisa membuat batang ini, sebaiknya tunggu sampai vouchers lv24 dan lv25 ada lagi.",
+        low: "Jika level kebunmu belum bisa membuat batang ini, sebaiknya tunggu sampai vouchers level 24 dan level 25 ada lagi.",
         ok: "Saya sudah membaca dan setuju menerima akun {lv}", need: "Baca catatan tentang akun {lv} dan centang kotaknya sebelum memesan.",
         changed: "Stok toko baru saja berubah. Periksa level akun dan harganya, lalu coba lagi." },
-      fil: { one: "lv{lo} → lv{hi}", bar: { silver: "silver bars", gold: "gold bars", plat: "platinum bars", coal: "refined coal", iron: "iron bars" },
-        l1: "Vouchers na lv24 at lv25 (80% lv24)", l2: "Vouchers na {lv}", title: "May kasamang {lv} accounts ang package na ito",
-        why: "Kulang ang lv24 at lv25 vouchers para sa package na ito, kaya magdadagdag ang shop ng {lv} accounts at may {off}% bawas sa buong order.",
+      fil: { one: "level {lo} → level {hi}", bar: { silver: "silver bars", gold: "gold bars", plat: "platinum bars", coal: "refined coal", iron: "iron bars" },
+        l1: "Vouchers na level 24 at level 25 (80% level 24)", l2: "Vouchers na {lv}", title: "May kasamang {lv} accounts ang package na ito",
+        why: "Kulang ang level 24 at level 25 vouchers para sa package na ito, kaya magdadagdag ang shop ng {lv} accounts at may {off}% bawas sa buong order.",
         bars: "May mga order sa {lv} accounts na kailangan ng {bars}. Maghanda ng dagdag na bars bago mag-order.",
-        low: "Kung mababa pa ang level ng farm mo at hindi pa makagawa ng mga bar na ito, hintayin munang bumalik ang lv24 at lv25 vouchers.",
+        low: "Kung mababa pa ang level ng farm mo at hindi pa makagawa ng mga bar na ito, hintayin munang bumalik ang level 24 at level 25 vouchers.",
         ok: "Nabasa ko ito at pumapayag ako sa {lv} accounts", need: "Basahin ang paalala tungkol sa {lv} accounts at i-tick ang box bago mag-order.",
         changed: "Kakabago lang ng stock ng shop. Tingnan muli ang level ng accounts at presyo, saka subukan ulit." },
       "zh-CN": { one: "{lo} → {hi} 级", bar: { silver: "银条", gold: "金条", plat: "铂金条", coal: "精煤", iron: "铁条" },
@@ -5854,9 +5854,10 @@
       return Object.fromEntries(["l2", "title", "why", "bars", "low", "ok", "need"].map(k => [k, autoFill(g[k], v)]).concat([["lv", v.lv]]));
     }
     // Đơn đã đặt: level và thỏi lưu trong đơn (đơn cũ không ghi: nhóm 2 lúc đầu).
-    const orderMix = o => ({ off: o.off, a: [...(o.lv || "lv25 → lv34").matchAll(/lv(\d+) → lv(\d+)/g)].map(m => ({ lo: m[1], hi: m[2] })), bars: (o.bars ?? "gold,plat,coal,iron").split(",").filter(Boolean) });
+    const lvText = lv => (lv || "lv25 → lv34").replace(/\blv(?=\d)/g, "level "); // đơn đặt trước 01/01/2027 ghi tắt lv25
+    const orderMix = o => ({ off: o.off, a: [...lvText(o.lv).matchAll(/level (\d+) → level (\d+)/g)].map(m => ({ lo: m[1], hi: m[2] })), bars: (o.bars ?? "gold,plat,coal,iron").split(",").filter(Boolean) });
     const offText = off => off ? ` −${off}%` : "";
-    const g2Tag = p => p.g2 ? `<span class="pkg-lv" dir="ltr">${p.mix.a.map(x => `lv${x.lo}–${x.hi}`).join(" + ")}${offText(p.mix.off)}</span>` : "";
+    const g2Tag = p => p.g2 ? `<span class="pkg-lv" dir="ltr">level ${p.mix.a.map(x => `${x.lo}–${x.hi}`).join(" + ")}${offText(p.mix.off)}</span>` : "";
     function g2BoxHtml(id, on, mix) {
       const g = g2T(mix), e = escapeHtml;
       return `<div class="g2-box"><b>⚠ ${e(g.title)}</b>${mix.off ? `<p>${e(g.why)}</p>` : ""}${mix.bars.length ? `<p>${e(g.bars)}</p><p>${e(g.low)}</p>` : ""}
@@ -11082,7 +11083,7 @@
       const t = I18N[selectedLang];
       const stock = Math.max(0, liveStock ?? remainingVouchers);
       const adminLive = document.getElementById("adminLiveStock");
-      if (adminLive) adminLive.textContent = liveStock === null ? "Chưa lấy được số thẻ từ các máy (khách đang thấy số cũ)." : `${formatCards(liveStock)} thẻ` + (lvl?.lv.some(x => x.n) ? `: lv24–lv25 còn ${formatCards(lvl.g1)}` + lvl.lv.map(x => `, lv${x.lo} → lv${x.hi} còn ${formatCards(x.n)}`).join("") : "");
+      if (adminLive) adminLive.textContent = liveStock === null ? "Chưa lấy được số thẻ từ các máy (khách đang thấy số cũ)." : `${formatCards(liveStock)} thẻ` + (lvl?.lv.some(x => x.n) ? `: level 24 và level 25 còn ${formatCards(lvl.g1)}` + lvl.lv.map(x => `, level ${x.lo} → level ${x.hi} còn ${formatCards(x.n)}`).join("") : "");
       stockLv.innerHTML = lvl ? [[g2T().l1, lvl.g1, ""], ...lvl.lv.filter(x => x.n).map(x => [g2T({ a: [x], bars: [] }).l2, x.n, x.off && autoPkgs().some(p => p.g2 >= x.g) ? ` (−${x.off}%)` : ""])]
         .map(([n, c, x]) => `<span>${escapeHtml(n)}: <b><bdi>${formatCards(c)}</bdi></b><bdi>${x}</bdi></span>`).join("") : "";
 
@@ -12310,7 +12311,7 @@
     // Firebase trả các khóa theo thứ tự riêng: xếp lại để so hai bản.
     const canon = x => JSON.stringify(x, (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
     const grpSell = () => fleetState.sell || { g2: { lo: 25, hi: 34, bars: "gold,plat,coal,iron", ...fleetState.sellOld } }; // giống groupCfg trong Worker
-    const grpTitle = g => { const x = grpSell()["g" + g]; return g === 1 ? "Nhóm 1 (lv24 và lv25)" : `Nhóm ${g}` + (x ? ` (lv${x.lo} → lv${x.hi})` : ""); };
+    const grpTitle = g => { const x = grpSell()["g" + g]; return g === 1 ? "Nhóm 1 (level 24 và level 25)" : `Nhóm ${g}` + (x ? ` (level ${x.lo} → level ${x.hi})` : ""); };
     const grpNew = (g, one) => ({ g, on: false, lo: "", hi: "", off: "15", rs: "15", bars: [], prep: "", add: "", coolH: one.coolH, ...Object.fromEntries(Object.entries(GRP_DIRS).map(([k, v]) => [k, `${v} ${g}`])) });
 
     // Cài đặt đang lưu, thành các ô để sửa. prep / add rỗng = "Tạo riêng cho nhóm này".
@@ -12393,7 +12394,7 @@
           <p class="adm-hint">Nhóm 1 nghỉ càng lâu thì các nhóm sau càng được làm nhiều.</p>
         </section>` + d.groups.map(g => `
         <section class="adm-card grp${g.g === 1 || g.on ? " on" : ""}" data-box="${g.g}" aria-label="Nhóm ${g.g}">
-          <div class="fleet-head"><h4>${g.g === 1 ? "Nhóm 1: acc lv24 và lv25" : `Nhóm ${g.g}`}</h4>
+          <div class="fleet-head"><h4>${g.g === 1 ? "Nhóm 1: acc level 24 và level 25" : `Nhóm ${g.g}`}</h4>
             ${g.g === 1 ? '<span class="fleet-id">luôn chạy trước</span>' : `<button type="button" class="fleet-switch" role="switch" aria-checked="${g.on}" data-act="on" data-g="${g.g}" aria-label="Chạy và bán nhóm ${g.g}">${g.on ? "Bật" : "Tắt"}</button>`}</div>
           <p class="adm-hint" data-st="${g.g}"></p>
           ${g.g === 1 ? "" : `<h5>Acc và giá bán</h5>
@@ -12743,7 +12744,7 @@
         : o.src === "topup" ? `Web bán lại ${o.rsn}` + (o.hand ? " · bạn cộng / trừ tay" : o.payer ? ` · trả từ Binance "${o.payer}"` : "")
         : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "") + (o.vnd ? ` · trả bằng số dư ${vnd(o.vnd)}` : "")
         + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
-      const g2 = o.g2 ? `Đồng ý nhận cả acc ${o.lv || "lv25 → lv34"} lúc ${fleetTime(o.at || 0)}` + (o.off ? `, giảm ${o.off}%` : "") : "";
+      const g2 = o.g2 ? `Đồng ý nhận cả acc ${lvText(o.lv)} lúc ${fleetTime(o.at || 0)}` + (o.off ? `, giảm ${o.off}%` : "") : "";
       const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
         const end = j.end ? ORD_END[j.end] || j.end : "đang add";
         return `${fleetName(k.split("_")[0])}: ${Number(j.sent) || 0}/${j.n} thẻ${j.g > 1 ? ` nhóm ${j.g}` : ""} · ${end}` + (j.full ? ` · ${j.full} acc khách đầy lời mời` : "") + (j.note ? ` · dừng vì ${j.note}` : "");
@@ -12824,12 +12825,12 @@
     function ordLvText(cards, m, per) {
       const need = ordGoal({ cards, m, per }), mix = ordMix(), t = mix && g2T(mix, "vi");
       ordG2Row.hidden = !mix;
-      if (mix) ordG2Text.textContent = `Khách chịu nhận cả acc ${t.lv} khi thẻ lv24–lv25 không đủ`;
+      if (mix) ordG2Text.textContent = `Khách chịu nhận cả acc ${t.lv} khi thẻ level 24 và level 25 không đủ`;
       if (!lvl || lvl.g1 >= need) return "";
-      const have = `⚠ Thẻ lv24–lv25 còn ${formatCards(lvl.g1)}, đơn này cần ${formatCards(need)}.`, more = mix ? mix.a.reduce((s, x) => s + x.n, 0) : 0;
+      const have = `⚠ Thẻ level 24 và level 25 còn ${formatCards(lvl.g1)}, đơn này cần ${formatCards(need)}.`, more = mix ? mix.a.reduce((s, x) => s + x.n, 0) : 0;
       return have + (mix && ordG2.checked ? lvl.g1 + more < need ? ` Cộng cả ${t.lv} (${formatCards(more)}) vẫn thiếu: hết thì đơn chờ.`
           : ` Phần thiếu lấy thẻ ${t.lv} (còn ${formatCards(more)}). Nhớ báo khách: “Đơn này có cả acc ${t.lv}${mix.bars.length ? ` nên có đơn cần ${new Intl.ListFormat("vi").format(mix.bars.map(b => G2_I18N.vi.bar[b]))}: bạn chuẩn bị thêm giúp shop nhé` : ""}. Bạn đồng ý thì shop add.”`
-        : more ? ` Khách chịu nhận acc ${t.lv} (còn ${formatCards(more)}, giảm ${mix.off}%) thì tick ô bên dưới; không tick thì đơn chờ có thẻ lv24–lv25.` : " Hết thì đơn chờ máy chuẩn bị thêm.");
+        : more ? ` Khách chịu nhận acc ${t.lv} (còn ${formatCards(more)}, giảm ${mix.off}%) thì tick ô bên dưới; không tick thì đơn chờ có thẻ level 24 và level 25.` : " Hết thì đơn chờ máy chuẩn bị thêm.");
     }
     function ordFromPackage() {
       const p = (sitePrices[1] || []).find(x => x.auto && x.cards === Number(ordCards.value));
@@ -12877,7 +12878,7 @@
       const who = ordFor, mix = ordMix(), sig = [tag, cards, m, per, who?.id, ordGot.value, ordG2.checked && mix?.g].join("|"), again = ordTry.sig === sig;
       if (!again) ordTry = { sig, oid: "o" + now.toString(36) + Math.random().toString(36).slice(2, 6) };
       const oid = ordTry.oid;
-      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(ordG2.checked && mix ? { g2: mix.g, off: mix.off, lv: mix.a.map(x => `lv${x.lo} → lv${x.hi}`).join(", "), bars: mix.bars.join() } : {}), ...(got ? { got } : {}), ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
+      const order = { tag, cards, st: "paid", open: true, src: "admin", at: now, paidAt: now, m, per, ...(ordG2.checked && mix ? { g2: mix.g, off: mix.off, lv: mix.a.map(x => `level ${x.lo} → level ${x.hi}`).join(", "), bars: mix.bars.join() } : {}), ...(got ? { got } : {}), ...(who ? { uid: who.id, email: who.email, ...(who.lang ? { lang: who.lang } : {}) } : {}) };
       ordGo.disabled = true;
       try {
         // Lần trước rớt mạng, bấm lại: đơn đó có thể đã tạo rồi thì không tạo thêm.
