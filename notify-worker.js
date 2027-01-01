@@ -1472,6 +1472,7 @@ async function creditTopup(env, o) {
 async function refundOrder(env, o, upd) {
   const P = `orders/${o.id}/`, bal = o.src === "bal", A = bal ? `${WAL}/${o.uid}/` : `${RS}/${o.rs}/`, id = (bal ? "b" : "") + o.id;
   try {
+    if (await fb(env, "GET", P + "keep")) return; // shop bấm "Hủy, không hoàn tiền"
     // Lần trước đứt giữa chừng thì tiền đã cộng rồi: giữ đúng số đã cộng, dù từ đó máy add thêm.
     const had = (bal && await fb(env, "GET", `${A}log/${id}/d`)) || await fb(env, "GET", `${A}acc/p/${id}`);
     const back = had > 0 ? had : Math.round((o.vnd || o.amt) * Math.max(0, o.cards - upd[P + "sent"]) / o.cards);
