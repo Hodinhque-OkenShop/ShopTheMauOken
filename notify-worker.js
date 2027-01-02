@@ -623,7 +623,8 @@ const GO_MS = 10 * 60000;      // trả tiền xong, khách chưa bấm "Tôi đ
 const LANGS = ["vi", "en", "th", "ar", "km", "id", "fil", "zh-CN", "zh-TW"];
 const jres = (v, status = 200) => Response.json(v, { status, headers: CORS });
 const usdText = (milli) => (milli / 1000).toFixed(3);
-const money = (o) => o.vnd ? `${fmtN(o.vnd)}đ` : `${usdText(o.amt)} USDT`; // đơn trả bằng số dư tính bằng đồng
+const usdOf = (milli) => `${Number(usdText(milli))} USDT`; // số dư $: 10 USDT, không viết 10.000 (dễ đọc nhầm thành mười nghìn)
+const money = (o) => o.src === "bal" && !o.vnd ? usdOf(o.amt) : o.vnd ? `${fmtN(o.vnd)}đ` : `${usdText(o.amt)} USDT`; // đơn trả bằng số dư tính bằng đồng
 
 // Tin gửi khách (hiện trong chat của khách như shop nhắn).
 const SALE_MSG = {
@@ -908,7 +909,7 @@ async function onOrder(request, env) {
   if (!pkg) return jres({ err: "pkg" }, 400);
 
   const now = Date.now();
-  if (b.pay === "bal") return await orderByBalance(env, b.oid, { uid, email, tag, lang }, pkg, now, b.price, b.g2);
+  if (b.pay === "bal" || b.pay === "balusd") return await orderByBalance(env, b.oid, { uid, email, tag, lang }, pkg, now, b.price, b.g2, b.pay === "balusd");
   const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
   // Khách có nhiều đơn được, nhưng mỗi lúc chỉ 1 đơn chờ chuyển tiền: còn đơn đó thì trả lại đơn đó.
   // Tìm trong các đơn đang mở: luật Firebase chỉ cho chính khách đọc ordu/<uid>, Worker không đọc được.
@@ -1281,7 +1282,7 @@ let saleRx = null;
 function saleToVi(text) {
   saleRx ||= Object.keys(SALE_MSG).filter(l => l !== "vi").flatMap(l => Object.keys(SALE_MSG.vi).flatMap(k => ["", "\u0004"].map(full => {
     const s = SALE_MSG[l][k]({ amt: 987654321, cards: "\u0001", tag: "\u0002", sent: "\u0003", full, bal: "\u0005", id: "\u0006", d: "\u0007" }).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-      .replace("987654\\.321 USDT", "(?:(?<amt>[\\d.]+) USDT|(?<vnd>[\\d.]+)đ)").replace("\u0005", "(?<bal>[\\d.]+đ)").replace("\u0006", "(?<id>o\\w+)").replace("\u0007", "(?<d>[+−][\\d.]+đ)").replace("\u0001", "(?<cards>\\d+)").replace("\u0002", "(?<tag>#\\w+)").replace("\u0003", "(?<sent>\\d+)").replace("\u0004", "(?<full>\\d+)");
+      .replace("987654\\.321 USDT", "(?:(?<amt>[\\d.]+) USDT|(?<vnd>[\\d.]+)đ)").replace("\u0005", "(?<bal>[\\d.]+(?:đ| USDT))").replace("\u0006", "(?<id>o\\w+)").replace("\u0007", "(?<d>[+−][\\d.]+(?:đ| USDT))").replace("\u0001", "(?<cards>\\d+)").replace("\u0002", "(?<tag>#\\w+)").replace("\u0003", "(?<sent>\\d+)").replace("\u0004", "(?<full>\\d+)");
     return [k, new RegExp(`^${s}$`)];
   })));
   for (const [k, rx] of saleRx) {
@@ -1474,14 +1475,14 @@ async function refundOrder(env, o, upd) {
   try {
     if (await fb(env, "GET", P + "keep")) return; // shop bấm "Hủy, không hoàn tiền"
     // Lần trước đứt giữa chừng thì tiền đã cộng rồi: giữ đúng số đã cộng, dù từ đó máy add thêm.
-    const had = (bal && await fb(env, "GET", `${A}log/${id}/d`)) || await fb(env, "GET", `${A}acc/p/${id}`);
+    const had = (bal && await fb(env, "GET", `${A}log/${id}/d`)) || await fb(env, "GET", `${A}${bal && !o.vnd ? "accu" : "acc"}/p/${id}`);
     const back = had > 0 ? had : Math.round((o.vnd || o.amt) * Math.max(0, o.cards - upd[P + "sent"]) / o.cards);
-    const bad = !back ? "" : bal ? await moveWallet(env, o.uid, id, back, { k: "back", o: o.id })
+    const bad = !back ? "" : bal ? await moveWallet(env, o.uid, id, back, { k: "back", o: o.id, ...(o.vnd ? {} : { c: "usd" }) })
       : await moveBal(env, A + "acc", id, back, async () => (await fb(env, "GET", P + "back")) !== null);
     if (bad) throw new Error(bad);
     upd[P + "back"] = back;
     if (!bal) upd[`${A}acc/p/${id}`] = null;
-    else if (back) await tellWallet(env, o.uid, "back", { id: o.id, vnd: back }, o).catch(() => {});
+    else if (back) await tellWallet(env, o.uid, "back", { id: o.id, ...(o.vnd ? { vnd: back } : { amt: back, src: "bal" }) }, o, !o.vnd).catch(() => {});
   } catch (_) { delete upd[P + "open"]; }
 }
 
@@ -1641,9 +1642,10 @@ async function onResellers(request, env) {
   return jres({ err: "input" }, 400);
 }
 
-// ==================== SỐ DƯ CỦA KHÁCH (nạp MoMo / ngân hàng) ====================
+// ==================== SỐ DƯ CỦA KHÁCH (nạp MoMo / ngân hàng, shop cộng tay) ====================
 // Khách không dùng Binance: chuyển MoMo kèm mã riêng, shop xem MoMo rồi bấm Đồng ý, tiền vào số dư để đặt đơn. Tính bằng đồng.
-// salestat/W/<uid>   = { acc: { bal, v, p }, code, log: { <id>: { at, d (+/- đồng), k, o? (mã đơn), amt? } } }
+// Số dư $ (accu, phần nghìn đô) tách riêng, chỉ shop cộng / trừ tay; khách đặt đơn theo giá $. Dòng sổ của nó có c: "usd".
+// salestat/W/<uid>   = { acc: { bal, v, p }, accu: { bal, v, p }, code, log: { <id>: { at, d (+/-), k, c?, o? (mã đơn), amt? } } }
 //                      k: top (nạp), buy (đặt đơn), back (hoàn đơn hủy), hand (shop chỉnh tay), no (từ chối nạp)
 // salestat/WC/<mã>   = uid: mã 5 số riêng của khách, ghi trong nội dung chuyển khoản (NAP48213), không đổi
 // salestat/_tu/<uid> = yêu cầu nạp đang mở (mỗi khách 1): { id, email, amt, code, at, st (wait | claimed), clAt, via (momo | bank), lang, tgm, dec }
@@ -1657,37 +1659,38 @@ const dong = (n) => `${fmtN(n)}đ`;
 
 // Cộng / trừ số dư đúng 1 lần cho mỗi id và ghi sổ; extra ghi cùng lúc (đơn mới, xóa yêu cầu nạp...).
 async function moveWallet(env, uid, id, d, entry, extra = {}) {
-  const P = `${WAL}/${uid}/`;
-  const bad = await moveBal(env, P + "acc", id, d, async () => (await fb(env, "GET", `${P}log/${id}`)) !== null);
-  if (!bad) await fb(env, "PATCH", "", { [`${P}log/${id}`]: { at: Date.now(), d, ...entry }, [`${P}acc/p/${id}`]: null, ...extra });
+  const P = `${WAL}/${uid}/`, A = P + (entry.c === "usd" ? "accu" : "acc");
+  const bad = await moveBal(env, A, id, d, async () => (await fb(env, "GET", `${P}log/${id}`)) !== null);
+  if (!bad) await fb(env, "PATCH", "", { [`${P}log/${id}`]: { at: Date.now(), d, ...entry }, [`${A}/p/${id}`]: null, ...extra });
   return bad;
 }
 
-async function tellWallet(env, uid, kind, o, who) {
-  const bal = Number(await fb(env, "GET", `${WAL}/${uid}/acc/bal`)) || 0;
-  await sayToCustomer(env, { uid, email: who.email }, (SALE_MSG[who.lang] || SALE_MSG.vi)[kind]({ ...o, bal: dong(bal) })).catch(() => {});
+async function tellWallet(env, uid, kind, o, who, inUsd = false) {
+  const bal = Number(await fb(env, "GET", `${WAL}/${uid}/${inUsd ? "accu" : "acc"}/bal`)) || 0;
+  await sayToCustomer(env, { uid, email: who.email }, (SALE_MSG[who.lang] || SALE_MSG.vi)[kind]({ ...o, bal: inUsd ? usdOf(bal) : dong(bal) })).catch(() => {});
   return bal;
 }
 
 // Đặt đơn bằng số dư. Mã đơn do máy khách sinh (có giờ ở đầu): rớt mạng gửi lại đúng mã đó thì nhận lại đơn cũ, không trừ tiền lần nữa.
-async function orderByBalance(env, oid, who, pkg, now, saw, ok) {
+async function orderByBalance(env, oid, who, pkg, now, saw, ok, inUsd) {
+  const cost = (p) => inUsd ? Math.round(p.usd * 1000) : p.vnd;
   if (!/^o[a-z0-9]{12}$/.test(oid || "") || Math.abs(parseInt(oid.slice(1, 9), 36) - now) > 15 * 60000) return jres({ err: "clock" }, 400);
-  if (!pkg.vnd) return jres({ err: "pkg" }, 400);
-  const [old, used, mark] = await Promise.all([fb(env, "GET", `orders/${oid}`), fb(env, "GET", `${WAL}/${who.uid}/log/${oid}`), fb(env, "GET", `${WAL}/${who.uid}/acc/p/${oid}`)]);
+  if (!cost(pkg)) return jres({ err: "pkg" }, 400);
+  const [old, used, mark] = await Promise.all([fb(env, "GET", `orders/${oid}`), fb(env, "GET", `${WAL}/${who.uid}/log/${oid}`), fb(env, "GET", `${WAL}/${who.uid}/${inUsd ? "accu" : "acc"}/p/${oid}`)]);
   if (old) return old.uid === who.uid ? jres({ oid, order: old, existing: true }) : jres({ err: "busy" }, 409);
   if (used) return jres({ err: "busy" }, 409); // mã đã dùng cho đơn bị xóa: không cho lấy đơn miễn phí
   let s = { p: pkg, extra: {} };
   if (mark === null) {
     const [snap, open] = await Promise.all([fleetSnap(env), openOrders(env)]);
-    s = await quote(env, snap, open, now, pkg, ok, saw, "vnd");
+    s = await quote(env, snap, open, now, pkg, ok, saw, inUsd ? "usd" : "vnd");
     if (s.err) return jres(s, 409);
-  } else if (-mark !== pkg.vnd) { // lần trước đã trừ tiền: làm tiếp đúng giá đó, giá thường hoặc giá đã giảm
+  } else if (-mark !== cost(pkg)) { // lần trước đã trừ tiền: làm tiếp đúng giá đó, giá thường hoặc giá đã giảm
     const k = maxGroup({ g2: ok }), x = mixOf(await groupCfg(env), k);
     s = { p: offPkg(pkg, x.off), extra: mixExtra(x) };
-    if (k < 2 || -mark !== s.p.vnd) return jres({ err: "busy" }, 409);
+    if (k < 2 || -mark !== cost(s.p)) return jres({ err: "busy" }, 409);
   }
-  const order = { ...who, cards: pkg.cards, vnd: s.p.vnd, at: now, paidAt: now, st: "paid", open: true, src: "bal", m: pkg.m, per: pkg.per, ...s.extra };
-  const bad = await moveWallet(env, who.uid, oid, -s.p.vnd, { k: "buy", o: oid }, { [`orders/${oid}`]: order });
+  const order = { ...who, cards: pkg.cards, ...(inUsd ? { usd: s.p.usd, amt: cost(s.p) } : { vnd: s.p.vnd }), at: now, paidAt: now, st: "paid", open: true, src: "bal", m: pkg.m, per: pkg.per, ...s.extra };
+  const bad = await moveWallet(env, who.uid, oid, -cost(s.p), { k: "buy", o: oid, ...(inUsd ? { c: "usd" } : {}) }, { [`orders/${oid}`]: order });
   if (bad) return jres({ err: bad === "busy" ? "busy" : "bal" }, 409);
   await fb(env, "PATCH", `ordu/${who.uid}`, { [oid]: now }).catch(() => {});
   return jres({ oid, order });
@@ -1717,17 +1720,21 @@ async function onWallet(request, env, act) {
     else return jres({ err: "input" }, 404);
   }
   const [w, t] = await Promise.all([fb(env, "GET", `${WAL}/${uid}`), fb(env, "GET", Q)]);
-  let bal = (w && w.acc && w.acc.bal) || 0;
   // Đặt đơn đứt giữa chừng (đã trừ mà đơn chưa ghi) quá 2 phút: trả lại tiền.
-  const lost = Object.keys((w && w.acc && w.acc.p) || {}).filter(id => id[0] === "o" && parseInt(id.slice(1, 9), 36) < now - 17 * 60000);
-  if (lost.length) await fbSwap(env, `${WAL}/${uid}/acc`, a => {
-    const p = { ...a.p };
-    bal = a.bal;
-    for (const id of lost) if (p[id] < 0) { bal -= p[id]; delete p[id]; }
-    return { ...a, bal, v: (a.v || 0) + 1, p };
-  });
+  const balOf = async (key) => {
+    const acc = (w && w[key]) || {}, lost = Object.keys(acc.p || {}).filter(id => id[0] === "o" && parseInt(id.slice(1, 9), 36) < now - 17 * 60000);
+    let bal = acc.bal || 0;
+    if (lost.length) await fbSwap(env, `${WAL}/${uid}/${key}`, a => {
+      const p = { ...a.p };
+      bal = a.bal;
+      for (const id of lost) if (p[id] < 0) { bal -= p[id]; delete p[id]; }
+      return { ...a, bal, v: (a.v || 0) + 1, p };
+    });
+    return bal;
+  };
+  const bal = await balOf("acc"), usd = await balOf("accu");
   const log = Object.entries((w && w.log) || {}).map(([id, x]) => ({ ...x, id })).sort((x, y) => y.at - x.at).slice(0, 30);
-  return jres({ bal, min: TOP_MIN, max: TOP_MAX, bank: Boolean(env.SEPAY_SECRET), log, open: t ? { id: t.id, amt: t.amt, code: t.code, at: t.at, st: t.st, clAt: t.clAt || 0, via: t.via } : null });
+  return jres({ bal, usd, min: TOP_MIN, max: TOP_MAX, bank: Boolean(env.SEPAY_SECRET), log, open: t ? { id: t.id, amt: t.amt, code: t.code, at: t.at, st: t.st, clAt: t.clAt || 0, via: t.via } : null });
 }
 
 async function walletCode(env, uid) {
@@ -1794,12 +1801,13 @@ async function onTopupAdmin(request, env) {
     return t ? jres({ ok: true, dec: t.dec }) : jres({ err: "gone" }, 404);
   }
   if (b.act === "hand") {
-    if (!/^h[a-z0-9]{6,20}$/.test(id) || !/^[A-Za-z0-9]{1,128}$/.test(b.uid || "") || !Number.isInteger(b.amt) || !b.amt || Math.abs(b.amt) > TOP_MAX) return jres({ err: "input" }, 400);
+    const inUsd = b.c === "usd"; // amt: đồng, hoặc phần nghìn đô
+    if (!/^h[a-z0-9]{6,20}$/.test(id) || !/^[A-Za-z0-9]{1,128}$/.test(b.uid || "") || !Number.isInteger(b.amt) || !b.amt || Math.abs(b.amt) > (inUsd ? TOPUP_MAX * 1000 : TOP_MAX)) return jres({ err: "input" }, 400);
     const who = await fb(env, "GET", `${ACC}/${b.uid}`);
     if (!who) return jres({ err: "notfound" }, 404);
-    const bad = await moveWallet(env, b.uid, id, b.amt, { k: "hand" });
+    const bad = await moveWallet(env, b.uid, id, b.amt, { k: "hand", ...(inUsd ? { c: "usd" } : {}) });
     if (bad) return jres({ err: bad }, 409);
-    return jres({ ok: true, bal: await tellWallet(env, b.uid, "hand", { d: `${b.amt > 0 ? "+" : "−"}${dong(Math.abs(b.amt))}` }, who) });
+    return jres({ ok: true, bal: await tellWallet(env, b.uid, "hand", { d: `${b.amt > 0 ? "+" : "−"}${inUsd ? usdOf(Math.abs(b.amt)) : dong(Math.abs(b.amt))}` }, who, inUsd) });
   }
   return jres({ err: "input" }, 400);
 }

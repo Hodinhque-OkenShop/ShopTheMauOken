@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-4hEfJbYR9nvI0z9dg170FWAmg2GyJbUxovFeg1VonEU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-il6ofz0ZUVCeoaSO0fatP0Db1ikXihMSoMEMplhFdM8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -1220,6 +1220,7 @@
     .auto-who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .auto-push { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.7rem; padding: 0.5rem 0.65rem; border-radius: 0.7rem; background: rgba(255, 255, 255, 0.06); font-size: 0.82rem; }
     .auto-orders { display: grid; gap: 0.5rem; }
+    .auto-old { width: 100%; white-space: normal; }
     .auto-ord {
       display: grid; gap: 0.3rem; width: 100%; text-align: start; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 0.8rem;
       background: rgba(255, 255, 255, 0.04); color: var(--text); font: inherit; cursor: pointer;
@@ -7890,6 +7891,9 @@
 
     // ---------- Cột phải: khách này là ai, đã mua gì, đang khiếu nại gì ----------
     let mxInfoHtml = "";
+    // Một khoản trong sổ số dư: dòng có c = "usd" tính bằng phần nghìn đô, còn lại là đồng.
+    const walUsd = m => `$${+((Number(m) || 0) / 1000).toFixed(3)}`;
+    const walAmt$ = (x, n) => x.c === "usd" ? walUsd(n) : vnd(n);
     const WAL_K = { top: "Nạp tiền", buy: "Đặt đơn", back: "Hoàn đơn hủy", hand: "Bạn cộng / trừ tay", no: "Từ chối nạp" };
     // Số dư của khách đang xem: đọc khi mở khách, làm mới mỗi 30 giây.
     async function loadWal(id) {
@@ -7906,12 +7910,16 @@
       if (!(w?.read > Date.now() - 30000)) loadWal(p.id);
       if (!w?.ok) return `<h4>💰 Số dư</h4><p class="adm-hint">Đang đọc…</p>`;
       const log = Object.entries(w.log || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 12);
-      return `<h4>💰 Số dư: ${e(vnd(w.acc?.bal))}${w.code ? ` <small>mã NAP${e(w.code)}</small>` : ""}</h4>
+      return `<h4>💰 Số dư: ${e(vnd(w.acc?.bal))} · ${e(walUsd(w.accu?.bal))}${w.code ? ` <small>mã NAP${e(w.code)}</small>` : ""}</h4>
         <form class="mx-sold" id="walForm" data-op="h${Date.now().toString(36)}">
           <label>Cộng / trừ tay (đồng)<input type="text" inputmode="numeric" id="walHand" maxlength="10" placeholder="Ví dụ 50.000" autocomplete="off"></label>
           <div class="fleet-tools"><button type="submit" class="adm-btn" value="1">➕ Cộng</button><button type="submit" class="adm-btn ghost danger" value="-1">➖ Trừ (đã trả lại khách)</button></div>
         </form>
-        ${log.map(([id, x]) => `<div class="mx-ord"><b>${x.d ? `${x.d > 0 ? "+" : "−"}${e(vnd(Math.abs(x.d)))}` : e(vnd(x.amt))}</b><span>${e(WAL_K[x.k] || x.k)}${x.via === "bank" ? " qua ngân hàng" : x.via ? " qua MoMo" : ""}${id.startsWith("sp") ? " (SePay)" : ""}</span><small>${e(fleetTime(x.at))}${x.o ? ` · ${e(x.o)}` : ""}</small></div>`).join("") || `<p class="adm-hint">Khách chưa nạp lần nào.</p>`}`;
+        <form class="mx-sold" id="walFormUsd" data-op="h${Date.now().toString(36)}u">
+          <label>Cộng / trừ số dư $ (USDT)<input type="text" inputmode="decimal" id="walHandUsd" maxlength="8" placeholder="Ví dụ 10 hoặc 2.5" autocomplete="off"></label>
+          <div class="fleet-tools"><button type="submit" class="adm-btn" value="1">➕ Cộng $</button><button type="submit" class="adm-btn ghost danger" value="-1">➖ Trừ $ (đã trả lại khách)</button></div>
+        </form>
+        ${log.map(([id, x]) => `<div class="mx-ord"><b>${x.d ? `${x.d > 0 ? "+" : "−"}${e(walAmt$(x, Math.abs(x.d)))}` : e(vnd(x.amt))}</b><span>${e(WAL_K[x.k] || x.k)}${x.via === "bank" ? " qua ngân hàng" : x.via ? " qua MoMo" : ""}${id.startsWith("sp") ? " (SePay)" : ""}</span><small>${e(fleetTime(x.at))}${x.o ? ` · ${e(x.o)}` : ""}</small></div>`).join("") || `<p class="adm-hint">Khách chưa nạp lần nào.</p>`}`;
     }
     function renderMxInfo(p) {
       const e = escapeHtml, box = mxEl.Info;
@@ -7945,7 +7953,7 @@
         <textarea id="mxNote" maxlength="1000" rows="3" placeholder="Ví dụ: khách quen, hay mua cuối tuần…">${e(care.nt[p.id] || "")}</textarea>`;
       // Đang gõ ghi chú / đơn đã bán thì không vẽ lại, khỏi mất chữ.
       const typing = box.contains(document.activeElement) && document.activeElement.matches("input, textarea") || box.querySelector("#mxSold:not([hidden])");
-      const same = x => x.replace(/data-op="\w+"/, "");
+      const same = x => x.replace(/data-op="\w+"/g, "");
       if (same(html) === same(mxInfoHtml) || (typing && box.dataset.id === p.id)) return;
       box.innerHTML = mxInfoHtml = html;
       box.dataset.id = p.id;
@@ -7985,17 +7993,22 @@
     });
     mxEl.Info.addEventListener("submit", async e => {
       e.preventDefault();
-      if (e.target.id === "walForm") {
-        const p = person(mxEl.Info.dataset.id), box = document.getElementById("walHand"), amt = walParse(box.value) * Number(e.submitter?.value || 1), b = e.submitter || e.target.querySelector("button");
-        if (!amt) return adminSay("Gõ số tiền trước, ví dụ 50.000.", true);
-        if (!confirm(`${amt > 0 ? "Cộng" : "Trừ"} ${vnd(Math.abs(amt))} ${amt > 0 ? "vào" : "khỏi"} số dư của ${p.email}? Khách được nhắn trong khung chat.`)) return;
+      if (e.target.dataset.op) {
+        const inUsd = e.target.id === "walFormUsd", show = n => inUsd ? walUsd(n) : vnd(n);
+        const p = person(mxEl.Info.dataset.id), box = e.target.querySelector("input"), b = e.submitter || e.target.querySelector("button");
+        // Ô $ chỉ nhận tối đa 2 số lẻ: gõ nhầm tiền đồng "50.000" thì báo lỗi, không thành 50 đô.
+        const u = inUsd && /^\$?(\d{1,4}(?:[.,]\d{1,2})?)\$?$/.exec(box.value.trim());
+        const amt = (inUsd ? Math.round(Number((u?.[1] || "0").replace(",", ".")) * 1000) : walParse(box.value)) * Number(e.submitter?.value || 1);
+        if (!amt) return adminSay(inUsd ? "Gõ số đô, ví dụ 10 hoặc 2.5 (tối đa 2 số lẻ)." : "Gõ số tiền trước, ví dụ 50.000.", true);
+        if (inUsd && Math.abs(amt) > 1000000) return adminSay("Mỗi lần cộng / trừ tối đa $1000.", true);
+        if (!confirm(`${amt > 0 ? "Cộng" : "Trừ"} ${show(Math.abs(amt))} ${amt > 0 ? "vào" : "khỏi"} số dư của ${p.email}? Khách được nhắn trong khung chat.`)) return;
         b.disabled = true;
         try {
           // Cùng một mã lệnh: rớt mạng bấm lại không cộng / trừ 2 lần.
-          const r = await topupApi({ act: "hand", id: e.target.dataset.op, uid: p.id, amt });
-          adminSay(`Xong. Số dư của ${p.email}: ${vnd(r.bal)}.`);
+          const r = await topupApi({ act: "hand", id: e.target.dataset.op, uid: p.id, amt, ...(inUsd ? { c: "usd" } : {}) });
+          adminSay(`Xong. Số dư${inUsd ? " $" : ""} của ${p.email}: ${show(r.bal)}.`);
           box.value = "";
-          e.target.dataset.op = "h" + Date.now().toString(36);
+          e.target.dataset.op = "h" + Date.now().toString(36) + (inUsd ? "u" : "");
           document.activeElement?.blur();
         } catch (err) { adminSay(err.message, true); }
         b.disabled = false;
@@ -9655,6 +9668,18 @@
       }
     };
     const walT = () => WAL_I18N[selectedLang] || WAL_I18N.en;
+    // Đơn của khách: đơn xong / hủy / hết hạn gom sau 1 nút. [hiện, ẩn]
+    const OLD_I18N = {
+      vi: ["Xem {n} đơn đã xong hoặc đã hủy", "Ẩn {n} đơn đã xong hoặc đã hủy"],
+      en: ["Show {n} finished or cancelled orders", "Hide {n} finished or cancelled orders"],
+      th: ["ดูออเดอร์ที่เสร็จหรือยกเลิกแล้ว ({n})", "ซ่อนออเดอร์ที่เสร็จหรือยกเลิกแล้ว ({n})"],
+      ar: ["عرض الطلبات المكتملة أو الملغاة ({n})", "إخفاء الطلبات المكتملة أو الملغاة ({n})"],
+      km: ["មើលការបញ្ជាទិញដែលរួចរាល់ ឬបានលុបចោល ({n})", "លាក់ការបញ្ជាទិញដែលរួចរាល់ ឬបានលុបចោល ({n})"],
+      id: ["Lihat {n} pesanan selesai atau dibatalkan", "Sembunyikan {n} pesanan selesai atau dibatalkan"],
+      fil: ["Ipakita ang {n} tapos o kinanselang order", "Itago ang {n} tapos o kinanselang order"],
+      "zh-CN": ["查看 {n} 个已完成或已取消的订单", "隐藏 {n} 个已完成或已取消的订单"],
+      "zh-TW": ["查看 {n} 筆已完成或已取消的訂單", "隱藏 {n} 筆已完成或已取消的訂單"]
+    };
 
 
     const autoResume = document.getElementById("autoResume");
@@ -9677,6 +9702,7 @@
       pin4: false, oldPin: "", // khách còn mã 4 số; mã 4 số vừa gõ lúc đăng nhập (khỏi hỏi lại khi đổi)
       err: "", note: "", busy: false, timer: 0, clock: 0,
       rp: { oid: "", kind: "", text: "" }, rv: { stars: 0, text: "" }, next: "", // khiếu nại, đánh giá đang viết; màn hình mở sau khi đăng nhập
+      old: false, // đang mở phần đơn đã xong / đã hủy
       w: null, pay: "", amt: 0, via: "momo", plain: false, from: "", boid: "", seen: null, // số dư (null: chưa đọc được), cách trả khách chọn, số tiền nạp, mã đơn đang gửi
       reset: urlParams.get("mode") === "signIn" ? String(urlParams.get("oobCode") || "") : ""
     };
@@ -9704,6 +9730,8 @@
     const autoTo = o => o.tag || o.note || "";
     // Khiếu nại được mọi đơn, trừ đơn chưa trả tiền (đang chờ, khách tự hủy).
     const canReport = o => o.st !== "wait" && !(o.st === "cancel" && !o.paidAt);
+    // Đơn cũ, được gom lại: đã đóng hẳn và không có khiếu nại đang chờ shop.
+    const isOld = o => !o.open && ["done", "cancel", "expired", "handled"].includes(o.st) && !(o.cp && !o.cp.ok);
     const doneId = () => autoIds().find(id => auto.orders[id].st === "done");
     const autoPct = o => Math.min(100, Math.round(100 * (Number(o.sent) || 0) / (ordGoal(o) || 1)));
     const autoBarHtml = o => `<span class="auto-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${autoPct(o)}"><i style="width:${autoPct(o)}%"></i></span>`;
@@ -9848,7 +9876,16 @@
         autoRender();
       } catch { /* chưa đọc được số dư: vẫn mua bằng Binance bình thường */ }
     }
-    const payOf = p => !auto.w || !p.vnd ? "bin" : auto.pay || (auto.w.bal >= p.vnd ? "bal" : "bin");
+    // Số dư đồng và số dư $ (shop cộng tay) để riêng; chỉ có $ thì không hiện "0đ".
+    const walSum = w => [w.bal || !w.usd ? vnd(w.bal) : "", w.usd ? walUsd(w.usd) : ""].filter(Boolean).join(" · ");
+    const usdOk = p => auto.w?.usd >= Math.round(p.usd * 1000); // đủ số dư $ cho gói này
+    // Cách trả: "bin" Binance, "bal" số dư đồng, "balusd" số dư $ (chỉ khi đủ).
+    function payOf(p) {
+      if (!auto.w) return "bin";
+      if (auto.pay === "bin" || (auto.pay === "bal" && p.vnd) || (auto.pay === "balusd" && usdOk(p))) return auto.pay;
+      return p.vnd && auto.w.bal >= p.vnd ? "bal" : usdOk(p) ? "balusd" : "bin";
+    }
+    const payText = (p, pay) => pay === "bal" ? vnd(p.vnd) : formatUsd(p.usd);
     // Số tiền này mua được khoảng bao nhiêu thẻ, tính theo gói rẻ nhất trên mỗi thẻ mà nó mua nổi.
     function amtCards(amt) {
       const p = autoPkgs().filter(x => x.vnd > 0 && x.vnd <= amt).sort((x, y) => y.cards / y.vnd - x.cards / x.vnd)[0];
@@ -9873,9 +9910,9 @@
       if (!d) return `<p class="auto-err" role="alert">${e(t.errNet)}</p><div class="auto-actions">${back}</div>`;
       const o = d.open, row = (label, text, copy, key) => `<li${key ? ' class="key"' : ""}><span>${e(label)}<b dir="ltr">${e(text)}</b></span>${copy ? `<button type="button" class="auto-ghost small" data-a="copy" data-v="${e(copy)}">${e(t.copy)}</button>` : ""}</li>`;
       const ret = auto.from === "new" ? btn("resume", t.add.replace(/^➕/, "←"), "auto-ghost") : back, chat = btn("chat", t.chat, "auto-ghost");
-      const log = d.log.length ? `<details class="auto-guide"${auto.guide ? " open" : ""}><summary>${e(w.hist)}</summary><ul class="wal-log">${d.log.map(x => `<li><span>${e(w.k[x.k] || x.k)}${x.o ? ` · <span dir="ltr">${e(x.o)}</span>` : ""}<small>${e(autoWhen(x.at))}</small></span><b dir="ltr"${x.d > 0 ? ' class="in"' : ""}>${x.d ? `${x.d > 0 ? "+" : "−"}${e(vnd(Math.abs(x.d)))}` : e(vnd(x.amt))}</b></li>`).join("")}</ul></details>` : "";
-      const foot = `<p class="auto-small">${e(autoFill(w.mail, { email: autoUser() }))}</p>${d.bal ? `<p class="auto-small">${e(w.out)}</p>` : ""}${log}`;
-      const top = `<div class="wal-bar"><span>💰 ${e(w.bal)}: <b dir="ltr">${e(vnd(d.bal))}</b></span></div>${note}${err}`;
+      const log = d.log.length ? `<details class="auto-guide"${auto.guide ? " open" : ""}><summary>${e(w.hist)}</summary><ul class="wal-log">${d.log.map(x => `<li><span>${e(w.k[x.k] || x.k)}${x.o ? ` · <span dir="ltr">${e(x.o)}</span>` : ""}<small>${e(autoWhen(x.at))}</small></span><b dir="ltr"${x.d > 0 ? ' class="in"' : ""}>${x.d ? `${x.d > 0 ? "+" : "−"}${e(walAmt$(x, Math.abs(x.d)))}` : e(vnd(x.amt))}</b></li>`).join("")}</ul></details>` : "";
+      const foot = `<p class="auto-small">${e(autoFill(w.mail, { email: autoUser() }))}</p>${d.bal || d.usd ? `<p class="auto-small">${e(w.out)}</p>` : ""}${log}`;
+      const top = `<div class="wal-bar"><span>💰 ${e(w.bal)}: <b dir="ltr">${e(walSum(d))}</b></span></div>${note}${err}`;
       if (!o) {
         const chips = [25000, 50000, 100000, 200000, 500000], p = auto.from === "new" && autoPkgs()[auto.pick], lack = p && p.vnd > d.bal ? lackOf(p) : 0;
         if (lack && !chips.includes(lack)) { chips.unshift(lack); chips.sort((x, y) => x - y); }
@@ -10022,7 +10059,7 @@
       const back = btn("list", t.back, "auto-ghost"), chat = btn("chat", t.chat, "auto-ghost");
       const who = `<div class="auto-who"><span dir="ltr">${e(autoUser())}</span>${btn("logout", t.logout, "auto-ghost small")}</div>`;
       const pin4 = auto.pin4 ? `<div class="auto-push"><span>${e(t.p6Bar)}</span>${btn("pin6", t.p6Btn, "auto-ghost small")}</div>` : "";
-      const w = walT(), walBar = !auto.w ? "" : `<div class="wal-bar"><span>💰 ${e(w.bal)}: <b dir="ltr">${e(vnd(auto.w.bal))}</b>${auto.w.open?.st === "claimed" ? `<small>⏳ +${e(vnd(auto.w.open.amt))}</small>` : ""}</span>${btn("wallet", auto.w.open?.st === "claimed" ? w.see : w.top, "auto-ghost small")}</div>`;
+      const w = walT(), walBar = !auto.w ? "" : `<div class="wal-bar"><span>💰 ${e(w.bal)}: <b dir="ltr">${e(walSum(auto.w))}</b>${auto.w.open?.st === "claimed" ? `<small>⏳ +${e(vnd(auto.w.open.amt))}</small>` : ""}</span>${btn("wallet", auto.w.open?.st === "claimed" ? w.see : w.top, "auto-ghost small")}</div>`;
       const steps = list => `<ol class="auto-steps">${list.map(x => `<li>${e(autoFill(x, { up: t.upBtn, in: t.tabIn, forgot: t.forgot, create: t.create, paid: t.paidBtn, read: t.readBtn, mine: t.mine, tagWhere: t.tagWhere, old: t.p6Old, save: t.resetBtn }))}</li>`).join("")}</ol>`;
       const report = (id, o) => !canReport(o) ? "" : o.cp && !o.cp.ok
         ? `<p class="auto-small">${e(autoFill(ct.rSent, { time: autoWhen(o.cp.at) }))}</p><button type="button" class="auto-report" data-a="chat">${e(ct.rOpen)}</button>`
@@ -10063,11 +10100,12 @@
       } else if (auto.view === "wallet") {
         html = walletHtml({ e, btn, err, note, steps, back });
       } else if (auto.view === "list") {
-        const ids = autoIds();
+        const ids = autoIds(), old = ids.filter(id => isOld(auto.orders[id])), now = ids.filter(id => !old.includes(id));
         const push = typeof pushMode === "function" && pushMode() === "ask"
           ? `<div class="auto-push"><span>${e(t.pushAsk)}</span>${btn("push", t.pushBtn, "auto-ghost small")}</div>` : "";
         html = `${pin4}${who}${walBar}${push}
-          <div class="auto-orders">${ids.length ? ids.map(id => {
+          <div class="auto-orders">${ids.length ? [...now, "", ...(auto.old ? old : [])].map(id => {
+            if (!id) return old.length ? `<button type="button" class="auto-ghost auto-old" data-a="old" aria-expanded="${auto.old}">${auto.old ? "▴" : "▾"} ${e(autoFill((OLD_I18N[selectedLang] || OLD_I18N.en)[auto.old ? 1 : 0], { n: old.length }))}</button>` : "";
             const o = auto.orders[id], running = ["paid", "run", "pause"].includes(o.st) && autoStarted(o);
             return `<div class="auto-item"><button type="button" class="auto-ord${o.open ? " open" : ""}" data-a="open" data-v="${e(id)}">
               <span class="auto-ord-head"><b>${e(formatCards(o.cards))} ${e(unit)} → ${e(autoTo(o))}</b><span>${e(autoWhen(o.at || 0))}</span></span>
@@ -10083,10 +10121,10 @@
           + (p ? `<label class="auto-step" for="autoTag">${e(t.step2)}</label>
             <input type="text" id="autoTag" dir="ltr" autocomplete="off" spellcheck="false" maxlength="16" placeholder="#9Y8U7I6O">
             <p class="auto-small">${e(t.tagWhere)}</p>
-            ${auto.w && p.vnd ? `<p class="auto-step">${e(w.pay)}</p><div class="wal-pay" role="radiogroup" aria-label="${e(w.pay)}">${way("bin", w.bin, formatUsd(p.usd), "USDT")}${way("bal", w.bal, vnd(p.vnd), autoFill(w.have, { bal: vnd(auto.w.bal) }))}</div>` : ""}
+            ${auto.w && (p.vnd || usdOk(p)) ? `<p class="auto-step">${e(w.pay)}</p><div class="wal-pay" role="radiogroup" aria-label="${e(w.pay)}">${way("bin", w.bin, formatUsd(p.usd), "USDT")}${usdOk(p) ? way("balusd", w.bal + " $", formatUsd(p.usd), autoFill(w.have, { bal: walUsd(auto.w.usd) })) : ""}${p.vnd ? way("bal", w.bal, vnd(p.vnd), autoFill(w.have, { bal: vnd(auto.w.bal) })) : ""}</div>` : ""}
             ${p.g2 ? g2BoxHtml("autoG2", auto.g2ok, p.mix) : lvl ? `<p class="auto-small">${e(g2T().l1)}</p>` : ""}
             ${pay === "bin" ? `<p class="auto-small">${e(t.amountNote)}</p>` : ""}${err}
-            <div class="auto-actions">${lack ? btn("wallet", autoFill(w.lack, { amt: vnd(lackOf(p)) })) : btn("create", auto.busy ? t.creating : pay === "bal" ? autoFill(w.buy, { amt: vnd(p.vnd) }) : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err))
+            <div class="auto-actions">${lack ? btn("wallet", autoFill(w.lack, { amt: vnd(lackOf(p)) })) : btn("create", auto.busy ? t.creating : pay !== "bin" ? autoFill(w.buy, { amt: payText(p, pay) }) : `${t.create} · ${formatUsd(p.usd)}`)}</div>` : err))
           + (Object.keys(auto.orders).length ? `<div class="auto-actions">${back}</div>` : "") + (list.length ? guide : "");
       } else {
         const o = auto.orders[auto.oid];
@@ -10111,7 +10149,7 @@
             <p class="auto-small">${e(autoFill(t.autoStart, { time: autoClock((o.paidAt || 0) + 10 * 60000) }))}</p>${err}
             <div class="auto-actions">${btn("go", t.readBtn)}${back}</div>`;
         } else if (["expired", "cancel", "handled"].includes(o.st)) {
-          html = head + `<p>${e(o.st === "expired" ? t.expired : o.st === "cancel" ? t.canceled + (o.keep ? " " + t.noBack : "") : t.rHandled)}${o.vnd && o.back ? ` ${e(`${w.k.back}: ${vnd(o.back)}`)}` : ""}</p><div class="auto-actions">${btn("new", t.add)}${report(auto.oid, o) || chat}${back}</div>`;
+          html = head + `<p>${e(o.st === "expired" ? t.expired : o.st === "cancel" ? t.canceled + (o.keep ? " " + t.noBack : "") : t.rHandled)}${o.src === "bal" && o.back ? ` ${e(`${w.k.back}: ${o.vnd ? vnd(o.back) : walUsd(o.back)}`)}` : ""}</p><div class="auto-actions">${btn("new", t.add)}${report(auto.oid, o) || chat}${back}</div>`;
         } else {
           const top = o.st === "done" ? t.done : o.st === "pause" ? t.pause
             : Number(o.sent) > 0 ? t.running : o.go && realNow() - o.go < 120000 ? t.starting : t.waitPhone;
@@ -10141,7 +10179,7 @@
     }
 
     async function autoOpen(oid, view) {
-      auto.err = ""; auto.note = "";
+      auto.err = ""; auto.note = ""; auto.old = false;
       if (autoUser() && !auto.loaded) {
         // Mạng chậm: mở cửa sổ ngay cho khách thấy đang tải.
         auto.view = "wait";
@@ -10289,11 +10327,11 @@
       } else if (a === "create") {
         const tag = "#" + f.tag.trim().toUpperCase().replace(/^#+/, "");
         if (!/^#[0-9A-Z]{3,15}$/.test(tag)) { auto.err = t.errTag; return; }
-        const p = autoPkgs()[auto.pick], bal = payOf(p) === "bal";
+        const p = autoPkgs()[auto.pick], pay = payOf(p), bal = pay !== "bin";
         if (p.g2 && !auto.g2ok) { auto.err = g2T(p.mix).need; return; }
         // Mã đơn do máy này đặt và giữ tới khi có trả lời: rớt mạng bấm lại thì không bị trừ tiền 2 lần.
         if (bal && !auto.boid) auto.boid = "o" + Math.round(realNow()).toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
-        const r = await autoApi("order", { cards: p.cards, price: bal ? p.vnd : p.usd, tag, lang: selectedLang, ...(p.g2 ? { g2: p.g2 } : {}), ...(bal ? { pay: "bal", oid: auto.boid } : {}) });
+        const r = await autoApi("order", { cards: p.cards, price: pay === "bal" ? p.vnd : p.usd, tag, lang: selectedLang, ...(p.g2 ? { g2: p.g2 } : {}), ...(bal ? { pay, oid: auto.boid } : {}) });
         if (r.data.lv) setStock(r.data.lv); // số thẻ vừa đổi: hiện đúng giá, đúng lưu ý ngay
         if (r.data.order || r.data.err) auto.boid = "";
         if (bal) autoApi("wallet", {}).then(x => { if (Array.isArray(x.data.log)) auto.w = x.data; }).catch(() => {});
@@ -10396,6 +10434,7 @@
       if (a === "resume") { Object.assign(auto, { view: "new", note: "", pay: "", from: "" }); autoRender(); return; }
       if (a === "amt") { auto.amt = Number(b.dataset.v); autoRender(); return; }
       if (a === "via") { auto.via = b.dataset.v; autoRender(); return; }
+      if (a === "old") { auto.old = !auto.old; autoRender(); autoBody.querySelector('[data-a="old"]')?.focus({ preventScroll: true }); return; }
       if (a === "pay") { auto.pay = b.dataset.v; autoRender(); return; }
       if (a === "plain") { auto.plain = true; autoRender(); return; }
       if (a === "open") { Object.assign(auto, { view: "order", oid: b.dataset.v, note: "" }); autoRender(); return; }
@@ -10412,9 +10451,9 @@
       if (a === "cancel" && !confirm(t.cancelAsk)) return;
       if (a === "topup" && !(auto.amt >= auto.w.min && auto.amt <= auto.w.max && auto.amt % 1000 === 0)) { auto.err = walAmtErr(); autoRender(); return; }
       if (a === "claim" && !confirm(autoFill(walT().sentAsk, { amt: vnd(auto.w.open.amt), memo: walletMemo(auto.w.open) }))) return;
-      if (a === "create" && payOf(autoPkgs()[auto.pick]) === "bal" && !(autoPkgs()[auto.pick].g2 && !auto.g2ok)) {
+      if (a === "create" && payOf(autoPkgs()[auto.pick]) !== "bin" && !(autoPkgs()[auto.pick].g2 && !auto.g2ok)) {
         const p = autoPkgs()[auto.pick], tag = "#" + f.tag.toUpperCase().replace(/^#+/, "");
-        if (/^#[0-9A-Z]{3,15}$/.test(tag) && !confirm(autoFill(walT().use, { amt: vnd(p.vnd), cards: formatCards(p.cards), tag }))) return;
+        if (/^#[0-9A-Z]{3,15}$/.test(tag) && !confirm(autoFill(walT().use, { amt: payText(p, payOf(p)), cards: formatCards(p.cards), tag }))) return;
       }
       auto.note = "";
       auto.busy = true;
@@ -12795,7 +12834,7 @@
       const e = escapeHtml;
       const who = o.src === "admin" ? (o.via === "tg" ? "Đơn bạn tạo qua Telegram" : "Đơn bạn tạo") + (o.email ? ` cho ${o.email}` : "")
         : o.src === "topup" ? `Web bán lại ${o.rsn}` + (o.hand ? " · bạn cộng / trừ tay" : o.payer ? ` · trả từ Binance "${o.payer}"` : "")
-        : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "") + (o.vnd ? ` · trả bằng số dư ${vnd(o.vnd)}` : "")
+        : o.src === "api" ? `Web bán lại ${o.rsn} · đã trừ ${ordUsdt(o.amt)} USDT · mã của họ ${o.ref}` : `Khách ${o.email || "?"}` + (o.payer ? ` · trả từ Binance "${o.payer}"` : "") + (o.src === "bal" ? ` · trả bằng số dư ${o.vnd ? vnd(o.vnd) : walUsd(o.amt)}` : "")
         + (o.paidAmt ? ` · khách trả ${o.paidAmt} USDT thay vì ${ordUsdt(o.amt)} (làm tròn lên, web tự nhận)` : "");
       const g2 = o.g2 ? `Đồng ý nhận cả acc ${lvText(o.lv)} lúc ${fleetTime(o.at || 0)}` + (o.off ? `, giảm ${o.off}%` : "") : "";
       const jobs = Object.entries(o.jobs || {}).map(([k, j]) => {
