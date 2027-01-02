@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-il6ofz0ZUVCeoaSO0fatP0Db1ikXihMSoMEMplhFdM8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fxjV1r05tHSgIXVn7XF0AgAJmy92HDf4ZNAc2vafLZ8=' 'sha256-OookKHbsp8kJnCindIS8iRDtLoH6Osql8TdbMj37clo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hayday-notify.okenshop-hayday.workers.dev https://api.cloudinary.com https://api.github.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Thẻ Màu Hay Day | Đặt Đơn Nhanh</title>
   <meta name="theme-color" content="#14062f">
@@ -5784,63 +5784,63 @@
     // Chữ cho các nhóm acc. {lv} = level các nhóm (ghép từ one), {bars} = các thỏi cần chuẩn bị (tên trong bar), {off} = phần trăm giảm.
     const G2_I18N = {
       vi: { one: "level {lo} → level {hi}", bar: { silver: "thỏi bạc", gold: "thỏi vàng", plat: "thỏi bạch kim", coal: "thỏi than", iron: "thỏi sắt" },
-        l1: "Thẻ level 24 và level 25 (level 24 chiếm 80%)", l2: "Thẻ {lv}", title: "Gói này có cả acc {lv}",
+        l1: "Thẻ level 24 và level 25 (level 24 chiếm 80%)", l2: "Thẻ {lv}", deal: "giảm giá {off}% so với giá gốc, chỉ có thể đặt khi shop không còn đủ thẻ level 24 và level 25", title: "Gói này có cả acc {lv}",
         why: "Thẻ level 24 và level 25 không đủ cho gói này nên shop add thêm acc {lv} và giảm {off}% cả đơn.",
         bars: "Acc {lv} có đơn cần {bars}. Bạn chuẩn bị thêm các thỏi này trước khi đặt nhé.",
         low: "Farm level thấp chưa làm được các thỏi này thì nên chờ khi có lại thẻ level 24 và level 25.",
         ok: "Mình đã đọc và đồng ý nhận acc {lv}", need: "Bạn đọc lưu ý về acc {lv} rồi tick ô đồng ý trước khi đặt nhé.",
         changed: "Số thẻ của shop vừa thay đổi. Bạn xem lại loại acc và giá rồi bấm lại nhé." },
       en: { one: "level {lo} → level {hi}", bar: { silver: "silver bars", gold: "gold bars", plat: "platinum bars", coal: "refined coal", iron: "iron bars" },
-        l1: "level 24 and level 25 vouchers (80% level 24)", l2: "{lv} vouchers", title: "This package includes {lv} accounts",
+        l1: "level 24 and level 25 vouchers (80% level 24)", l2: "{lv} vouchers", deal: "{off}% off the original price, only available when there are not enough level 24 and level 25 vouchers left", title: "This package includes {lv} accounts",
         why: "There are not enough level 24 and level 25 vouchers for this package, so the shop also adds {lv} accounts and takes {off}% off the whole order.",
         bars: "Some orders on {lv} accounts need {bars}. Please prepare extra bars before you order.",
         low: "If your farm level is too low to make these bars, please wait until level 24 and level 25 vouchers are back.",
         ok: "I have read this and agree to get {lv} accounts", need: "Please read the note about {lv} accounts and tick the box before you order.",
         changed: "The shop's stock just changed. Check the account level and price, then try again." },
       th: { one: "เลเวล {lo} → เลเวล {hi}", bar: { silver: "แท่งเงิน", gold: "แท่งทอง", plat: "แท่งแพลทินัม", coal: "ถ่านหินบริสุทธิ์", iron: "แท่งเหล็ก" },
-        l1: "vouchers เลเวล 24 และ เลเวล 25 (80% เป็นเลเวล 24)", l2: "vouchers {lv}", title: "แพ็กนี้มีบัญชี {lv} รวมอยู่ด้วย",
+        l1: "vouchers เลเวล 24 และ เลเวล 25 (80% เป็นเลเวล 24)", l2: "vouchers {lv}", deal: "ลด {off}% จากราคาปกติ สั่งได้เฉพาะเมื่อ vouchers เลเวล 24 และ เลเวล 25 เหลือไม่พอ", title: "แพ็กนี้มีบัญชี {lv} รวมอยู่ด้วย",
         why: "vouchers เลเวล 24 และ เลเวล 25 มีไม่พอสำหรับแพ็กนี้ ร้านจึงเพิ่มบัญชี {lv} และลดราคาทั้งออเดอร์ {off}%",
         bars: "ออเดอร์บางรายการของบัญชี {lv} ต้องใช้ {bars} กรุณาเตรียมเพิ่มก่อนสั่งซื้อ",
         low: "ถ้าเลเวลฟาร์มของคุณยังทำแท่งเหล่านี้ไม่ได้ ควรรอจนกว่าจะมี vouchers เลเวล 24 และ เลเวล 25 อีกครั้ง",
         ok: "ฉันอ่านแล้วและยอมรับบัญชี {lv}", need: "กรุณาอ่านหมายเหตุเรื่องบัญชี {lv} และติ๊กช่องยอมรับก่อนสั่งซื้อ",
         changed: "จำนวน vouchers ของร้านเพิ่งเปลี่ยน ตรวจสอบเลเวลบัญชีและราคาแล้วลองกดใหม่" },
       ar: { one: "{lo} إلى {hi}", bar: { silver: "سبائك فضة", gold: "سبائك ذهب", plat: "سبائك بلاتين", coal: "فحم مكرر", iron: "سبائك حديد" },
-        l1: "قسائم المستوى 24 و25 (80% مستوى 24)", l2: "قسائم المستوى {lv}", title: "هذه الباقة تشمل حسابات من المستوى {lv}",
+        l1: "قسائم المستوى 24 و25 (80% مستوى 24)", l2: "قسائم المستوى {lv}", deal: "خصم {off}% من السعر الأصلي، ولا يمكن طلبها إلا عندما لا تكفي قسائم المستوى 24 و25 المتبقية", title: "هذه الباقة تشمل حسابات من المستوى {lv}",
         why: "قسائم المستوى 24 و25 لا تكفي لهذه الباقة، لذلك يضيف المتجر حسابات من المستوى {lv} مع خصم {off}% على الطلب كاملًا.",
         bars: "بعض طلبات الحسابات من المستوى {lv} تحتاج إلى {bars}. يرجى تجهيز سبائك إضافية قبل الطلب.",
         low: "إذا كان مستوى مزرعتك لا يسمح بصنع هذه السبائك، فانتظر حتى تتوفر قسائم المستوى 24 و25 من جديد.",
         ok: "قرأت الملاحظة وأوافق على حسابات من المستوى {lv}", need: "يرجى قراءة الملاحظة عن حسابات المستوى {lv} ووضع علامة الموافقة قبل الطلب.",
         changed: "تغيّر مخزون المتجر للتو. راجع مستوى الحسابات والسعر ثم حاول مجددًا." },
       km: { one: "កម្រិត {lo} → កម្រិត {hi}", bar: { silver: "ដុំប្រាក់", gold: "ដុំមាស", plat: "ដុំប្លាទីន", coal: "ធ្យូងថ្មចម្រាញ់", iron: "ដុំដែក" },
-        l1: "vouchers កម្រិត 24 និង កម្រិត 25 (80% ជាកម្រិត 24)", l2: "vouchers {lv}", title: "កញ្ចប់នេះមានគណនី {lv} ផងដែរ",
+        l1: "vouchers កម្រិត 24 និង កម្រិត 25 (80% ជាកម្រិត 24)", l2: "vouchers {lv}", deal: "បញ្ចុះ {off}% ពីតម្លៃដើម អាចបញ្ជាទិញបានតែពេល vouchers កម្រិត 24 និង កម្រិត 25 នៅសល់មិនគ្រប់ប៉ុណ្ណោះ", title: "កញ្ចប់នេះមានគណនី {lv} ផងដែរ",
         why: "vouchers កម្រិត 24 និង កម្រិត 25 មិនគ្រប់សម្រាប់កញ្ចប់នេះទេ ដូច្នេះហាងបន្ថែមគណនី {lv} ហើយបញ្ចុះតម្លៃ {off}% លើការបញ្ជាទិញទាំងមូល។",
         bars: "ការបញ្ជាខ្លះរបស់គណនី {lv} ត្រូវការ{bars}។ សូមរៀបចំបន្ថែមមុនពេលបញ្ជាទិញ។",
         low: "បើកម្រិតកសិដ្ឋានរបស់អ្នកទាប មិនទាន់ធ្វើដុំទាំងនេះបាន សូមរង់ចាំ vouchers កម្រិត 24 និង កម្រិត 25 មានឡើងវិញ។",
         ok: "ខ្ញុំបានអាន ហើយយល់ព្រមទទួលគណនី {lv}", need: "សូមអានកំណត់ចំណាំអំពីគណនី {lv} ហើយធីកប្រអប់យល់ព្រមមុនពេលបញ្ជាទិញ។",
         changed: "ចំនួន vouchers របស់ហាងទើបតែផ្លាស់ប្ដូរ។ សូមពិនិត្យកម្រិតគណនី និងតម្លៃ រួចចុចម្ដងទៀត។" },
       id: { one: "level {lo} → level {hi}", bar: { silver: "batang perak", gold: "batang emas", plat: "batang platinum", coal: "batu bara olahan", iron: "batang besi" },
-        l1: "Vouchers level 24 dan level 25 (80% level 24)", l2: "Vouchers {lv}", title: "Paket ini termasuk akun {lv}",
+        l1: "Vouchers level 24 dan level 25 (80% level 24)", l2: "Vouchers {lv}", deal: "diskon {off}% dari harga asli, hanya bisa dipesan saat sisa vouchers level 24 dan level 25 tidak cukup", title: "Paket ini termasuk akun {lv}",
         why: "Vouchers level 24 dan level 25 tidak cukup untuk paket ini, jadi toko juga menambahkan akun {lv} dan memberi diskon {off}% untuk seluruh pesanan.",
         bars: "Sebagian pesanan di akun {lv} butuh {bars}. Siapkan batang tambahan sebelum memesan.",
         low: "Jika level kebunmu belum bisa membuat batang ini, sebaiknya tunggu sampai vouchers level 24 dan level 25 ada lagi.",
         ok: "Saya sudah membaca dan setuju menerima akun {lv}", need: "Baca catatan tentang akun {lv} dan centang kotaknya sebelum memesan.",
         changed: "Stok toko baru saja berubah. Periksa level akun dan harganya, lalu coba lagi." },
       fil: { one: "level {lo} → level {hi}", bar: { silver: "silver bars", gold: "gold bars", plat: "platinum bars", coal: "refined coal", iron: "iron bars" },
-        l1: "Vouchers na level 24 at level 25 (80% level 24)", l2: "Vouchers na {lv}", title: "May kasamang {lv} accounts ang package na ito",
+        l1: "Vouchers na level 24 at level 25 (80% level 24)", l2: "Vouchers na {lv}", deal: "{off}% na bawas sa orihinal na presyo, mao-order lang kapag kulang na ang natitirang vouchers na level 24 at level 25", title: "May kasamang {lv} accounts ang package na ito",
         why: "Kulang ang level 24 at level 25 vouchers para sa package na ito, kaya magdadagdag ang shop ng {lv} accounts at may {off}% bawas sa buong order.",
         bars: "May mga order sa {lv} accounts na kailangan ng {bars}. Maghanda ng dagdag na bars bago mag-order.",
         low: "Kung mababa pa ang level ng farm mo at hindi pa makagawa ng mga bar na ito, hintayin munang bumalik ang level 24 at level 25 vouchers.",
         ok: "Nabasa ko ito at pumapayag ako sa {lv} accounts", need: "Basahin ang paalala tungkol sa {lv} accounts at i-tick ang box bago mag-order.",
         changed: "Kakabago lang ng stock ng shop. Tingnan muli ang level ng accounts at presyo, saka subukan ulit." },
       "zh-CN": { one: "{lo} → {hi} 级", bar: { silver: "银条", gold: "金条", plat: "铂金条", coal: "精煤", iron: "铁条" },
-        l1: "24 级和 25 级礼券（24 级占 80%）", l2: "{lv}礼券", title: "此套餐包含 {lv}账号",
+        l1: "24 级和 25 级礼券（24 级占 80%）", l2: "{lv}礼券", deal: "比原价优惠 {off}%，仅在 24 级和 25 级礼券数量不足时才能下单", title: "此套餐包含 {lv}账号",
         why: "24 级和 25 级礼券不够这个套餐，店铺会加入 {lv}账号，整单优惠 {off}%。",
         bars: "{lv}账号的部分订单需要{bars}，下单前请多准备一些。",
         low: "如果您的农场等级较低，还不能制作这些材料，建议等 24 级和 25 级礼券补货后再买。",
         ok: "我已阅读并同意接收 {lv}账号", need: "请先阅读 {lv}账号的说明并勾选同意，再下单。",
         changed: "店铺的礼券数量刚刚变化。请确认账号等级和价格后再试。" },
       "zh-TW": { one: "{lo} → {hi} 級", bar: { silver: "銀條", gold: "金條", plat: "鉑金條", coal: "精煤", iron: "鐵條" },
-        l1: "24 級和 25 級禮券（24 級占 80%）", l2: "{lv}禮券", title: "此方案包含 {lv}帳號",
+        l1: "24 級和 25 級禮券（24 級占 80%）", l2: "{lv}禮券", deal: "比原價優惠 {off}%，僅在 24 級和 25 級禮券數量不足時才能下單", title: "此方案包含 {lv}帳號",
         why: "24 級和 25 級禮券不夠這個方案，店家會加入 {lv}帳號，整筆訂單優惠 {off}%。",
         bars: "{lv}帳號的部分訂單需要{bars}，下單前請多準備一些。",
         low: "如果您的農場等級較低，還不能製作這些材料，建議等 24 級和 25 級禮券補貨後再買。",
@@ -5853,7 +5853,7 @@
       if (!mix) return g;
       const and = list => new Intl.ListFormat(G2_I18N[lang] ? lang : "en", { type: "conjunction" }).format(list);
       const v = { lv: and(mix.a.map(x => autoFill(g.one, x))), bars: and(mix.bars.map(b => g.bar[b])), off: mix.off };
-      return Object.fromEntries(["l2", "title", "why", "bars", "low", "ok", "need"].map(k => [k, autoFill(g[k], v)]).concat([["lv", v.lv]]));
+      return Object.fromEntries(["l2", "deal", "title", "why", "bars", "low", "ok", "need"].map(k => [k, autoFill(g[k], v)]).concat([["lv", v.lv]]));
     }
     // Đơn đã đặt: level và thỏi lưu trong đơn (đơn cũ không ghi: nhóm 2 lúc đầu).
     const lvText = lv => (lv || "lv25 → lv34").replace(/\blv(?=\d)/g, "level "); // đơn đặt trước 01/01/2027 ghi tắt lv25
@@ -9519,7 +9519,7 @@
         mail: "Số dư thuộc tài khoản {email}. Quên mã PIN thì link đặt lại gửi vào email này, nên hãy chắc đây là email của bạn.", out: "Muốn rút số dư? Nhắn shop, shop chuyển lại qua MoMo cho bạn.",
         pay: "3. Cách trả tiền", bin: "Binance", have: "đang có {bal}", lack: "Nạp thêm {amt}", use: "Dùng {amt} trong số dư để mua {cards} thẻ cho {tag}?", buy: "Đặt đơn · {amt}", next: "Đặt đơn tiếp",
         errAmt: "Số tiền nạp từ {min} đến {max}, chẵn nghìn.", errBal: "Số dư không đủ. Bạn nạp thêm rồi đặt lại nhé.", p6: "Đổi sang mã PIN 6 số trước khi nạp tiền, để bảo vệ số dư của bạn.",
-        mBuy: "⚡ Mua ngay: Binance hoặc MoMo", mTitle: "Mua ngay", mSub: "Trả USDT, hoặc nạp số dư bằng MoMo rồi đặt đơn. Shop add thẻ ngay, xem tiến độ từng đơn.", mHero: "Trả bằng Binance hoặc MoMo, Shop sẽ add đơn thẻ ngay, 24/7.",
+        mBuy: "⚡ Mua ngay: Binance hoặc MoMo", mTitle: "Mua ngay", mSub: "Trả USDT, hoặc nạp số dư bằng MoMo rồi đặt đơn. Shop add thẻ ngay, xem tiến độ từng đơn.", mHero: "Trả bằng Binance hoặc MoMo, Shop sẽ add đơn thẻ ngay, 24/7.", mChat: "Hoặc chat với shop để đặt đơn nhé.",
         guide: "Không có Binance? Bấm “{top}”, chuyển MoMo cho shop. Có số dư rồi thì chọn trả bằng “{bal}”, bỏ qua bước 3 đến 5."
       },
       en: {
@@ -9537,7 +9537,7 @@
         mail: "This balance belongs to {email}. If you forget your PIN, the reset link is sent to this email, so make sure it is yours.", out: "Want your balance back? Message the shop and we'll send it to your MoMo.",
         pay: "3. How to pay", bin: "Binance", have: "you have {bal}", lack: "Top up {amt} more", use: "Use {amt} of your balance to buy {cards} vouchers for {tag}?", buy: "Place order · {amt}", next: "Continue my order",
         errAmt: "Enter an amount from {min} to {max}, in whole thousands.", errBal: "Your balance is too low. Top up and order again.", p6: "Change to a 6-digit PIN before you top up, to protect your balance.",
-        mBuy: "⚡ Buy now: Binance or MoMo", mTitle: "Buy now", mSub: "Pay in USDT, or top up a balance with MoMo and order. The shop adds your vouchers right away.", mHero: "Pay with Binance or MoMo and the shop adds your vouchers instantly, 24/7.",
+        mBuy: "⚡ Buy now: Binance or MoMo", mTitle: "Buy now", mSub: "Pay in USDT, or top up a balance with MoMo and order. The shop adds your vouchers right away.", mHero: "Pay with Binance or MoMo and the shop adds your vouchers instantly, 24/7.", mChat: "Or chat with us to place your order.",
         guide: "No Binance? Tap “{top}” and pay the shop with MoMo. Once you have a balance, pay with “{bal}” and skip steps 3 to 5."
       },
       th: {
@@ -9555,7 +9555,7 @@
         mail: "ยอดเงินนี้เป็นของบัญชี {email} ถ้าลืม PIN ลิงก์ตั้งใหม่จะส่งไปอีเมลนี้ โปรดแน่ใจว่าเป็นอีเมลของคุณ", out: "อยากถอนยอดเงิน? ทักร้าน ร้านจะโอนกลับไปที่ MoMo ของคุณ",
         pay: "3. วิธีชำระเงิน", bin: "Binance", have: "มีอยู่ {bal}", lack: "เติมอีก {amt}", use: "ใช้ {amt} จากยอดเงินซื้อ {cards} vouchers ให้ {tag}?", buy: "สั่งซื้อ · {amt}", next: "สั่งซื้อต่อ",
         errAmt: "จำนวนเงินต้องอยู่ระหว่าง {min} ถึง {max} และเป็นหลักพันเต็ม", errBal: "ยอดเงินไม่พอ เติมเงินแล้วสั่งใหม่", p6: "เปลี่ยนเป็น PIN 6 หลักก่อนเติมเงิน เพื่อปกป้องยอดเงินของคุณ",
-        mBuy: "⚡ ซื้อเลย: Binance หรือ MoMo", mTitle: "ซื้อเลย", mSub: "จ่ายด้วย USDT หรือเติมยอดเงินด้วย MoMo แล้วสั่งซื้อ ร้านแอด vouchers ให้ทันที", mHero: "จ่ายผ่าน Binance หรือ MoMo ร้านแอด vouchers ให้ทันที ตลอด 24 ชม.",
+        mBuy: "⚡ ซื้อเลย: Binance หรือ MoMo", mTitle: "ซื้อเลย", mSub: "จ่ายด้วย USDT หรือเติมยอดเงินด้วย MoMo แล้วสั่งซื้อ ร้านแอด vouchers ให้ทันที", mHero: "จ่ายผ่าน Binance หรือ MoMo ร้านแอด vouchers ให้ทันที ตลอด 24 ชม.", mChat: "หรือแชทกับร้านเพื่อสั่งซื้อได้เลย",
         guide: "ไม่มี Binance? กด “{top}” แล้วโอน MoMo ให้ร้าน เมื่อมียอดเงินแล้ว เลือกจ่ายด้วย “{bal}” และข้ามขั้นตอน 3 ถึง 5"
       },
       ar: {
@@ -9573,7 +9573,7 @@
         mail: "هذا الرصيد يخص الحساب {email}. إذا نسيت رمز PIN يُرسل رابط التعيين إلى هذا البريد، فتأكد أنه بريدك.", out: "تريد استرداد رصيدك؟ راسل المتجر وسيحوّله إلى MoMo الخاص بك.",
         pay: "3. طريقة الدفع", bin: "Binance", have: "لديك {bal}", lack: "اشحن {amt} إضافية", use: "استخدام {amt} من رصيدك لشراء {cards} vouchers إلى {tag}؟", buy: "تأكيد الطلب · {amt}", next: "متابعة طلبي",
         errAmt: "أدخل مبلغًا من {min} إلى {max} بالآلاف الكاملة.", errBal: "رصيدك غير كافٍ. اشحن ثم اطلب مرة أخرى.", p6: "غيّر إلى رمز PIN من 6 أرقام قبل الشحن لحماية رصيدك.",
-        mBuy: "⚡ اشترِ الآن: Binance أو MoMo", mTitle: "اشترِ الآن", mSub: "ادفع بـ USDT أو اشحن رصيدًا عبر MoMo ثم اطلب. يضيف المتجر الـ vouchers فورًا.", mHero: "ادفع عبر Binance أو MoMo ويضيف المتجر الـ vouchers فورًا على مدار الساعة.",
+        mBuy: "⚡ اشترِ الآن: Binance أو MoMo", mTitle: "اشترِ الآن", mSub: "ادفع بـ USDT أو اشحن رصيدًا عبر MoMo ثم اطلب. يضيف المتجر الـ vouchers فورًا.", mHero: "ادفع عبر Binance أو MoMo ويضيف المتجر الـ vouchers فورًا على مدار الساعة.", mChat: "أو تحدّث مع المتجر لتقديم طلبك.",
         guide: "ليس لديك Binance؟ اضغط “{top}” وادفع للمتجر عبر MoMo. بعد وجود رصيد ادفع عبر “{bal}” وتجاوز الخطوات 3 إلى 5."
       },
       km: {
@@ -9591,7 +9591,7 @@
         mail: "សមតុល្យនេះជារបស់គណនី {email}។ បើភ្លេច PIN តំណកំណត់ឡើងវិញផ្ញើទៅអ៊ីមែលនេះ ដូច្នេះសូមប្រាកដថាជាអ៊ីមែលរបស់អ្នក។", out: "ចង់ដកសមតុល្យ? ផ្ញើសារទៅហាង ហាងនឹងផ្ទេរទៅ MoMo របស់អ្នកវិញ។",
         pay: "3. របៀបបង់ប្រាក់", bin: "Binance", have: "មាន {bal}", lack: "បញ្ចូល {amt} ទៀត", use: "ប្រើ {amt} ពីសមតុល្យដើម្បីទិញ {cards} vouchers ឱ្យ {tag}?", buy: "បញ្ជាទិញ · {amt}", next: "បន្តបញ្ជាទិញ",
         errAmt: "ចំនួនត្រូវពី {min} ដល់ {max} ជាខ្ទង់ពាន់គត់។", errBal: "សមតុល្យមិនគ្រប់។ សូមបញ្ចូលបន្ថែម រួចបញ្ជាទិញម្តងទៀត។", p6: "ប្តូរទៅ PIN 6 ខ្ទង់មុនបញ្ចូលទឹកប្រាក់ ដើម្បីការពារសមតុល្យរបស់អ្នក។",
-        mBuy: "⚡ ទិញឥឡូវ៖ Binance ឬ MoMo", mTitle: "ទិញឥឡូវ", mSub: "បង់ជា USDT ឬបញ្ចូលសមតុល្យតាម MoMo រួចបញ្ជាទិញ។ ហាងបន្ថែម vouchers ភ្លាមៗ។", mHero: "បង់តាម Binance ឬ MoMo ហាងបន្ថែម vouchers ភ្លាមៗ 24/7។",
+        mBuy: "⚡ ទិញឥឡូវ៖ Binance ឬ MoMo", mTitle: "ទិញឥឡូវ", mSub: "បង់ជា USDT ឬបញ្ចូលសមតុល្យតាម MoMo រួចបញ្ជាទិញ។ ហាងបន្ថែម vouchers ភ្លាមៗ។", mHero: "បង់តាម Binance ឬ MoMo ហាងបន្ថែម vouchers ភ្លាមៗ 24/7។", mChat: "ឬឆាតជាមួយហាងដើម្បីបញ្ជាទិញ។",
         guide: "គ្មាន Binance? ចុច “{top}” ហើយបង់ឱ្យហាងតាម MoMo។ ពេលមានសមតុល្យហើយ ជ្រើសបង់ដោយ “{bal}” ហើយរំលងជំហាន 3 ដល់ 5។"
       },
       id: {
@@ -9609,7 +9609,7 @@
         mail: "Saldo ini milik akun {email}. Jika lupa PIN, tautan atur ulang dikirim ke email ini, jadi pastikan ini emailmu.", out: "Ingin menarik saldo? Hubungi toko, nanti dikirim ke MoMo kamu.",
         pay: "3. Cara bayar", bin: "Binance", have: "ada {bal}", lack: "Isi {amt} lagi", use: "Pakai {amt} dari saldo untuk membeli {cards} vouchers ke {tag}?", buy: "Pesan · {amt}", next: "Lanjutkan pesanan",
         errAmt: "Nominal dari {min} sampai {max}, kelipatan seribu.", errBal: "Saldo tidak cukup. Isi saldo lalu pesan lagi.", p6: "Ganti ke PIN 6 digit sebelum mengisi saldo, agar saldomu terlindungi.",
-        mBuy: "⚡ Beli sekarang: Binance atau MoMo", mTitle: "Beli sekarang", mSub: "Bayar dengan USDT, atau isi saldo lewat MoMo lalu pesan. Toko langsung menambahkan vouchers.", mHero: "Bayar lewat Binance atau MoMo, toko langsung menambahkan vouchers, 24/7.",
+        mBuy: "⚡ Beli sekarang: Binance atau MoMo", mTitle: "Beli sekarang", mSub: "Bayar dengan USDT, atau isi saldo lewat MoMo lalu pesan. Toko langsung menambahkan vouchers.", mHero: "Bayar lewat Binance atau MoMo, toko langsung menambahkan vouchers, 24/7.", mChat: "Atau chat dengan toko untuk memesan.",
         guide: "Tidak punya Binance? Ketuk “{top}” dan bayar toko lewat MoMo. Setelah ada saldo, pilih bayar dengan “{bal}” dan lewati langkah 3 sampai 5."
       },
       fil: {
@@ -9627,7 +9627,7 @@
         mail: "Ang balance na ito ay sa account na {email}. Kung makalimutan mo ang PIN, dito ipapadala ang reset link, kaya siguraduhing email mo ito.", out: "Gusto mong bawiin ang balance? Mag-message sa shop at ipapadala ito sa MoMo mo.",
         pay: "3. Paano magbabayad", bin: "Binance", have: "mayroon kang {bal}", lack: "Mag-top up pa ng {amt}", use: "Gamitin ang {amt} sa balance mo para bumili ng {cards} vouchers para sa {tag}?", buy: "Mag-order · {amt}", next: "Ituloy ang order ko",
         errAmt: "Maglagay ng halaga mula {min} hanggang {max}, buong libo.", errBal: "Kulang ang balance mo. Mag-top up at umorder ulit.", p6: "Magpalit muna sa 6-digit PIN bago mag-top up para protektado ang balance mo.",
-        mBuy: "⚡ Bumili na: Binance o MoMo", mTitle: "Bumili na", mSub: "Magbayad ng USDT, o mag-top up gamit ang MoMo at umorder. Agad idadagdag ng shop ang vouchers.", mHero: "Magbayad sa Binance o MoMo at agad idadagdag ng shop ang vouchers, 24/7.",
+        mBuy: "⚡ Bumili na: Binance o MoMo", mTitle: "Bumili na", mSub: "Magbayad ng USDT, o mag-top up gamit ang MoMo at umorder. Agad idadagdag ng shop ang vouchers.", mHero: "Magbayad sa Binance o MoMo at agad idadagdag ng shop ang vouchers, 24/7.", mChat: "O makipag-chat sa shop para umorder.",
         guide: "Walang Binance? I-tap ang “{top}” at magbayad sa shop gamit ang MoMo. Kapag may balance ka na, piliin ang “{bal}” sa pagbabayad at laktawan ang hakbang 3 hanggang 5."
       },
       "zh-CN": {
@@ -9645,7 +9645,7 @@
         mail: "余额属于账号 {email}。忘记 PIN 码时，重设链接会发到这个邮箱，请确认是您的邮箱。", out: "想取回余额？请联系店铺，店铺会转回您的 MoMo。",
         pay: "3. 付款方式", bin: "Binance", have: "现有 {bal}", lack: "再充值 {amt}", use: "使用余额 {amt} 为 {tag} 购买 {cards} 张礼券？", buy: "下单 · {amt}", next: "继续下单",
         errAmt: "金额需在 {min} 到 {max} 之间，并为整千。", errBal: "余额不足，请充值后再下单。", p6: "充值前请先换成 6 位 PIN 码，以保护您的余额。",
-        mBuy: "⚡ 立即购买：Binance 或 MoMo", mTitle: "立即购买", mSub: "用 USDT 付款，或用 MoMo 充值余额后下单。店铺马上添加礼券。", mHero: "用 Binance 或 MoMo 付款，店铺马上为您添加礼券，24/7。",
+        mBuy: "⚡ 立即购买：Binance 或 MoMo", mTitle: "立即购买", mSub: "用 USDT 付款，或用 MoMo 充值余额后下单。店铺马上添加礼券。", mHero: "用 Binance 或 MoMo 付款，店铺马上为您添加礼券，24/7。", mChat: "也可以与店铺聊天下单。",
         guide: "没有 Binance？点击“{top}”，用 MoMo 转账给店铺。有余额后选择用“{bal}”付款，跳过第 3 到第 5 步。"
       },
       "zh-TW": {
@@ -9663,7 +9663,7 @@
         mail: "餘額屬於帳號 {email}。忘記 PIN 碼時，重設連結會寄到這個信箱，請確認是您的信箱。", out: "想取回餘額？請聯絡店家，店家會轉回您的 MoMo。",
         pay: "3. 付款方式", bin: "Binance", have: "現有 {bal}", lack: "再儲值 {amt}", use: "使用餘額 {amt} 為 {tag} 購買 {cards} 張禮券？", buy: "下單 · {amt}", next: "繼續下單",
         errAmt: "金額需在 {min} 到 {max} 之間，並為整千。", errBal: "餘額不足，請儲值後再下單。", p6: "儲值前請先換成 6 位數 PIN 碼，以保護您的餘額。",
-        mBuy: "⚡ 立即購買：Binance 或 MoMo", mTitle: "立即購買", mSub: "用 USDT 付款，或用 MoMo 儲值餘額後下單。店家馬上新增禮券。", mHero: "用 Binance 或 MoMo 付款，店家馬上為您新增禮券，24/7。",
+        mBuy: "⚡ 立即購買：Binance 或 MoMo", mTitle: "立即購買", mSub: "用 USDT 付款，或用 MoMo 儲值餘額後下單。店家馬上新增禮券。", mHero: "用 Binance 或 MoMo 付款，店家馬上為您新增禮券，24/7。", mChat: "也可以與店家聊天下單。",
         guide: "沒有 Binance？點擊「{top}」，用 MoMo 轉帳給店家。有餘額後選擇用「{bal}」付款，跳過第 3 到第 5 步。"
       }
     };
@@ -11124,7 +11124,7 @@
       const stock = Math.max(0, liveStock ?? remainingVouchers);
       const adminLive = document.getElementById("adminLiveStock");
       if (adminLive) adminLive.textContent = liveStock === null ? "Chưa lấy được số thẻ từ các máy (khách đang thấy số cũ)." : `${formatCards(liveStock)} thẻ` + (lvl?.lv.some(x => x.n) ? `: level 24 và level 25 còn ${formatCards(lvl.g1)}` + lvl.lv.map(x => `, level ${x.lo} → level ${x.hi} còn ${formatCards(x.n)}`).join("") : "");
-      stockLv.innerHTML = lvl ? [[g2T().l1, lvl.g1, ""], ...lvl.lv.filter(x => x.n).map(x => [g2T({ a: [x], bars: [] }).l2, x.n, x.off && autoPkgs().some(p => p.g2 >= x.g) ? ` (−${x.off}%)` : ""])]
+      stockLv.innerHTML = lvl ? [[g2T().l1, lvl.g1, ""], ...lvl.lv.filter(x => x.n).map(x => { const g = g2T({ a: [x], bars: [], off: x.off }); return [g.l2, x.n, x.off ? ` (${g.deal})` : ""]; })]
         .map(([n, c, x]) => `<span>${escapeHtml(n)}: <b><bdi>${formatCards(c)}</bdi></b><bdi>${x}</bdi></span>`).join("") : "";
 
       // Số thẻ giữ nguyên node để chạy số từ số cũ lên số mới.
@@ -11185,7 +11185,7 @@
       // Câu ở đầu trang nói giá "1000 thẻ": lấy đúng gói 1000 thẻ (có gói nhỏ hơn thì gói đầu không phải 1000).
       const cheapest = [1, 2].map(c => sitePrices[c].find(p => p.cards === 1000) || sitePrices[c][0]).filter(Boolean)
         .sort((x, y) => (t.currency === "usd" ? x.usd - y.usd : x.vnd - y.vnd))[0];
-      heroSub.textContent = t.heroSub.replace("{price}", formatPackagePrice(cheapest, true)) + (autoPkgs().length ? " " + walT().mHero : "");
+      heroSub.textContent = autoPkgs().length ? walT().mHero + " " + walT().mChat : t.heroSub.replace("{price}", formatPackagePrice(cheapest, true));
       heroOrderBtn.innerHTML = `<span>${escapeHtml(t.heroOrderBtn)}</span>${ico("arrowDown")}`;
       heroChatBtn.innerHTML = `${ico("chat")}<span>${escapeHtml(t.heroChatBtn)}</span>`;
 
